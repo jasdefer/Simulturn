@@ -1,8 +1,9 @@
 ---
 id: fight-rule
 title: Die Kampfregel kippt an einzelnen Einheiten
-status: todo
+status: in_progress
 created: 2026-11-27
+updated: 2026-11-29
 ---
 ## Problem
 
@@ -76,19 +77,27 @@ Sechs Aufteilungen von 12 Einheiten gegeneinander, mit „Konter tötet, ohne Pr
 
 Gemessen an der Absicht: Ein Typ ist eine Wette (alles oder nichts gegen einen anderen reinen Typ), gleichmäßig ist die Versicherung (verliert nie hoch, gewinnt nie hoch, lässt sich nicht gezielt kontern). Die Härte des Konters steuert das Risiko der Wette, der Exponent ihre Belohnung: Eine reine Armee behält gegen eine gleichmäßige bei Exponent 1,2 eine von 12 Einheiten, bei 1,5 zwei von 12 und fünf von 24.
 
-Keine der Varianten ist gewählt. Die Entscheidung fällt bei der Bearbeitung dieses Items, weil sie die Grundregel des Spiels ändert.
+## Entscheidungen
+
+Entschieden am 2026-11-29 und in diesem Branch umgesetzt. Die Werte sind Startwerte; ob sie ein gutes Spiel ergeben, zeigt erst die Arena.
+
+- **Der Konter tötet nur einen Teil.** Jede Einheit tötet 0,75 Einheiten des Typs, den sie kontert, soweit der Gegner sie hat. Die Getöteten sind auch beim Sieger tot. Der Wert steht in den Settings. Gewollt ist: Eine reine Armee schlägt eine gleichmäßige derselben Größe knapp und verliert gegen deutlich weniger Konter-Einheiten. Die gleichmäßige Armee ist die Wahl, wenn man die Zusammensetzung des Gegners nicht kennt. Mit 0,75 statt 1 kostet auch der falsche Typ den Gegner etwas.
+- **Warum kein Bonus für den Konter.** Ein Bonus im Exponenten lässt eine eigene Einheit die eigene Armee schwächen. Ein Bonus außerhalb des Exponenten verliert mit der Größe der Armeen an Gewicht. Das Abziehen ist von der Größe unabhängig, und eine eigene Einheit schadet nie.
+- **Einmal je Armee runden,** auf die nächste Einheit, nach dem Addieren über alle Kämpfe eines Feldes. Ein knapper Sieger darf ohne Einheit bleiben. Ein einzelner Dot tötet in einer großen Armee nichts mehr; vorher kostete er eine Einheit je Typ.
+- **Die Regel für zwei Armeen ist mit ihren Zwischenwerten abfragbar,** damit eine UI oder eine Analyse einen Kampf erklären kann. Der Kampfbericht bleibt, wie er war: Was die Konter getötet haben, lässt sich aus ihm nachrechnen.
+- **Kämpfe mit mehr als zwei Spielern** bleiben paarweise, jede Paarung aus den Armeen, wie sie kamen.
+
+Die Verlustformel (Verlust nach dem Verhältnis der Stärken) und der Exponent sind unverändert.
+
+Abweichung von der Tabelle oben: Die Spalten dort rechnen den Konter voll oder als Faktor auf die Stärke. Mit der umgesetzten Regel behält 4/4/4 gegen 4/4/3 2 von 12, 12 T gegen 4/4/4 2 von 12, und 10 S gegen 10 T behalten 8.
 
 ## Offene Fragen
 
-- Die gleichmäßige Armee verliert knapp gegen jeden reinen Typ und gewinnt gegen keinen. Reicht „nicht konterbar" als Anreiz, oder ist sie damit immer die schlechtere Wahl?
-- Soll der Konter doppelt zählen dürfen (11 Einheiten schlagen 20)?
-- Soll der falsche Typ ein Totalverlust ohne Gegenschaden sein, oder soll er den Gegner noch etwas kosten? Ein einziger verlorener Kampf kann sonst das Spiel entscheiden.
-- Wie verlustreich sollen Kämpfe sein? Mit „Konter tötet" bleibt von zwei fast gleichen gemischten Armeen fast nichts übrig; das begünstigt den, der nachbauen kann, also den Verteidiger.
-- Kämpfe mit mehr als zwei Spielern laufen paarweise, und die Verluste des dominanten Spielers addieren sich. Wie verträgt sich das mit einer Konter-Phase, in der Einheiten wirklich sterben?
+- Die gleichmäßige Armee verliert knapp gegen jeden reinen Typ und gewinnt gegen keinen. Reicht „nicht konterbar" als Anreiz? Die Arena beantwortet das mit einem Bot, der Armeen baut. Falls nicht: Der Konter müsste härter werden oder der Exponent kleiner.
+- Wie verlustreich sollen Kämpfe sein? Von zwei fast gleichen Armeen bleibt fast nichts übrig, bei reinen wie bei gemischten (10 T gegen 9 T behalten 1). Das liegt an der Verlustformel, nicht am Konter, und begünstigt den, der nachbauen kann, also den Verteidiger.
 - Wachen aus gemischten Typen werden teurer zu räumen. Gewollt?
-- Was zeigt der Kampfbericht, wenn ein Kampf zwei Phasen hat?
 - Welcher Exponent? Die Arena kann das erst mit einem Bot beantworten, der Armeen baut.
-- Soll dem Sieger immer mindestens eine Einheit bleiben?
+- Ein Dome kostet 100 Matter, Pyramid und Cube 150. Circles sind damit billiger aufzusetzen als die beiden anderen Typen. Gewollt?
 
 ## Woran man es merkt
 

@@ -104,17 +104,17 @@ public sealed class FightTest
     public void Fight_Circle_vs_Square()
     {
         // Assign
-        var gameSettings = WithStarts((new Army() { Circle = 3, Dot = 5 }, new Compound() { Plane = 1 }), (new Army() { Square = 5, Dot = 5 }, new Compound() { Plane = 1 }));
+        var gameSettings = WithStarts((new Army() { Circle = 3, Dot = 5 }, new Compound() { Plane = 1 }), (new Army() { Square = 4, Dot = 5 }, new Compound() { Plane = 1 }));
         var gameState = new GameState(gameSettings);
         var commands = DictionaryExtensions.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Circle = 3 }),
-            ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 5 })
+            ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 4 })
         ]);
 
         // Act
         var turn1 = gameState.PlayTurn(commands);
 
-        // Assert
+        // Assert: the circles kill 2.25 squares, 3^1.2 = 3.74 beats 1.75^1.2 = 1.96 and loses 1.57 circles.
         turn1.PlayerStates["Player01"]
             .Armies[new Hexagon(0, 0)]
             .ShouldBe(new Army() { Circle = 1 });
@@ -137,10 +137,11 @@ public sealed class FightTest
         var result1 = gameState.ResolveTurn(commands, validateCommands: false);
         var turn1 = result1.State;
 
-        // Assert
+        // Assert: the squares kill all triangles, the circles 3.75 squares. Then 11.25 squares and
+        // 5 dots (19.50) beat 5 squares, 5 circles and 5 dots (15.05) and lose 0.77 of what is left.
         turn1.PlayerStates["Player02"]
             .Armies[new Hexagon(0, 0)]
-            .ShouldBe(new Army() { Square = 1 });
+            .ShouldBe(new Army() { Square = 3, Dot = 1 });
         turn1.PlayerStates["Player01"]
             .Armies.ShouldNotContainKey(new Hexagon(0, 0));
         FogOfWar.GetPlayerTurnReport(result1.Report, "Player01")
@@ -148,7 +149,7 @@ public sealed class FightTest
             .ShouldBe(new Army() { Circle = 5, Dot = 5, Square = 5, Triangle = 5 });
         FogOfWar.GetPlayerTurnReport(result1.Report, "Player02")
             .Fights[new Hexagon(0, 0)].Losses["Player02"]
-            .ShouldBe(new Army() { Dot = 5, Square = 14 });
+            .ShouldBe(new Army() { Dot = 4, Square = 12 });
     }
 
     [Test]
@@ -218,6 +219,170 @@ public sealed class FightTest
 
         fight.Losses["Player01"].ShouldBe(new Army() { Triangle = 3 });
         fight.Losses["Player02"].ShouldBe(new Army() { Dot = 4 });
+    }
+
+    [Test]
+    public void Fight_CounteringUnits_KillTheirTargetsBeforeTheStrengthCounts()
+    {
+        // 10 squares kill 7.5 triangles. 10^1.2 = 15.85 beats 2.5^1.2 = 3.00 and loses 1.89 squares.
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(
+            ("Player01", new Army() { Triangle = 10 }),
+            ("Player02", new Army() { Square = 10 })));
+
+        fight.Losses["Player01"].ShouldBe(new Army() { Triangle = 10 });
+        fight.Losses["Player02"].ShouldBe(new Army() { Square = 2 });
+    }
+
+    [Test]
+    public void Fight_CounterStrengthOfTheSettings_DecidesWhatACounterKills()
+    {
+        // With a full target per unit no triangle is left to fight back.
+        GameSettings settings = _gameSettings with { CounterStrength = 100 };
+
+        FightReport fight = Combat.Fight(settings, Combatants(
+            ("Player01", new Army() { Triangle = 10 }),
+            ("Player02", new Army() { Square = 10 })));
+
+        fight.Losses["Player01"].ShouldBe(new Army() { Triangle = 10 });
+        fight.Losses["Player02"].ShouldBe(Army.Empty);
+    }
+
+    [Test]
+    public void Fight_PureArmyAgainstAnEvenArmyOfTheSameSize_WinsNarrowly()
+    {
+        // The squares kill 3 triangles, the triangles all circles. 9^1.2 = 13.97 beats
+        // 2 * 4^1.2 = 10.56 and loses 0.76 of the 9 triangles left: 9.80 in all.
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(
+            ("Player01", new Army() { Triangle = 12 }),
+            ("Player02", new Army() { Triangle = 4, Square = 4, Circle = 4 })));
+
+        fight.Losses["Player01"].ShouldBe(new Army() { Triangle = 10 });
+        fight.Losses["Player02"].ShouldBe(new Army() { Triangle = 4, Square = 4, Circle = 4 });
+    }
+
+    [Test]
+    public void Fight_PureArmyAgainstFewerUnitsOfItsCounter_Loses()
+    {
+        // 8 squares kill 6 triangles. 8^1.2 = 12.13 beats 6^1.2 = 8.59 and loses 5.67 squares.
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(
+            ("Player01", new Army() { Triangle = 12 }),
+            ("Player02", new Army() { Square = 8 })));
+
+        fight.Losses["Player01"].ShouldBe(new Army() { Triangle = 12 });
+        fight.Losses["Player02"].ShouldBe(new Army() { Square = 6 });
+    }
+
+    [Test]
+    public void Fight_NearlyEqualMixedArmies_CostTheWinnerMostOfItsArmy()
+    {
+        // The counters leave 1 triangle, 1.75 squares and 1 circle (3.96) against 1 triangle and
+        // 1 square (2). The winner loses what the counters killed and half of the rest: 3.51
+        // triangles, 3.13 squares and 3.51 circles, 10.15 in all. Of the two types with the same
+        // fraction the first of the unit order gives the tenth unit.
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(
+            ("Player01", new Army() { Triangle = 4, Square = 4, Circle = 4 }),
+            ("Player02", new Army() { Triangle = 4, Square = 4, Circle = 3 })));
+
+        fight.Losses["Player01"].ShouldBe(new Army() { Triangle = 4, Square = 3, Circle = 3 });
+        fight.Losses["Player02"].ShouldBe(new Army() { Triangle = 4, Square = 4, Circle = 3 });
+    }
+
+    [Test]
+    public void Fight_SingleDotAgainstALargeArmy_KillsNothing()
+    {
+        // The army loses 0.23 units in all. The losses are rounded once per army, not per unit type.
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(
+            ("Player01", new Army() { Triangle = 5, Square = 5, Circle = 5, Dot = 5 }),
+            ("Player02", new Army() { Dot = 1 })));
+
+        fight.Losses["Player01"].ShouldBe(Army.Empty);
+        fight.Losses["Player02"].ShouldBe(new Army() { Dot = 1 });
+    }
+
+    [Test]
+    public void Fight_NarrowWinner_CanLoseEveryUnit()
+    {
+        // 3^1.2 = 3.74 beats the 2.75 squares the counters left (3.37) and loses 2.70 circles.
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(
+            ("Player01", new Army() { Circle = 3 }),
+            ("Player02", new Army() { Square = 5 })));
+
+        fight.Losses["Player01"].ShouldBe(new Army() { Circle = 3 });
+        fight.Losses["Player02"].ShouldBe(new Army() { Square = 5 });
+    }
+
+    [Test]
+    public void Duel_ShowsWhatTheCountersKillAndTheStrengthOfWhatIsLeft()
+    {
+        // Act
+        DuelReport duel = Combat.Duel(_gameSettings,
+            new Combatant() { Army = new Army() { Triangle = 10, Dot = 4 } },
+            new Combatant() { Army = new Army() { Square = 10 } });
+
+        // Assert: nothing is rounded.
+        duel.First.CounterLosses.ShouldBe(new FractionalArmy() { Triangle = 7.5 });
+        duel.Second.CounterLosses.ShouldBe(FractionalArmy.Empty);
+        duel.First.Strength.ShouldBe(Math.Pow(2.5, 1.2) + 1, 1e-9);
+        duel.Second.Strength.ShouldBe(Math.Pow(10, 1.2), 1e-9);
+        duel.First.Losses.ShouldBe(new FractionalArmy() { Triangle = 10, Dot = 4 });
+        duel.Second.Losses.Square.ShouldBe(10 * duel.First.Strength / duel.Second.Strength, 1e-9);
+        duel.Second.Losses.Total.ShouldBe(duel.Second.Losses.Square);
+    }
+
+    [Test]
+    public void Duel_WithAnotherUnitInTheOwnArmy_NeverGoesBetterForTheOpponent()
+    {
+        Army[] armies =
+        [
+            new Army() { Triangle = 10 },
+            new Army() { Square = 7 },
+            new Army() { Circle = 12, Dot = 3 },
+            new Army() { Triangle = 4, Square = 4, Circle = 4 },
+            new Army() { Triangle = 4, Square = 4, Circle = 3 },
+            new Army() { Triangle = 6, Square = 6 },
+            new Army() { Triangle = 1, Circle = 9, Dot = 8 },
+            new Army() { Dot = 5 }
+        ];
+
+        foreach (Army army in armies)
+        {
+            foreach (Army opponent in armies)
+            {
+                DuelReport before = Combat.Duel(_gameSettings, new Combatant() { Army = army }, new Combatant() { Army = opponent });
+                foreach (Unit unit in Enum.GetValues<Unit>())
+                {
+                    Army larger = army.AddUnit(unit, 1);
+                    DuelReport after = Combat.Duel(_gameSettings, new Combatant() { Army = larger }, new Combatant() { Army = opponent });
+
+                    string scenario = $"{army} plus one {unit} against {opponent}";
+                    after.First.Strength.ShouldBeGreaterThanOrEqualTo(before.First.Strength - 1e-9, scenario);
+                    after.Second.Strength.ShouldBeLessThanOrEqualTo(before.Second.Strength + 1e-9, scenario);
+                    after.Second.Losses.Total.ShouldBeGreaterThanOrEqualTo(before.Second.Losses.Total - 1e-9, scenario);
+                }
+            }
+        }
+    }
+
+    [Test]
+    [Arguments(Unit.Triangle, Unit.Square)]
+    [Arguments(Unit.Square, Unit.Circle)]
+    [Arguments(Unit.Circle, Unit.Triangle)]
+    public void CounteredBy_FightingUnit_NamesTheTypeThatKillsItInAFight(Unit unit, Unit counter)
+    {
+        Combat.CounteredBy(unit).ShouldBe(counter);
+
+        // Five units of the counter kill 3.75 of the type and none of the two other types.
+        DuelReport duel = Combat.Duel(_gameSettings,
+            new Combatant() { Army = new Army() { Triangle = 5, Square = 5, Circle = 5, Dot = 5 } },
+            new Combatant() { Army = Army.FromUnit(counter, 5) });
+
+        duel.First.CounterLosses.ShouldBe(FractionalArmy.PerUnit(x => x == unit ? 3.75 : 0));
+    }
+
+    [Test]
+    public void CounteredBy_Dot_IsCounteredByNothing()
+    {
+        Combat.CounteredBy(Unit.Dot).ShouldBeNull();
     }
 
     [Test]
@@ -381,10 +546,10 @@ public sealed class FightTest
             ["Player02"] = new Combatant() { Army = army }
         });
 
-        // Assert: 10^1.2 / 10^1.3 = 0.79 and 10^1.2 / 10^1.4 = 0.63 of the upgraded army die, rounded up.
+        // Assert: 10^1.2 / 10^1.3 = 0.79 and 10^1.2 / 10^1.4 = 0.63 of the upgraded army die, rounded to the nearest unit.
         levelOne.Losses["Player01"].ShouldBe(Army.Empty.AddUnit(unit, 8));
         levelOne.Losses["Player02"].ShouldBe(army);
-        levelTwo.Losses["Player01"].ShouldBe(Army.Empty.AddUnit(unit, 7));
+        levelTwo.Losses["Player01"].ShouldBe(Army.Empty.AddUnit(unit, 6));
         levelTwo.Losses["Player02"].ShouldBe(army);
     }
 
