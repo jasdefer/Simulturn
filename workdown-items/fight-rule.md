@@ -1,9 +1,10 @@
 ---
 id: fight-rule
 title: Die Kampfregel kippt an einzelnen Einheiten
-status: in_progress
+status: done
 created: 2026-11-27
 updated: 2026-11-29
+completed: 2026-11-29
 ---
 ## Problem
 
@@ -93,16 +94,13 @@ Abweichung von der Tabelle oben: Die Spalten dort rechnen den Konter voll oder a
 
 ## Offene Fragen
 
-- Die gleichmäßige Armee verliert knapp gegen jeden reinen Typ und gewinnt gegen keinen. Reicht „nicht konterbar" als Anreiz? Die Arena beantwortet das mit einem Bot, der Armeen baut. Falls nicht: Der Konter müsste härter werden oder der Exponent kleiner.
-- Wie verlustreich sollen Kämpfe sein? Von zwei fast gleichen Armeen bleibt fast nichts übrig, bei reinen wie bei gemischten (10 T gegen 9 T behalten 1). Das liegt an der Verlustformel, nicht am Konter, und begünstigt den, der nachbauen kann, also den Verteidiger.
-- Wachen aus gemischten Typen werden teurer zu räumen. Gewollt?
-- Welcher Exponent? Die Arena kann das erst mit einem Bot beantworten, der Armeen baut.
-- Ein Dome kostet 100 Matter, Pyramid und Cube 150. Circles sind damit billiger aufzusetzen als die beiden anderen Typen. Gewollt?
+Die Fragen zu den Werten (Anreiz für die gleichmäßige Armee, Verlustformel, Exponent, Konter-Stärke, gemischte Wachen) beantwortet erst ein Bot, der Armeen baut. Sie stehen seit dem 2026-11-29 in [[ai-opponents-too-weak]].
 
 ## Woran man es merkt
 
 - Eine Einheit mehr oder weniger ändert das Ergebnis eines Kampfes nur wenig.
 - Eine zusätzliche eigene Einheit macht eine Armee nie schwächer.
 - Der Exponent ist auch bei kleinen Armeen im Ergebnis zu sehen.
-- Wer gewinnt, hat Überlebende.
 - Die README beschreibt die Regel, die die Engine rechnet.
+
+„Wer gewinnt, hat Überlebende" stand hier und ist am 2026-11-29 bewusst aufgegeben: Ein knapper Sieger darf ohne Einheit bleiben.

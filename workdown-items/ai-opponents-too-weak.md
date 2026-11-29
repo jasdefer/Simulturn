@@ -3,7 +3,7 @@ id: ai-opponents-too-weak
 title: AI-Gegner spielen zu schwach
 status: in_progress
 created: 2026-11-14
-updated: 2026-11-27
+updated: 2026-11-29
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -102,13 +102,18 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 ### Offen
 
 - Das erste Trainingsgebäude wird gebaut, ohne etwas über den Gegner zu wissen. Fest oder gewürfelt? Eine feste Wahl lässt sich bei gleichzeitigen Zügen auskontern.
-- Die Kampfregel ([[fight-rule]]). Die Rechnungen des Bots zu Armeen hängen an ihr. Stand 2026-11-28: Sie wird zuerst bearbeitet, der Bot danach, damit seine Arena-Zahlen von Anfang an für die neue Regel gelten.
+- Die Werte der Kampfregel. Die Regel ist seit dem 2026-11-29 neu ([[fight-rule]]): Der Konter tötet 0,75 Ziele je Einheit, die Verluste werden einmal je Armee gerundet. Ob die Werte ein gutes Spiel ergeben, zeigt erst ein Bot, der Armeen baut und angreift:
+  - Die gleichmäßige Armee verliert knapp gegen jeden reinen Typ und gewinnt gegen keinen. Reicht „nicht konterbar" als Anreiz? Falls nicht: Der Konter müsste härter werden oder der Exponent kleiner.
+  - Sind die Kämpfe zu verlustreich? Von zwei fast gleichen Armeen bleibt fast nichts übrig (10 Triangles gegen 9 behalten 1). Das liegt an der Verlustformel und begünstigt den, der nachbauen kann, also den Verteidiger.
+  - Welcher Exponent, welche Konter-Stärke?
+  - Wachen aus gemischten Typen sind teurer zu räumen als vorher. Gewollt?
+- Ein Dome kostet 100 Matter, Pyramid und Cube 150. Circles sind damit billiger aufzusetzen als die beiden anderen Typen. Gewollt?
 
 ### Zwischenstand: Die Standardwerte auf Plausibilität geprüft
 
 Stand 2026-11-27. Bevor der Bot aus den Settings rechnet, wurden die Standardwerte durchgesehen. Die Dot-Stärke und die Matter je Feld sind behoben (siehe Entschieden). Offen sind:
 
-Im Kampf: Die Regel kippt an einzelnen Einheiten, und das Aufrunden frisst den Exponenten. Die Funde und die durchgerechneten Varianten stehen in [[fight-rule]].
+Im Kampf: Die Regel kippte an einzelnen Einheiten, und das Aufrunden fraß den Exponenten. Behoben am 2026-11-29, die Funde und die Entscheidungen stehen in [[fight-rule]].
 
 In der Wirtschaft:
 
