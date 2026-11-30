@@ -1,10 +1,9 @@
 ---
 id: fight-rule
 title: Die Kampfregel kippt an einzelnen Einheiten
-status: done
+status: in_progress
 created: 2026-11-27
-updated: 2026-11-29
-completed: 2026-11-29
+updated: 2026-11-30
 ---
 ## Problem
 
@@ -91,6 +90,73 @@ Entschieden am 2026-11-29 und in diesem Branch umgesetzt. Die Werte sind Startwe
 Die Verlustformel (Verlust nach dem Verhältnis der Stärken) und der Exponent sind unverändert.
 
 Abweichung von der Tabelle oben: Die Spalten dort rechnen den Konter voll oder als Faktor auf die Stärke. Mit der umgesetzten Regel behält 4/4/4 gegen 4/4/3 2 von 12, 12 T gegen 4/4/4 2 von 12, und 10 S gegen 10 T behalten 8.
+
+## Wieder offen: Bruchteile und Stärkewerte
+
+Stand 2026-11-30. Die umgesetzte Regel (Konter tötet 0,75) steht im Branch und im offenen PR, ist aber nicht mehr die Wunschlösung. Nichts aus diesem Abschnitt ist entschieden oder umgesetzt. Die Zahlen kommen aus einem Skript, das die Varianten nachbaut, nicht aus der Engine; das Skript ist nicht aufbewahrt.
+
+### Was an der umgesetzten Regel stört
+
+- **Halbe Einheiten.** Bei 0,75 tötet die Konter-Phase Bruchteile (10 Squares töten 7,5 Triangles). Die Regel rechnet deshalb bis zum Runden mit einem zweiten Armee-Typ aus Kommazahlen (`FractionalArmy`), der dieselbe Struktur wie `Army` noch einmal aufbaut.
+- **Schwer zu erklären.** „Jede Einheit tötet drei Viertel eines Ziels" kann ein Spieler nicht abzählen.
+- **Die Regel für zwei Armeen ist öffentlich** (`Combat.Duel`, `DuelReport`), aber außer `Combat.Fight` und den Tests ruft sie niemand auf. Der Kommazahl-Typ ist nur deshalb öffentlich. Eine UI gibt es noch nicht; ob ein Spieler die Aufschlüsselung nach Konter braucht, ist offen.
+- **Der Nutzen von 0,75 ist klein.** Der Verlierer verliert in jedem Fall alles. Dem perfekten Konter bleiben bei 10 gegen 10 dann 8 statt 10 Einheiten.
+
+### Wo gerundet werden kann
+
+- Einmal je Armee am Ende (umgesetzt): kein Verlust an Genauigkeit.
+- Nach jeder Paarung: bei zwei Armeen dasselbe, bei drei oder mehr höchstens eine halbe Einheit Fehler je Gegner. Die Rechnung der Paarung selbst braucht trotzdem Bruchteile.
+- Schon in der Konter-Phase, mit 0,75 abgerundet: Ein einzelner Konter tötet nichts, bei 2 Einheiten wirkt er mit 0,5, erst ab 4 mit 0,75, und es gibt Stufen (die fünfte Einheit bringt nichts). Das alte Kippen kommt nicht zurück, aber der Konter wirkt bei kleinen Armeen anders als bei großen, und kleine Armeen sind im frühen Spiel der Normalfall.
+
+### Erwogen: Konter töten 1:1
+
+Jede Einheit tötet genau ein Ziel, das sie kontert, ohne Setting. Die Konter-Phase ist reines Abziehen in ganzen Zahlen, der zweite Armee-Typ entfällt. Preis: Der perfekte Konter in mindestens gleicher Zahl gewinnt ohne Verlust (10 Squares gegen 10 Triangles behalten 10). Das war der Grund für 0,75 und stört weiter.
+
+### Erwogen: Konter töten 1:1, Gekonterte zählen noch etwas
+
+Gekonterte Einheiten sterben auf jeden Fall, auch beim Sieger, tragen aber noch einen festen Wert zur Stärke ihrer Seite bei, ohne Exponent und ohne Upgrade. Der Wert wäre ein eigenes Setting je Einheitentyp, nicht an die Dot-Stärke gekoppelt, und später ein mögliches Ziel für ein Upgrade (das Gegenstück zum Exponenten: Der Exponent erhöht die Wette auf einen Typ, dieser Wert versichert sie). Mit dem Wert 0 ist es die harte Regel.
+
+Mit Exponent 1,2, Verluste einmal je Armee auf die nächste Einheit gerundet. Die Zahl sind die Überlebenden des Siegers:
+
+| Kampf | Wert 0 | Wert 0,25 | Wert 0,5 |
+|---|---|---|---|
+| 10 T gegen 10 S | S 10/10 | S 8/10 | S 7/10 |
+| 100 T gegen 100 S | S 100/100 | S 90/100 | S 80/100 |
+| 10 T gegen 6 S | S 2/6 | S 1/6 | S 0/6 |
+| 12 T gegen 4/4/4 | T 1/12 | T 1/12 | T 1/12 |
+| 12 T gegen 6 S | beide tot | T 1/12 | T 2/12 |
+| 12 T gegen 7 S | S 2/7 | S 1/7 | T 0/12 |
+| 12 T gegen 8 S | S 5/8 | S 3/8 | S 2/8 |
+| 4/4/4 gegen 4/4/3 | 1/12 | 0/12 | 0/12 |
+| 8/8/8 gegen 4/4/4 | 12/24 | 10/24 | 9/24 |
+| 10 T + 10 S gegen 10 S + 1 C | die 11 gewinnen, 1/11 | die 20 gewinnen, 0/20 | die 20 gewinnen, 1/20 |
+
+- Das gewollte Bild hält bei 0,25: 12 reine schlagen 4/4/4 knapp und verlieren gegen 7 oder 8 Konter. Bei 0,5 reichen 7 Konter nicht mehr.
+- Eine zusätzliche eigene Einheit hat in 800 000 zufälligen Kämpfen (Werte 0,25 bis 1) nie dem Gegner geholfen.
+- „11 Einheiten schlagen 20" ist mit 0,25 weg.
+- Das Zurückschlagen wird bei großen Armeen schwächer (20 % bei 10 gegen 10, 10 % bei 100 gegen 100), weil Gekonterte einzeln zählen und Überlebende mit Exponent. Der Konter selbst bleibt bei jeder Größe gleich hart. Eine Variante, die das vermeidet: Die Gekonterten zählen als eigener Stapel mit Exponent, aber nur zu einem Teil.
+- Fast gleiche gemischte Armeen löschen sich aus, der Sieger bleibt oft ohne Einheit. Das liegt nicht an dem Wert, sondern daran, dass sich gemischte Armeen 1:1 auskontern. Gemischte Kämpfe sind etwas verlustreicher als reine (bei doppelter Übermacht behält 8/8/8 gegen 4/4/4 10 von 24, 24 T gegen 12 T behalten 14). Der Hebel dafür wäre die Verlustformel.
+
+### Erwogen: ein Stärkewert je Einheitentyp
+
+Heute stecken drei Dinge in einer Formel, und nur eines ist ein Setting: wie viel eine Einheit eines Typs zählt (fest 1 für Kampfeinheiten, nur beim Dot ein Setting), wie stark ein großer Stapel belohnt wird (Exponent, beim Dot ignoriert) und wie viel eine gekonterte Einheit zählt (nichts). Der Dot ist deshalb ein Sonderfall.
+
+Die Idee: Jeder Typ hat eine Stärke, einen Exponenten und eine Stärke als Gekonterter, zum Beispiel 100, 1,2 und 25 für die Kampfeinheiten und 25 und 1,0 für den Dot. Ein Stapel zählt Stärke mal Anzahl hoch Exponent. Mit diesen Werten ergibt sich dasselbe wie heute.
+
+- Die Stärke wäre eine echte ganze Zahl in Punkten, keine verkleidete Dezimalzahl: Es zählt nur das Verhältnis beider Seiten.
+- Der Dot wäre kein Sonderfall mehr.
+- Ein Upgrade könnte die Stärke, den Exponenten oder die Stärke als Gekonterter eines Typs ändern.
+- Der Exponent bliebe eine Dezimalzahl in Hundertsteln, und die Stärke eines Stapels bliebe eine Kommazahl. Ganzzahlig würde das nur mit einem anderen Stapel-Bonus (etwa ein fester Aufschlag je weiterer Einheit im Stapel); der wächst aber mit der Größe immer weiter, während beim Exponenten nur das Verhältnis der Armeen zählt.
+
+### Fragen dazu
+
+- Soll die Regel für zwei Armeen öffentlich bleiben, oder reicht `Combat.Fight` mit ganzen Einheiten, bis eine UI die Aufschlüsselung braucht?
+- Ist ein Stärkewert je Typ das, was gemeint war, oder etwas Grundlegenderes?
+- Stört der Exponent selbst (nicht im Kopf rechenbar) oder nur die Schreibweise in Hundertsteln?
+- Welcher Wert für Gekonterte, und zählen sie einzeln oder als Stapel mit Exponent?
+- Ist akzeptabel, dass sich fast gleiche gemischte Armeen auslöschen?
+- Kämpfe mit drei oder mehr Armeen: Jede Paarung rechnet mit den Armeen, wie sie kamen. Eine Einheit wirkt also in jeder Paarung voll, und zwei verbündete Armeen legen ihre Einheiten nicht zusammen (12 Squares in einer Armee schlagen 20 Triangles, zweimal 6 nicht). Beides galt schon vorher. Gewollt?
+- Geht der offene PR mit der 0,75-Regel so nach `develop`, oder erst mit der Regel, die am Ende gewählt wird?
 
 ## Offene Fragen
 
