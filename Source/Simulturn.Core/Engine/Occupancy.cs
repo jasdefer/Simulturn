@@ -1,5 +1,7 @@
+using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
+using Simulturn.Core.Model.State;
 
 namespace Simulturn.Core.Engine;
 
@@ -74,5 +76,30 @@ public static class Occupancy
     public static int ProvidedSpace(GameSettings settings, Compound compound)
     {
         return compound * settings.ProvidedSpace;
+    }
+
+    /// <summary>
+    /// The space the player of the view has left for the orders of the given turn, if nothing
+    /// else changes it: the space of the budget after the commands, plus the space of every
+    /// pending construction and every construction of the commands that completes before that
+    /// turn. A building gives its space from the turn after it completes (<see cref="Schedule"/>).
+    /// Neither later orders nor destructions are foreseen. For the current turn it is the space of
+    /// <see cref="Costs.Budget"/>.
+    /// </summary>
+    /// <param name="turn">The turn to order in, the current one or later.</param>
+    public static int FreeSpace(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands, ushort turn)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(turn, view.Turn);
+        GameSettings settings = view.GameSettings;
+        Compound completed = view.PlayerState.Constructions
+            .Where(x => x.Key.Turn < turn)
+            .Select(x => x.Value)
+            .Sum();
+        foreach (Command command in commands.Values)
+        {
+            completed += Compound.PerBuilding(building =>
+                Schedule.ConstructionCompletion(settings, view.Turn, building) < turn ? command.Construction[building] : 0);
+        }
+        return Costs.Budget(settings, view.PlayerState, commands).Space + ProvidedSpace(settings, completed);
     }
 }
