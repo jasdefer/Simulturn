@@ -72,9 +72,10 @@ internal static class DotMoves
     }
 
     /// <summary>
-    /// A new pioneer leaves when no dot waits for a plane and there is a hexagon to claim: a spare
-    /// dot that no harvest place is left for, or a harvester of a hexagon that runs out before a
-    /// plane elsewhere could be done, while the player has no other hexagon with matter to go to.
+    /// A new pioneer leaves when no dot waits for a plane and there is a hexagon to claim, in time:
+    /// once the planes train the dots the hexagons still lack before a plane elsewhere could be done,
+    /// so that the new hexagon is ready when the others are full. A hexagon that runs out lacks no
+    /// more dots, so its harvesters move on in time as well.
     /// </summary>
     private static Pioneer? Start(Situation situation, CommandsBuilder commands, Random random)
     {
@@ -92,12 +93,8 @@ internal static class DotMoves
             {
                 continue;
             }
-            Army staying = situation.Staying(hexagon, commands);
-            bool spare = staying.Dot > situation.Capacity(hexagon) + situation.Constructions(hexagon, commands).Sum();
-            bool runsOut = fields.Count == 1 &&
-                situation.TurnsUntilEmpty(hexagon) is int turns &&
-                turns <= situation.WalkTurns(hexagon, target) + planeDuration;
-            if (spare || runsOut)
+            int lead = situation.WalkTurns(hexagon, target) + planeDuration;
+            if (fields.All(x => situation.MissingDots(x, commands) <= situation.DotTrainingRate(x) * lead))
             {
                 return new Pioneer(hexagon, target);
             }

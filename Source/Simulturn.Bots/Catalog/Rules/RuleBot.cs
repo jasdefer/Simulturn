@@ -15,12 +15,14 @@ namespace Simulturn.Bots.Catalog.Rules;
 public sealed class RuleBot : IBot
 {
     private readonly Random _random;
+    private readonly RuleBotOptions _options;
     private ImmutableDictionary<Hexagon, HexagonMemory> _memories = ImmutableDictionary<Hexagon, HexagonMemory>.Empty;
     private Pioneer? _pioneer;
 
-    public RuleBot(int seed)
+    public RuleBot(int seed, RuleBotOptions? options = null)
     {
         _random = new Random(seed);
+        _options = options ?? new RuleBotOptions();
     }
 
     public IReadOnlyDictionary<Hexagon, Command> GetCommands(PlayerGameState view)
@@ -34,7 +36,8 @@ public sealed class RuleBot : IBot
 
         Situation situation = new(view, _memories);
         _pioneer = DotMoves.Move(situation, commands, _pioneer, _random);
-        ImmutableArray<Need> needs = Economy.Needs(situation, commands, _pioneer);
+        ArmyMoves.Move(situation, commands, _options, _random);
+        ImmutableArray<Need> needs = Economy.Needs(situation, commands, _pioneer, _random);
         Purchasing.Order(situation, needs, commands);
         return commands.ToImmutable();
     }

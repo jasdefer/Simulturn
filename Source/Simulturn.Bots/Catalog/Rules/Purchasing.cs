@@ -22,6 +22,8 @@ internal static class Purchasing
                 SpaceNeed space => OrderAxes(situation, commands, space.Axes),
                 PlaneNeed plane => OrderPlane(situation, commands, plane.Hexagon),
                 DotNeed dots => OrderDots(situation, commands, dots),
+                FighterNeed fighters => OrderFighters(situation, commands, fighters),
+                TrainingBuildingNeed training => OrderTrainingBuilding(situation, commands, training.Building),
                 _ => throw new InvalidOperationException("The need holds no value.")
             };
             if (!goesOn)
@@ -32,24 +34,57 @@ internal static class Purchasing
     }
 
     /// <summary>
-    /// The axes stand at home, elsewhere only if no dot is free there.
+    /// When the matter does not pay an axis, the bot saves for it.
     /// </summary>
     private static bool OrderAxes(Situation situation, CommandsBuilder commands, int axes)
     {
         for (int i = 0; i < axes; i++)
         {
-            PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-            Hexagon? site = Situation.Ordered(possible.Hexagons.Keys)
-                .Where(hexagon => hexagon == situation.Home || !situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty)
-                .OrderBy(hexagon => hexagon == situation.Home ? 0 : 1)
-                .Where(hexagon => possible.Hexagons[hexagon].Construction.Axis > 0)
-                .Select(hexagon => (Hexagon?)hexagon)
-                .FirstOrDefault();
-            if (site is not Hexagon hexagon)
+            if (!OrderAtHome(situation, commands, Building.Axis))
             {
-                return !LacksMatter(situation, possible, Building.Axis);
+                return !LacksMatter(situation, Orders.Possible(situation.View, commands.Commands), Building.Axis);
             }
-            commands.Construct(hexagon, Compound.FromBuilding(Building.Axis, 1));
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Buildings stand at home, elsewhere among the own buildings only if no dot is free there.
+    /// Whether one was ordered.
+    /// </summary>
+    private static bool OrderAtHome(Situation situation, CommandsBuilder commands, Building building)
+    {
+        PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
+        Hexagon? site = Situation.Ordered(possible.Hexagons.Keys)
+            .Where(hexagon => hexagon == situation.Home || !situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty)
+            .OrderBy(hexagon => hexagon == situation.Home ? 0 : 1)
+            .Where(hexagon => possible.Hexagons[hexagon].Construction[building] > 0)
+            .Select(hexagon => (Hexagon?)hexagon)
+            .FirstOrDefault();
+        if (site is not Hexagon hexagon)
+        {
+            return false;
+        }
+        commands.Construct(hexagon, Compound.FromBuilding(building, 1));
+        return true;
+    }
+
+    /// <summary>
+    /// A training building is never saved for: what it would train can wait.
+    /// </summary>
+    private static bool OrderTrainingBuilding(Situation situation, CommandsBuilder commands, Building building)
+    {
+        OrderAtHome(situation, commands, building);
+        return true;
+    }
+
+    private static bool OrderFighters(Situation situation, CommandsBuilder commands, FighterNeed need)
+    {
+        PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
+        int count = Math.Min(need.Count, (int)Limit(possible, need.Hexagon).Training[need.Unit]);
+        if (count > 0)
+        {
+            commands.Train(need.Hexagon, Army.FromUnit(need.Unit, (short)count));
         }
         return true;
     }

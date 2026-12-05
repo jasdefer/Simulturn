@@ -85,6 +85,26 @@ internal sealed class Situation
     }
 
     /// <summary>
+    /// The turn the hexagon was last seen, or null if never.
+    /// </summary>
+    public int? LastSeen(Hexagon hexagon)
+    {
+        return _memories.GetValueOrDefault(hexagon)?.Static.Turn;
+    }
+
+    /// <summary>
+    /// The units of opponents the player sees this turn on the hexagon and next to it. A neutral
+    /// army never moves and threatens nothing.
+    /// </summary>
+    public int ThreatTo(Hexagon hexagon)
+    {
+        return hexagon.Neighbors()
+            .Append(hexagon)
+            .Select(x => View.Observations.GetValueOrDefault(x))
+            .Sum(x => x is null ? 0 : x.OpponentUnitCounts.Where(y => y.Key != Neutral.Id).Sum(y => y.Value));
+    }
+
+    /// <summary>
     /// The own buildings on the hexagon, standing, pending and ordered this turn.
     /// </summary>
     public Compound Buildings(Hexagon hexagon, CommandsBuilder commands)
@@ -137,6 +157,23 @@ internal sealed class Situation
     {
         int price = Costs.Training(Settings, Unit.Dot).Matter;
         return Math.Min(Capacity(hexagon), price > 0 ? KnownMatter(hexagon) / price : Capacity(hexagon));
+    }
+
+    /// <summary>
+    /// The dots the hexagon lacks: the harvesters worth training there and one per construction,
+    /// minus the dots it will have.
+    /// </summary>
+    public int MissingDots(Hexagon hexagon, CommandsBuilder commands)
+    {
+        return WorthwhileHarvesters(hexagon) + Constructions(hexagon, commands).Sum() - Dots(hexagon, commands);
+    }
+
+    /// <summary>
+    /// The dots the planes of the hexagon train per turn.
+    /// </summary>
+    public double DotTrainingRate(Hexagon hexagon)
+    {
+        return (double)Occupancy.TrainingSlots(Player.Compounds.GetValueOrDefault(hexagon)).Dot / Math.Max(1, (int)Settings.TrainingDuration.Dot);
     }
 
     /// <summary>

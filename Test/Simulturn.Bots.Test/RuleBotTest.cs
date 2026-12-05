@@ -22,13 +22,13 @@ public sealed class RuleBotTest
     /// A map of 3 hexagons in a line. The bot starts on one end with 5 dots and a plane, an
     /// opponent that never orders anything on the other end, and the center is free.
     /// </summary>
-    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter)
+    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter, Army? army = null, Army? opponentArmy = null)
     {
         return TestSettings.Create(
             Maps.Line(-1, 1)
-                .SetItem(_start, Maps.Start(Player, startHexagonMatter))
+                .SetItem(_start, Maps.Start(Player, startHexagonMatter, army))
                 .SetItem(_center, Maps.Hexagon(centerMatter))
-                .SetItem(_opponentStart, Maps.Start(Opponent, matter: 0)),
+                .SetItem(_opponentStart, Maps.Start(Opponent, matter: 0, army: opponentArmy)),
             startMatter);
     }
 
@@ -63,16 +63,15 @@ public sealed class RuleBotTest
     }
 
     [Test]
-    public void SpaceRunningOut_IsOrderedAnAxisInTimeForTheNextDot()
+    public void SpaceRunningOut_IsOrderedAnAxisInTime()
     {
-        // The plane gives 10 space, the 5 dots take 5 and the plane trains one dot per turn.
-        // An axis builds 2 turns, so it is due when 2 turns of dots leave less than one more.
+        // The plane gives 10 space, the 5 dots take 5, and the plane trains one dot per turn while
+        // harvesters are missing. Without an axis the space ends after 5 turns.
         GameSettings settings = CreateSettings(startHexagonMatter: 100000);
 
-        var (_, commands) = Play(settings, new RuleBot(1), turns: 6);
+        var (_, commands) = Play(settings, new RuleBot(1), turns: 7);
 
-        int firstAxis = commands.FindIndex(x => x.Values.Any(command => command.Construction.Axis > 0));
-        firstAxis.ShouldBe(3);
+        commands.ShouldContain(x => x.Values.Any(command => command.Construction.Axis > 0));
         commands.ShouldAllBe(x => x[_start].Training.Dot == 1);
     }
 
@@ -149,6 +148,57 @@ public sealed class RuleBotTest
         commands[_start].Training.Dot.ShouldBe((short)1);
     }
 
+
+    private static IEnumerable<Army> FighterMovements(IEnumerable<IReadOnlyDictionary<Hexagon, Command>> commands)
+    {
+        return commands
+            .SelectMany(x => x.Values)
+            .SelectMany(x => x.Movements)
+            .Select(x => x.Army with { Dot = 0 })
+            .Where(x => !x.IsEmpty);
+    }
+
+    [Test]
+    public void HexagonWithIncome_GetsATrainingBuildingAtHome()
+    {
+        GameSettings settings = CreateSettings(startHexagonMatter: 100000);
+
+        var (_, commands) = Play(settings, new RuleBot(1), turns: 1);
+
+        Compound construction = commands[0][_start].Construction;
+        (construction.Pyramid + construction.Dome + construction.Cube).ShouldBe(1);
+    }
+
+    [Test]
+    public void ArmyThatWinsClearly_RazesTheOpponent()
+    {
+        // Without matter nothing is trained: 12 squares against the 5 dots of the opponent.
+        GameSettings settings = CreateSettings(startHexagonMatter: 0, startMatter: 0, army: new Army() { Square = 12, Dot = 5 });
+
+        var (states, _) = Play(settings, new RuleBot(1), turns: 10);
+
+        states[^1].PlayerStates[Opponent].Compounds.Values.ShouldAllBe(x => x.IsEmpty);
+    }
+
+    [Test]
+    public void ArmyThatWouldLose_StaysAtHome()
+    {
+        GameSettings settings = CreateSettings(startHexagonMatter: 100000, army: new Army() { Square = 3, Dot = 5 }, opponentArmy: new Army() { Triangle = 10, Circle = 10, Square = 10 });
+
+        var (_, commands) = Play(settings, new RuleBot(1), turns: 5);
+
+        FighterMovements(commands).ShouldBeEmpty();
+    }
+
+    [Test]
+    public void NothingLeftToHarvest_SendsTheDotsToAttackToo()
+    {
+        GameSettings settings = CreateSettings(startHexagonMatter: 0, startMatter: 0);
+
+        var (_, commands) = Play(settings, new RuleBot(1), turns: 1);
+
+        commands[0][_start].Movements.ShouldHaveSingleItem().ShouldBe(new MovementOrder() { Destination = _center, Army = new Army() { Dot = 5 } });
+    }
     [Test]
     public void SameSeed_PlaysTheSameMatch()
     {
