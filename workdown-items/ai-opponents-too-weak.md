@@ -103,6 +103,7 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 - **Schätzungen gehören allen Clients.** Was ein Spieler aus seiner Sicht schätzt (Mischung und Größe des Gegners, Bedrohung, was lohnt), braucht eine UI genauso wie ein Bot. Es ist keine Regel und steht nicht in der Engine, aber auch nicht in einem Bot. Was ein Bot daraus macht, bleibt im Bot. Damit entsteht ein erster Teil von [[opponent-estimate]] früher als dort vorgesehen.
 - **Dots zählen im Kampf** ein Viertel, ohne Exponent (umgesetzt am 2026-11-27).
 - **Mehr Matter je Feld** (umgesetzt am 2026-11-27).
+- **Fight-Exponent 1,5** statt 1,2: Ein reiner Konter soll eine gleich verteilte Armee klar schlagen (30 gegen 10/10/10 behalten 6 statt 3). **Alle Trainingsgebäude kosten 150**, auch der Dome. Die Plane bleibt vorerst bei 10 Space (umgesetzt am 2026-12-05).
 
 ### Offen
 
@@ -113,8 +114,8 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 
 Fragen an die Spiele des Bots, keine Entscheidungen davor:
 
-- Die Werte der Kampfregel ([[fight-rule]]): Reicht „nicht konterbar" als Anreiz für eine gemischte Armee? Sind Kämpfe zu verlustreich (10 Triangles gegen 9 behalten 1)? Welcher Exponent? Sind gemischte Wachen zu teuer?
-- Die Standardwerte der Wirtschaft: Eine Plane gibt 10 Space, ein Feld fasst 12 Abbauer. Der Dome kostet 100, Cube und Pyramid 150. Upkeep fehlt ([[upkeep]]).
+- Die Werte der Kampfregel ([[fight-rule]]): Reicht „nicht konterbar" als Anreiz für eine gemischte Armee? Sind Kämpfe zu verlustreich? Reicht der Exponent 1,5? Sind gemischte Wachen zu teuer?
+- Die Standardwerte der Wirtschaft: Eine Plane gibt 10 Space, ein Feld fasst 12 Abbauer, damit gleichen sich die ersten Züge jedes Spiels. Upkeep fehlt ([[upkeep]]).
 
 
 ## Funde

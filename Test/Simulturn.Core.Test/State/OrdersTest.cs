@@ -57,7 +57,7 @@ public sealed class OrdersTest
         possible.Budget.ShouldBe(new OrderCost(Matter: 500, Space: 5));
         PossibleHexagonOrders start = possible.Hexagons.ShouldHaveSingleItem().Value;
         start.Training.ShouldBe(new Army() { Dot = 1 }, "one plane trains one dot at a time");
-        start.Construction.ShouldBe(new Compound() { Axis = 3, Dome = 5, Cube = 3, Pyramid = 3, Plane = 1 }, "five dots, the matter limits all but the dome");
+        start.Construction.ShouldBe(new Compound() { Axis = 3, Dome = 3, Cube = 3, Pyramid = 3, Plane = 1 }, "five dots, the matter limits every building");
         start.Research.ShouldBe([Upgrade.TriangleExponent, Upgrade.CircleExponent]);
         start.Movable.ShouldBe(new Army() { Dot = 5 });
     }

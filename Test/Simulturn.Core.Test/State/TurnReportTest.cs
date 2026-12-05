@@ -30,7 +30,7 @@ public sealed class TurnReportTest
     /// </summary>
     private static readonly GameSettings _raidSettings = TestSettings.Create(Maps.Line(-1, 1)
         .SetItem(_player1Start, Maps.Start("Player01", compound: new Compound() { Plane = 1, Cube = 1 }).WithResearch(Upgrade.TriangleExponent))
-        .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 10 })));
+        .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 6 })));
 
     private static Dictionary<string, Dictionary<Hexagon, Command>> Player1Orders(Command command)
     {
@@ -53,7 +53,7 @@ public sealed class TurnReportTest
     private static TurnResult Raid()
     {
         GameState turn1 = new GameState(_raidSettings).PlayTurn(DictionaryExtensions.MovementsToDictionary([
-            ("Player02", _player2Start, _center, new Army() { Square = 10 })
+            ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
         var commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command()
@@ -64,7 +64,7 @@ public sealed class TurnReportTest
             }),
             ("Player02", _center, new Command()
             {
-                Movements = [new MovementOrder() { Destination = _player1Start, Army = new Army() { Square = 10 } }]
+                Movements = [new MovementOrder() { Destination = _player1Start, Army = new Army() { Square = 6 } }]
             })
         ]);
         return turn1.ResolveTurn(commands);

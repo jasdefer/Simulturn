@@ -22,7 +22,7 @@ public sealed class LedgerTest
     /// </summary>
     private static readonly GameSettings _settings = TestSettings.Create(Maps.Line(-1, 1)
         .SetItem(_player1Start, Maps.Start("Player01", compound: new Compound() { Plane = 1, Cube = 1 }).WithResearch(Upgrade.TriangleExponent))
-        .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 10 })));
+        .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 6 })));
 
     private static readonly int _researchPrice = _settings.NextUpgradeLevel(Upgrade.TriangleExponent, 0)!.Cost;
 
@@ -42,9 +42,9 @@ public sealed class LedgerTest
         ledgers["Player02"].ShouldBe(new MatterLedger()
         {
             StartMatter = 500,
-            StartStock = 2350,
+            StartStock = 1550,
             OnHand = 500,
-            FightingUnits = 2000,
+            FightingUnits = 1200,
             Buildings = 350
         });
     }
@@ -85,10 +85,10 @@ public sealed class LedgerTest
         GameState start = new GameState(TestSettings.Create(Maps.Line(-1, 1)
             .SetItem(_player1Start, Maps.Start("Player01"))
             .SetItem(_center, Maps.Hexagon().WithGuard(new Army() { Dot = 3 }))
-            .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 10 }))));
+            .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 6 }))));
 
         TurnResult turn = start.ResolveTurn(DictionaryExtensions.MovementsToDictionary([
-            ("Player02", _player2Start, _center, new Army() { Square = 10 })
+            ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
         MatterLedger ledger = Ledger.After(Ledger.Start(start), turn)["Player02"];
 
@@ -102,12 +102,12 @@ public sealed class LedgerTest
     [Test]
     public void Raid_ShowsWhatFellWasDestroyedAndWasCanceledOnBothSides()
     {
-        // Player02 marches 10 squares into the home of Player01, who in the same turn orders a
+        // Player02 marches 6 squares into the home of Player01, who in the same turn orders a
         // square, an axis and the triangle upgrade there. The 5 dots die with 1 of the squares,
-        // the 9 surviving squares destroy the cube, and all three orders are canceled.
+        // the 5 surviving squares destroy the cube but not the plane, and all three orders are canceled.
         GameState start = new GameState(_settings);
         TurnResult turn1 = start.ResolveTurn(DictionaryExtensions.MovementsToDictionary([
-            ("Player02", _player2Start, _center, new Army() { Square = 10 })
+            ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
         TurnResult turn2 = turn1.State.ResolveTurn(DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command()
@@ -118,7 +118,7 @@ public sealed class LedgerTest
             }),
             ("Player02", _center, new Command()
             {
-                Movements = [new MovementOrder() { Destination = _player1Start, Army = new Army() { Square = 10 } }]
+                Movements = [new MovementOrder() { Destination = _player1Start, Army = new Army() { Square = 6 } }]
             })
         ]));
 
@@ -139,7 +139,7 @@ public sealed class LedgerTest
         raider.Fallen.ShouldBe(200);
         raider.Killed.ShouldBe(375);
         raider.Razed.ShouldBe(150);
-        raider.FightingUnits.ShouldBe(1800);
+        raider.FightingUnits.ShouldBe(1000);
         raider.UnexplainedIncome.ShouldBe(0);
         raider.UnexplainedSpending.ShouldBe(0);
     }

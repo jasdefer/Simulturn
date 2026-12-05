@@ -22,9 +22,9 @@ public static class DefaultSettings
         {
             Armor = new Compound() { Axis = 10, Dome = 20, Cube = 20, Plane = 30, Pyramid = 20 },
             ArmyCost = new Army() { Triangle = 200, Circle = 200, Square = 200, Dot = 75 },
-            CompoundCost = new Compound() { Axis = 150, Dome = 100, Cube = 150, Plane = 350, Pyramid = 150 },
+            CompoundCost = new Compound() { Axis = 150, Dome = 150, Cube = 150, Plane = 350, Pyramid = 150 },
             ConstructionDuration = new Compound() { Axis = 2, Dome = 3, Cube = 3, Plane = 4, Pyramid = 3 },
-            FightExponent = new Army() { Triangle = 120, Circle = 120, Square = 120, Dot = 0 },
+            FightExponent = new Army() { Triangle = 150, Circle = 150, Square = 150, Dot = 0 },
             DotFightStrength = 25,
             Income = new Army() { Triangle = 0, Circle = 0, Square = 0, Dot = 10 },
             MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 1, Dot = 1 },
@@ -54,7 +54,7 @@ public static class DefaultSettings
     }
 
     /// <summary>
-    /// Two levels that raise the fight exponent of one fighting unit from 1.2 to 1.3 and 1.4.
+    /// Two levels that raise the fight exponent of one fighting unit from 1.5 to 1.6 and 1.7.
     /// Dots have no fight exponent and get no such upgrade.
     /// </summary>
     private static UpgradeDefinition ExponentUpgrade(Unit unit)

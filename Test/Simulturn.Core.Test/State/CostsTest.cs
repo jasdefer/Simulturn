@@ -45,7 +45,7 @@ public sealed class CostsTest
         Compound constructionPrices = Costs.ConstructionPrices(_gameSettings);
 
         trainingPrices.ShouldBe(new Army() { Triangle = 200, Circle = 200, Square = 200, Dot = 75 });
-        constructionPrices.ShouldBe(new Compound() { Axis = 150, Dome = 100, Cube = 150, Plane = 350, Pyramid = 150 });
+        constructionPrices.ShouldBe(new Compound() { Axis = 150, Dome = 150, Cube = 150, Plane = 350, Pyramid = 150 });
         trainingPrices.ShouldBe(Army.PerUnit(unit => Costs.Training(_gameSettings, unit).Matter));
         constructionPrices.ShouldBe(Compound.PerBuilding(building => Costs.Construction(_gameSettings, building).Matter));
     }
