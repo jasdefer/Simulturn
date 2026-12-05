@@ -17,7 +17,6 @@ Cards grouped into columns by `status`.
 ## in_progress
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
 - [Ein Client kann nicht fragen, was möglich ist](../workdown-items/client-possible-orders.md)
-- [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md)
 
 ## done
 - [Man sieht nicht, warum ein Bot verliert](../workdown-items/bot-game-diagnosis.md)
@@ -25,6 +24,7 @@ Cards grouped into columns by `status`.
 - [Kampfausgang vorab berechnen können](../workdown-items/combat-forecast-core.md)
 - [Auf die nächste .NET-Version wechseln und neue Sprachfeatures nutzen](../workdown-items/dotnet-upgrade-and-union-types.md)
 - [Ein Client muss Regeln der Engine nachbauen](../workdown-items/engine-rules-for-clients.md)
+- [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md)
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md)
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md)
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md)

@@ -1,9 +1,10 @@
 ---
 id: fight-rule
 title: Die Kampfregel kippt an einzelnen Einheiten
-status: in_progress
+status: done
 created: 2026-11-27
 updated: 2026-12-05
+completed: 2026-12-05
 ---
 ## Problem
 
