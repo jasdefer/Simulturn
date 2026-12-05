@@ -16,11 +16,11 @@ Cards grouped into columns by `status`.
 
 ## in_progress
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
-- [Ein Client kann nicht fragen, was möglich ist](../workdown-items/client-possible-orders.md)
 
 ## done
 - [Man sieht nicht, warum ein Bot verliert](../workdown-items/bot-game-diagnosis.md)
 - [Die Stärke eines Bots lässt sich nicht verlässlich messen](../workdown-items/bot-strength-measurement.md)
+- [Ein Client kann nicht fragen, was möglich ist](../workdown-items/client-possible-orders.md)
 - [Kampfausgang vorab berechnen können](../workdown-items/combat-forecast-core.md)
 - [Auf die nächste .NET-Version wechseln und neue Sprachfeatures nutzen](../workdown-items/dotnet-upgrade-and-union-types.md)
 - [Ein Client muss Regeln der Engine nachbauen](../workdown-items/engine-rules-for-clients.md)
