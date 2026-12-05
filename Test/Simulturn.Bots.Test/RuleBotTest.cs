@@ -1,0 +1,186 @@
+using Simulturn.Bots.Catalog;
+using Simulturn.Bots.Catalog.Rules;
+using Simulturn.Core.Engine;
+using Simulturn.Core.Model;
+using Simulturn.Core.Model.Commands;
+using Simulturn.Core.Model.Report;
+using Simulturn.Core.Model.State;
+using Simulturn.Core.Setup;
+using Simulturn.Test.Common;
+
+namespace Simulturn.Bots.Test;
+
+public sealed class RuleBotTest
+{
+    private const string Player = "Player01";
+    private const string Opponent = "Player02";
+    private static readonly Hexagon _start = new Hexagon(-1, 0);
+    private static readonly Hexagon _center = new Hexagon(0, 0);
+    private static readonly Hexagon _opponentStart = new Hexagon(1, 0);
+
+    /// <summary>
+    /// A map of 3 hexagons in a line. The bot starts on one end with 5 dots and a plane, an
+    /// opponent that never orders anything on the other end, and the center is free.
+    /// </summary>
+    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter)
+    {
+        return TestSettings.Create(
+            Maps.Line(-1, 1)
+                .SetItem(_start, Maps.Start(Player, startHexagonMatter))
+                .SetItem(_center, Maps.Hexagon(centerMatter))
+                .SetItem(_opponentStart, Maps.Start(Opponent, matter: 0)),
+            startMatter);
+    }
+
+    /// <summary>
+    /// Plays the bot against an opponent that never gives an order and returns the states before
+    /// every turn and the commands of the bot turn by turn.
+    /// </summary>
+    private static (List<GameState> States, List<IReadOnlyDictionary<Hexagon, Command>> Commands) Play(GameSettings settings, RuleBot bot, int turns)
+    {
+        TurnResult turn = Game.Start(settings);
+        List<GameState> states = [];
+        List<IReadOnlyDictionary<Hexagon, Command>> played = [];
+        for (int i = 0; i < turns && !Standing.Of(turn.State).IsGameOver; i++)
+        {
+            IReadOnlyDictionary<Hexagon, Command> commands = bot.GetCommands(FogOfWar.GetPlayerGameState(turn, Player));
+            states.Add(turn.State);
+            played.Add(commands);
+            TurnAttempt attempt = Game.PlayTurn(turn.State, new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
+            {
+                { Player, commands },
+                { Opponent, ScriptedBot.NoCommands }
+            });
+            turn = attempt.Value.ShouldBeOfType<TurnResult>();
+        }
+        states.Add(turn.State);
+        return (states, played);
+    }
+
+    private static int DotsLeaving(IReadOnlyDictionary<Hexagon, Command> commands, Hexagon hexagon)
+    {
+        return commands.TryGetValue(hexagon, out Command? command) ? command.Movements.Sum(x => x.Army.Dot) : 0;
+    }
+
+    [Test]
+    public void SpaceRunningOut_IsOrderedAnAxisInTimeForTheNextDot()
+    {
+        // The plane gives 10 space, the 5 dots take 5 and the plane trains one dot per turn.
+        // An axis builds 2 turns, so it is due when 2 turns of dots leave less than one more.
+        GameSettings settings = CreateSettings(startHexagonMatter: 100000);
+
+        var (_, commands) = Play(settings, new RuleBot(1), turns: 6);
+
+        int firstAxis = commands.FindIndex(x => x.Values.Any(command => command.Construction.Axis > 0));
+        firstAxis.ShouldBe(3);
+        commands.ShouldAllBe(x => x[_start].Training.Dot == 1);
+    }
+
+    [Test]
+    public void HexagonWithMatter_KeepsItsHarvesters()
+    {
+        // The center is worth claiming, so one dot leaves early as the pioneer; the others stay.
+        GameSettings settings = CreateSettings(startHexagonMatter: 3000, centerMatter: 10000);
+
+        var (states, commands) = Play(settings, new RuleBot(1), turns: 40);
+
+        int leftWithMatter = commands
+            .Where((_, turn) => states[turn].RemainingMatter[_start] > 0)
+            .Sum(x => DotsLeaving(x, _start));
+        leftWithMatter.ShouldBe(1);
+    }
+
+    [Test]
+    public void FreeHexagonWithMatter_IsClaimedWithAPlane()
+    {
+        GameSettings settings = CreateSettings(startHexagonMatter: 3000, centerMatter: 10000);
+
+        var (states, _) = Play(settings, new RuleBot(1), turns: 40);
+
+        states[^1].PlayerStates[Player].Compounds.GetValueOrDefault(_center).Plane.ShouldBe((short)1);
+    }
+
+    [Test]
+    public void EmptyHexagon_SendsItsDotsToTheNextHexagonWithAPlane()
+    {
+        GameSettings settings = CreateSettings(startHexagonMatter: 3000, centerMatter: 10000);
+
+        var (states, _) = Play(settings, new RuleBot(1), turns: 60);
+
+        GameState last = states[^1];
+        last.RemainingMatter[_start].ShouldBe(0);
+        last.PlayerStates[Player].Armies.GetValueOrDefault(_start).Dot.ShouldBe((short)0);
+        last.PlayerStates[Player].Armies[_center].Dot.ShouldBeGreaterThan((short)5);
+    }
+
+    /// <summary>
+    /// A dot of the player waits on the free center, and the start hexagon still lacks harvesters.
+    /// </summary>
+    private static PlayerGameState DotWaitingForAPlane(int startMatter)
+    {
+        GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 10000, startMatter);
+        GameState state = Game.Start(settings).State.PlayTurn(new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
+        {
+            { Player, new CommandsBuilder().Move(_start, _center, Army.FromUnit(Unit.Dot, 1)).ToImmutable() }
+        });
+        return FogOfWar.GetPlayerGameState(state, Player);
+    }
+
+    [Test]
+    public void PlaneThatTheMatterDoesNotPay_IsSavedForWithoutTrainingADot()
+    {
+        PlayerGameState view = DotWaitingForAPlane(startMatter: 200);
+
+        IReadOnlyDictionary<Hexagon, Command> commands = new RuleBot(1).GetCommands(view);
+
+        view.PlayerState.Matter.ShouldBeLessThan(Costs.Construction(view.GameSettings, Building.Plane).Matter);
+        view.PlayerState.Matter.ShouldBeGreaterThanOrEqualTo(Costs.Training(view.GameSettings, Unit.Dot).Matter);
+        commands.Values.ShouldAllBe(x => x.Training.IsEmpty && x.Construction.IsEmpty);
+    }
+
+    [Test]
+    public void PlaneThatTheMatterPays_IsOrderedBeforeTheDots()
+    {
+        PlayerGameState view = DotWaitingForAPlane(startMatter: 1000);
+
+        IReadOnlyDictionary<Hexagon, Command> commands = new RuleBot(1).GetCommands(view);
+
+        commands[_center].Construction.ShouldBe(Compound.FromBuilding(Building.Plane, 1));
+        commands[_start].Training.Dot.ShouldBe((short)1);
+    }
+
+    [Test]
+    public void SameSeed_PlaysTheSameMatch()
+    {
+        GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Expansions);
+        MatchLimits limits = new() { MaxTurns = 300 };
+        Dictionary<string, IBot> Bots() => new() { { Player, new RuleBot(1) }, { Opponent, new RuleBot(2) } };
+
+        MatchResult first = Match.Play(settings, Bots(), limits);
+        MatchResult second = Match.Play(settings, Bots(), limits);
+
+        second.ShouldBe(first);
+    }
+
+    [Test]
+    public void MatchesAgainstEveryBot_IssueOnlyValidCommandsOnEveryMapType()
+    {
+        MapGeneratorOptions[] maps = [MapGeneratorOptions.Open, MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
+        MatchLimits limits = new() { MaxTurns = 300 };
+
+        foreach (MapGeneratorOptions map in maps)
+        {
+            for (int seed = 1; seed <= 2; seed++)
+            {
+                GameSettings settings = DefaultSettings.Create(map with { Seed = seed });
+                foreach (BotEntry opponent in BotCatalog.All)
+                {
+                    Dictionary<string, IBot> bots = new() { { Player, new RuleBot(seed) }, { Opponent, opponent.Create(-seed) } };
+
+                    // Invalid commands of a bot throw.
+                    Should.NotThrow(() => Match.Play(settings, bots, limits), $"map {Array.IndexOf(maps, map)}, seed {seed}, against {opponent.Name}");
+                }
+            }
+        }
+    }
+}

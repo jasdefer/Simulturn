@@ -1,3 +1,5 @@
+using Simulturn.Bots.Catalog.Rules;
+
 namespace Simulturn.Bots.Catalog;
 
 /// <summary>
@@ -9,6 +11,7 @@ public static class BotCatalog
     public static ImmutableArray<BotEntry> All { get; } =
     [
         new BotEntry("idle", _ => new IdleBot()),
-        new BotEntry("random", seed => new RandomBot(seed))
+        new BotEntry("random", seed => new RandomBot(seed)),
+        new BotEntry("rules", seed => new RuleBot(seed))
     ];
 }
