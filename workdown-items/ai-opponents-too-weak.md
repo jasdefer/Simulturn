@@ -3,7 +3,7 @@ id: ai-opponents-too-weak
 title: AI-Gegner spielen zu schwach
 status: in_progress
 created: 2026-11-14
-updated: 2026-11-30
+updated: 2026-12-05
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -102,7 +102,7 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 ### Offen
 
 - Das erste Trainingsgebäude wird gebaut, ohne etwas über den Gegner zu wissen. Fest oder gewürfelt? Eine feste Wahl lässt sich bei gleichzeitigen Zügen auskontern.
-- Die Werte der Kampfregel. Die Regel ist seit dem 2026-11-29 neu ([[fight-rule]]): Der Konter tötet 0,75 Ziele je Einheit, die Verluste werden einmal je Armee gerundet. Stand 2026-11-30: Die Regel wird noch einmal überdacht (Bruchteile, Stärkewerte), siehe dort. Ob die Werte ein gutes Spiel ergeben, zeigt erst ein Bot, der Armeen baut und angreift:
+- Die Werte der Kampfregel. Entschieden am 2026-12-05 ([[fight-rule]]): Der Konter tötet 1:1. Stört im Spiel, dass ein reiner Konter ohne Verlust gewinnt, ist der nächste Schritt, dass Gekonterte noch einen festen Wert zählen (siehe dort). Ob die Werte ein gutes Spiel ergeben, zeigt erst ein Bot, der Armeen baut und angreift:
   - Die gleichmäßige Armee verliert knapp gegen jeden reinen Typ und gewinnt gegen keinen. Reicht „nicht konterbar" als Anreiz? Falls nicht: Der Konter müsste härter werden oder der Exponent kleiner.
   - Sind die Kämpfe zu verlustreich? Von zwei fast gleichen Armeen bleibt fast nichts übrig (10 Triangles gegen 9 behalten 1). Das liegt an der Verlustformel und begünstigt den, der nachbauen kann, also den Verteidiger.
   - Welcher Exponent, welche Konter-Stärke?
