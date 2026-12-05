@@ -55,7 +55,7 @@ Die Regel:
 
 Aus 0,75 wird 1; ein Konter-Wert in den Settings hat damit keine Aufgabe mehr. Die Verlustformel und der Exponent bleiben, wie sie sind.
 
-Offen für die Umsetzung: Wo der Verlust des Siegers gerundet wird. Einmal je Armee am Ende braucht bis dahin Bruchteile. Schon je Paarung gerundet, kommt die Regel mit ganzen Einheiten aus; bei zwei Armeen ist das Ergebnis dasselbe, bei drei oder mehr weicht es höchstens um eine halbe Einheit je Gegner ab.
+Gerundet wird je Paarung, auf die nächste Einheit, damit die Regel mit ganzen Einheiten auskommt. Bei zwei Armeen ergibt das dasselbe wie einmal je Armee am Ende, bei drei oder mehr weicht es höchstens um eine halbe Einheit je Gegner ab. Das ist bewusst in Kauf genommen.
 
 ## Offene Fragen
 
