@@ -127,20 +127,25 @@
 - Two armies, each containing one or multiple units fight against each other
 - Combat has three phases
   - 1 Counter Phase
-    - Sum the strength of units per type
-    - Remove the number of countered units from the opponent's army
+    - Every unit kills one unit of the type it counters, as far as the opponent has them
+    - Both sides kill at once, counted from the armies as they came
+    - The killed units are dead, for the winner too
   - 2 Strength Phase
-    - Sum the strength of surviving units per type
-    - Take the sum per unit type with an exponent of 1.2 (or similar and possibly increased by updates)
-    - To compute the final strength, sum all three computed values and add the strength of workers and similar units
+    - Take the number of surviving units per type with an exponent of 1.2 (or similar and possibly increased by upgrades)
+    - To compute the final strength, sum all three computed values and add the strength of workers (0.25 each)
   - 3 Completion Phase
     - If both strength values are equal, all units die in this tie
-    - Otherwise, the weaker player loses everything and the stronger player loses units proportionally to the strength difference
+    - Otherwise, the weaker player loses everything and the stronger player loses the strength ratio (weaker by stronger) of the units the counter phase left
+    - The losses of the winner are rounded to the nearest unit, so a narrow winner can be left without a unit
+- Examples
+  - 12 A beat 4 A, 4 B and 4 C and keep 1
+  - 12 A lose against 8 of their counter, which keep 5
+  - 10 A against 10 of their counter: the counter keeps 10
 - Fights with multiple players
   - Fight pairwise
   - Fights with no dominant players result in a tie for all players
   - Only a dominant player (who defeats everything in the direct fight) can win a fight
-  - The losses of the dominant player add up over the direct fights and end at the army: it only survives if the other armies together do not wear it down
+  - The losses of the dominant player are rounded per direct fight, add up over the direct fights and end at the army: it only survives if the other armies together do not wear it down
 
 ### Building destruction
 
