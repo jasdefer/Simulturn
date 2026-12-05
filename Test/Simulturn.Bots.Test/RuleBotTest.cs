@@ -215,7 +215,7 @@ public sealed class RuleBotTest
     [Test]
     public void MatchesAgainstEveryBot_IssueOnlyValidCommandsOnEveryMapType()
     {
-        MapGeneratorOptions[] maps = [MapGeneratorOptions.Open, MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
+        MapGeneratorOptions[] maps = [MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
         MatchLimits limits = new() { MaxTurns = 300 };
 
         foreach (MapGeneratorOptions map in maps)

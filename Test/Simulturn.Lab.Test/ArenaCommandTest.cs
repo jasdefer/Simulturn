@@ -10,7 +10,7 @@ public sealed class ArenaCommandTest
     {
         { "Arena:Profiles:quick:Bots:0", "idle" },
         { "Arena:Profiles:quick:Bots:1", "other" },
-        { "Arena:Profiles:quick:Maps:0", "Open" },
+        { "Arena:Profiles:quick:Maps:0", "HomeOnly" },
         { "Arena:Profiles:quick:MapSeeds", "3" },
         { "Arena:Profiles:quick:MaxTurns", "400" },
         { "Arena:Profiles:quick:StallTurns", "50" }
@@ -55,7 +55,7 @@ public sealed class ArenaCommandTest
         ArenaOptions options = Read();
 
         options.Bots.ShouldBe(["idle", "other"]);
-        options.Maps.ShouldBe(["Open"]);
+        options.Maps.ShouldBe(["HomeOnly"]);
         options.MapSeeds.ShouldBe(3);
         options.Limits.ShouldBe(new MatchLimits() { MaxTurns = 400, StallTurns = 50 });
     }
@@ -67,7 +67,7 @@ public sealed class ArenaCommandTest
 
         options.MapSeeds.ShouldBe(50);
         options.Bots.ShouldBe(["a", "b", "c"]);
-        options.Maps.ShouldBe(["Open"]);
+        options.Maps.ShouldBe(["HomeOnly"]);
     }
 
     [Test]

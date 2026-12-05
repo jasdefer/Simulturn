@@ -263,7 +263,7 @@ public sealed class ArenaStudyTest
 
         ArenaResult result = ArenaStudy.Run(options, BotCatalog.All, ArenaMaps.All);
 
-        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["Open", "HomeOnly", "Expansions", "Guarded"]);
+        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["HomeOnly", "Expansions", "Guarded"]);
         result.Rows.ShouldAllBe(x => x.Games == 2);
         result.EngineVersion.ShouldNotBeNullOrWhiteSpace();
     }

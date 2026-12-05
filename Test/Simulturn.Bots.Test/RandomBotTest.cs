@@ -160,7 +160,7 @@ public sealed class RandomBotTest
     [Test]
     public void MirrorMatch_IssuesOnlyValidCommandsOnEveryMapType()
     {
-        MapGeneratorOptions[] maps = [MapGeneratorOptions.Open, MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
+        MapGeneratorOptions[] maps = [MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
         MatchLimits limits = new() { MaxTurns = 300 };
 
         foreach (MapGeneratorOptions map in maps)
