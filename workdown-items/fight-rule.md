@@ -21,7 +21,7 @@ Gefunden am 2026-11-27 bei der Durchsicht der Standardwerte für den ersten Bot 
 
 Die Varianten, die näher betrachtet wurden. Das Beispiel ist 10 Squares gegen 10 Triangles (Squares kontern Triangles), Exponent 1,2. Die Zahlen kamen aus einem Skript, nicht aus der Engine. Weitere verworfene Ideen und alle Tabellen stehen in der Git-Historie dieser Datei.
 
-**A. Der Konter tötet einen Teil (0,75).** Umgesetzt im Branch `feature/rule-bot`, PR #28.
+**A. Der Konter tötet einen Teil (0,75).** War zeitweise im Branch `feature/rule-bot` umgesetzt und ist dort durch B ersetzt.
 - Vorteile: Auch der falsche Typ kostet den Gegner etwas (10 S behalten 8).
 - Nachteile: Halbe Einheiten, die Regel braucht dafür eine zweite Armee-Struktur aus Kommazahlen. Für Spieler schwer abzuzählen. Der Nutzen gegenüber B ist klein.
 - Untervariante: In der Konter-Phase abrunden. Ganze Zahlen, aber Stufen; ein einzelner Konter tötet nichts.
