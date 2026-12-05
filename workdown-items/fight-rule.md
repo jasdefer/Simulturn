@@ -55,7 +55,9 @@ Die Regel:
 
 Aus 0,75 wird 1; ein Konter-Wert in den Settings hat damit keine Aufgabe mehr. Die Verlustformel und der Exponent bleiben, wie sie sind.
 
-Gerundet wird je Paarung, auf die nächste Einheit, damit die Regel mit ganzen Einheiten auskommt. Bei zwei Armeen ergibt das dasselbe wie einmal je Armee am Ende, bei drei oder mehr weicht es höchstens um eine halbe Einheit je Gegner ab. Das ist bewusst in Kauf genommen.
+Gerundet wird je Paarung, auf die nächste Einheit, damit die Regel mit ganzen Einheiten auskommt. Bei zwei Armeen ergibt das dasselbe wie einmal je Armee am Ende, bei drei oder mehr weicht es höchstens um eine halbe Einheit je Gegner ab. Das ist bewusst in Kauf genommen. Gerundet wird die Summe der Verluste einer Paarung; die Einheiten, die das Runden hinzufügt, kommen von den Typen mit dem größten Rest. Immer abzurunden wurde verworfen, weil es jeden Sieger begünstigt, auch im Kampf zweier Armeen. Die Verluste einer Armee über alle Paarungen enden an der Armee selbst.
+
+Umgesetzt am 2026-12-05: `Combat.Duel` rundet und rechnet nur noch mit ganzen Einheiten, `FractionalArmy` und `CounterStrength` sind entfernt.
 
 ## Offene Fragen
 

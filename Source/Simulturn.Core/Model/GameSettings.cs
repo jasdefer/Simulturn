@@ -36,13 +36,6 @@ public sealed record GameSettings
     /// <see cref="Engine.Combat"/>.
     /// </summary>
     public required int DotFightStrength { get; init; }
-
-    /// <summary>
-    /// How many units of the type it counters one unit kills before the armies measure their
-    /// strength, divided by 100: 75 means that four units kill three of their targets. The rule
-    /// is applied by <see cref="Engine.Combat"/>.
-    /// </summary>
-    public required int CounterStrength { get; init; }
     public required Compound CompoundCost { get; init; }
     public required Compound ProvidedSpace { get; init; }
     public required Compound ConstructionDuration { get; init; }

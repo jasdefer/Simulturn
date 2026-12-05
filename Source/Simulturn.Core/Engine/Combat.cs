@@ -14,14 +14,13 @@ public static class Combat
     /// Resolves the fight of all armies on one hexagon, keyed by player id.
     /// Every army fights every other army with its full strength (<see cref="Duel"/>). The losses
     /// of an army add up over its fights and end at the army itself: only the strongest army can
-    /// survive, and only if the other armies together do not wear it down. The losses are rounded
-    /// once per army, to the nearest unit; a narrow winner can be left without a unit.
+    /// survive, and only if the other armies together do not wear it down.
     /// </summary>
     public static FightReport Fight(GameSettings settings, IReadOnlyDictionary<string, Combatant> combatants)
     {
         List<(string PlayerId, Combatant Combatant)> sides = [.. combatants.Select(x => (x.Key, x.Value))];
 
-        Dictionary<string, FractionalArmy> losses = sides.ToDictionary(x => x.PlayerId, _ => FractionalArmy.Empty);
+        Dictionary<string, Army> losses = sides.ToDictionary(x => x.PlayerId, _ => Army.Empty);
         for (int i = 0; i < sides.Count - 1; i++)
         {
             for (int j = i + 1; j < sides.Count; j++)
@@ -35,25 +34,25 @@ public static class Combat
         return new FightReport()
         {
             Armies = sides.ToImmutableDictionary(x => x.PlayerId, x => x.Combatant.Army),
-            Losses = sides.ToImmutableDictionary(x => x.PlayerId, x => Round(x.Combatant.Army, losses[x.PlayerId])),
+            Losses = sides.ToImmutableDictionary(x => x.PlayerId, x => Army.Min(x.Combatant.Army, losses[x.PlayerId])),
             UpgradeLevels = combatants.ToImmutableDictionary(x => x.Key, x => UpgradeRules.ActingOn(settings, x.Value.UpgradeLevels, x.Value.Army))
         };
     }
 
     /// <summary>
-    /// Two armies against each other, with everything the rule computes on the way and nothing
-    /// rounded. First the counters kill: every unit kills <see cref="GameSettings.CounterStrength"/>
-    /// units of the type it counters (<see cref="CounteredBy"/>), both sides at once and counted
-    /// from the armies as they came. Then the units left measure their strength: a type counts
-    /// its number to the power of its exponent, a dot the dot strength. The weaker side loses
-    /// everything, the stronger one the fraction of its remaining units that matches the strength
-    /// ratio. Two sides of the same strength destroy each other.
+    /// Two armies against each other, with everything the rule computes on the way. First the
+    /// counters kill: every unit kills one unit of the type it counters (<see cref="CounteredBy"/>),
+    /// both sides at once and counted from the armies as they came. Then the units left measure
+    /// their strength: a type counts its number to the power of its exponent, a dot the dot
+    /// strength. The weaker side loses everything, the stronger one the fraction of its remaining
+    /// units that matches the strength ratio, rounded to the nearest unit; a narrow winner can be
+    /// left without a unit. Two sides of the same strength destroy each other.
     /// <see cref="Fight"/> is what gives the result of a fight; this explains it.
     /// </summary>
     public static DuelReport Duel(GameSettings settings, Combatant first, Combatant second)
     {
-        FractionalArmy counterLosses1 = GetCounterLosses(settings, first.Army, second.Army);
-        FractionalArmy counterLosses2 = GetCounterLosses(settings, second.Army, first.Army);
+        Army counterLosses1 = GetCounterLosses(first.Army, second.Army);
+        Army counterLosses2 = GetCounterLosses(second.Army, first.Army);
         double strength1 = GetStrength(settings, first, counterLosses1);
         double strength2 = GetStrength(settings, second, counterLosses2);
         return new DuelReport(
@@ -98,27 +97,26 @@ public static class Combat
     }
 
     /// <summary>
-    /// What the counters of the opponent kill of the army: every countering unit kills the
-    /// counter strength of its targets, as far as there are targets.
+    /// What the counters of the opponent kill of the army: every countering unit kills one of its
+    /// targets, as far as there are targets.
     /// </summary>
-    private static FractionalArmy GetCounterLosses(GameSettings settings, Army army, Army opponent)
+    private static Army GetCounterLosses(Army army, Army opponent)
     {
-        double counterStrength = settings.CounterStrength / 100d;
-        return FractionalArmy.PerUnit(unit => CounteredBy(unit) is Unit counter
-            ? Math.Min(army[unit], counterStrength * opponent[counter])
+        return Army.PerUnit(unit => CounteredBy(unit) is Unit counter
+            ? Math.Min(army[unit], opponent[counter])
             : 0);
     }
 
     /// <summary>
     /// The strength of what the counters left of the army of a combatant.
     /// </summary>
-    private static double GetStrength(GameSettings settings, Combatant combatant, FractionalArmy counterLosses)
+    private static double GetStrength(GameSettings settings, Combatant combatant, Army counterLosses)
     {
         Army exponent = GetExponent(settings, combatant.UpgradeLevels);
         double strength = 0;
         foreach (Unit unit in EnumValues.Units)
         {
-            double left = combatant.Army[unit] - counterLosses[unit];
+            int left = combatant.Army[unit] - counterLosses[unit];
             if (unit == Unit.Dot)
             {
                 strength += left * (settings.DotFightStrength / 100d);
@@ -131,33 +129,31 @@ public static class Combat
         return strength;
     }
 
-    private static FractionalArmy GetLosses(Army army, FractionalArmy counterLosses, double strength, double opponentStrength)
+    private static Army GetLosses(Army army, Army counterLosses, double strength, double opponentStrength)
     {
         if (strength <= opponentStrength)
         {
-            return FractionalArmy.Of(army);
+            return army;
         }
-        double fraction = opponentStrength / strength;
-        return FractionalArmy.PerUnit(unit => counterLosses[unit] + (army[unit] - counterLosses[unit]) * fraction);
+        return counterLosses + Round(army - counterLosses, opponentStrength / strength);
     }
 
     /// <summary>
-    /// The losses of an army in whole units. The number of lost units is the sum of the losses
-    /// rounded to the nearest unit; the types with the largest fractions give the units that the
-    /// rounding adds, in the order of <see cref="Unit"/> when two are the same.
+    /// The given fraction of an army in whole units. The number of units is the fraction of the
+    /// whole army rounded to the nearest unit; the types with the largest remainders give the
+    /// units that the rounding adds, in the order of <see cref="Unit"/> when two are the same.
     /// </summary>
-    private static Army Round(Army army, FractionalArmy losses)
+    private static Army Round(Army army, double fraction)
     {
-        FractionalArmy capped = FractionalArmy.PerUnit(unit => Math.Min(army[unit], losses[unit]));
-        int total = (int)Math.Round(capped.Total, MidpointRounding.AwayFromZero);
-        int roundedDown = EnumValues.Units.Sum(unit => (int)Math.Floor(capped[unit]));
+        int total = (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero);
+        int roundedDown = EnumValues.Units.Sum(unit => (int)Math.Floor(army[unit] * fraction));
         HashSet<Unit> roundedUp =
         [
             .. EnumValues.Units
-                .OrderByDescending(unit => capped[unit] - Math.Floor(capped[unit]))
+                .OrderByDescending(unit => army[unit] * fraction - Math.Floor(army[unit] * fraction))
                 .ThenBy(unit => unit)
                 .Take(total - roundedDown)
         ];
-        return Army.PerUnit(unit => (int)Math.Floor(capped[unit]) + (roundedUp.Contains(unit) ? 1 : 0));
+        return Army.PerUnit(unit => (int)Math.Floor(army[unit] * fraction) + (roundedUp.Contains(unit) ? 1 : 0));
     }
 }
