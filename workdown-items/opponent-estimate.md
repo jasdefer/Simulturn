@@ -3,6 +3,7 @@ id: opponent-estimate
 title: Ein Bot weiß nicht, womit er beim Gegner rechnen muss
 status: todo
 created: 2026-11-16
+updated: 2026-12-05
 depends_on:
 - bot-game-diagnosis
 ---
@@ -21,11 +22,15 @@ Stand 2026-11-16, vor der Umsetzung neu zu prüfen.
 - Die Upgrades eines Gegners erfährt ein Spieler nur aus einem Kampf (`FightReport.UpgradeLevels`).
 - Der eigene `PlayerTurnReport` zeigt Kämpfe, Zerstörungen und Niederlagen; auch daraus lässt sich schließen.
 
+## Stand
+
+Am 2026-12-05 wurde ein erster, einfacher Teil vorgezogen, weil der Regelbot ihn braucht (siehe [[ai-opponents-too-weak]]): die Mischung des Gegners aus dem letzten Kampf oder seinen gesehenen Trainingsgebäuden, seine Größe aus der größten gleichzeitig gesehenen Summe und die Bedrohung nahe den eigenen Gebäuden. Sichtungen werden nicht addiert, weil die Sicht Armeen keine Identität gibt. Grenzen, Schätzungen des Ungesehenen und Annahmen über das Verhalten bleiben offen.
+
 ## Ideen
 
 - Grenzen statt eines Werts: Was hat der Gegner mindestens (gesehen), was höchstens (nach den Regeln möglich)?
 - Eine Schätzung dazwischen aus dem, was beobachtet wurde: gesehene Gebäude, die Zeit seit der Sichtung, verlorene Einheiten.
-- Die Grenzen folgen aus Regeln und könnten in den Core gehören; die Schätzung ist eine Meinung und gehört zum Bot.
+- Die Grenzen folgen aus Regeln und könnten in den Core gehören. Die Schätzung ist keine Regel, wird aber nicht im Bot gebaut: Entschieden am 2026-12-05, dass Schätzungen aus der Sicht eines Spielers allen Clients gehören, Bots wie UI (siehe [[ai-opponents-too-weak]]).
 - An aufgezeichneten Spielen prüfen, wie gut eine Schätzung war: Dort ist die Wahrheit bekannt (siehe [[bot-game-diagnosis]]).
 - Eine Annahme über das Verhalten: Was der Gegner hat, ist das eine, was er damit tut, das andere.
 

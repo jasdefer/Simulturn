@@ -91,35 +91,31 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 ### Entschieden
 
 - **Aus den Settings gerechnet.** Die Standardwerte sind nicht durchdacht und werden sich noch stark ändern. Der Bot baut keine Zahl fest ein, sondern leitet seine Regeln aus den Settings ab. So zeigt er in der Arena auch, was ein Wert bewirkt.
-- **Mit Vorlauf.** Eine Order wird für den Zug entschieden, in dem sie fertig wird, nicht für den jetzigen. Eine Axis muss stehen, bevor der Space ausgeht.
-- **Nicht am Gegner orientiert.** Der Bot nutzt vom Gegner nur, wo dessen Gebäude stehen und wie viele Einheiten er auf einem Feld gesehen hat. Zusammensetzung, Upgrades, Schätzungen des Ungesehenen und Vorhersagen seiner Züge lässt er weg.
-- **Noch keine gemeinsamen Helfer für ein Bild vom Gegner.** Angenommene Zustände und Schätzungen ([[opponent-estimate]], [[client-what-if]]) nützen vielen Bots und entstehen erst, wenn die Diagnose zeigt, dass der Bot daran verliert.
+- **Mit Vorlauf.** Eine Order wird für den Zug entschieden, in dem sie fertig wird, nicht für den jetzigen. Eine Axis wird bestellt, wenn der Space nach ihrer Bauzeit nicht mehr für einen Zug reicht; wie viel ein Zug verbraucht, hängt an Trainingsplätzen und Einkommen.
+- **Erst rechnen, was fehlt, dann fragen, was davon geht.** Der Bedarf eines Zugs folgt aus der eigenen Lage und den Settings, in einer Reihenfolge, die zugleich die Priorität ist. Erst beim Bestellen fragt der Bot die Engine, wie viel davon erlaubt ist.
+- **Dots bleiben, bis ihr Feld leer ist.** Nur ein Dot geht vorher, rechtzeitig für Weg und Bau der Plane auf dem nächsten Feld, oder ein neuer, wenn alle Abbauplätze belegt sind.
 - **Gebäude zu Hause.**
-- **Dots zählen im Kampf,** sind aber schwächer als Kampfeinheiten und haben keinen Exponenten. Bisher zählte ein Dot eine Stärke und war damit je Matter und je Space stärker als jede Kampfeinheit. Umgesetzt am 2026-11-27: Ein Dot zählt ein Viertel, der Wert steht in den Settings.
-
-- **Mehr Matter je Feld.** Mit 1500 je Feld lohnte sich eine Expansion kaum. Umgesetzt am 2026-11-27: `Open` hat 10 000 je Feld, `Expansions` und `Guarded` 5000 am Start, 10 000 je Expansion und 15 000 in der Mitte. `HomeOnly` bleibt bei 12 000.
+- **Verteidigen als Grundhaltung.** Die Armee steht bei den eigenen Gebäuden, zieht zu einer gesehenen Bedrohung, wenn sie den Kampf gewinnt, und greift an, wenn sie klar gewinnt. Wie klar, ist eine Haltung, die die Arena misst.
+- **Eine Zielmischung für Gebäude und Einheiten.** Der Bot baut den Typ, dessen Konter gegen die geschätzte Mischung des Gegners ihm am meisten fehlt, Trainingsgebäude wie Einheiten. Die Mischung schätzt er aus dem letzten Kampf, sonst aus den gesehenen Trainingsgebäuden des Gegners; ohne beides ist sie gleich verteilt.
+- **Forschung, wenn sie mehr bringt als Einheiten.** Ein Upgrade lohnt, wenn es der eigenen Armee mehr Stärke gibt als dieselbe Matter in Einheiten, und nur ohne Bedrohung.
+- **Sichtungen werden nicht addiert.** Die Sicht gibt Armeen keine Identität, eine Armee kann in mehreren Erinnerungen stehen. Als Größe des Gegners zählt die größte Summe, die in einem Zug gleichzeitig zu sehen war, als Bedrohung die größte Armee, die zuletzt nahe bei eigenen Gebäuden stand. Gebäude bewegen sich nicht, dort gilt die jüngste Sichtung je Feld.
+- **Gewürfelt, wo alles gleich ist,** auch beim ersten Trainingsgebäude: Eine feste Wahl lässt sich bei gleichzeitigen Zügen auskontern. Der Bot würfelt mit dem Seed, mit dem er erzeugt wird.
+- **Schätzungen gehören allen Clients.** Was ein Spieler aus seiner Sicht schätzt (Mischung und Größe des Gegners, Bedrohung, was lohnt), braucht eine UI genauso wie ein Bot. Es ist keine Regel und steht nicht in der Engine, aber auch nicht in einem Bot. Was ein Bot daraus macht, bleibt im Bot. Damit entsteht ein erster Teil von [[opponent-estimate]] früher als dort vorgesehen.
+- **Dots zählen im Kampf** ein Viertel, ohne Exponent (umgesetzt am 2026-11-27).
+- **Mehr Matter je Feld** (umgesetzt am 2026-11-27).
 
 ### Offen
 
-- Das erste Trainingsgebäude wird gebaut, ohne etwas über den Gegner zu wissen. Fest oder gewürfelt? Eine feste Wahl lässt sich bei gleichzeitigen Zügen auskontern.
-- Die Werte der Kampfregel. Entschieden am 2026-12-05 ([[fight-rule]]): Der Konter tötet 1:1. Stört im Spiel, dass ein reiner Konter ohne Verlust gewinnt, ist der nächste Schritt, dass Gekonterte noch einen festen Wert zählen (siehe dort). Ob die Werte ein gutes Spiel ergeben, zeigt erst ein Bot, der Armeen baut und angreift:
-  - Die gleichmäßige Armee verliert knapp gegen jeden reinen Typ und gewinnt gegen keinen. Reicht „nicht konterbar" als Anreiz? Falls nicht: Der Konter müsste härter werden oder der Exponent kleiner.
-  - Sind die Kämpfe zu verlustreich? Von zwei fast gleichen Armeen bleibt fast nichts übrig (10 Triangles gegen 9 behalten 1). Das liegt an der Verlustformel und begünstigt den, der nachbauen kann, also den Verteidiger.
-  - Welcher Exponent?
-  - Wachen aus gemischten Typen sind teurer zu räumen als vorher. Gewollt?
-- Ein Dome kostet 100 Matter, Pyramid und Cube 150. Circles sind damit billiger aufzusetzen als die beiden anderen Typen. Gewollt?
+- Gehen Dots mit in den Kampf, oder bleiben sie immer beim Abbau?
+- Fehlt die Matter für eine Axis oder Plane: hält der Bot alles an, oder nur den fehlenden Rest zurück?
 
-### Zwischenstand: Die Standardwerte auf Plausibilität geprüft
+### Zu beobachten
 
-Stand 2026-11-27. Bevor der Bot aus den Settings rechnet, wurden die Standardwerte durchgesehen. Die Dot-Stärke und die Matter je Feld sind behoben (siehe Entschieden). Offen sind:
+Fragen an die Spiele des Bots, keine Entscheidungen davor:
 
-Im Kampf: Die Regel kippte an einzelnen Einheiten, und das Aufrunden fraß den Exponenten. Behoben am 2026-11-29, die Funde und die Entscheidungen stehen in [[fight-rule]].
+- Die Werte der Kampfregel ([[fight-rule]]): Reicht „nicht konterbar" als Anreiz für eine gemischte Armee? Sind Kämpfe zu verlustreich (10 Triangles gegen 9 behalten 1)? Welcher Exponent? Sind gemischte Wachen zu teuer?
+- Die Standardwerte der Wirtschaft: Eine Plane gibt 10 Space, ein Feld fasst 12 Abbauer. Der Dome kostet 100, Cube und Pyramid 150. Upkeep fehlt ([[upkeep]]).
 
-In der Wirtschaft:
-
-- Eine Plane gibt 10 Space, ein Feld fasst aber 12 Abbauer.
-- Der Dome kostet 100, Cube und Pyramid 150, ohne erkennbaren Grund.
-- Upkeep gibt es noch nicht ([[upkeep]]).
 
 ## Funde
 
