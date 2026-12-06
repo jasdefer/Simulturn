@@ -181,6 +181,17 @@ public sealed class RuleBotTest
     }
 
     [Test]
+    public void ArmyThatWinsOnTheWay_PassesAHexagonWithUnitsOfSomebodyElse()
+    {
+        // The only way to the opponent leads through the center, where a neutral dot stands.
+        GameSettings settings = CreateSettings(startHexagonMatter: 100000, army: new Army() { Square = 12, Dot = 5 }, centerGuard: new Army() { Dot = 1 });
+
+        var (states, _) = Play(settings, new RuleBot(1), turns: 10);
+
+        states[^1].PlayerStates[Opponent].Compounds.Values.ShouldAllBe(x => x.IsEmpty);
+    }
+
+    [Test]
     public void ArmyThatWouldLose_StaysAtHome()
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 100000, army: new Army() { Square = 3, Dot = 5 }, opponentArmy: new Army() { Triangle = 10, Circle = 10, Square = 10 });

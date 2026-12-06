@@ -62,7 +62,7 @@ internal static class ArmyMoves
                 {
                     continue;
                 }
-                Send(situation, commands, source, target.Hexagon, group, random);
+                Send(situation, commands, source, target.Hexagon, group, target.Kind == TargetKind.Defense ? 0 : options.AttackSurvivorShare, random);
                 free[source] -= group;
                 if (free[source].IsEmpty)
                 {
@@ -75,7 +75,7 @@ internal static class ArmyMoves
         Hexagon position = situation.Position();
         foreach (Hexagon source in Situation.Ordered(free.Keys))
         {
-            Send(situation, commands, source, position, free[source], random);
+            Send(situation, commands, source, position, free[source], options.AttackSurvivorShare, random);
         }
     }
 
@@ -214,12 +214,39 @@ internal static class ArmyMoves
         return free[Situation.Ordered(free.Keys).OrderBy(hexagon.DistanceTo).First()];
     }
 
-    private static void Send(Situation situation, CommandsBuilder commands, Hexagon source, Hexagon target, Army group, Random random)
+    private static void Send(Situation situation, CommandsBuilder commands, Hexagon source, Hexagon target, Army group, double share, Random random)
     {
-        if (target != source && DotMoves.Step(situation, source, target, group, random) is Hexagon step)
+        if (target != source && Step(situation, source, target, group, share, random) is Hexagon step)
         {
             commands.Move(source, step, group);
         }
+    }
+
+    /// <summary>
+    /// The hexagon the whole group reaches this turn that lies nearest to the target, or null if
+    /// none brings it closer. Where an opponent stands now says little, it can move; a hexagon on
+    /// the way is passable when nothing can reach it at the end of the turn or the group keeps
+    /// the share of its units there. Equal hexagons are rolled.
+    /// </summary>
+    private static Hexagon? Step(Situation situation, Hexagon origin, Hexagon target, Army group, double share, Random random)
+    {
+        List<Hexagon> steps = [.. Situation.Ordered(Movement.Destinations(situation.Settings, origin, group)
+                .Where(x => x.Value == group && target.DistanceTo(x.Key) < target.DistanceTo(origin))
+                .Select(x => x.Key))
+            .Where(x => x == target || Passes(situation, group, x, share))];
+        if (steps.Count == 0)
+        {
+            return null;
+        }
+        int distance = steps.Min(target.DistanceTo);
+        List<Hexagon> nearest = [.. steps.Where(x => target.DistanceTo(x) == distance)];
+        return nearest[random.Next(nearest.Count)];
+    }
+
+    private static bool Passes(Situation situation, Army group, Hexagon hexagon, double share)
+    {
+        Opposition opposition = FightForecast.At(situation, hexagon);
+        return opposition.IsEmpty || FightForecast.Survivors(situation, group, opposition).Total >= Math.Max(1, group.Total * share);
     }
 
     /// <summary>
@@ -239,7 +266,7 @@ internal static class ArmyMoves
             if (!army.IsEmpty &&
                 (Nearest(OpponentHexagons(situation), hexagon) ?? Unexplored(situation, hexagon)) is Hexagon target)
             {
-                Send(situation, commands, hexagon, target, army, random);
+                Send(situation, commands, hexagon, target, army, 0, random);
             }
         }
     }
