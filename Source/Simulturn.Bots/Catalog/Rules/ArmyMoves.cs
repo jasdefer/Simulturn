@@ -2,6 +2,7 @@ using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
 using Simulturn.Core.Model.Report;
+using Simulturn.Core.Model.State;
 
 namespace Simulturn.Bots.Catalog.Rules;
 
@@ -26,8 +27,8 @@ internal readonly record struct Target(Hexagon Hexagon, TargetKind Kind);
 /// and that leaves the rest of the army safe where it stands. So an army splits only where it is
 /// far stronger and goes together otherwise. Whatever is left waits at <see cref="Situation.Position"/>.
 /// An opponent can always move, so a group must win against everything that can reach the hexagon,
-/// a neutral army never moves. When there is no matter left to harvest anywhere, everything
-/// attacks, the dots too.
+/// a neutral army never moves. When the bot can never earn again (<see cref="IsFinale"/>),
+/// everything attacks, the dots too.
 /// </summary>
 internal static class ArmyMoves
 {
@@ -225,7 +226,7 @@ internal static class ArmyMoves
         return free[Situation.Ordered(free.Keys).OrderBy(hexagon.DistanceTo).First()];
     }
 
-    private static void Send(Situation situation, CommandsBuilder commands, Hexagon source, Hexagon target, Army group, double share, Random random)
+    private static void Send(Situation situation, CommandsBuilder commands, Hexagon source, Hexagon target, Army group, double? share, Random random)
     {
         if (target != source && Step(situation, source, target, group, share, random) is Hexagon step)
         {
@@ -237,14 +238,15 @@ internal static class ArmyMoves
     /// The hexagon the whole group reaches this turn that lies nearest to the target, or null if
     /// none brings it closer. Where an opponent stands now says little, it can move; a hexagon on
     /// the way is passable when nothing can reach it at the end of the turn or the group keeps
-    /// the share of its units there. Equal hexagons are rolled.
+    /// the share of its units there; without a share every hexagon is passable. Equal hexagons
+    /// are rolled.
     /// </summary>
-    private static Hexagon? Step(Situation situation, Hexagon origin, Hexagon target, Army group, double share, Random random)
+    private static Hexagon? Step(Situation situation, Hexagon origin, Hexagon target, Army group, double? share, Random random)
     {
         List<Hexagon> steps = [.. Situation.Ordered(Movement.Destinations(situation.Settings, origin, group)
                 .Where(x => x.Value == group && target.DistanceTo(x.Key) < target.DistanceTo(origin))
                 .Select(x => x.Key))
-            .Where(x => x == target || Passes(situation, group, x, share))];
+            .Where(x => x == target || share is not double required || Passes(situation, group, x, required))];
         if (steps.Count == 0)
         {
             return null;
@@ -261,12 +263,32 @@ internal static class ArmyMoves
     }
 
     /// <summary>
-    /// No income this turn and nothing left to harvest anywhere: waiting gains nothing more.
+    /// No income this turn and none to come: no plane in construction, no harvest left on an own
+    /// plane that is worth a dot and that the matter pays one for, no free field that it pays a
+    /// plane for (and a dot, without one). Waiting gains nothing more, so everything attacks and
+    /// fights its way through.
     /// </summary>
     private static bool IsFinale(Situation situation, CommandsBuilder commands)
     {
-        bool harvestLeft = situation.Player.Compounds.Keys.Any(x => situation.Player.Compounds[x].Plane > 0 && situation.KnownMatter(x) > 0);
-        return situation.Income.IsEmpty && !harvestLeft && !situation.FreeFields(commands).Any();
+        return situation.Income.IsEmpty && !CanEarnAgain(situation, commands);
+    }
+
+    private static bool CanEarnAgain(Situation situation, CommandsBuilder commands)
+    {
+        PlayerState player = situation.Player;
+        if (player.Constructions.Values.Any(x => x.Plane > 0))
+        {
+            return true;
+        }
+        int dot = Costs.Training(situation.Settings, Unit.Dot).Matter;
+        int plane = Costs.Construction(situation.Settings, Building.Plane).Matter;
+        bool harvestLeft = player.Compounds.Keys.Any(x => player.Compounds[x].Plane > 0 && situation.WorthwhileHarvesters(x) > 0);
+        if (harvestLeft && player.Matter >= dot)
+        {
+            return true;
+        }
+        bool hasDot = player.Armies.Values.Any(x => x.Dot > 0);
+        return situation.FreeFields(commands).Any() && player.Matter >= plane + (hasDot ? 0 : dot);
     }
 
     private static void Finale(Situation situation, CommandsBuilder commands, PossibleOrders possible, Random random)
@@ -277,7 +299,7 @@ internal static class ArmyMoves
             if (!army.IsEmpty &&
                 (Nearest(OpponentHexagons(situation), hexagon) ?? Unexplored(situation, hexagon)) is Hexagon target)
             {
-                Send(situation, commands, hexagon, target, army, 0, random);
+                Send(situation, commands, hexagon, target, army, null, random);
             }
         }
     }
