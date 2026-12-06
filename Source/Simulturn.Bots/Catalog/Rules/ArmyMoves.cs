@@ -128,11 +128,11 @@ internal static class ArmyMoves
     }
 
     /// <summary>
-    /// The scout stands next to the base of an opponent on purpose; it is not defended.
+    /// The scout goes near the bases of opponents on purpose; it is not defended.
     /// </summary>
     private static bool IsOnlyTheScout(Situation situation, Hexagon hexagon)
     {
-        return situation.Scout?.Holds(hexagon) == true &&
+        return situation.Scout?.Position == hexagon &&
             situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty &&
             situation.Player.Armies.GetValueOrDefault(hexagon).Total <= 1;
     }

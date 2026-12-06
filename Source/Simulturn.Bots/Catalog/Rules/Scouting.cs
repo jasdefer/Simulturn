@@ -68,15 +68,17 @@ internal static class Scouting
     }
 
     /// <summary>
-    /// The known hexagon of an opponent with the most training buildings, the nearest to home
-    /// where that is equal.
+    /// The known hexagon of an opponent seen longest ago, one never seen first; where that is
+    /// equal the one with the most training buildings, then the nearest to home. A base the scout
+    /// sees is seen now, so with several bases it goes on to the next one.
     /// </summary>
     private static Hexagon? Base(Situation situation)
     {
         return Situation.Ordered(situation.Settings.HexagonSettings.Keys)
             .Select(x => (Hexagon: x, Buildings: situation.KnownBuildings(x)))
             .Where(x => !x.Buildings.IsEmpty)
-            .OrderByDescending(x => Occupancy.TrainingSlots(x.Buildings).Total - Occupancy.TrainingSlots(x.Buildings).Dot)
+            .OrderBy(x => situation.LastSeen(x.Hexagon) ?? -1)
+            .ThenByDescending(x => Occupancy.TrainingSlots(x.Buildings).Total - Occupancy.TrainingSlots(x.Buildings).Dot)
             .ThenBy(x => situation.Home.DistanceTo(x.Hexagon))
             .Select(x => (Hexagon?)x.Hexagon)
             .FirstOrDefault();
