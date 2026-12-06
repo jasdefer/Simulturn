@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Simulturn.Bots;
 using Simulturn.Core.Analysis;
+using Simulturn.Core.Model;
 
 namespace Simulturn.Lab.Arena;
 
@@ -67,7 +68,40 @@ public sealed record PlayedGame(ArenaGameResult Game, MatchResult Result, Immuta
 /// <param name="Turn">The turn of the state, 0 is the start.</param>
 /// <param name="RemainingMatter">The matter left on all hexagons of the map.</param>
 /// <param name="Ledgers">The ledgers of the bots of the key.</param>
-public sealed record PlayedTurn(ushort Turn, int RemainingMatter, PerBot<MatterLedger> Ledgers);
+/// <param name="Holdings">What the bots of the key hold in the state.</param>
+/// <param name="Fights">The fights of the turn that led to the state.</param>
+/// <param name="Destructions">The destructions of the turn that led to the state.</param>
+public sealed record PlayedTurn(
+    ushort Turn,
+    int RemainingMatter,
+    PerBot<MatterLedger> Ledgers,
+    PerBot<Holdings> Holdings,
+    ImmutableArray<PlayedFight> Fights,
+    ImmutableArray<PlayedDestruction> Destructions);
+
+/// <summary>
+/// What a bot holds in a state.
+/// </summary>
+/// <param name="Armies">Its units per hexagon.</param>
+/// <param name="Buildings">All its buildings.</param>
+/// <param name="PlaneHexagons">The hexagons it has a plane on.</param>
+/// <param name="Income">What it harvested in the turn that led to the state.</param>
+public sealed record Holdings(ImmutableDictionary<Hexagon, Army> Armies, Compound Buildings, int PlaneHexagons, int Income)
+{
+    /// <summary>All its units.</summary>
+    public Army Army => Armies.Values.Aggregate(Army.Empty, (sum, army) => sum + army);
+}
+
+/// <summary>
+/// A fight of a game, its sides named by their place in the key; a bot that was not there has an
+/// empty army.
+/// </summary>
+public sealed record PlayedFight(Hexagon Hexagon, PerBot<Army> Armies, PerBot<Army> Losses, Army NeutralArmy, Army NeutralLosses);
+
+/// <summary>
+/// Buildings destroyed in a game, attacker and owner named by their place in the key.
+/// </summary>
+public sealed record PlayedDestruction(Hexagon Hexagon, int Attacker, int Owner, Compound Buildings);
 
 /// <summary>
 /// The games of one pairing on one map type with the first bot on one seat.
