@@ -187,12 +187,12 @@ public sealed class RuleBotTest
     public void Scout_WatchesTheBuildingsOfTheOpponentFromBeyondTheSightOfItsUnits()
     {
         // Five hexagons in a line: the buildings are seen two hexagons away, units one. The post
-        // is the hexagon two away from the opponent.
+        // is the hexagon two away from the opponent. One dot more than harvest is the scout.
         Hexagon start = new(-3, 0);
         Hexagon post = new(-1, 0);
         GameSettings settings = TestSettings.Create(
             Maps.Line(-3, 1)
-                .SetItem(start, Maps.Start(Player, 100000))
+                .SetItem(start, Maps.Start(Player, 100000, army: new Army() { Dot = (short)(Maps.MaxHarvestingUnits.Dot + 1) }))
                 .SetItem(new Hexagon(1, 0), Maps.Start(Opponent, matter: 0)),
             TestSettings.DefaultStartMatter);
 

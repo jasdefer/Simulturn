@@ -24,7 +24,8 @@ internal readonly record struct Scout(Hexagon Position, Hexagon Post)
 /// hexagon from which the buildings are seen but whose units the base does not see: as far from
 /// the base as the buildings are seen (<see cref="GameSettings.PartialVisibilityRange"/>), and
 /// farther than units are (<see cref="GameSettings.VisibilityRange"/>). The base watched is the
-/// known one with the most training buildings. A lost scout is replaced by a new one.
+/// known one with the most training buildings. The scout is a dot no harvest place is left for,
+/// so it costs no income; a lost scout is replaced by the next such dot.
 /// </summary>
 internal static class Scouting
 {
@@ -43,7 +44,8 @@ internal static class Scouting
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
         if (scout is not { } walking)
         {
-            List<Hexagon> origins = [.. Situation.Ordered(possible.Hexagons.Keys).Where(x => possible.Hexagons[x].Movable.Dot > 0)];
+            List<Hexagon> origins = [.. Situation.Ordered(possible.Hexagons.Keys)
+                .Where(x => possible.Hexagons[x].Movable.Dot > 0 && situation.MissingDots(x, commands) < 0)];
             if (origins.Count == 0)
             {
                 return null;
