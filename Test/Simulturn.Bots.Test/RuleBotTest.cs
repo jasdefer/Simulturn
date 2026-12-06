@@ -184,6 +184,24 @@ public sealed class RuleBotTest
     }
 
     [Test]
+    public void Scout_WatchesTheBuildingsOfTheOpponentFromBeyondTheSightOfItsUnits()
+    {
+        // Five hexagons in a line: the buildings are seen two hexagons away, units one. The post
+        // is the hexagon two away from the opponent.
+        Hexagon start = new(-3, 0);
+        Hexagon post = new(-1, 0);
+        GameSettings settings = TestSettings.Create(
+            Maps.Line(-3, 1)
+                .SetItem(start, Maps.Start(Player, 100000))
+                .SetItem(new Hexagon(1, 0), Maps.Start(Opponent, matter: 0)),
+            TestSettings.DefaultStartMatter);
+
+        var (states, _) = Play(settings, new RuleBot(1, new RuleBotOptions() { Scout = true }), turns: 6);
+
+        states[^1].PlayerStates[Player].Armies.GetValueOrDefault(post).ShouldBe(new Army() { Dot = 1 });
+    }
+
+    [Test]
     public void ArmyThatWinsClearly_RazesTheOpponent()
     {
         // Without matter nothing is trained: 12 squares against the 5 dots of the opponent.

@@ -11,7 +11,7 @@ namespace Simulturn.Bots.Catalog.Rules;
 /// three phases: it moves its units, it works out what it lacks in the turn an order would
 /// complete in (<see cref="Economy"/>), and it orders one need after the other, as much of it
 /// as the engine allows (<see cref="Purchasing"/>). Where choices are equal it rolls dice with
-/// its seed. It keeps only what spans turns: its memories, the target of its pioneer and the units the
+/// its seed. It keeps only what spans turns: its memories, the target of its pioneer, its scout and the units the
 /// opponents kept in its last fights with them.
 /// </summary>
 public sealed class RuleBot : IBot
@@ -20,6 +20,7 @@ public sealed class RuleBot : IBot
     private readonly RuleBotOptions _options;
     private ImmutableDictionary<Hexagon, HexagonMemory> _memories = ImmutableDictionary<Hexagon, HexagonMemory>.Empty;
     private Pioneer? _pioneer;
+    private Scout? _scout;
     private Army _knownOpponents = Army.Empty;
 
     public RuleBot(int seed, RuleBotOptions? options = null)
@@ -41,7 +42,11 @@ public sealed class RuleBot : IBot
             return commands.ToImmutable();
         }
 
-        Situation situation = new(view, _memories, _knownOpponents);
+        Situation situation = new(view, _memories, _knownOpponents, _scout);
+        if (_options.Scout)
+        {
+            _scout = Scouting.Move(situation, commands, _scout, _random);
+        }
         _pioneer = DotMoves.Move(situation, commands, _pioneer, _random);
         ArmyMoves.Move(situation, commands, _options, _random);
         ImmutableArray<Need> needs = Economy.Needs(situation, commands, _pioneer, _random);

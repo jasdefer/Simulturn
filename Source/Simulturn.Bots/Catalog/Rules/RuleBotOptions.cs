@@ -14,6 +14,11 @@ public sealed record RuleBotOptions
     public double AttackSurvivorShare { get; init; } = 0.5;
 
     /// <summary>
+    /// Whether a dot watches the buildings of an opponent (<see cref="Scouting"/>).
+    /// </summary>
+    public bool Scout { get; init; }
+
+    /// <summary>
     /// The order in which the targets get an army.
     /// </summary>
     public TargetOrder TargetOrder { get; init; } = TargetOrder.Fixed;

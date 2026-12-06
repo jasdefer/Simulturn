@@ -55,7 +55,7 @@ internal static class DotMoves
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
         foreach (Hexagon hexagon in Situation.Ordered(situation.Player.Armies.Keys))
         {
-            int dots = Limit(possible, hexagon).Movable.Dot - (pioneer?.Position == hexagon ? 1 : 0);
+            int dots = Limit(possible, hexagon).Movable.Dot - (pioneer?.Position == hexagon ? 1 : 0) - (situation.Scout?.Holds(hexagon) == true ? 1 : 0);
             if (dots <= 0 || situation.KnownMatter(hexagon) > 0)
             {
                 continue;

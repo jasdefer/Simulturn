@@ -104,7 +104,7 @@ internal static class ArmyMoves
         IEnumerable<Hexagon> all = Situation.Ordered(situation.Settings.HexagonSettings.Keys);
         IEnumerable<Hexagon> own = Situation.Ordered(situation.Player.Compounds.Keys
             .Union(situation.Player.Armies.Where(x => x.Value.Dot > 0).Select(x => x.Key)));
-        foreach (Hexagon hexagon in own.Where(x => situation.OpponentsReaching(x).Total > 0))
+        foreach (Hexagon hexagon in own.Where(x => situation.OpponentsReaching(x).Total > 0 && !IsOnlyTheScout(situation, x)))
         {
             yield return new Target(hexagon, TargetKind.Defense);
         }
@@ -125,6 +125,16 @@ internal static class ArmyMoves
         {
             yield return new Target(unexplored, TargetKind.Explore);
         }
+    }
+
+    /// <summary>
+    /// The scout stands next to the base of an opponent on purpose; it is not defended.
+    /// </summary>
+    private static bool IsOnlyTheScout(Situation situation, Hexagon hexagon)
+    {
+        return situation.Scout?.Holds(hexagon) == true &&
+            situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty &&
+            situation.Player.Armies.GetValueOrDefault(hexagon).Total <= 1;
     }
 
     /// <summary>

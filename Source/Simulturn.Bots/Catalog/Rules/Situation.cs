@@ -16,9 +16,10 @@ internal sealed class Situation
     private static readonly IReadOnlyDictionary<Hexagon, Command> _noCommands = ImmutableDictionary<Hexagon, Command>.Empty;
     private readonly ImmutableDictionary<Hexagon, HexagonMemory> _memories;
 
-    public Situation(PlayerGameState view, ImmutableDictionary<Hexagon, HexagonMemory> memories, Army knownOpponents)
+    public Situation(PlayerGameState view, ImmutableDictionary<Hexagon, HexagonMemory> memories, Army knownOpponents, Scout? scout)
     {
         View = view;
+        Scout = scout;
         KnownOpponents = knownOpponents;
         _memories = memories;
         Home = Ordered(Settings.HexagonSettings
@@ -28,6 +29,12 @@ internal sealed class Situation
         Income = Harvest.Forecast(view, _noCommands);
         OpponentTrainingSlots = Occupancy.TrainingSlots(Settings.HexagonSettings.Keys.Select(KnownBuildings).Sum()) with { Dot = 0 };
     }
+
+    /// <summary>
+    /// The scout at the start of the turn, if the bot keeps one. Where it holds its post, its dot
+    /// is nobody else's.
+    /// </summary>
+    public Scout? Scout { get; }
 
     /// <summary>
     /// The fighting units the opponents kept in the last fights with the player.
@@ -310,7 +317,7 @@ internal sealed class Situation
                 continue;
             }
             if (Buildings(hexagon, commands).Plane <= 0 &&
-                Occupancy.FreeDots(Staying(hexagon, commands), Constructions(hexagon, commands)) > 0 &&
+                Occupancy.FreeDots(Staying(hexagon, commands), Constructions(hexagon, commands)) > (Scout?.Holds(hexagon) == true ? 1 : 0) &&
                 IsWorthAPlane(hexagon) &&
                 KnownBuildings(hexagon).IsEmpty)
             {
