@@ -22,13 +22,13 @@ public sealed class RuleBotTest
     /// A map of 3 hexagons in a line. The bot starts on one end with 5 dots and a plane, an
     /// opponent that never orders anything on the other end, and the center is free or guarded.
     /// </summary>
-    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter, Army? army = null, Army? opponentArmy = null, Army? centerGuard = null)
+    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter, Army? army = null, Army? opponentArmy = null, Army? centerGuard = null, Compound? opponentCompound = null)
     {
         return TestSettings.Create(
             Maps.Line(-1, 1)
                 .SetItem(_start, Maps.Start(Player, startHexagonMatter, army))
                 .SetItem(_center, Maps.Hexagon(centerMatter) with { NeutralArmy = centerGuard ?? Army.Empty })
-                .SetItem(_opponentStart, Maps.Start(Opponent, matter: 0, army: opponentArmy)),
+                .SetItem(_opponentStart, Maps.Start(Opponent, matter: 0, army: opponentArmy, compound: opponentCompound)),
             startMatter);
     }
 
@@ -167,6 +167,20 @@ public sealed class RuleBotTest
 
         Compound construction = commands[0][_start].Construction;
         (construction.Pyramid + construction.Dome + construction.Cube).ShouldBe(1);
+    }
+
+    [Test]
+    [Arguments(1)]
+    [Arguments(2)]
+    [Arguments(3)]
+    public void OpponentThatTrainsOnlySquares_IsAnsweredWithTheBuildingOfTheirCounter(int seed)
+    {
+        // The buildings of the opponent are in sight two hexagons away: two cubes. Circles beat squares.
+        GameSettings settings = CreateSettings(startHexagonMatter: 100000, opponentCompound: new Compound() { Plane = 1, Cube = 2 });
+
+        var (_, commands) = Play(settings, new RuleBot(seed), turns: 1);
+
+        commands[0][_start].Construction[GameSettings.TrainingBuilding(Unit.Circle)].ShouldBe((short)1);
     }
 
     [Test]

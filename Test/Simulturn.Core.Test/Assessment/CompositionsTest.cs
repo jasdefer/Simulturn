@@ -35,14 +35,14 @@ public sealed class CompositionsTest
     [Test]
     public void Weighted_GivesEveryMixWhatTheKnownTrainingSlotsCoverOfIt()
     {
-        // Half the slots train triangles, half circles: the pair is covered fully, the even mix to
-        // two thirds, a type alone to half, squares alone not at all.
+        // Half the slots train triangles, half circles: the pair is covered fully, a type alone to
+        // half, every mix with squares not at all.
         ImmutableArray<ArmyVariant> variants = Compositions.Weighted(12, new Army() { Triangle = 1, Circle = 1 });
 
-        double total = 0.5 + 0.5 + 0 + 1 + 0.5 + 0.5 + 2.0 / 3;
+        double total = 0.5 + 0.5 + 1;
         double Weight(Army army) => variants.Single(x => x.Army == army).Weight;
         Weight(new Army() { Triangle = 6, Circle = 6 }).ShouldBe(1 / total, 1e-9);
-        Weight(new Army() { Triangle = 4, Circle = 4, Square = 4 }).ShouldBe(2.0 / 3 / total, 1e-9);
+        Weight(new Army() { Triangle = 4, Circle = 4, Square = 4 }).ShouldBe(0);
         Weight(new Army() { Triangle = 12 }).ShouldBe(0.5 / total, 1e-9);
         Weight(new Army() { Square = 12 }).ShouldBe(0);
         variants.Sum(x => x.Weight).ShouldBe(1, 1e-9);

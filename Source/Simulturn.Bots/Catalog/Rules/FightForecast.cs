@@ -83,6 +83,30 @@ internal static class FightForecast
     }
 
     /// <summary>
+    /// The balance of a fight of the army against every variant of the opponents: the units the
+    /// army keeps minus the units the opponents keep, so that a lost fight shows how badly it is
+    /// lost. Variants that weigh nothing are left out.
+    /// </summary>
+    public static IEnumerable<(int Balance, double Weight)> Balances(Situation situation, Army army, IEnumerable<ArmyVariant> opponents)
+    {
+        string player = situation.View.PlayerId;
+        foreach (ArmyVariant variant in opponents.Where(x => x.Weight > 0))
+        {
+            int balance = army.Total - variant.Army.Total;
+            if (!variant.Army.IsEmpty)
+            {
+                FightReport fight = Combat.Fight(situation.Settings, new Dictionary<string, Combatant>()
+                {
+                    { player, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } },
+                    { Estimate, new Combatant() { Army = variant.Army } }
+                });
+                balance = army.Total - fight.Losses[player].Total - (variant.Army.Total - fight.Losses[Estimate].Total);
+            }
+            yield return (balance, variant.Weight);
+        }
+    }
+
+    /// <summary>
     /// The weighted mean of armies, every type rounded to whole units.
     /// </summary>
     public static Army Expected(IEnumerable<(Army Army, double Weight)> armies)

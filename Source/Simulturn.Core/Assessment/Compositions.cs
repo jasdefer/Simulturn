@@ -43,7 +43,7 @@ public static class Compositions
     /// <summary>
     /// The mixes weighted by what the opponent is expected to have: the weight of a mix is how much
     /// of it the expected army covers, the overlap of the shares of the mix with the shares of the
-    /// expected army. A mix of types the opponent is not expected to have weighs nothing. Without
+    /// expected army. A mix with a type the opponent is not expected to have weighs nothing. Without
     /// an expectation for a fighting unit every mix weighs the same, as in <see cref="Uniform"/>.
     /// </summary>
     /// <param name="units">The fighting units of the opponent.</param>
@@ -57,7 +57,9 @@ public static class Compositions
         }
         List<(ImmutableArray<Unit> Mix, double Overlap)> overlaps =
         [
-            .. _mixes.Select(mix => (mix, _fighters.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, expected[type] / slots))))
+            .. _mixes.Select(mix => (mix, mix.Any(type => expected[type] <= 0)
+                ? 0
+                : _fighters.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, expected[type] / slots))))
         ];
         double total = overlaps.Sum(x => x.Overlap);
         return [.. overlaps.Select(x => new ArmyVariant(Spread(units, x.Mix), x.Overlap / total))];

@@ -9,7 +9,8 @@ namespace Simulturn.Bots.Catalog.Rules;
 /// Works out what the <see cref="RuleBot"/> lacks, without giving an order. The needs come in the
 /// order they are paid in: space first, because without it no unit is trained, then the plane of
 /// a new hexagon, then the dots, which pay for everything else, then the fighting units for the
-/// free training buildings, and last another training building for what they cannot spend.
+/// free training buildings, the most valuable type first, and last another training building,
+/// for a counter the bot cannot train yet or for what the buildings there cannot spend.
 /// </summary>
 internal static class Economy
 {
@@ -29,12 +30,12 @@ internal static class Economy
         {
             needs.Add(new DotNeed(hexagon, count));
         }
-        Army target = TargetMix();
-        foreach ((Hexagon hexagon, Unit unit, int count) in Fighters(situation, commands, target, random))
+        ImmutableArray<UnitValue> ranking = UnitChoice.Ranked(situation, commands, random);
+        foreach ((Hexagon hexagon, Unit unit, int count) in Fighters(situation, commands, ranking))
         {
             needs.Add(new FighterNeed(hexagon, unit, count));
         }
-        if (TrainingBuilding(situation, commands, target, random) is Building building)
+        if (TrainingBuilding(situation, commands, ranking) is Building building)
         {
             needs.Add(new TrainingBuildingNeed(building));
         }
@@ -42,47 +43,42 @@ internal static class Economy
     }
 
     /// <summary>
-    /// The share of every fighting unit the army aims at. Without knowing the opponent every type
-    /// is worth the same.
+    /// The fighting units the free training buildings take, the most valuable type first
+    /// (<see cref="UnitChoice"/>).
     /// </summary>
-    private static Army TargetMix()
+    private static IEnumerable<(Hexagon Hexagon, Unit Unit, int Count)> Fighters(Situation situation, CommandsBuilder commands, ImmutableArray<UnitValue> ranking)
     {
-        return Army.PerUnit(unit => unit == Unit.Dot ? 0 : 1);
-    }
-
-    /// <summary>
-    /// The fighting units the free training buildings take, the type the army lacks most against
-    /// its target mix first. Equal gaps are rolled.
-    /// </summary>
-    private static IEnumerable<(Hexagon Hexagon, Unit Unit, int Count)> Fighters(Situation situation, CommandsBuilder commands, Army target, Random random)
-    {
-        Army own = OwnFighters(situation, commands);
-        List<Unit> order = ByGap(own, target, random);
         foreach (Hexagon hexagon in Situation.Ordered(situation.Player.Compounds.Keys))
         {
             Army training = situation.Player.Trainings.On(hexagon) + commands.On(hexagon).Training;
             Army free = Occupancy.FreeTrainingSlots(situation.Player.Compounds[hexagon], training);
-            foreach (Unit unit in order.Where(x => free[x] > 0))
+            foreach (UnitValue value in ranking.Where(x => free[x.Unit] > 0))
             {
-                yield return (hexagon, unit, free[unit]);
+                yield return (hexagon, value.Unit, free[value.Unit]);
             }
         }
     }
 
     /// <summary>
-    /// One more training building while the ones there cannot spend what comes in: the income of
-    /// a turn plus a share of the store is more than they train per turn. It is for the type the
-    /// army lacks most in buildings against its target mix; equal gaps are rolled.
+    /// One more training building, for the most valuable type: when that type has no training
+    /// building and is worth more than every type the bot can train, so a counter is built even
+    /// though the matter does not keep every building busy; or while the buildings there cannot
+    /// spend what comes in, the income of a turn plus a share of the store.
     /// </summary>
-    private static Building? TrainingBuilding(Situation situation, CommandsBuilder commands, Army target, Random random)
+    private static Building? TrainingBuilding(Situation situation, CommandsBuilder commands, ImmutableArray<UnitValue> ranking)
     {
         GameSettings settings = situation.Settings;
         Compound buildings = Situation.Ordered(situation.Player.Compounds.Keys.Union(situation.Player.Constructions.Keys.Select(x => x.Hexagon)))
             .Select(x => situation.Buildings(x, commands))
             .Sum();
         Army slots = Occupancy.TrainingSlots(buildings) with { Dot = 0 };
-        Unit unit = ByGap(slots, target, random)[0];
-        Building building = GameSettings.TrainingBuilding(unit);
+        UnitValue best = ranking[0];
+        Building building = GameSettings.TrainingBuilding(best.Unit);
+        List<UnitValue> trainable = [.. ranking.Where(x => slots[x.Unit] > 0)];
+        if (slots[best.Unit] <= 0 && (trainable.Count == 0 || best.CompareTo(trainable.Max()) > 0))
+        {
+            return building;
+        }
         double spentPerTurn = Enum.GetValues<Unit>()
             .Where(x => x != Unit.Dot)
             .Sum(x => (double)slots[x] * Costs.Training(settings, x).Matter / Math.Max(1, (int)settings.TrainingDuration[x]));
@@ -91,28 +87,6 @@ internal static class Economy
         return coming > spentPerTurn ? building : null;
     }
 
-    private static Army OwnFighters(Situation situation, CommandsBuilder commands)
-    {
-        Army own = situation.Player.Armies.Values.Sum() + situation.Player.Trainings.Values.Sum() +
-            commands.Commands.Values.Select(x => x.Training).Sum();
-        return own with { Dot = 0 };
-    }
-
-    /// <summary>
-    /// The fighting units by how far the army falls short of the target mix, the farthest first.
-    /// Units with the same gap are in a rolled order.
-    /// </summary>
-    private static List<Unit> ByGap(Army have, Army target, Random random)
-    {
-        List<Unit> units = [.. Enum.GetValues<Unit>().Where(x => target[x] > 0)];
-        double total = Math.Max(1, units.Sum(x => (int)have[x]));
-        double weights = units.Sum(x => (int)target[x]);
-        return [.. units
-            .Select(unit => (Unit: unit, Gap: target[unit] / weights - have[unit] / total, Roll: random.Next()))
-            .OrderByDescending(x => x.Gap)
-            .ThenBy(x => x.Roll)
-            .Select(x => x.Unit)];
-    }
 
     /// <summary>
     /// An axis ordered now gives its space after its construction. Until then the bot lives on the
