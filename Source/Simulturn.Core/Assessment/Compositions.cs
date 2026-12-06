@@ -40,6 +40,29 @@ public static class Compositions
     }
 
     /// <summary>
+    /// The mixes weighted by what the opponent is known to train: the weight of a mix is how much
+    /// of it its training slots cover, the overlap of the shares of the mix with the shares of the
+    /// slots. A mix of types without a known slot weighs nothing. Without a known slot for a
+    /// fighting unit every mix weighs the same, as in <see cref="Uniform"/>.
+    /// </summary>
+    /// <param name="units">The fighting units of the opponent.</param>
+    /// <param name="trainingSlots">The units the known training buildings of the opponent train at once, see <c>Occupancy.TrainingSlots</c>; dots are ignored.</param>
+    public static ImmutableArray<ArmyVariant> Weighted(int units, Army trainingSlots)
+    {
+        double slots = _fighters.Sum(x => (double)trainingSlots[x]);
+        if (units <= 0 || slots <= 0)
+        {
+            return Uniform(units);
+        }
+        List<(ImmutableArray<Unit> Mix, double Overlap)> overlaps =
+        [
+            .. _mixes.Select(mix => (mix, _fighters.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, trainingSlots[type] / slots))))
+        ];
+        double total = overlaps.Sum(x => x.Overlap);
+        return [.. overlaps.Select(x => new ArmyVariant(Spread(units, x.Mix), x.Overlap / total))];
+    }
+
+    /// <summary>
     /// The units spread over the types as evenly as whole units allow.
     /// </summary>
     private static Army Spread(int units, ImmutableArray<Unit> types)

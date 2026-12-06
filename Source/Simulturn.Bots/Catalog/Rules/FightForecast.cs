@@ -62,7 +62,7 @@ internal static class FightForecast
     public static IEnumerable<(FightReport Fight, double Weight)> Fights(Situation situation, Army army, Opposition opposition)
     {
         Army dots = Army.FromUnit(Unit.Dot, (short)opposition.Opponents.Dots);
-        foreach (ArmyVariant variant in Compositions.Uniform(opposition.Opponents.Fighters))
+        foreach (ArmyVariant variant in Compositions.Weighted(opposition.Opponents.Fighters, situation.OpponentTrainingSlots))
         {
             Dictionary<string, Combatant> combatants = new()
             {

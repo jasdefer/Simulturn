@@ -25,7 +25,13 @@ internal sealed class Situation
                 .Select(x => x.Key))
             .First();
         Income = Harvest.Forecast(view, _noCommands);
+        OpponentTrainingSlots = Occupancy.TrainingSlots(Settings.HexagonSettings.Keys.Select(KnownBuildings).Sum()) with { Dot = 0 };
     }
+
+    /// <summary>
+    /// The fighting units the known training buildings of the opponents train at once.
+    /// </summary>
+    public Army OpponentTrainingSlots { get; }
 
     public PlayerGameState View { get; }
 
