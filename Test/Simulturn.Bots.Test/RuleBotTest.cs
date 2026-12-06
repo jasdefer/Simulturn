@@ -20,14 +20,14 @@ public sealed class RuleBotTest
 
     /// <summary>
     /// A map of 3 hexagons in a line. The bot starts on one end with 5 dots and a plane, an
-    /// opponent that never orders anything on the other end, and the center is free.
+    /// opponent that never orders anything on the other end, and the center is free or guarded.
     /// </summary>
-    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter, Army? army = null, Army? opponentArmy = null)
+    private static GameSettings CreateSettings(int startHexagonMatter, int centerMatter = 0, int startMatter = TestSettings.DefaultStartMatter, Army? army = null, Army? opponentArmy = null, Army? centerGuard = null)
     {
         return TestSettings.Create(
             Maps.Line(-1, 1)
                 .SetItem(_start, Maps.Start(Player, startHexagonMatter, army))
-                .SetItem(_center, Maps.Hexagon(centerMatter))
+                .SetItem(_center, Maps.Hexagon(centerMatter) with { NeutralArmy = centerGuard ?? Army.Empty })
                 .SetItem(_opponentStart, Maps.Start(Opponent, matter: 0, army: opponentArmy)),
             startMatter);
     }
@@ -188,6 +188,20 @@ public sealed class RuleBotTest
         var (_, commands) = Play(settings, new RuleBot(1), turns: 5);
 
         FighterMovements(commands).ShouldBeEmpty();
+    }
+
+    [Test]
+    public void GuardOnAHexagonWorthAPlane_IsClearedByTheSmallestGroupThatWinsClearly()
+    {
+        // 1 square against 3 dots (0.75) falls, 2 squares (2.83) lose 1 and keep half. The
+        // opponent is out of sight, the 10 squares left at home are safe.
+        GameSettings settings = CreateSettings(startHexagonMatter: 100000, centerMatter: 10000, army: new Army() { Square = 12, Dot = 5 },
+            opponentArmy: new Army() { Triangle = 10, Circle = 10, Square = 10 }, centerGuard: new Army() { Dot = 3 });
+
+        var (_, commands) = Play(settings, new RuleBot(1), turns: 1);
+
+        FighterMovements(commands).ShouldHaveSingleItem().ShouldBe(new Army() { Square = 2 });
+        commands[0][_start].Movements.ShouldContain(x => x.Destination == _center && x.Army.Square == 2);
     }
 
     [Test]

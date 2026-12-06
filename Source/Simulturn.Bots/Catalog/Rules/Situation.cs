@@ -93,15 +93,62 @@ internal sealed class Situation
     }
 
     /// <summary>
-    /// The units of opponents the player sees this turn on the hexagon and next to it. A neutral
-    /// army never moves and threatens nothing.
+    /// The neutral army on the hexagon. It never moves and has no upgrades, so the settings tell
+    /// its types; once units of it have fallen, the ones left are taken in the same proportions.
     /// </summary>
-    public int ThreatTo(Hexagon hexagon)
+    public Army NeutralArmy(Hexagon hexagon)
     {
-        return hexagon.Neighbors()
-            .Append(hexagon)
-            .Select(x => View.Observations.GetValueOrDefault(x))
-            .Sum(x => x is null ? 0 : x.OpponentUnitCounts.Where(y => y.Key != Neutral.Id).Sum(y => y.Value));
+        Army start = Settings.HexagonSettings[hexagon].NeutralArmy;
+        if (_memories.GetValueOrDefault(hexagon)?.Units is not { } units)
+        {
+            return start;
+        }
+        return FightForecast.Slice(start, units.OpponentUnitCounts.GetValueOrDefault(Neutral.Id));
+    }
+
+    /// <summary>
+    /// The units of opponents that can stand on the hexagon at the end of the turn: an opponent
+    /// can always move. Everything seen this turn within reach counts, its types unknown, so with
+    /// the longest range of any type. Out of sight, what was last seen on the hexagon counts too.
+    /// </summary>
+    public int OpponentsReaching(Hexagon hexagon)
+    {
+        Army ranges = Movement.Range(Settings);
+        int range = Enum.GetValues<Unit>().Max(x => (int)ranges[x]);
+        int seen = View.Observations
+            .Where(x => x.Key.DistanceTo(hexagon) <= range)
+            .Sum(x => Opponents(x.Value.OpponentUnitCounts));
+        if (View.Observations.GetValueOrDefault(hexagon)?.Visibility is Visibility.Visible or Visibility.Occupied)
+        {
+            return seen;
+        }
+        if (_memories.GetValueOrDefault(hexagon)?.Units is { } units)
+        {
+            return seen + Opponents(units.OpponentUnitCounts);
+        }
+        return seen + (Settings.HexagonSettings[hexagon].PlayerInitialization is { } start && start.StartingPlayerId != View.PlayerId ? start.InitialArmy.Total : 0);
+    }
+
+    /// <summary>
+    /// Where an army waits without a target: the own hexagon with buildings that lies in the
+    /// middle of all of them, nearest to all the others. Ties go to the one with more buildings.
+    /// </summary>
+    public Hexagon Position()
+    {
+        List<Hexagon> fields = [.. Ordered(Player.Compounds.Keys)];
+        if (fields.Count == 0)
+        {
+            return Home;
+        }
+        return fields
+            .OrderBy(x => fields.Sum(x.DistanceTo))
+            .ThenByDescending(x => Player.Compounds[x].Sum())
+            .First();
+    }
+
+    private static int Opponents(ImmutableDictionary<string, int> unitCounts)
+    {
+        return unitCounts.Where(x => x.Key != Neutral.Id).Sum(x => x.Value);
     }
 
     /// <summary>

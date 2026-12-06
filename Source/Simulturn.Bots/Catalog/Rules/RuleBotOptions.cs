@@ -12,4 +12,9 @@ public sealed record RuleBotOptions
     /// attacks.
     /// </summary>
     public double AttackSurvivorShare { get; init; } = 0.5;
+
+    /// <summary>
+    /// The order in which the targets get an army.
+    /// </summary>
+    public TargetOrder TargetOrder { get; init; } = TargetOrder.Fixed;
 }

@@ -12,6 +12,7 @@ public static class BotCatalog
     [
         new BotEntry("idle", _ => new IdleBot()),
         new BotEntry("random", seed => new RandomBot(seed)),
-        new BotEntry("rules", seed => new RuleBot(seed))
+        new BotEntry("rules", seed => new RuleBot(seed)),
+        new BotEntry("rules-matter", seed => new RuleBot(seed, new RuleBotOptions() { TargetOrder = TargetOrder.Matter }))
     ];
 }
