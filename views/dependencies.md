@@ -24,6 +24,7 @@ flowchart TD
     reconnaissance["Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf"]
     research-cost-and-duration["Forschung kostet nichts und nutzt die falsche Stufe"]
     research-level-validation["Forschung kann über die Upgrade-Tabelle hinaus gestartet werden"]
+    rule-bot-structure["Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander"]
     split-game-state["GameState vereint Zustand, Zugauflösung und Validierung in einer Datei"]
     state-evaluation["Niemand kann sagen, wer in einem Zustand vorne liegt"]
     training-cancellation-after-completion["Zerstörte Gebäude brechen bereits fertige Trainings ab"]
@@ -50,6 +51,7 @@ flowchart TD
     opponent-estimate --> bot-game-diagnosis
     pending-only-queues --> training-cancellation-after-completion
     research-cost-and-duration --> research-level-validation
+    rule-bot-structure --> ai-opponents-too-weak
     state-evaluation --> bot-game-diagnosis
     turn-report --> turn-result
     ui --> engine-rules-for-clients

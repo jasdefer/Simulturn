@@ -3,7 +3,7 @@ id: ai-opponents-too-weak
 title: AI-Gegner spielen zu schwach
 status: in_progress
 created: 2026-11-14
-updated: 2026-12-05
+updated: 2026-12-06
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -100,7 +100,7 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 - **Forschung, wenn sie mehr bringt als Einheiten.** Ein Upgrade lohnt, wenn es der eigenen Armee mehr Stärke gibt als dieselbe Matter in Einheiten, und nur ohne Bedrohung.
 - **Sichtungen werden nicht addiert.** Die Sicht gibt Armeen keine Identität, eine Armee kann in mehreren Erinnerungen stehen. Als Größe des Gegners zählt die größte Summe, die in einem Zug gleichzeitig zu sehen war, als Bedrohung die größte Armee, die zuletzt nahe bei eigenen Gebäuden stand. Gebäude bewegen sich nicht, dort gilt die jüngste Sichtung je Feld.
 - **Gewürfelt, wo alles gleich ist,** auch beim ersten Trainingsgebäude: Eine feste Wahl lässt sich bei gleichzeitigen Zügen auskontern. Der Bot würfelt mit dem Seed, mit dem er erzeugt wird.
-- **Schätzungen gehören allen Clients.** Was ein Spieler aus seiner Sicht schätzt (Mischung und Größe des Gegners, Bedrohung, was lohnt), braucht eine UI genauso wie ein Bot. Es ist keine Regel und steht nicht in der Engine, aber auch nicht in einem Bot. Was ein Bot daraus macht, bleibt im Bot. Damit entsteht ein erster Teil von [[opponent-estimate]] früher als dort vorgesehen.
+- **Schätzungen gehören allen Clients.** Was ein Spieler aus seiner Sicht schätzt (Mischung und Größe des Gegners, Bedrohung, was lohnt), braucht eine UI genauso wie ein Bot. Es ist keine Regel und steht nicht in der Engine, aber auch nicht in einem Bot. Was ein Bot daraus macht, bleibt im Bot. Damit entsteht ein erster Teil von [[opponent-estimate]] früher als dort vorgesehen. Am 2026-12-06 präzisiert: In den Core kommen nur das Wissen aus der Sicht und begründete Methoden; Annahmen über das Ungesehene bleiben im Bot, bis es eine begründete Methode gibt (siehe [[rule-bot-structure]]).
 - **Dots zählen im Kampf** ein Viertel, ohne Exponent (umgesetzt am 2026-11-27).
 - **Mehr Matter je Feld** (umgesetzt am 2026-11-27).
 - **Ziele der Armee.** Jede Gruppe hat genau ein Ziel aus allen möglichen: eigene Felder, Feindarmeen, neutrale Wachen, Gebäude des Gegners. Ein Feind kann immer ziehen, eine Wache nie; eine Gruppe muss gegen alles gewinnen, was das Feld erreichen kann. Aufteilen nur bei klarer Übermacht, sonst gebündelt. Zwei Reihenfolgen treten gegeneinander an: fest nach Art und nach Matter (umgesetzt am 2026-12-06).

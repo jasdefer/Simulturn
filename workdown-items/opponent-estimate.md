@@ -3,7 +3,7 @@ id: opponent-estimate
 title: Ein Bot weiß nicht, womit er beim Gegner rechnen muss
 status: todo
 created: 2026-11-16
-updated: 2026-12-05
+updated: 2026-12-06
 depends_on:
 - bot-game-diagnosis
 ---
@@ -24,13 +24,15 @@ Stand 2026-11-16, vor der Umsetzung neu zu prüfen.
 
 ## Stand
 
-Am 2026-12-05 wurde ein erster, einfacher Teil vorgezogen, weil der Regelbot ihn braucht (siehe [[ai-opponents-too-weak]]): die Mischung des Gegners aus dem letzten Kampf oder seinen gesehenen Trainingsgebäuden, seine Größe aus der größten gleichzeitig gesehenen Summe und die Bedrohung nahe den eigenen Gebäuden. Sichtungen werden nicht addiert, weil die Sicht Armeen keine Identität gibt. Grenzen, Schätzungen des Ungesehenen und Annahmen über das Verhalten bleiben offen.
+Am 2026-12-05 wurde für den Regelbot ein erster, einfacher Teil gebaut (siehe [[ai-opponents-too-weak]]): die Mischung des Gegners aus dem, was er im letzten Kampf behalten hat, und seinen gesehenen Trainingsgebäuden. Eine Schätzung seiner Größe gibt es nicht. Als Bedrohung eines Felds zählt der Bot die gegnerischen Einheiten, die es bis zum Ende des Zugs erreichen können: was er jetzt in Reichweite sieht und, wenn das Feld selbst nicht sichtbar ist, was er sich von dem Feld merkt. Diese beiden Werte werden addiert, entgegen der Entscheidung, Sichtungen nicht zu addieren (siehe [[rule-bot-structure]]).
+
+Offen bleiben die Größe aus der größten gleichzeitig gesehenen Summe, Grenzen, Schätzungen des Ungesehenen und Annahmen über das Verhalten.
 
 ## Ideen
 
 - Grenzen statt eines Werts: Was hat der Gegner mindestens (gesehen), was höchstens (nach den Regeln möglich)?
 - Eine Schätzung dazwischen aus dem, was beobachtet wurde: gesehene Gebäude, die Zeit seit der Sichtung, verlorene Einheiten.
-- Die Grenzen folgen aus Regeln und könnten in den Core gehören. Die Schätzung ist keine Regel, wird aber nicht im Bot gebaut: Entschieden am 2026-12-05, dass Schätzungen aus der Sicht eines Spielers allen Clients gehören, Bots wie UI (siehe [[ai-opponents-too-weak]]).
+- Die Grenzen folgen aus Regeln und könnten in den Core gehören. Am 2026-12-06 präzisiert (siehe [[rule-bot-structure]]): Wissen aus der Sicht und begründete Methoden gehören allen Clients; Annahmen über das Ungesehene bleiben im Bot, bis es eine begründete Methode gibt.
 - An aufgezeichneten Spielen prüfen, wie gut eine Schätzung war: Dort ist die Wahrheit bekannt (siehe [[bot-game-diagnosis]]).
 - Eine Annahme über das Verhalten: Was der Gegner hat, ist das eine, was er damit tut, das andere.
 
