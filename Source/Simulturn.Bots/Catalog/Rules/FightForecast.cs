@@ -1,3 +1,4 @@
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Report;
@@ -5,50 +6,89 @@ using Simulturn.Core.Model.Report;
 namespace Simulturn.Bots.Catalog.Rules;
 
 /// <summary>
+/// Units of opponents as far as the player can tell: the dots that harvest on a hexagon of an
+/// opponent with a plane, and the rest, taken for fighting units.
+/// </summary>
+internal readonly record struct Opponents(int Fighters, int Dots)
+{
+    public int Total => Fighters + Dots;
+
+    public static Opponents operator +(Opponents left, Opponents right)
+    {
+        return new Opponents(left.Fighters + right.Fighters, left.Dots + right.Dots);
+    }
+}
+
+/// <summary>
 /// What may stand on a hexagon at the end of the turn besides the own army: the neutral army
 /// there, which never moves, and the units of opponents that can reach it.
 /// </summary>
-internal readonly record struct Opposition(Army Neutral, int Opponents)
+internal readonly record struct Opposition(Army Neutral, Opponents Opponents)
 {
-    public bool IsEmpty => Neutral.IsEmpty && Opponents <= 0;
+    public bool IsEmpty => Neutral.IsEmpty && Opponents.Total <= 0;
 }
 
 /// <summary>
 /// A fight on a hexagon as far as the player can tell. A neutral army is known from the settings.
-/// The sight shows only the number of units of an opponent, not their types: without knowing more
-/// the bot takes every fighting type to be equally likely, as it does for its own target mix, and
-/// no upgrades. Every side fights every other one, as in <see cref="Combat.Fight"/>.
+/// The sight shows only the number of units of an opponent, not their types: the bot fights every
+/// composition of <see cref="Compositions"/> and weighs the results; it assumes no upgrades of an
+/// opponent. Every side fights every other one, as in <see cref="Combat.Fight"/>.
 /// </summary>
 internal static class FightForecast
 {
     private const string Estimate = "Estimate";
-    private static readonly ImmutableArray<Unit> _fighters = [.. Enum.GetValues<Unit>().Where(x => x != Unit.Dot)];
 
     public static Opposition At(Situation situation, Hexagon hexagon)
     {
         return new Opposition(situation.NeutralArmy(hexagon), situation.OpponentsReaching(hexagon));
     }
 
+    /// <summary>
+    /// What is left of the army, weighed over the compositions of the opponents.
+    /// </summary>
     public static Army Survivors(Situation situation, Army army, Opposition opposition)
     {
-        return opposition.IsEmpty ? army : army - Fight(situation, army, opposition).Losses[situation.View.PlayerId];
+        if (opposition.IsEmpty)
+        {
+            return army;
+        }
+        string player = situation.View.PlayerId;
+        return Expected(Fights(situation, army, opposition).Select(x => (army - x.Fight.Losses[player], x.Weight)));
     }
 
-    public static FightReport Fight(Situation situation, Army army, Opposition opposition)
+    /// <summary>
+    /// The fight against every composition of the opponents, with its weight.
+    /// </summary>
+    public static IEnumerable<(FightReport Fight, double Weight)> Fights(Situation situation, Army army, Opposition opposition)
     {
-        Dictionary<string, Combatant> combatants = new()
+        Army dots = Army.FromUnit(Unit.Dot, (short)opposition.Opponents.Dots);
+        foreach (ArmyVariant variant in Compositions.Uniform(opposition.Opponents.Fighters))
         {
-            { situation.View.PlayerId, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } }
-        };
-        if (!opposition.Neutral.IsEmpty)
-        {
-            combatants.Add(Neutral.Id, new Combatant() { Army = opposition.Neutral });
+            Dictionary<string, Combatant> combatants = new()
+            {
+                { situation.View.PlayerId, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } }
+            };
+            if (!opposition.Neutral.IsEmpty)
+            {
+                combatants.Add(Neutral.Id, new Combatant() { Army = opposition.Neutral });
+            }
+            Army opponents = variant.Army + dots;
+            if (!opponents.IsEmpty)
+            {
+                combatants.Add(Estimate, new Combatant() { Army = opponents });
+            }
+            yield return (Combat.Fight(situation.Settings, combatants), variant.Weight);
         }
-        if (opposition.Opponents > 0)
-        {
-            combatants.Add(Estimate, new Combatant() { Army = EvenlyMixed(opposition.Opponents) });
-        }
-        return Combat.Fight(situation.Settings, combatants);
+    }
+
+    /// <summary>
+    /// The weighted mean of armies, every type rounded to whole units.
+    /// </summary>
+    public static Army Expected(IEnumerable<(Army Army, double Weight)> armies)
+    {
+        List<(Army Army, double Weight)> list = [.. armies];
+        double weights = list.Sum(x => x.Weight);
+        return weights <= 0 ? Army.Empty : Army.PerUnit(unit => (int)Math.Round(list.Sum(x => x.Army[unit] * x.Weight) / weights));
     }
 
     /// <summary>
@@ -74,17 +114,5 @@ internal static class FightForecast
             slice = slice.AddUnit(unit, 1);
         }
         return slice;
-    }
-
-    /// <summary>
-    /// The units spread over the fighting types as evenly as whole units allow.
-    /// </summary>
-    private static Army EvenlyMixed(int units)
-    {
-        return Army.PerUnit(unit =>
-        {
-            int index = _fighters.IndexOf(unit);
-            return index < 0 ? 0 : units / _fighters.Length + (index < units % _fighters.Length ? 1 : 0);
-        });
     }
 }

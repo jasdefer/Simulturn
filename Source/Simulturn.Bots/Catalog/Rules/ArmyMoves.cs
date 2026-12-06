@@ -104,7 +104,7 @@ internal static class ArmyMoves
         IEnumerable<Hexagon> all = Situation.Ordered(situation.Settings.HexagonSettings.Keys);
         IEnumerable<Hexagon> own = Situation.Ordered(situation.Player.Compounds.Keys
             .Union(situation.Player.Armies.Where(x => x.Value.Dot > 0).Select(x => x.Key)));
-        foreach (Hexagon hexagon in own.Where(x => situation.OpponentsReaching(x) > 0))
+        foreach (Hexagon hexagon in own.Where(x => situation.OpponentsReaching(x).Total > 0))
         {
             yield return new Target(hexagon, TargetKind.Defense);
         }
@@ -189,9 +189,10 @@ internal static class ArmyMoves
         int fallen = 0;
         if (!opposition.IsEmpty)
         {
-            FightReport fight = FightForecast.Fight(situation, army, opposition);
-            lost = fight.Losses[situation.View.PlayerId];
-            fallen = fight.Losses.Where(x => x.Key != situation.View.PlayerId).Sum(x => Costs.Training(settings, x.Value).Matter);
+            List<(FightReport Fight, double Weight)> fights = [.. FightForecast.Fights(situation, army, opposition)];
+            string player = situation.View.PlayerId;
+            lost = FightForecast.Expected(fights.Select(x => (x.Fight.Losses[player], x.Weight)));
+            fallen = (int)Math.Round(fights.Sum(x => x.Weight * x.Fight.Losses.Where(y => y.Key != player).Sum(y => Costs.Training(settings, y.Value).Matter)) / fights.Sum(x => x.Weight));
         }
         Army survivors = army - lost;
         int gained = fallen + Costs.Construction(settings, Destruction.Of(settings, survivors, situation.KnownBuildings(hexagon))).Matter;

@@ -109,24 +109,41 @@ internal sealed class Situation
     /// <summary>
     /// The units of opponents that can stand on the hexagon at the end of the turn: an opponent
     /// can always move. Everything seen this turn within reach counts, its types unknown, so with
-    /// the longest range of any type. Out of sight, what was last seen on the hexagon counts too.
+    /// the longest range of any type. Out of sight, what was last seen on the hexagon counts too,
+    /// and a hexagon never seen holds the start army of an opponent.
     /// </summary>
-    public int OpponentsReaching(Hexagon hexagon)
+    public Opponents OpponentsReaching(Hexagon hexagon)
     {
         Army ranges = Movement.Range(Settings);
         int range = Enum.GetValues<Unit>().Max(x => (int)ranges[x]);
-        int seen = View.Observations
-            .Where(x => x.Key.DistanceTo(hexagon) <= range)
-            .Sum(x => Opponents(x.Value.OpponentUnitCounts));
+        Opponents reaching = default;
+        foreach ((Hexagon seen, HexagonObservation observation) in View.Observations.Where(x => x.Key.DistanceTo(hexagon) <= range))
+        {
+            reaching += Harvesting(seen, Opponents(observation.OpponentUnitCounts));
+        }
         if (View.Observations.GetValueOrDefault(hexagon)?.Visibility is Visibility.Visible or Visibility.Occupied)
         {
-            return seen;
+            return reaching;
         }
         if (_memories.GetValueOrDefault(hexagon)?.Units is { } units)
         {
-            return seen + Opponents(units.OpponentUnitCounts);
+            return reaching + Harvesting(hexagon, Opponents(units.OpponentUnitCounts));
         }
-        return seen + (Settings.HexagonSettings[hexagon].PlayerInitialization is { } start && start.StartingPlayerId != View.PlayerId ? start.InitialArmy.Total : 0);
+        if (Settings.HexagonSettings[hexagon].PlayerInitialization is { } start && start.StartingPlayerId != View.PlayerId)
+        {
+            return reaching + new Opponents(start.InitialArmy.Total - start.InitialArmy.Dot, start.InitialArmy.Dot);
+        }
+        return reaching;
+    }
+
+    /// <summary>
+    /// Units of opponents on a hexagon: where an opponent has a plane and matter is left, as many
+    /// of them as harvest there are taken for dots, the rest for fighting units.
+    /// </summary>
+    private Opponents Harvesting(Hexagon hexagon, int units)
+    {
+        int dots = KnownBuildings(hexagon).Plane > 0 && KnownMatter(hexagon) > 0 ? Math.Min(units, Capacity(hexagon)) : 0;
+        return new Opponents(units - dots, dots);
     }
 
     /// <summary>
