@@ -31,7 +31,8 @@ internal readonly record struct Opposition(Army Neutral, Opponents Opponents)
 /// <summary>
 /// A fight on a hexagon as far as the player can tell. A neutral army is known from the settings.
 /// The sight shows only the number of units of an opponent, not their types: the bot fights every
-/// composition of <see cref="Compositions"/> and weighs the results; it assumes no upgrades of an
+/// composition of <see cref="Compositions"/>, weighed by what it expects from its last fights and
+/// the training buildings it knows; it assumes no upgrades of an
 /// opponent. Every side fights every other one, as in <see cref="Combat.Fight"/>.
 /// </summary>
 internal static class FightForecast
@@ -62,7 +63,7 @@ internal static class FightForecast
     public static IEnumerable<(FightReport Fight, double Weight)> Fights(Situation situation, Army army, Opposition opposition)
     {
         Army dots = Army.FromUnit(Unit.Dot, (short)opposition.Opponents.Dots);
-        foreach (ArmyVariant variant in Compositions.Weighted(opposition.Opponents.Fighters, situation.OpponentTrainingSlots))
+        foreach (ArmyVariant variant in Compositions.Weighted(opposition.Opponents.Fighters, Compositions.Expected(situation.KnownOpponents, opposition.Opponents.Fighters, situation.OpponentTrainingSlots)))
         {
             Dictionary<string, Combatant> combatants = new()
             {

@@ -1,4 +1,5 @@
 using Simulturn.Core.Model;
+using Simulturn.Core.Model.Report;
 
 namespace Simulturn.Core.Assessment;
 
@@ -40,26 +41,69 @@ public static class Compositions
     }
 
     /// <summary>
-    /// The mixes weighted by what the opponent is known to train: the weight of a mix is how much
-    /// of it its training slots cover, the overlap of the shares of the mix with the shares of the
-    /// slots. A mix of types without a known slot weighs nothing. Without a known slot for a
-    /// fighting unit every mix weighs the same, as in <see cref="Uniform"/>.
+    /// The mixes weighted by what the opponent is expected to have: the weight of a mix is how much
+    /// of it the expected army covers, the overlap of the shares of the mix with the shares of the
+    /// expected army. A mix of types the opponent is not expected to have weighs nothing. Without
+    /// an expectation for a fighting unit every mix weighs the same, as in <see cref="Uniform"/>.
     /// </summary>
     /// <param name="units">The fighting units of the opponent.</param>
-    /// <param name="trainingSlots">The units the known training buildings of the opponent train at once, see <c>Occupancy.TrainingSlots</c>; dots are ignored.</param>
-    public static ImmutableArray<ArmyVariant> Weighted(int units, Army trainingSlots)
+    /// <param name="expected">An army in the shares the opponent is expected to have, see <see cref="Expected"/>; only the shares count, dots are ignored.</param>
+    public static ImmutableArray<ArmyVariant> Weighted(int units, Army expected)
     {
-        double slots = _fighters.Sum(x => (double)trainingSlots[x]);
+        double slots = _fighters.Sum(x => (double)expected[x]);
         if (units <= 0 || slots <= 0)
         {
             return Uniform(units);
         }
         List<(ImmutableArray<Unit> Mix, double Overlap)> overlaps =
         [
-            .. _mixes.Select(mix => (mix, _fighters.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, trainingSlots[type] / slots))))
+            .. _mixes.Select(mix => (mix, _fighters.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, expected[type] / slots))))
         ];
         double total = overlaps.Sum(x => x.Overlap);
         return [.. overlaps.Select(x => new ArmyVariant(Spread(units, x.Mix), x.Overlap / total))];
+    }
+
+    /// <summary>
+    /// The army the opponents are expected to have, in shares: what is known of it, and the units
+    /// beyond that in the shares of the known training slots, without a known slot evenly. The
+    /// more of the units is known, the more the known part counts; so a sighting long after a fight
+    /// counts mostly what was trained since. Without any knowledge it is empty.
+    /// </summary>
+    /// <param name="known">The fighting units of the opponents known from fights, see <see cref="SurvivorsOf"/>.</param>
+    /// <param name="units">The fighting units of the opponents the forecast is about.</param>
+    /// <param name="trainingSlots">The units the known training buildings of the opponents train at once.</param>
+    public static Army Expected(Army known, int units, Army trainingSlots)
+    {
+        known = known with { Dot = 0 };
+        Army slots = trainingSlots with { Dot = 0 };
+        if (known.IsEmpty && slots.IsEmpty)
+        {
+            return Army.Empty;
+        }
+        int rest = Math.Max(0, units - known.Total);
+        Army production = slots.IsEmpty ? Army.PerUnit(x => x == Unit.Dot ? 0 : 1) : slots;
+        // Both parts in whole units: the known army scaled by the size of the production, the
+        // production by the units beyond the known ones.
+        return production.Total * known + rest * production;
+    }
+
+    /// <summary>
+    /// The fighting units the opponents kept in the fights of the turn, as far as the report shows
+    /// them, or null when no opponent fought. A neutral army is no opponent.
+    /// </summary>
+    public static Army? SurvivorsOf(PlayerTurnReport report, string playerId)
+    {
+        Army survivors = Army.Empty;
+        bool fought = false;
+        foreach (FightReport fight in report.Fights.Values)
+        {
+            foreach ((string opponent, Army army) in fight.Armies.Where(x => x.Key != playerId && x.Key != Neutral.Id))
+            {
+                fought = true;
+                survivors += (army - fight.Losses.GetValueOrDefault(opponent)) with { Dot = 0 };
+            }
+        }
+        return fought ? survivors : null;
     }
 
     /// <summary>

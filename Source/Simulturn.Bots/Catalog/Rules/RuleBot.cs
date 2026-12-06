@@ -1,3 +1,4 @@
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
@@ -10,7 +11,8 @@ namespace Simulturn.Bots.Catalog.Rules;
 /// three phases: it moves its units, it works out what it lacks in the turn an order would
 /// complete in (<see cref="Economy"/>), and it orders one need after the other, as much of it
 /// as the engine allows (<see cref="Purchasing"/>). Where choices are equal it rolls dice with
-/// its seed. It keeps only what spans turns: its memories and the target of its pioneer.
+/// its seed. It keeps only what spans turns: its memories, the target of its pioneer and the units the
+/// opponents kept in its last fights with them.
 /// </summary>
 public sealed class RuleBot : IBot
 {
@@ -18,6 +20,7 @@ public sealed class RuleBot : IBot
     private readonly RuleBotOptions _options;
     private ImmutableDictionary<Hexagon, HexagonMemory> _memories = ImmutableDictionary<Hexagon, HexagonMemory>.Empty;
     private Pioneer? _pioneer;
+    private Army _knownOpponents = Army.Empty;
 
     public RuleBot(int seed, RuleBotOptions? options = null)
     {
@@ -28,13 +31,17 @@ public sealed class RuleBot : IBot
     public IReadOnlyDictionary<Hexagon, Command> GetCommands(PlayerGameState view)
     {
         _memories = FogOfWar.UpdateMemories(_memories, view);
+        if (Compositions.SurvivorsOf(view.Report, view.PlayerId) is Army survivors)
+        {
+            _knownOpponents = survivors;
+        }
         CommandsBuilder commands = new();
         if (Standing.IsDefeated(view.PlayerState))
         {
             return commands.ToImmutable();
         }
 
-        Situation situation = new(view, _memories);
+        Situation situation = new(view, _memories, _knownOpponents);
         _pioneer = DotMoves.Move(situation, commands, _pioneer, _random);
         ArmyMoves.Move(situation, commands, _options, _random);
         ImmutableArray<Need> needs = Economy.Needs(situation, commands, _pioneer, _random);

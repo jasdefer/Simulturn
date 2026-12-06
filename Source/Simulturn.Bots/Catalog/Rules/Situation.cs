@@ -16,9 +16,10 @@ internal sealed class Situation
     private static readonly IReadOnlyDictionary<Hexagon, Command> _noCommands = ImmutableDictionary<Hexagon, Command>.Empty;
     private readonly ImmutableDictionary<Hexagon, HexagonMemory> _memories;
 
-    public Situation(PlayerGameState view, ImmutableDictionary<Hexagon, HexagonMemory> memories)
+    public Situation(PlayerGameState view, ImmutableDictionary<Hexagon, HexagonMemory> memories, Army knownOpponents)
     {
         View = view;
+        KnownOpponents = knownOpponents;
         _memories = memories;
         Home = Ordered(Settings.HexagonSettings
                 .Where(x => x.Value.PlayerInitialization?.StartingPlayerId == view.PlayerId)
@@ -27,6 +28,11 @@ internal sealed class Situation
         Income = Harvest.Forecast(view, _noCommands);
         OpponentTrainingSlots = Occupancy.TrainingSlots(Settings.HexagonSettings.Keys.Select(KnownBuildings).Sum()) with { Dot = 0 };
     }
+
+    /// <summary>
+    /// The fighting units the opponents kept in the last fights with the player.
+    /// </summary>
+    public Army KnownOpponents { get; }
 
     /// <summary>
     /// The fighting units the known training buildings of the opponents train at once.
