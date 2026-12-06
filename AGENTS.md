@@ -77,7 +77,7 @@ The first argument is the study, `--profile` picks a profile of `Source/Simultur
 dotnet run --project Source/Simulturn.Lab -c Release -- arena
 dotnet run --project Source/Simulturn.Lab -c Release -- arena --profile full --MapSeeds 500
 ```
-`replay` plays one game of an arena profile again: the first two of `--Bots`, the first of `--Maps`, `--MapSeed` and `--Seat` (the seat of the first bot). It prints the matter ledgers of the game and writes the ledgers of every turn as CSV.
+`replay` plays one game of an arena profile again: the first two of `--Bots`, the first of `--Maps`, `--MapSeed` and `--Seat` (the seat of the first bot). It prints the matter ledgers of the game, writes the ledgers and holdings of every turn as CSV and the course of the game (every fight and destruction, every `--Every` turns what the bots hold, default 10) as text.
 ```bash
 dotnet run --project Source/Simulturn.Lab -c Release -- replay --Bots random,idle --Maps Guarded --MapSeed 2 --Seat 1
 ```
