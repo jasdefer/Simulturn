@@ -2,6 +2,7 @@ using Simulturn.Core.Engine;
 using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
+using Simulturn.Core.Model.State;
 
 namespace Simulturn.Bots.Catalog.Rules;
 
@@ -26,6 +27,10 @@ internal static class Economy
         {
             needs.Add(new PlaneNeed(site));
         }
+        if (Reserve(situation, commands) is int reserve and > 0)
+        {
+            needs.Add(new ReserveNeed(reserve));
+        }
         foreach ((Hexagon hexagon, int count) in Dots(situation, commands))
         {
             needs.Add(new DotNeed(hexagon, count));
@@ -40,6 +45,40 @@ internal static class Economy
             needs.Add(new TrainingBuildingNeed(building));
         }
         return needs.ToImmutable();
+    }
+
+    /// <summary>
+    /// The price of a plane and of a dot kept back once every own hexagon runs out before a plane
+    /// elsewhere could be done: the walk of a dot to the nearest hexagon worth a plane plus the
+    /// construction. The dot is kept too, because the dots may be lost by then. A hexagon without
+    /// income lasts while it is worth a dot. Nothing is kept while a plane is built or ordered,
+    /// when no hexagon is left to claim, or when without income the matter never reaches it.
+    /// </summary>
+    private static int Reserve(Situation situation, CommandsBuilder commands)
+    {
+        GameSettings settings = situation.Settings;
+        PlayerState player = situation.Player;
+        if (player.Constructions.Values.Any(x => x.Plane > 0) || commands.Commands.Values.Any(x => x.Construction.Plane > 0))
+        {
+            return 0;
+        }
+        List<Hexagon> claimable = [.. Situation.Ordered(settings.HexagonSettings.Keys)
+            .Where(x => situation.IsWorthAPlane(x) && situation.Buildings(x, commands).IsEmpty && situation.KnownBuildings(x).IsEmpty)];
+        if (claimable.Count == 0)
+        {
+            return 0;
+        }
+        foreach (Hexagon field in Situation.Ordered(player.Compounds.Keys).Where(x => player.Compounds[x].Plane > 0 && situation.KnownMatter(x) > 0))
+        {
+            int lead = claimable.Min(x => situation.WalkTurns(field, x)) + settings.ConstructionDuration.Plane;
+            int lasts = situation.TurnsUntilEmpty(field) ?? (situation.WorthwhileHarvesters(field) > 0 ? int.MaxValue : 0);
+            if (lasts > lead)
+            {
+                return 0;
+            }
+        }
+        int reserve = Costs.Construction(settings, Building.Plane).Matter + Costs.Training(settings, Unit.Dot).Matter;
+        return situation.Income.IsEmpty && player.Matter < reserve ? 0 : reserve;
     }
 
     /// <summary>
@@ -140,16 +179,33 @@ internal static class Economy
 
     /// <summary>
     /// A hexagon with a plane gets the harvesters worth training there and one dot per construction.
+    /// A bot without any dot trains one to claim a free hexagon, on the plane nearest to it.
     /// </summary>
     private static IEnumerable<(Hexagon Hexagon, int Count)> Dots(Situation situation, CommandsBuilder commands)
     {
-        foreach (Hexagon hexagon in Situation.Ordered(situation.Player.Compounds.Keys))
+        PlayerState player = situation.Player;
+        List<Hexagon> planes = [.. Situation.Ordered(player.Compounds.Keys).Where(x => player.Compounds[x].Plane > 0)];
+        bool any = false;
+        foreach (Hexagon hexagon in planes)
         {
             int missing = situation.MissingDots(hexagon, commands);
-            if (situation.Player.Compounds[hexagon].Plane > 0 && missing > 0)
+            if (missing > 0)
             {
+                any = true;
                 yield return (hexagon, missing);
             }
+        }
+        if (any ||
+            planes.Count == 0 ||
+            player.Armies.Values.Any(x => x.Dot > 0) ||
+            player.Trainings.Values.Any(x => x.Dot > 0))
+        {
+            yield break;
+        }
+        List<Hexagon> fields = [.. situation.FreeFields(commands)];
+        if (fields.Count > 0)
+        {
+            yield return (planes.MinBy(x => fields.Min(x.DistanceTo)), 1);
         }
     }
 }

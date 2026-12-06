@@ -285,8 +285,9 @@ internal sealed class Situation
     }
 
     /// <summary>
-    /// The hexagons a pioneer can claim: worth a plane, and nothing of the player or anybody else
-    /// there as far as the player knows.
+    /// The hexagons a pioneer can claim: worth a plane, no building there and, as far as the player
+    /// knows, no unit of anybody else. Own fighting units there guard it; an own dot there waits
+    /// for a plane already (<see cref="PlaneSites"/>).
     /// </summary>
     public IEnumerable<Hexagon> FreeFields(CommandsBuilder commands)
     {
@@ -294,7 +295,7 @@ internal sealed class Situation
         {
             if (IsWorthAPlane(hexagon) &&
                 Buildings(hexagon, commands).IsEmpty &&
-                Player.Armies.GetValueOrDefault(hexagon).IsEmpty &&
+                Player.Armies.GetValueOrDefault(hexagon).Dot <= 0 &&
                 KnownBuildings(hexagon).IsEmpty &&
                 KnownUnits(hexagon) == 0)
             {

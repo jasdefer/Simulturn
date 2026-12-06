@@ -6,7 +6,7 @@ namespace Simulturn.Bots.Catalog.Rules;
 /// What the <see cref="RuleBot"/> lacks in a turn. <see cref="Economy.Needs"/> gives them in the
 /// order they are paid in; <see cref="Purchasing.Order"/> orders them.
 /// </summary>
-internal union Need(SpaceNeed, PlaneNeed, DotNeed, FighterNeed, TrainingBuildingNeed)
+internal union Need(SpaceNeed, PlaneNeed, ReserveNeed, DotNeed, FighterNeed, TrainingBuildingNeed)
 {
     public override string ToString() => Value?.ToString() ?? nameof(Need);
 }
@@ -20,6 +20,12 @@ internal sealed record SpaceNeed(int Axes);
 /// A plane on a hexagon on which a dot of the player waits to harvest.
 /// </summary>
 internal sealed record PlaneNeed(Hexagon Hexagon);
+
+/// <summary>
+/// Matter kept back for the next plane, so that the bot can claim a hexagon once its own run
+/// out. Every order after it leaves this much.
+/// </summary>
+internal sealed record ReserveNeed(int Matter);
 
 /// <summary>
 /// Dots trained on a hexagon with a plane.

@@ -264,9 +264,9 @@ internal static class ArmyMoves
 
     /// <summary>
     /// No income this turn and none to come: no plane in construction, no harvest left on an own
-    /// plane that is worth a dot and that the matter pays one for, no free field that it pays a
-    /// plane for (and a dot, without one). Waiting gains nothing more, so everything attacks and
-    /// fights its way through.
+    /// plane that is worth a dot and that the matter pays one for, no dot waiting for a plane the
+    /// matter pays, no free field that it pays a plane for (and a dot, without one). Waiting gains
+    /// nothing more, so everything attacks and fights its way through.
     /// </summary>
     private static bool IsFinale(Situation situation, CommandsBuilder commands)
     {
@@ -284,6 +284,10 @@ internal static class ArmyMoves
         int plane = Costs.Construction(situation.Settings, Building.Plane).Matter;
         bool harvestLeft = player.Compounds.Keys.Any(x => player.Compounds[x].Plane > 0 && situation.WorthwhileHarvesters(x) > 0);
         if (harvestLeft && player.Matter >= dot)
+        {
+            return true;
+        }
+        if (situation.PlaneSites(commands, null).Any() && player.Matter >= plane)
         {
             return true;
         }

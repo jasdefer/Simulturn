@@ -7,7 +7,8 @@ namespace Simulturn.Bots.Catalog.Rules;
 /// <summary>
 /// Orders the needs one after the other. Before every order it asks the engine what is still
 /// possible and orders the need, at most up to that limit. When the matter does not pay an axis
-/// or a plane, the bot saves for it: it orders nothing more this turn.
+/// or a plane, the bot saves for it: it orders nothing more this turn. A reserve for the next
+/// plane (<see cref="ReserveNeed"/>) is left by every order after it.
 /// </summary>
 internal static class Purchasing
 {
@@ -15,15 +16,17 @@ internal static class Purchasing
 
     public static void Order(Situation situation, ImmutableArray<Need> needs, CommandsBuilder commands)
     {
+        int reserve = 0;
         foreach (Need need in needs)
         {
             bool goesOn = need.Value switch
             {
                 SpaceNeed space => OrderAxes(situation, commands, space.Axes),
                 PlaneNeed plane => OrderPlane(situation, commands, plane.Hexagon),
-                DotNeed dots => OrderDots(situation, commands, dots),
-                FighterNeed fighters => OrderFighters(situation, commands, fighters),
-                TrainingBuildingNeed training => OrderTrainingBuilding(situation, commands, training.Building),
+                ReserveNeed kept => Keep(ref reserve, kept.Matter),
+                DotNeed dots => OrderDots(situation, commands, dots, reserve),
+                FighterNeed fighters => OrderFighters(situation, commands, fighters, reserve),
+                TrainingBuildingNeed training => OrderTrainingBuilding(situation, commands, training.Building, reserve),
                 _ => throw new InvalidOperationException("The need holds no value.")
             };
             if (!goesOn)
@@ -70,18 +73,31 @@ internal static class Purchasing
     }
 
     /// <summary>
-    /// A training building is never saved for: what it would train can wait.
+    /// The orders after it leave the matter for the next plane.
     /// </summary>
-    private static bool OrderTrainingBuilding(Situation situation, CommandsBuilder commands, Building building)
+    private static bool Keep(ref int reserve, int matter)
     {
-        OrderAtHome(situation, commands, building);
+        reserve = matter;
         return true;
     }
 
-    private static bool OrderFighters(Situation situation, CommandsBuilder commands, FighterNeed need)
+    /// <summary>
+    /// A training building is never saved for: what it would train can wait.
+    /// </summary>
+    private static bool OrderTrainingBuilding(Situation situation, CommandsBuilder commands, Building building, int reserve)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        int count = Math.Min(need.Count, (int)Limit(possible, need.Hexagon).Training[need.Unit]);
+        if (possible.Budget.Matter - reserve >= Costs.Construction(situation.Settings, building).Matter)
+        {
+            OrderAtHome(situation, commands, building);
+        }
+        return true;
+    }
+
+    private static bool OrderFighters(Situation situation, CommandsBuilder commands, FighterNeed need, int reserve)
+    {
+        PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
+        int count = Math.Min(need.Count, Math.Min((int)Limit(possible, need.Hexagon).Training[need.Unit], Affordable(situation, possible, need.Unit, reserve)));
         if (count > 0)
         {
             commands.Train(need.Hexagon, Army.FromUnit(need.Unit, (short)count));
@@ -100,15 +116,25 @@ internal static class Purchasing
         return true;
     }
 
-    private static bool OrderDots(Situation situation, CommandsBuilder commands, DotNeed need)
+    private static bool OrderDots(Situation situation, CommandsBuilder commands, DotNeed need, int reserve)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        int count = Math.Min(need.Count, (int)Limit(possible, need.Hexagon).Training.Dot);
+        int count = Math.Min(need.Count, Math.Min((int)Limit(possible, need.Hexagon).Training.Dot, Affordable(situation, possible, Unit.Dot, reserve)));
         if (count > 0)
         {
             commands.Train(need.Hexagon, Army.FromUnit(Unit.Dot, (short)count));
         }
         return true;
+    }
+
+    /// <summary>
+    /// How many units of the type the budget pays beyond the reserve.
+    /// </summary>
+    private static int Affordable(Situation situation, PossibleOrders possible, Unit unit, int reserve)
+    {
+        int price = Costs.Training(situation.Settings, unit).Matter;
+        int left = Math.Max(0, possible.Budget.Matter - reserve);
+        return price > 0 ? left / price : int.MaxValue;
     }
 
     private static bool LacksMatter(Situation situation, PossibleOrders possible, Building building)
