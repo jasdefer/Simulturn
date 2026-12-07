@@ -12,8 +12,8 @@ namespace Simulturn.Bots.Test;
 
 public sealed class RuleBotTest
 {
-    private const string Player = "Player01";
-    private const string Opponent = "Player02";
+    private const string Player = BotGame.Player;
+    private const string Opponent = BotGame.Opponent;
     private static readonly Hexagon _start = new Hexagon(-1, 0);
     private static readonly Hexagon _center = new Hexagon(0, 0);
     private static readonly Hexagon _opponentStart = new Hexagon(1, 0);
@@ -32,31 +32,6 @@ public sealed class RuleBotTest
             startMatter);
     }
 
-    /// <summary>
-    /// Plays the bot against an opponent that never gives an order and returns the states before
-    /// every turn and the commands of the bot turn by turn.
-    /// </summary>
-    private static (List<GameState> States, List<IReadOnlyDictionary<Hexagon, Command>> Commands) Play(GameSettings settings, RuleBot bot, int turns)
-    {
-        TurnResult turn = Game.Start(settings);
-        List<GameState> states = [];
-        List<IReadOnlyDictionary<Hexagon, Command>> played = [];
-        for (int i = 0; i < turns && !Standing.Of(turn.State).IsGameOver; i++)
-        {
-            IReadOnlyDictionary<Hexagon, Command> commands = bot.GetCommands(FogOfWar.GetPlayerGameState(turn, Player));
-            states.Add(turn.State);
-            played.Add(commands);
-            TurnAttempt attempt = Game.PlayTurn(turn.State, new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
-            {
-                { Player, commands },
-                { Opponent, ScriptedBot.NoCommands }
-            });
-            turn = attempt.Value.ShouldBeOfType<TurnResult>();
-        }
-        states.Add(turn.State);
-        return (states, played);
-    }
-
     private static int DotsLeaving(IReadOnlyDictionary<Hexagon, Command> commands, Hexagon hexagon)
     {
         return commands.TryGetValue(hexagon, out Command? command) ? command.Movements.Sum(x => x.Army.Dot) : 0;
@@ -69,7 +44,7 @@ public sealed class RuleBotTest
         // harvesters are missing. Without an axis the space ends after 5 turns.
         GameSettings settings = CreateSettings(startHexagonMatter: 100000);
 
-        var (_, commands) = Play(settings, new RuleBot(1), turns: 7);
+        var (_, commands) = BotGame.Play(settings, new RuleBot(1), turns: 7);
 
         commands.ShouldContain(x => x.Values.Any(command => command.Construction.Axis > 0));
         commands.ShouldAllBe(x => x[_start].Training.Dot == 1);
@@ -81,7 +56,7 @@ public sealed class RuleBotTest
         // The center is worth claiming, so one dot leaves early as the pioneer; the others stay.
         GameSettings settings = CreateSettings(startHexagonMatter: 3000, centerMatter: 10000);
 
-        var (states, commands) = Play(settings, new RuleBot(1), turns: 40);
+        var (states, commands) = BotGame.Play(settings, new RuleBot(1), turns: 40);
 
         int leftWithMatter = commands
             .Where((_, turn) => states[turn].RemainingMatter[_start] > 0)
@@ -94,7 +69,7 @@ public sealed class RuleBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 3000, centerMatter: 10000);
 
-        var (states, _) = Play(settings, new RuleBot(1), turns: 40);
+        var (states, _) = BotGame.Play(settings, new RuleBot(1), turns: 40);
 
         states[^1].PlayerStates[Player].Compounds.GetValueOrDefault(_center).Plane.ShouldBe((short)1);
     }
@@ -104,7 +79,7 @@ public sealed class RuleBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 3000, centerMatter: 10000);
 
-        var (states, _) = Play(settings, new RuleBot(1), turns: 60);
+        var (states, _) = BotGame.Play(settings, new RuleBot(1), turns: 60);
 
         GameState last = states[^1];
         last.RemainingMatter[_start].ShouldBe(0);
@@ -163,7 +138,7 @@ public sealed class RuleBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 100000);
 
-        var (_, commands) = Play(settings, new RuleBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RuleBot(1), turns: 1);
 
         Compound construction = commands[0][_start].Construction;
         (construction.Pyramid + construction.Dome + construction.Cube).ShouldBe(1);
@@ -178,7 +153,7 @@ public sealed class RuleBotTest
         // The buildings of the opponent are in sight two hexagons away: two cubes. Circles beat squares.
         GameSettings settings = CreateSettings(startHexagonMatter: 100000, opponentCompound: new Compound() { Plane = 1, Cube = 2 });
 
-        var (_, commands) = Play(settings, new RuleBot(seed), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RuleBot(seed), turns: 1);
 
         commands[0][_start].Construction[GameSettings.TrainingBuilding(Unit.Circle)].ShouldBe((short)1);
     }
@@ -196,7 +171,7 @@ public sealed class RuleBotTest
                 .SetItem(new Hexagon(1, 0), Maps.Start(Opponent, matter: 0)),
             TestSettings.DefaultStartMatter);
 
-        var (states, _) = Play(settings, new RuleBot(1, new RuleBotOptions() { Scout = true }), turns: 6);
+        var (states, _) = BotGame.Play(settings, new RuleBot(1, new RuleBotOptions() { Scout = true }), turns: 6);
 
         states[^1].PlayerStates[Player].Armies.GetValueOrDefault(post).ShouldBe(new Army() { Dot = 1 });
     }
@@ -207,7 +182,7 @@ public sealed class RuleBotTest
         // Without matter nothing is trained: 12 squares against the 5 dots of the opponent.
         GameSettings settings = CreateSettings(startHexagonMatter: 0, startMatter: 0, army: new Army() { Square = 12, Dot = 5 });
 
-        var (states, _) = Play(settings, new RuleBot(1), turns: 10);
+        var (states, _) = BotGame.Play(settings, new RuleBot(1), turns: 10);
 
         states[^1].PlayerStates[Opponent].Compounds.Values.ShouldAllBe(x => x.IsEmpty);
     }
@@ -218,7 +193,7 @@ public sealed class RuleBotTest
         // The only way to the opponent leads through the center, where a neutral dot stands.
         GameSettings settings = CreateSettings(startHexagonMatter: 100000, army: new Army() { Square = 12, Dot = 5 }, centerGuard: new Army() { Dot = 1 });
 
-        var (states, _) = Play(settings, new RuleBot(1), turns: 10);
+        var (states, _) = BotGame.Play(settings, new RuleBot(1), turns: 10);
 
         states[^1].PlayerStates[Opponent].Compounds.Values.ShouldAllBe(x => x.IsEmpty);
     }
@@ -228,7 +203,7 @@ public sealed class RuleBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 100000, army: new Army() { Square = 3, Dot = 5 }, opponentArmy: new Army() { Triangle = 10, Circle = 10, Square = 10 });
 
-        var (_, commands) = Play(settings, new RuleBot(1), turns: 5);
+        var (_, commands) = BotGame.Play(settings, new RuleBot(1), turns: 5);
 
         FighterMovements(commands).ShouldBeEmpty();
     }
@@ -241,7 +216,7 @@ public sealed class RuleBotTest
         GameSettings settings = CreateSettings(startHexagonMatter: 100000, centerMatter: 10000, army: new Army() { Square = 12, Dot = 5 },
             opponentArmy: new Army() { Triangle = 10, Circle = 10, Square = 10 }, centerGuard: new Army() { Dot = 3 });
 
-        var (_, commands) = Play(settings, new RuleBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RuleBot(1), turns: 1);
 
         FighterMovements(commands).ShouldHaveSingleItem().ShouldBe(new Army() { Square = 2 });
         commands[0][_start].Movements.ShouldContain(x => x.Destination == _center && x.Army.Square == 2);
@@ -252,7 +227,7 @@ public sealed class RuleBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 0, startMatter: 0);
 
-        var (_, commands) = Play(settings, new RuleBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RuleBot(1), turns: 1);
 
         commands[0][_start].Movements.ShouldHaveSingleItem().ShouldBe(new MovementOrder() { Destination = _center, Army = new Army() { Dot = 5 } });
     }
@@ -272,20 +247,19 @@ public sealed class RuleBotTest
     [Test]
     public void MatchesAgainstEveryBot_IssueOnlyValidCommandsOnEveryMapType()
     {
-        MapGeneratorOptions[] maps = [MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
         MatchLimits limits = new() { MaxTurns = 300 };
 
-        foreach (MapGeneratorOptions map in maps)
+        foreach (MapType map in MapGeneratorOptions.Playable)
         {
             for (int seed = 1; seed <= 2; seed++)
             {
-                GameSettings settings = DefaultSettings.Create(map with { Seed = seed });
+                GameSettings settings = DefaultSettings.Create(map.Options with { Seed = seed });
                 foreach (BotEntry opponent in BotCatalog.All)
                 {
                     Dictionary<string, IBot> bots = new() { { Player, new RuleBot(seed) }, { Opponent, opponent.Create(-seed) } };
 
                     // Invalid commands of a bot throw.
-                    Should.NotThrow(() => Match.Play(settings, bots, limits), $"map {Array.IndexOf(maps, map)}, seed {seed}, against {opponent.Name}");
+                    Should.NotThrow(() => Match.Play(settings, bots, limits), $"map {map.Name}, seed {seed}, against {opponent.Name}");
                 }
             }
         }

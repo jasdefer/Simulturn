@@ -61,6 +61,18 @@ public sealed class ArenaCommandTest
     }
 
     [Test]
+    public void ProfileWithoutLimits_PlaysWithTheLimitsOfTheMatch()
+    {
+        IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(_profile.Where(x => !x.Key.EndsWith("Turns", StringComparison.Ordinal)))
+            .Build();
+
+        ArenaOptions options = ArenaCommand.ReadProfile(configuration, TextWriter.Null).ShouldNotBeNull().Options;
+
+        options.Limits.ShouldBe(new MatchLimits());
+    }
+
+    [Test]
     public void ValueOnTheCommandLine_ReplacesTheOneOfTheProfile()
     {
         ArenaOptions options = Read(("MapSeeds", "50"), ("Bots", "a, b,c"));

@@ -11,8 +11,8 @@ namespace Simulturn.Bots.Test;
 
 public sealed class RandomBotTest
 {
-    private const string Player = "Player01";
-    private const string Opponent = "Player02";
+    private const string Player = BotGame.Player;
+    private const string Opponent = BotGame.Opponent;
     private static readonly Hexagon _start = new Hexagon(-1, 0);
     private static readonly Hexagon _center = new Hexagon(0, 0);
     private static readonly Hexagon _opponentStart = new Hexagon(1, 0);
@@ -32,28 +32,6 @@ public sealed class RandomBotTest
             startMatter);
     }
 
-    /// <summary>
-    /// Plays the bot against an opponent that never gives an order and returns the last state
-    /// and the commands of the bot turn by turn. The game may end before the turns are played.
-    /// </summary>
-    private static (GameState State, List<IReadOnlyDictionary<Hexagon, Command>> Commands) Play(GameSettings settings, RandomBot bot, int turns)
-    {
-        TurnResult turn = Game.Start(settings);
-        List<IReadOnlyDictionary<Hexagon, Command>> played = [];
-        for (int i = 0; i < turns && !Standing.Of(turn.State).IsGameOver; i++)
-        {
-            IReadOnlyDictionary<Hexagon, Command> commands = bot.GetCommands(FogOfWar.GetPlayerGameState(turn, Player));
-            played.Add(commands);
-            TurnAttempt attempt = Game.PlayTurn(turn.State, new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
-            {
-                { Player, commands },
-                { Opponent, ScriptedBot.NoCommands }
-            });
-            turn = attempt.Value.ShouldBeOfType<TurnResult>();
-        }
-        return (turn.State, played);
-    }
-
     private static IEnumerable<Army> FighterMovements(IEnumerable<IReadOnlyDictionary<Hexagon, Command>> commands)
     {
         return commands
@@ -68,7 +46,7 @@ public sealed class RandomBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000);
 
-        var (_, commands) = Play(settings, new RandomBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 
         commands[0][_start].Training.Dot.ShouldBe((short)1);
     }
@@ -78,7 +56,7 @@ public sealed class RandomBotTest
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 0);
 
-        var (_, commands) = Play(settings, new RandomBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 
         commands[0].Values.ShouldAllBe(x => x.Training.Dot == 0);
     }
@@ -89,7 +67,7 @@ public sealed class RandomBotTest
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 4000);
         GameState start = Game.Start(settings).State;
 
-        var (_, commands) = Play(settings, new RandomBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 
         int left = Costs.Budget(settings, start.PlayerStates[Player], commands[0]).Matter;
         left.ShouldBeGreaterThanOrEqualTo(Costs.Construction(settings, Building.Plane).Matter);
@@ -101,7 +79,7 @@ public sealed class RandomBotTest
         GameSettings settings = CreateSettings(startHexagonMatter: 10000);
         GameState start = Game.Start(settings).State;
 
-        var (_, commands) = Play(settings, new RandomBot(1), turns: 1);
+        var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 
         int left = Costs.Budget(settings, start.PlayerStates[Player], commands[0]).Matter;
         left.ShouldBeLessThan(Costs.Construction(settings, Building.Plane).Matter);
@@ -113,9 +91,9 @@ public sealed class RandomBotTest
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 4000);
         RandomBot bot = new(1, new RandomBotOptions() { ExpeditionProbability = 1 });
 
-        var (state, _) = Play(settings, bot, turns: 20);
+        var (states, _) = BotGame.Play(settings, bot, turns: 20);
 
-        state.PlayerStates[Player].Compounds.GetValueOrDefault(_center).Plane.ShouldBe((short)1);
+        states[^1].PlayerStates[Player].Compounds.GetValueOrDefault(_center).Plane.ShouldBe((short)1);
     }
 
     [Test]
@@ -125,7 +103,7 @@ public sealed class RandomBotTest
         Army army = new() { Square = 8, Dot = 5 };
         GameSettings settings = CreateSettings(startHexagonMatter: 0, startMatter: 0, army: army);
 
-        var (_, commands) = Play(settings, new RandomBot(1), turns: 10);
+        var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 10);
 
         List<Army> movements = FighterMovements(commands).ToList();
         movements.ShouldNotBeEmpty();
@@ -139,7 +117,7 @@ public sealed class RandomBotTest
         Army army = new() { Square = 3, Dot = 5 };
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, startMatter: 0, army: army);
 
-        var (_, commands) = Play(settings, new RandomBot(1), turns: 5);
+        var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 5);
 
         FighterMovements(commands).ShouldBeEmpty();
     }
@@ -160,14 +138,13 @@ public sealed class RandomBotTest
     [Test]
     public void MirrorMatch_IssuesOnlyValidCommandsOnEveryMapType()
     {
-        MapGeneratorOptions[] maps = [MapGeneratorOptions.HomeOnly, MapGeneratorOptions.Expansions, MapGeneratorOptions.Guarded];
         MatchLimits limits = new() { MaxTurns = 300 };
 
-        foreach (MapGeneratorOptions map in maps)
+        foreach (MapType map in MapGeneratorOptions.Playable)
         {
             for (int seed = 1; seed <= 3; seed++)
             {
-                GameSettings settings = DefaultSettings.Create(map with { Seed = seed });
+                GameSettings settings = DefaultSettings.Create(map.Options with { Seed = seed });
                 Dictionary<string, IBot> bots = new() { { Player, new RandomBot(seed) }, { Opponent, new RandomBot(-seed) } };
 
                 // Invalid commands of a bot throw.
