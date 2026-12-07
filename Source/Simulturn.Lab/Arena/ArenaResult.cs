@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Simulturn.Bots;
 using Simulturn.Core.Analysis;
+using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
 
 namespace Simulturn.Lab.Arena;
@@ -85,11 +86,10 @@ public sealed record PlayedTurn(
 /// <param name="Armies">Its units per hexagon.</param>
 /// <param name="Buildings">All its buildings.</param>
 /// <param name="PlaneHexagons">The hexagons it has a plane on.</param>
-/// <param name="Income">What it harvested in the turn that led to the state.</param>
-public sealed record Holdings(ImmutableDictionary<Hexagon, Army> Armies, Compound Buildings, int PlaneHexagons, int Income)
+public sealed record Holdings(ImmutableDictionary<Hexagon, Army> Armies, Compound Buildings, int PlaneHexagons)
 {
     /// <summary>All its units.</summary>
-    public Army Army => Armies.Values.Aggregate(Army.Empty, (sum, army) => sum + army);
+    public Army Army => Armies.Values.Sum();
 }
 
 /// <summary>

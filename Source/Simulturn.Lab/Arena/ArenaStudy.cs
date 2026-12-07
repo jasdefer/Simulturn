@@ -3,6 +3,7 @@ using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
 using Simulturn.Core.Analysis;
 using Simulturn.Core.Engine;
+using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
@@ -140,7 +141,7 @@ public static class ArenaStudy
                     turn.State.RemainingMatter.Values.Sum(),
                     [.. playerIds.Select(x => after[x])],
                     [.. playerIds.Select(x => HoldingsOf(turn, x))],
-                    [.. turn.Report.Fights.OrderBy(x => x.Key.X).ThenBy(x => x.Key.Y).Select(x => FightOf(x.Key, x.Value, playerIds))],
+                    [.. turn.Report.Fights.OrderBy(x => x.Key).Select(x => FightOf(x.Key, x.Value, playerIds))],
                     [.. turn.Report.Destructions.Select(x => new PlayedDestruction(x.Hexagon, PlaceOf(playerIds, x.AttackerId), PlaceOf(playerIds, x.OwnerId), x.Buildings))]));
             });
             if (turns.Count == 0)
@@ -162,12 +163,7 @@ public static class ArenaStudy
     private static Holdings HoldingsOf(TurnResult turn, string playerId)
     {
         PlayerState player = turn.State.PlayerStates[playerId];
-        int income = turn.Report.Activities.GetValueOrDefault(playerId)?.Incomes.Values.Sum(x => x.Matter) ?? 0;
-        return new Holdings(
-            player.Armies,
-            player.Compounds.Values.Aggregate(Compound.Empty, (sum, compound) => sum + compound),
-            player.Compounds.Count(x => x.Value.Plane > 0),
-            income);
+        return new Holdings(player.Armies, player.Compounds.Values.Sum(), player.Compounds.Count(x => x.Value.Plane > 0));
     }
 
     private static PlayedFight FightOf(Hexagon hexagon, FightReport fight, PerBot<string> playerIds)
