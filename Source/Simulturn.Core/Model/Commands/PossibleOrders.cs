@@ -6,7 +6,16 @@ namespace Simulturn.Core.Model.Commands;
 /// </summary>
 /// <param name="Budget">The matter and the space the commands entered so far leave.</param>
 /// <param name="Hexagons">The hexagons on which something can still be ordered.</param>
-public sealed record PossibleOrders(OrderCost Budget, ImmutableDictionary<Hexagon, PossibleHexagonOrders> Hexagons);
+public sealed record PossibleOrders(OrderCost Budget, ImmutableDictionary<Hexagon, PossibleHexagonOrders> Hexagons)
+{
+    /// <summary>
+    /// What can still be ordered on the hexagon; nothing where <see cref="Hexagons"/> has no entry.
+    /// </summary>
+    public PossibleHexagonOrders On(Hexagon hexagon)
+    {
+        return Hexagons.GetValueOrDefault(hexagon) ?? PossibleHexagonOrders.None;
+    }
+}
 
 /// <summary>
 /// What a player can still order on one hexagon. It has the shape of a <see cref="Command"/>, with
@@ -23,5 +32,10 @@ public sealed record PossibleOrders(OrderCost Budget, ImmutableDictionary<Hexago
 /// </param>
 public sealed record PossibleHexagonOrders(Army Training, Compound Construction, ImmutableArray<Upgrade> Research, Army Movable)
 {
+    /// <summary>
+    /// Nothing can be ordered.
+    /// </summary>
+    public static PossibleHexagonOrders None { get; } = new(Army.Empty, Compound.Empty, [], Army.Empty);
+
     public bool IsEmpty => Training.IsEmpty && Construction.IsEmpty && Research.IsEmpty && Movable.IsEmpty;
 }

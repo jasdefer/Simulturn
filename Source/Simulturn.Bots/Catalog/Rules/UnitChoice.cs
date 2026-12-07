@@ -8,7 +8,7 @@ namespace Simulturn.Bots.Catalog.Rules;
 
 /// <summary>
 /// A fighting type with what one training round of it is worth to the army: the balance of the
-/// fight against the worst composition the opponent may have, and the mean over all of them.
+/// fight against the worst composition an opponent may have, and the mean over all of them.
 /// </summary>
 internal readonly record struct UnitValue(Unit Unit, int Worst, double Mean) : IComparable<UnitValue>
 {
@@ -23,40 +23,54 @@ internal readonly record struct UnitValue(Unit Unit, int Worst, double Mean) : I
 /// Which fighting unit the <see cref="RuleBot"/> trains next, worked out with the engine instead
 /// of a fixed mix: every type is added to the own army for one round of all its training slots,
 /// and the army fights an opponent of the same size in every composition the bot expects of it
-/// (<see cref="Compositions"/>). A type is worth the balance of the fight against the worst of
-/// these compositions, the mean over them where that is equal. The worst counts first: the mix of
-/// an opponent changes slowly, so an army that loses to one composition loses to it again and
-/// again; on average a pure army would look best, as the exponent rewards mass. Without knowing
-/// the opponent a mixed army comes out on top, against a known opponent its counter.
+/// (<see cref="Compositions"/>), every opponent on its own. A type is worth the balance of the
+/// fight against the worst of these compositions, the mean over them where that is equal. The
+/// worst counts first: the mix of an opponent changes slowly, so an army that loses to one
+/// composition loses to it again and again; on average a pure army would look best, as the
+/// exponent rewards mass. Without knowing the opponent a mixed army comes out on top, against a
+/// known opponent its counter.
 /// </summary>
 internal static class UnitChoice
 {
-    private static readonly ImmutableArray<Unit> _fighters = [.. Enum.GetValues<Unit>().Where(x => x != Unit.Dot)];
-
     /// <summary>
     /// The fighting types, the most valuable first; equal values are rolled.
     /// </summary>
-    public static ImmutableArray<UnitValue> Ranked(Situation situation, CommandsBuilder commands, Random random)
+    public static ImmutableArray<UnitValue> Ranked(Situation situation, OpponentModel opponents, CommandsBuilder commands, Random random)
     {
         Army own = OwnFighters(situation, commands);
-        Compound buildings = Situation.Ordered(situation.Player.Compounds.Keys.Union(situation.Player.Constructions.Keys.Select(x => x.Hexagon)))
-            .Select(x => situation.Buildings(x, commands))
-            .Sum();
-        Army slots = Occupancy.TrainingSlots(buildings) with { Dot = 0 };
+        Army slots = Occupancy.TrainingSlots(situation.AllBuildings(commands)) with { Dot = 0 };
         int round = Math.Max(1, slots.Total);
         int size = own.Total + round;
-        ImmutableArray<ArmyVariant> opponents = Compositions.Weighted(size, Compositions.Expected(situation.KnownOpponents, size, situation.OpponentTrainingSlots));
-        return [.. _fighters
-            .Select(unit => (Value: Value(situation, unit, own.AddUnit(unit, (short)round), opponents), Roll: random.Next()))
+        return [.. Army.FightingUnits
+            .Select(unit => (Value: Value(situation, opponents, unit, own.AddUnit(unit, (short)round), size), Roll: random.Next()))
             .OrderByDescending(x => x.Value)
             .ThenBy(x => x.Roll)
             .Select(x => x.Value)];
     }
 
-    private static UnitValue Value(Situation situation, Unit unit, Army army, ImmutableArray<ArmyVariant> opponents)
+    /// <summary>
+    /// The balance of the army against every composition of every opponent: the units the army
+    /// keeps minus the units the opponent keeps, so that a lost fight shows how badly it is lost.
+    /// The mean weighs the compositions of an opponent and counts every opponent the same.
+    /// </summary>
+    private static UnitValue Value(Situation situation, OpponentModel opponents, Unit unit, Army army, int size)
     {
-        List<(int Balance, double Weight)> balances = [.. FightForecast.Balances(situation, army, opponents)];
-        return new UnitValue(unit, balances.Min(x => x.Balance), balances.Sum(x => x.Balance * x.Weight) / balances.Sum(x => x.Weight));
+        string player = situation.View.PlayerId;
+        Dictionary<string, Combatant> own = new() { { player, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } } };
+        int worst = int.MaxValue;
+        double mean = 0;
+        foreach (string opponent in opponents.Opponents)
+        {
+            UncertainArmy uncertain = opponents.ArmyOf(opponent, new SightedUnits(size, 0));
+            List<(int Balance, double Weight)> balances =
+            [
+                .. UncertainFight.Outcomes(situation.Settings, own, new Dictionary<string, UncertainArmy>() { { opponent, uncertain } })
+                    .Select(x => (x.Survivors(player).Total - x.Survivors(opponent).Total, x.Weight))
+            ];
+            worst = Math.Min(worst, balances.Min(x => x.Balance));
+            mean += balances.Sum(x => x.Balance * x.Weight) / balances.Sum(x => x.Weight);
+        }
+        return opponents.Opponents.IsEmpty ? new UnitValue(unit, 0, 0) : new UnitValue(unit, worst, mean / opponents.Opponents.Length);
     }
 
     /// <summary>

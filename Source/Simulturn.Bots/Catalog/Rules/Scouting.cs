@@ -1,3 +1,4 @@
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
@@ -20,10 +21,9 @@ internal readonly record struct Scout(Hexagon Position, Hexagon Post)
 
 /// <summary>
 /// Sends one dot to watch the buildings of an opponent, so that the bot learns what it trains
-/// (<see cref="Situation.OpponentTrainingSlots"/>) before its army meets it. The post is a
-/// hexagon from which the buildings are seen but whose units the base does not see: as far from
-/// the base as the buildings are seen (<see cref="GameSettings.PartialVisibilityRange"/>), and
-/// farther than units are (<see cref="GameSettings.VisibilityRange"/>). The base watched is the
+/// (<see cref="OpponentModel.TrainingSlots"/>) before its army meets it. The post is a hexagon
+/// from which the buildings are seen but whose units the base does not see: the sight of the
+/// distance between them is <see cref="Visibility.PartiallyVisible"/>. The base watched is the
 /// known one with the most training buildings. The scout is a dot no harvest place is left for,
 /// so it costs no income; a lost scout is replaced by the next such dot.
 /// </summary>
@@ -31,21 +31,21 @@ internal static class Scouting
 {
     private static readonly Army _oneDot = Army.FromUnit(Unit.Dot, 1);
 
-    public static Scout? Move(Situation situation, CommandsBuilder commands, Scout? scout, Random random)
+    public static Scout? Move(Situation situation, Knowledge knowledge, CommandsBuilder commands, Scout? scout, Random random)
     {
         if (scout is { } current && situation.Player.Armies.GetValueOrDefault(current.Position).Dot <= 0)
         {
             scout = null;
         }
-        if (Base(situation) is not Hexagon watched)
+        if (Base(situation, knowledge) is not Hexagon watched)
         {
             return scout;
         }
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
         if (scout is not { } walking)
         {
-            List<Hexagon> origins = [.. Situation.Ordered(possible.Hexagons.Keys)
-                .Where(x => possible.Hexagons[x].Movable.Dot > 0 && situation.MissingDots(x, commands) < 0)];
+            List<Hexagon> origins = [.. possible.Hexagons.Keys.Order()
+                .Where(x => possible.Hexagons[x].Movable.Dot > 0 && Economy.MissingDots(situation, knowledge, commands, x) < 0)];
             if (origins.Count == 0)
             {
                 return null;
@@ -55,11 +55,11 @@ internal static class Scouting
         }
         if (!IsPost(situation, walking.Post, watched))
         {
-            walking = walking with { Post = Post(situation, walking.Position, watched, random) ?? walking.Position };
+            walking = walking with { Post = Situation.Nearest(situation.Settings.HexagonSettings.Keys.Where(x => IsPost(situation, x, watched)), walking.Position, random) ?? walking.Position };
         }
         if (walking.Position == walking.Post ||
-            possible.Hexagons.GetValueOrDefault(walking.Position)?.Movable.Dot is not > 0 ||
-            DotMoves.Step(situation, walking.Position, walking.Post, _oneDot, random) is not Hexagon step)
+            possible.On(walking.Position).Movable.Dot <= 0 ||
+            DotMoves.Step(situation, knowledge, walking.Position, walking.Post, _oneDot, random) is not Hexagon step)
         {
             return walking;
         }
@@ -72,12 +72,12 @@ internal static class Scouting
     /// equal the one with the most training buildings, then the nearest to home. A base the scout
     /// sees is seen now, so with several bases it goes on to the next one.
     /// </summary>
-    private static Hexagon? Base(Situation situation)
+    private static Hexagon? Base(Situation situation, Knowledge knowledge)
     {
-        return Situation.Ordered(situation.Settings.HexagonSettings.Keys)
-            .Select(x => (Hexagon: x, Buildings: situation.KnownBuildings(x)))
+        return situation.Settings.HexagonSettings.Keys.Order()
+            .Select(x => (Hexagon: x, Buildings: knowledge.OpponentBuildings(x)))
             .Where(x => !x.Buildings.IsEmpty)
-            .OrderBy(x => situation.LastSeen(x.Hexagon) ?? -1)
+            .OrderBy(x => knowledge.LastSeen(x.Hexagon) is ushort turn ? turn : -1)
             .ThenByDescending(x => Occupancy.TrainingSlots(x.Buildings).Total - Occupancy.TrainingSlots(x.Buildings).Dot)
             .ThenBy(x => situation.Home.DistanceTo(x.Hexagon))
             .Select(x => (Hexagon?)x.Hexagon)
@@ -86,24 +86,7 @@ internal static class Scouting
 
     private static bool IsPost(Situation situation, Hexagon hexagon, Hexagon watched)
     {
-        int distance = hexagon.DistanceTo(watched);
         return situation.Settings.HexagonSettings.ContainsKey(hexagon) &&
-            distance <= situation.Settings.PartialVisibilityRange &&
-            distance > situation.Settings.VisibilityRange;
-    }
-
-    /// <summary>
-    /// The post nearest to the scout; equal ones are rolled.
-    /// </summary>
-    private static Hexagon? Post(Situation situation, Hexagon position, Hexagon watched, Random random)
-    {
-        List<Hexagon> posts = [.. Situation.Ordered(situation.Settings.HexagonSettings.Keys).Where(x => IsPost(situation, x, watched))];
-        if (posts.Count == 0)
-        {
-            return null;
-        }
-        int distance = posts.Min(position.DistanceTo);
-        List<Hexagon> nearest = [.. posts.Where(x => position.DistanceTo(x) == distance)];
-        return nearest[random.Next(nearest.Count)];
+            FogOfWar.VisibilityAt(situation.Settings, hexagon.DistanceTo(watched)) == Visibility.PartiallyVisible;
     }
 }

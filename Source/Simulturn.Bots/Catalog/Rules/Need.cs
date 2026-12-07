@@ -6,8 +6,35 @@ namespace Simulturn.Bots.Catalog.Rules;
 /// What the <see cref="RuleBot"/> lacks in a turn. <see cref="Economy.Needs"/> gives them in the
 /// order they are paid in; <see cref="Purchasing.Order"/> orders them.
 /// </summary>
-internal union Need(SpaceNeed, PlaneNeed, ReserveNeed, DotNeed, FighterNeed, TrainingBuildingNeed)
+internal union Need(SpaceNeed, PlaneNeed, DotNeed, FighterNeed, TrainingBuildingNeed)
 {
+    /// <summary>
+    /// Whether the need may spend the matter kept back for the next plane (<see cref="Plan.Reserve"/>).
+    /// What the economy cannot go on without may; everything else leaves it.
+    /// </summary>
+    public bool MayUseReserve => Value switch
+    {
+        SpaceNeed => true,
+        PlaneNeed => true,
+        DotNeed => false,
+        FighterNeed => false,
+        TrainingBuildingNeed => false,
+        _ => throw new InvalidOperationException("The need holds no value.")
+    };
+
+    /// <summary>
+    /// Whether the bot saves for the need: when the matter does not pay it, nothing after it is ordered.
+    /// </summary>
+    public bool IsSavedFor => Value switch
+    {
+        SpaceNeed => true,
+        PlaneNeed => true,
+        DotNeed => false,
+        FighterNeed => false,
+        TrainingBuildingNeed => false,
+        _ => throw new InvalidOperationException("The need holds no value.")
+    };
+
     public override string ToString() => Value?.ToString() ?? nameof(Need);
 }
 
@@ -20,12 +47,6 @@ internal sealed record SpaceNeed(int Axes);
 /// A plane on a hexagon on which a dot of the player waits to harvest.
 /// </summary>
 internal sealed record PlaneNeed(Hexagon Hexagon);
-
-/// <summary>
-/// Matter kept back for the next plane, so that the bot can claim a hexagon once its own run
-/// out. Every order after it leaves this much.
-/// </summary>
-internal sealed record ReserveNeed(int Matter);
 
 /// <summary>
 /// Dots trained on a hexagon with a plane.

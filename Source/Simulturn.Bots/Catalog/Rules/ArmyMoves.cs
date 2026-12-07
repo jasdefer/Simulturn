@@ -1,7 +1,7 @@
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
 
 namespace Simulturn.Bots.Catalog.Rules;
@@ -32,17 +32,18 @@ internal readonly record struct Target(Hexagon Hexagon, TargetKind Kind);
 /// </summary>
 internal static class ArmyMoves
 {
-    public static void Move(Situation situation, CommandsBuilder commands, RuleBotOptions options, Random random)
+    public static void Move(Situation situation, Knowledge knowledge, OpponentModel opponents, CommandsBuilder commands, Scout? scout, RuleBotOptions options, Random random)
     {
+        Forces forces = new(situation, knowledge, opponents, options, random);
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        if (IsFinale(situation, commands))
+        if (IsFinale(situation, knowledge, commands, scout))
         {
-            Finale(situation, commands, possible, random);
+            Finale(forces, commands, possible);
             return;
         }
 
         Dictionary<Hexagon, Army> free = [];
-        foreach (Hexagon hexagon in Situation.Ordered(possible.Hexagons.Keys))
+        foreach (Hexagon hexagon in possible.Hexagons.Keys.Order())
         {
             Army army = possible.Hexagons[hexagon].Movable with { Dot = 0 };
             if (!army.IsEmpty)
@@ -55,15 +56,15 @@ internal static class ArmyMoves
             return;
         }
 
-        foreach (Target target in Targets(situation, free, options))
+        foreach (Target target in Targets(forces, free, scout))
         {
-            foreach (Hexagon source in Situation.Ordered(free.Keys).OrderBy(target.Hexagon.DistanceTo).ToList())
+            foreach (Hexagon source in free.Keys.Order().OrderBy(target.Hexagon.DistanceTo).ToList())
             {
-                if (Group(situation, source, free[source], target, options) is not Army group)
+                if (Group(forces, source, free[source], target) is not Army group)
                 {
                     continue;
                 }
-                Send(situation, commands, source, target.Hexagon, group, target.Kind == TargetKind.Defense ? 0 : options.AttackSurvivorShare, random);
+                Send(forces, commands, source, target.Hexagon, group, target.Kind == TargetKind.Defense ? 0 : options.AttackSurvivorShare);
                 free[source] -= group;
                 if (free[source].IsEmpty)
                 {
@@ -74,38 +75,41 @@ internal static class ArmyMoves
         }
 
         Hexagon position = situation.Position();
-        foreach (Hexagon source in Situation.Ordered(free.Keys))
+        foreach (Hexagon source in free.Keys.Order())
         {
-            Send(situation, commands, source, position, free[source], options.AttackSurvivorShare, random);
+            Send(forces, commands, source, position, free[source], options.AttackSurvivorShare);
         }
     }
 
-    private static IEnumerable<Target> Targets(Situation situation, Dictionary<Hexagon, Army> free, RuleBotOptions options)
+    private static IEnumerable<Target> Targets(Forces forces, Dictionary<Hexagon, Army> free, Scout? scout)
     {
-        List<Target> targets = [.. Candidates(situation, free).DistinctBy(x => x.Hexagon)];
+        List<Target> targets = [.. Candidates(forces, free, scout).DistinctBy(x => x.Hexagon)];
         int Distance(Target target) => free.Keys.Min(target.Hexagon.DistanceTo);
-        return options.TargetOrder switch
+        return forces.Options.TargetOrder switch
         {
             TargetOrder.Fixed => targets.OrderBy(x => x.Kind).ThenBy(Distance),
             TargetOrder.Matter => targets
-                .Select(x => (Target: x, Value: Value(situation, NearestArmy(free, x.Hexagon), x)))
+                .Select(x => (Target: x, Value: Value(forces, NearestArmy(free, x.Hexagon), x)))
                 .Where(x => x.Value >= 0)
                 .OrderByDescending(x => x.Value)
                 .ThenBy(x => Distance(x.Target))
                 .Select(x => x.Target),
-            _ => throw new ArgumentOutOfRangeException(nameof(options), options.TargetOrder, "Unknown target order.")
+            _ => throw new InvalidOperationException($"Unknown target order {forces.Options.TargetOrder}.")
         };
     }
 
     /// <summary>
     /// Every target there is, in the order of their kinds; a hexagon counts once, as its first kind.
     /// </summary>
-    private static IEnumerable<Target> Candidates(Situation situation, Dictionary<Hexagon, Army> free)
+    private static IEnumerable<Target> Candidates(Forces forces, Dictionary<Hexagon, Army> free, Scout? scout)
     {
-        IEnumerable<Hexagon> all = Situation.Ordered(situation.Settings.HexagonSettings.Keys);
-        IEnumerable<Hexagon> own = Situation.Ordered(situation.Player.Compounds.Keys
-            .Union(situation.Player.Armies.Where(x => x.Value.Dot > 0).Select(x => x.Key)));
-        foreach (Hexagon hexagon in own.Where(x => situation.OpponentsReaching(x).Total > 0 && !IsOnlyTheScout(situation, x)))
+        Situation situation = forces.Situation;
+        Knowledge knowledge = forces.Knowledge;
+        IEnumerable<Hexagon> all = situation.Settings.HexagonSettings.Keys.Order();
+        IEnumerable<Hexagon> own = situation.Player.Compounds.Keys
+            .Union(situation.Player.Armies.Where(x => x.Value.Dot > 0).Select(x => x.Key))
+            .Order();
+        foreach (Hexagon hexagon in own.Where(x => forces.Opponents.Reaching(x).Values.Sum(y => y.Total) > 0 && !IsOnlyTheScout(situation, scout, x)))
         {
             yield return new Target(hexagon, TargetKind.Defense);
         }
@@ -113,16 +117,16 @@ internal static class ArmyMoves
         {
             yield return new Target(hexagon, TargetKind.EnemyArmy);
         }
-        foreach (Hexagon hexagon in all.Where(x => !situation.NeutralArmy(x).IsEmpty && situation.IsWorthAPlane(x) && situation.KnownBuildings(x).IsEmpty))
+        foreach (Hexagon hexagon in all.Where(x => !forces.Opponents.NeutralArmy(x).IsEmpty && Economy.IsWorthAPlane(knowledge, x) && knowledge.OpponentBuildings(x).IsEmpty))
         {
             yield return new Target(hexagon, TargetKind.Guard);
         }
-        List<Hexagon> buildings = [.. OpponentHexagons(situation)];
+        List<Hexagon> buildings = [.. OpponentHexagons(knowledge)];
         foreach (Hexagon hexagon in buildings)
         {
             yield return new Target(hexagon, TargetKind.Buildings);
         }
-        if (buildings.Count == 0 && Unexplored(situation, Situation.Ordered(free.Keys).First()) is Hexagon unexplored)
+        if (buildings.Count == 0 && Unexplored(situation, knowledge, free.Keys.Order().First()) is Hexagon unexplored)
         {
             yield return new Target(unexplored, TargetKind.Explore);
         }
@@ -131,9 +135,9 @@ internal static class ArmyMoves
     /// <summary>
     /// The scout goes near the bases of opponents on purpose; it is not defended.
     /// </summary>
-    private static bool IsOnlyTheScout(Situation situation, Hexagon hexagon)
+    private static bool IsOnlyTheScout(Situation situation, Scout? scout, Hexagon hexagon)
     {
-        return situation.Scout?.Position == hexagon &&
+        return scout?.Position == hexagon &&
             situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty &&
             situation.Player.Armies.GetValueOrDefault(hexagon).Total <= 1;
     }
@@ -143,10 +147,10 @@ internal static class ArmyMoves
     /// A larger part wins more surely and leaves a weaker rest, so the smallest part that wins is
     /// the only candidate besides the whole army, which leaves nothing behind.
     /// </summary>
-    private static Army? Group(Situation situation, Hexagon source, Army army, Target target, RuleBotOptions options)
+    private static Army? Group(Forces forces, Hexagon source, Army army, Target target)
     {
-        Opposition opposition = FightForecast.At(situation, target.Hexagon);
-        if (!Wins(situation, army, opposition, target, options))
+        Opposition opposition = FightForecast.At(forces.Opponents, target.Hexagon);
+        if (!Wins(forces, army, opposition, target))
         {
             return null;
         }
@@ -155,7 +159,7 @@ internal static class ArmyMoves
         while (lower < upper)
         {
             int units = (lower + upper) / 2;
-            if (Wins(situation, FightForecast.Slice(army, units), opposition, target, options))
+            if (Wins(forces, FightForecast.Slice(army, units), opposition, target))
             {
                 upper = units;
             }
@@ -165,17 +169,17 @@ internal static class ArmyMoves
             }
         }
         Army group = FightForecast.Slice(army, upper);
-        return IsSafe(situation, army - group, FightForecast.At(situation, source)) ? group : army;
+        return IsSafe(forces, army - group, FightForecast.At(forces.Opponents, source)) ? group : army;
     }
 
-    private static bool Wins(Situation situation, Army group, Opposition opposition, Target target, RuleBotOptions options)
+    private static bool Wins(Forces forces, Army group, Opposition opposition, Target target)
     {
-        Army survivors = FightForecast.Survivors(situation, group, opposition);
-        bool clearly = survivors.Total >= Math.Max(1, group.Total * options.AttackSurvivorShare);
+        Army survivors = forces.Survivors(group, opposition);
+        bool clearly = survivors.Total >= Math.Max(1, group.Total * forces.Options.AttackSurvivorShare);
         return target.Kind switch
         {
             TargetKind.Defense => survivors.Total > 0,
-            TargetKind.Buildings => clearly && !Destruction.Of(situation.Settings, survivors, situation.KnownBuildings(target.Hexagon)).IsEmpty,
+            TargetKind.Buildings => clearly && !Destruction.Of(forces.Situation.Settings, survivors, forces.Knowledge.OpponentBuildings(target.Hexagon)).IsEmpty,
             _ => clearly
         };
     }
@@ -183,30 +187,31 @@ internal static class ArmyMoves
     /// <summary>
     /// The rest of an army is safe where it stands when nothing can reach it there or it wins.
     /// </summary>
-    private static bool IsSafe(Situation situation, Army rest, Opposition opposition)
+    private static bool IsSafe(Forces forces, Army rest, Opposition opposition)
     {
-        return rest.IsEmpty || opposition.IsEmpty || FightForecast.Survivors(situation, rest, opposition).Total > 0;
+        return rest.IsEmpty || opposition.IsEmpty || forces.Survivors(rest, opposition).Total > 0;
     }
 
     /// <summary>
     /// What a fight at the target is worth in matter, see <see cref="TargetOrder.Matter"/>.
     /// </summary>
-    private static int Value(Situation situation, Army army, Target target)
+    private static int Value(Forces forces, Army army, Target target)
     {
+        Situation situation = forces.Situation;
         GameSettings settings = situation.Settings;
         Hexagon hexagon = target.Hexagon;
-        Opposition opposition = FightForecast.At(situation, hexagon);
+        Opposition opposition = FightForecast.At(forces.Opponents, hexagon);
         Army lost = Army.Empty;
         int fallen = 0;
         if (!opposition.IsEmpty)
         {
-            List<(FightReport Fight, double Weight)> fights = [.. FightForecast.Fights(situation, army, opposition)];
+            ImmutableArray<WeightedFight> fights = FightForecast.Fights(situation, forces.Opponents, army, opposition);
             string player = situation.View.PlayerId;
-            lost = FightForecast.Expected(fights.Select(x => (x.Fight.Losses[player], x.Weight)));
+            lost = UncertainFight.Mean(fights.Select(x => (x.Fight.Losses.GetValueOrDefault(player), x.Weight)));
             fallen = (int)Math.Round(fights.Sum(x => x.Weight * x.Fight.Losses.Where(y => y.Key != player).Sum(y => Costs.Training(settings, y.Value).Matter)) / fights.Sum(x => x.Weight));
         }
         Army survivors = army - lost;
-        int gained = fallen + Costs.Construction(settings, Destruction.Of(settings, survivors, situation.KnownBuildings(hexagon))).Matter;
+        int gained = fallen + Costs.Construction(settings, Destruction.Of(settings, survivors, forces.Knowledge.OpponentBuildings(hexagon))).Matter;
         if (!survivors.IsEmpty && target.Kind == TargetKind.Defense)
         {
             Army dots = Army.FromUnit(Unit.Dot, situation.Player.Armies.GetValueOrDefault(hexagon).Dot);
@@ -215,7 +220,7 @@ internal static class ArmyMoves
         if (!survivors.IsEmpty && target.Kind == TargetKind.Guard)
         {
             Army harvesters = Harvest.Capacity(settings, hexagon);
-            int harvest = Harvest.Of(settings, hexagon, harvesters, Compound.FromBuilding(Building.Plane, 1), Compound.Empty, situation.KnownMatter(hexagon)).Matter;
+            int harvest = Harvest.Of(settings, hexagon, harvesters, Compound.FromBuilding(Building.Plane, 1), Compound.Empty, forces.Knowledge.MatterLeft(hexagon)).Matter;
             gained += harvest * settings.ConstructionDuration.Plane;
         }
         return gained - Costs.Training(settings, lost).Matter;
@@ -223,12 +228,12 @@ internal static class ArmyMoves
 
     private static Army NearestArmy(Dictionary<Hexagon, Army> free, Hexagon hexagon)
     {
-        return free[Situation.Ordered(free.Keys).OrderBy(hexagon.DistanceTo).First()];
+        return free[free.Keys.Order().OrderBy(hexagon.DistanceTo).First()];
     }
 
-    private static void Send(Situation situation, CommandsBuilder commands, Hexagon source, Hexagon target, Army group, double? share, Random random)
+    private static void Send(Forces forces, CommandsBuilder commands, Hexagon source, Hexagon target, Army group, double? share)
     {
-        if (target != source && Step(situation, source, target, group, share, random) is Hexagon step)
+        if (target != source && Step(forces, source, target, group, share) is Hexagon step)
         {
             commands.Move(source, step, group);
         }
@@ -241,94 +246,79 @@ internal static class ArmyMoves
     /// the share of its units there; without a share every hexagon is passable. Equal hexagons
     /// are rolled.
     /// </summary>
-    private static Hexagon? Step(Situation situation, Hexagon origin, Hexagon target, Army group, double? share, Random random)
+    private static Hexagon? Step(Forces forces, Hexagon origin, Hexagon target, Army group, double? share)
     {
-        List<Hexagon> steps = [.. Situation.Ordered(Movement.Destinations(situation.Settings, origin, group)
-                .Where(x => x.Value == group && target.DistanceTo(x.Key) < target.DistanceTo(origin))
-                .Select(x => x.Key))
-            .Where(x => x == target || share is not double required || Passes(situation, group, x, required))];
-        if (steps.Count == 0)
-        {
-            return null;
-        }
-        int distance = steps.Min(target.DistanceTo);
-        List<Hexagon> nearest = [.. steps.Where(x => target.DistanceTo(x) == distance)];
-        return nearest[random.Next(nearest.Count)];
+        IEnumerable<Hexagon> steps = Movement.Destinations(forces.Situation.Settings, origin, group)
+            .Where(x => x.Value == group && target.DistanceTo(x.Key) < target.DistanceTo(origin))
+            .Select(x => x.Key)
+            .Order()
+            .Where(x => x == target || share is not double required || Passes(forces, group, x, required));
+        return Situation.Nearest(steps, target, forces.Random);
     }
 
-    private static bool Passes(Situation situation, Army group, Hexagon hexagon, double share)
+    private static bool Passes(Forces forces, Army group, Hexagon hexagon, double share)
     {
-        Opposition opposition = FightForecast.At(situation, hexagon);
-        return opposition.IsEmpty || FightForecast.Survivors(situation, group, opposition).Total >= Math.Max(1, group.Total * share);
+        Opposition opposition = FightForecast.At(forces.Opponents, hexagon);
+        return opposition.IsEmpty || forces.Survivors(group, opposition).Total >= Math.Max(1, group.Total * share);
     }
 
     /// <summary>
-    /// No income this turn and none to come: no plane in construction, no harvest left on an own
-    /// plane that is worth a dot and that the matter pays one for, no dot waiting for a plane the
-    /// matter pays, no free field that it pays a plane for (and a dot, without one). Waiting gains
+    /// No income this turn and none to come (<see cref="Economy.CanEarnAgain"/>). Waiting gains
     /// nothing more, so everything attacks and fights its way through.
     /// </summary>
-    private static bool IsFinale(Situation situation, CommandsBuilder commands)
+    private static bool IsFinale(Situation situation, Knowledge knowledge, CommandsBuilder commands, Scout? scout)
     {
-        return situation.Income.IsEmpty && !CanEarnAgain(situation, commands);
+        return situation.Income.IsEmpty && !Economy.CanEarnAgain(situation, knowledge, commands, scout);
     }
 
-    private static bool CanEarnAgain(Situation situation, CommandsBuilder commands)
+    private static void Finale(Forces forces, CommandsBuilder commands, PossibleOrders possible)
     {
-        PlayerState player = situation.Player;
-        if (player.Constructions.Values.Any(x => x.Plane > 0))
-        {
-            return true;
-        }
-        int dot = Costs.Training(situation.Settings, Unit.Dot).Matter;
-        int plane = Costs.Construction(situation.Settings, Building.Plane).Matter;
-        bool harvestLeft = player.Compounds.Keys.Any(x => player.Compounds[x].Plane > 0 && situation.WorthwhileHarvesters(x) > 0);
-        if (harvestLeft && player.Matter >= dot)
-        {
-            return true;
-        }
-        if (situation.PlaneSites(commands, null).Any() && player.Matter >= plane)
-        {
-            return true;
-        }
-        bool hasDot = player.Armies.Values.Any(x => x.Dot > 0);
-        return situation.FreeFields(commands).Any() && player.Matter >= plane + (hasDot ? 0 : dot);
-    }
-
-    private static void Finale(Situation situation, CommandsBuilder commands, PossibleOrders possible, Random random)
-    {
-        foreach (Hexagon hexagon in Situation.Ordered(possible.Hexagons.Keys))
+        foreach (Hexagon hexagon in possible.Hexagons.Keys.Order())
         {
             Army army = possible.Hexagons[hexagon].Movable;
             if (!army.IsEmpty &&
-                (Nearest(OpponentHexagons(situation), hexagon) ?? Unexplored(situation, hexagon)) is Hexagon target)
+                (Nearest(OpponentHexagons(forces.Knowledge), hexagon) ?? Unexplored(forces.Situation, forces.Knowledge, hexagon)) is Hexagon target)
             {
-                Send(situation, commands, hexagon, target, army, null, random);
+                Send(forces, commands, hexagon, target, army, null);
             }
         }
     }
 
-    private static IEnumerable<Hexagon> OpponentHexagons(Situation situation)
+    private static IEnumerable<Hexagon> OpponentHexagons(Knowledge knowledge)
     {
-        return Situation.Ordered(situation.Settings.HexagonSettings.Keys).Where(x => !situation.KnownBuildings(x).IsEmpty);
+        return knowledge.Settings.HexagonSettings.Keys.Order().Where(x => !knowledge.OpponentBuildings(x).IsEmpty);
     }
 
     /// <summary>
     /// The nearest hexagon seen longest ago, never seen counts as longest. That is where an
     /// opponent may have built without being seen.
     /// </summary>
-    private static Hexagon? Unexplored(Situation situation, Hexagon origin)
+    private static Hexagon? Unexplored(Situation situation, Knowledge knowledge, Hexagon origin)
     {
-        return Situation.Ordered(situation.Settings.HexagonSettings.Keys)
-            .Where(x => situation.View.Observations.GetValueOrDefault(x)?.Visibility is not (Visibility.Visible or Visibility.Occupied))
-            .OrderBy(x => situation.LastSeen(x) ?? -1)
+        return situation.Settings.HexagonSettings.Keys.Order()
+            .Where(x => !(situation.View.Observations.GetValueOrDefault(x)?.Visibility >= FogOfWar.UnitObservationThreshold))
+            .OrderBy(x => knowledge.LastSeen(x) is ushort turn ? turn : -1)
             .ThenBy(origin.DistanceTo)
             .Select(x => (Hexagon?)x)
             .FirstOrDefault();
     }
 
+    /// <summary>
+    /// The first of the nearest hexagons in their order.
+    /// </summary>
     private static Hexagon? Nearest(IEnumerable<Hexagon> hexagons, Hexagon origin)
     {
         return hexagons.OrderBy(origin.DistanceTo).Select(x => (Hexagon?)x).FirstOrDefault();
+    }
+
+    /// <summary>
+    /// What every step of the phase reads.
+    /// </summary>
+    private sealed record Forces(Situation Situation, Knowledge Knowledge, OpponentModel Opponents, RuleBotOptions Options, Random Random)
+    {
+        public Army Survivors(Army army, Opposition opposition)
+        {
+            return FightForecast.Survivors(Situation, Opponents, army, opposition);
+        }
     }
 }

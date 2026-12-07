@@ -1,119 +1,58 @@
 using Simulturn.Core.Assessment;
-using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
-using Simulturn.Core.Model.Report;
 
 namespace Simulturn.Bots.Catalog.Rules;
 
 /// <summary>
-/// Units of opponents as far as the player can tell: the dots that harvest on a hexagon of an
-/// opponent with a plane, and the rest, taken for fighting units.
-/// </summary>
-internal readonly record struct Opponents(int Fighters, int Dots)
-{
-    public int Total => Fighters + Dots;
-
-    public static Opponents operator +(Opponents left, Opponents right)
-    {
-        return new Opponents(left.Fighters + right.Fighters, left.Dots + right.Dots);
-    }
-}
-
-/// <summary>
 /// What may stand on a hexagon at the end of the turn besides the own army: the neutral army
-/// there, which never moves, and the units of opponents that can reach it.
+/// there, which never moves, and the units of every opponent that can reach it.
 /// </summary>
-internal readonly record struct Opposition(Army Neutral, Opponents Opponents)
+internal sealed record Opposition(Army Neutral, ImmutableDictionary<string, SightedUnits> Opponents)
 {
-    public bool IsEmpty => Neutral.IsEmpty && Opponents.Total <= 0;
+    public bool IsEmpty => Neutral.IsEmpty && Opponents.Values.All(x => x.Total <= 0);
 }
 
 /// <summary>
-/// A fight on a hexagon as far as the player can tell. A neutral army is known from the settings.
-/// The sight shows only the number of units of an opponent, not their types: the bot fights every
-/// composition of <see cref="Compositions"/>, weighed by what it expects from its last fights and
-/// the training buildings it knows; it assumes no upgrades of an
-/// opponent. Every side fights every other one, as in <see cref="Combat.Fight"/>.
+/// A fight on a hexagon as far as the <see cref="RuleBot"/> can tell. A neutral army is known from
+/// the settings. The sight shows only the number of units of an opponent, not their types: every
+/// opponent fights in every composition the bot assumes (<see cref="OpponentModel.ArmyOf"/>), as
+/// in a real turn every side against every other one (<see cref="UncertainFight"/>), and the
+/// outcomes are weighed.
 /// </summary>
 internal static class FightForecast
 {
-    private const string Estimate = "Estimate";
-
-    public static Opposition At(Situation situation, Hexagon hexagon)
+    public static Opposition At(OpponentModel opponents, Hexagon hexagon)
     {
-        return new Opposition(situation.NeutralArmy(hexagon), situation.OpponentsReaching(hexagon));
+        return new Opposition(opponents.NeutralArmy(hexagon), opponents.Reaching(hexagon));
     }
 
     /// <summary>
-    /// What is left of the army, weighed over the compositions of the opponents.
+    /// What is left of the army, the mean over the outcomes.
     /// </summary>
-    public static Army Survivors(Situation situation, Army army, Opposition opposition)
+    public static Army Survivors(Situation situation, OpponentModel opponents, Army army, Opposition opposition)
     {
         if (opposition.IsEmpty)
         {
             return army;
         }
         string player = situation.View.PlayerId;
-        return Expected(Fights(situation, army, opposition).Select(x => (army - x.Fight.Losses[player], x.Weight)));
+        return UncertainFight.Mean(Fights(situation, opponents, army, opposition).Select(x => (x.Survivors(player), x.Weight)));
     }
 
     /// <summary>
-    /// The fight against every composition of the opponents, with its weight.
+    /// Every outcome of the fight of the army against the opposition, with its weight.
     /// </summary>
-    public static IEnumerable<(FightReport Fight, double Weight)> Fights(Situation situation, Army army, Opposition opposition)
+    public static ImmutableArray<WeightedFight> Fights(Situation situation, OpponentModel opponents, Army army, Opposition opposition)
     {
-        Army dots = Army.FromUnit(Unit.Dot, (short)opposition.Opponents.Dots);
-        foreach (ArmyVariant variant in Compositions.Weighted(opposition.Opponents.Fighters, Compositions.Expected(situation.KnownOpponents, opposition.Opponents.Fighters, situation.OpponentTrainingSlots)))
+        Dictionary<string, Combatant> known = new()
         {
-            Dictionary<string, Combatant> combatants = new()
-            {
-                { situation.View.PlayerId, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } }
-            };
-            if (!opposition.Neutral.IsEmpty)
-            {
-                combatants.Add(Neutral.Id, new Combatant() { Army = opposition.Neutral });
-            }
-            Army opponents = variant.Army + dots;
-            if (!opponents.IsEmpty)
-            {
-                combatants.Add(Estimate, new Combatant() { Army = opponents });
-            }
-            yield return (Combat.Fight(situation.Settings, combatants), variant.Weight);
-        }
-    }
-
-    /// <summary>
-    /// The balance of a fight of the army against every variant of the opponents: the units the
-    /// army keeps minus the units the opponents keep, so that a lost fight shows how badly it is
-    /// lost. Variants that weigh nothing are left out.
-    /// </summary>
-    public static IEnumerable<(int Balance, double Weight)> Balances(Situation situation, Army army, IEnumerable<ArmyVariant> opponents)
-    {
-        string player = situation.View.PlayerId;
-        foreach (ArmyVariant variant in opponents.Where(x => x.Weight > 0))
-        {
-            int balance = army.Total - variant.Army.Total;
-            if (!variant.Army.IsEmpty)
-            {
-                FightReport fight = Combat.Fight(situation.Settings, new Dictionary<string, Combatant>()
-                {
-                    { player, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } },
-                    { Estimate, new Combatant() { Army = variant.Army } }
-                });
-                balance = army.Total - fight.Losses[player].Total - (variant.Army.Total - fight.Losses[Estimate].Total);
-            }
-            yield return (balance, variant.Weight);
-        }
-    }
-
-    /// <summary>
-    /// The weighted mean of armies, every type rounded to whole units.
-    /// </summary>
-    public static Army Expected(IEnumerable<(Army Army, double Weight)> armies)
-    {
-        List<(Army Army, double Weight)> list = [.. armies];
-        double weights = list.Sum(x => x.Weight);
-        return weights <= 0 ? Army.Empty : Army.PerUnit(unit => (int)Math.Round(list.Sum(x => x.Army[unit] * x.Weight) / weights));
+            { situation.View.PlayerId, new Combatant() { Army = army, UpgradeLevels = situation.Player.UpgradeLevels } },
+            { Neutral.Id, new Combatant() { Army = opposition.Neutral } }
+        };
+        Dictionary<string, UncertainArmy> uncertain = opposition.Opponents
+            .Where(x => x.Value.Total > 0)
+            .ToDictionary(x => x.Key, x => opponents.ArmyOf(x.Key, x.Value));
+        return UncertainFight.Outcomes(situation.Settings, known, uncertain);
     }
 
     /// <summary>

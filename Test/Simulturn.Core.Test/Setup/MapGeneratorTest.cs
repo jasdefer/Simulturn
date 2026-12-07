@@ -41,7 +41,7 @@ public sealed class MapGeneratorTest
     private static string Describe(ImmutableDictionary<Hexagon, HexagonSettings> map, MapGeneratorOptions options)
     {
         return string.Join(Environment.NewLine, map
-            .OrderBy(x => x.Key.X).ThenBy(x => x.Key.Y)
+            .OrderBy(x => x.Key)
             .Select(x => $"{x.Key}: {Describe(x.Value, options)}"));
     }
 

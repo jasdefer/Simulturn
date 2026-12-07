@@ -6,30 +6,27 @@ namespace Simulturn.Bots.Catalog.Rules;
 
 /// <summary>
 /// Orders the needs one after the other. Before every order it asks the engine what is still
-/// possible and orders the need, at most up to that limit. When the matter does not pay an axis
-/// or a plane, the bot saves for it: it orders nothing more this turn. A reserve for the next
-/// plane (<see cref="ReserveNeed"/>) is left by every order after it.
+/// possible and orders the need, at most up to that limit. A need that may not touch the reserve
+/// (<see cref="Need.MayUseReserve"/>) leaves it. When the matter does not pay a need the bot
+/// saves for (<see cref="Need.IsSavedFor"/>), it orders nothing more this turn.
 /// </summary>
 internal static class Purchasing
 {
-    private static readonly PossibleHexagonOrders _noOrders = new(Army.Empty, Compound.Empty, [], Army.Empty);
-
-    public static void Order(Situation situation, ImmutableArray<Need> needs, CommandsBuilder commands)
+    public static void Order(Situation situation, Plan plan, CommandsBuilder commands)
     {
-        int reserve = 0;
-        foreach (Need need in needs)
+        foreach (Need need in plan.Needs)
         {
-            bool goesOn = need.Value switch
+            int reserve = need.MayUseReserve ? 0 : plan.Reserve;
+            bool lacksMatter = need.Value switch
             {
-                SpaceNeed space => OrderAxes(situation, commands, space.Axes),
-                PlaneNeed plane => OrderPlane(situation, commands, plane.Hexagon),
-                ReserveNeed kept => Keep(ref reserve, kept.Matter),
-                DotNeed dots => OrderDots(situation, commands, dots, reserve),
-                FighterNeed fighters => OrderFighters(situation, commands, fighters, reserve),
+                SpaceNeed space => OrderAxes(situation, commands, space.Axes, reserve),
+                PlaneNeed plane => OrderPlane(situation, commands, plane.Hexagon, reserve),
+                DotNeed dots => OrderUnits(situation, commands, dots.Hexagon, Unit.Dot, dots.Count, reserve),
+                FighterNeed fighters => OrderUnits(situation, commands, fighters.Hexagon, fighters.Unit, fighters.Count, reserve),
                 TrainingBuildingNeed training => OrderTrainingBuilding(situation, commands, training.Building, reserve),
                 _ => throw new InvalidOperationException("The need holds no value.")
             };
-            if (!goesOn)
+            if (lacksMatter && need.IsSavedFor)
             {
                 return;
             }
@@ -37,18 +34,18 @@ internal static class Purchasing
     }
 
     /// <summary>
-    /// When the matter does not pay an axis, the bot saves for it.
+    /// Whether the matter did not pay an axis.
     /// </summary>
-    private static bool OrderAxes(Situation situation, CommandsBuilder commands, int axes)
+    private static bool OrderAxes(Situation situation, CommandsBuilder commands, int axes, int reserve)
     {
         for (int i = 0; i < axes; i++)
         {
             if (!OrderAtHome(situation, commands, Building.Axis))
             {
-                return !LacksMatter(situation, Orders.Possible(situation.View, commands.Commands), Building.Axis);
+                return LacksMatter(situation, Orders.Possible(situation.View, commands.Commands), Building.Axis, reserve);
             }
         }
-        return true;
+        return false;
     }
 
     /// <summary>
@@ -58,7 +55,8 @@ internal static class Purchasing
     private static bool OrderAtHome(Situation situation, CommandsBuilder commands, Building building)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        Hexagon? site = Situation.Ordered(possible.Hexagons.Keys)
+        Hexagon? site = possible.Hexagons.Keys
+            .Order()
             .Where(hexagon => hexagon == situation.Home || !situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty)
             .OrderBy(hexagon => hexagon == situation.Home ? 0 : 1)
             .Where(hexagon => possible.Hexagons[hexagon].Construction[building] > 0)
@@ -73,58 +71,48 @@ internal static class Purchasing
     }
 
     /// <summary>
-    /// The orders after it leave the matter for the next plane.
-    /// </summary>
-    private static bool Keep(ref int reserve, int matter)
-    {
-        reserve = matter;
-        return true;
-    }
-
-    /// <summary>
-    /// A training building is never saved for: what it would train can wait.
+    /// A training building is never saved for: what it would train can wait. Whether the matter
+    /// did not pay it.
     /// </summary>
     private static bool OrderTrainingBuilding(Situation situation, CommandsBuilder commands, Building building, int reserve)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        if (possible.Budget.Matter - reserve >= Costs.Construction(situation.Settings, building).Matter)
+        if (LacksMatter(situation, possible, building, reserve))
         {
-            OrderAtHome(situation, commands, building);
+            return true;
         }
-        return true;
+        OrderAtHome(situation, commands, building);
+        return false;
     }
 
-    private static bool OrderFighters(Situation situation, CommandsBuilder commands, FighterNeed need, int reserve)
+    /// <summary>
+    /// Whether the matter did not pay the plane.
+    /// </summary>
+    private static bool OrderPlane(Situation situation, CommandsBuilder commands, Hexagon hexagon, int reserve)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        int count = Math.Min(need.Count, Math.Min((int)Limit(possible, need.Hexagon).Training[need.Unit], Affordable(situation, possible, need.Unit, reserve)));
-        if (count > 0)
+        if (possible.On(hexagon).Construction.Plane <= 0)
         {
-            commands.Train(need.Hexagon, Army.FromUnit(need.Unit, (short)count));
-        }
-        return true;
-    }
-
-    private static bool OrderPlane(Situation situation, CommandsBuilder commands, Hexagon hexagon)
-    {
-        PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        if (Limit(possible, hexagon).Construction.Plane <= 0)
-        {
-            return !LacksMatter(situation, possible, Building.Plane);
+            return LacksMatter(situation, possible, Building.Plane, reserve);
         }
         commands.Construct(hexagon, Compound.FromBuilding(Building.Plane, 1));
-        return true;
+        return false;
     }
 
-    private static bool OrderDots(Situation situation, CommandsBuilder commands, DotNeed need, int reserve)
+    /// <summary>
+    /// As many units of the type as wanted, the hexagon trains and the matter beyond the reserve
+    /// pays. Whether the matter did not pay all of them.
+    /// </summary>
+    private static bool OrderUnits(Situation situation, CommandsBuilder commands, Hexagon hexagon, Unit unit, int wanted, int reserve)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        int count = Math.Min(need.Count, Math.Min((int)Limit(possible, need.Hexagon).Training.Dot, Affordable(situation, possible, Unit.Dot, reserve)));
+        int affordable = Affordable(situation, possible, unit, reserve);
+        int count = Math.Min(wanted, Math.Min((int)possible.On(hexagon).Training[unit], affordable));
         if (count > 0)
         {
-            commands.Train(need.Hexagon, Army.FromUnit(Unit.Dot, (short)count));
+            commands.Train(hexagon, Army.FromUnit(unit, (short)count));
         }
-        return true;
+        return affordable < wanted;
     }
 
     /// <summary>
@@ -137,13 +125,8 @@ internal static class Purchasing
         return price > 0 ? left / price : int.MaxValue;
     }
 
-    private static bool LacksMatter(Situation situation, PossibleOrders possible, Building building)
+    private static bool LacksMatter(Situation situation, PossibleOrders possible, Building building, int reserve)
     {
-        return possible.Budget.Matter < Costs.Construction(situation.Settings, building).Matter;
-    }
-
-    private static PossibleHexagonOrders Limit(PossibleOrders possible, Hexagon hexagon)
-    {
-        return possible.Hexagons.GetValueOrDefault(hexagon) ?? _noOrders;
+        return possible.Budget.Matter - reserve < Costs.Construction(situation.Settings, building).Matter;
     }
 }

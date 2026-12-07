@@ -69,6 +69,30 @@ public sealed class MovementTest
     }
 
     [Test]
+    public void MayReach_AsFarAsTheFastestType()
+    {
+        Movement.MayReach(_gameSettings, 3).ShouldBeTrue();
+        Movement.MayReach(_gameSettings, 4).ShouldBeFalse();
+    }
+
+    [Test]
+    public void Turns_AreAsManyAsTheSlowestTypeOfTheArmyTakes()
+    {
+        Movement.Turns(_gameSettings, new Army() { Square = 4 }, 7).ShouldBe(3);
+        Movement.Turns(_gameSettings, new Army() { Circle = 2, Square = 4 }, 7).ShouldBe(4);
+        Movement.Turns(_gameSettings, new Army() { Dot = 1 }, 7).ShouldBe(7);
+        Movement.Turns(_gameSettings, new Army() { Dot = 1 }, 0).ShouldBe(0);
+    }
+
+    [Test]
+    public void Turns_OfAnArmyWithATypeThatNeverMoves_AreNone()
+    {
+        GameSettings standing = _gameSettings with { MovementRange = _gameSettings.MovementRange with { Dot = 0 } };
+
+        Movement.Turns(standing, new Army() { Dot = 1, Square = 1 }, 2).ShouldBeNull();
+    }
+
+    [Test]
     public void Destinations_LeaveOutHexagonsNoUnitReaches()
     {
         var destinations = Movement.Destinations(_gameSettings, _start, new Army() { Dot = 5 });

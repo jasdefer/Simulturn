@@ -85,7 +85,7 @@ public static class MapGenerator
             .Where(x => x != ownStart && x != Hexagon.Origin)
             .Where(x => x.DistanceTo(ownStart) <= options.MaxExpansionDistance)
             .Where(x => starts.Skip(1).All(other => x.DistanceTo(ownStart) < x.DistanceTo(other)))
-            .OrderBy(x => x.X).ThenBy(x => x.Y)];
+            .Order()];
         if (candidates.Count < options.ExpansionsPerPlayer)
         {
             throw new ArgumentOutOfRangeException(nameof(options),

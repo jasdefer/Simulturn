@@ -1,6 +1,6 @@
 namespace Simulturn.Core.Model;
 
-public readonly struct Hexagon : IEquatable<Hexagon>
+public readonly struct Hexagon : IEquatable<Hexagon>, IComparable<Hexagon>
 {
     public short X { get; }
     public short Y { get; }
@@ -27,6 +27,16 @@ public readonly struct Hexagon : IEquatable<Hexagon>
 
     public static bool operator !=(Hexagon left, Hexagon right) =>
         !left.Equals(right);
+
+    /// <summary>
+    /// Orders by X, then by Y. A dictionary has no order; wherever the order of hexagons matters
+    /// (dice, output), they are sorted with it.
+    /// </summary>
+    public int CompareTo(Hexagon other)
+    {
+        int x = X.CompareTo(other.X);
+        return x != 0 ? x : Y.CompareTo(other.Y);
+    }
 
     public override string ToString() =>
         $"Hex({X}, {Y}, {Z})";

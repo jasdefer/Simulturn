@@ -32,7 +32,7 @@ public static class OrderInvariants
             violations.Add($"{view.PlayerId}: the budget is {possible.Budget}, but the state and the commands leave {expectedBudget}.");
         }
 
-        IEnumerable<Hexagon> hexagons = player.Armies.Keys.Union(player.Compounds.Keys).OrderBy(x => x.X).ThenBy(x => x.Y);
+        IEnumerable<Hexagon> hexagons = player.Armies.Keys.Union(player.Compounds.Keys).Order();
         foreach (Hexagon hexagon in hexagons)
         {
             PossibleHexagonOrders orders = possible.Hexagons.GetValueOrDefault(hexagon, _nothing);
@@ -51,7 +51,7 @@ public static class OrderInvariants
             {
                 // Any destination in range will do: the limit of a movement does not depend on it.
                 var destinations = Movement.Destinations(settings, hexagon, Army.FromUnit(unit, 1)).Keys
-                    .OrderBy(x => x.X).ThenBy(x => x.Y)
+                    .Order()
                     .ToList();
                 if (destinations.Count == 0)
                 {

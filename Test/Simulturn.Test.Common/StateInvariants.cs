@@ -83,7 +83,11 @@ public static class StateInvariants
         var opponents = state.PlayerStates.Where(x => x.Key != playerId).ToList();
         foreach ((Hexagon hexagon, HexagonObservation observation) in view.Observations)
         {
-            Visibility visibility = visibilities.GetValueOrDefault(hexagon, Visibility.Unknown);
+            if (!visibilities.TryGetValue(hexagon, out Visibility visibility))
+            {
+                violations.Add($"{playerId}: the view shows {hexagon}, which is not on the map.");
+                continue;
+            }
             if (observation.Visibility != visibility)
             {
                 violations.Add($"{playerId}: the view reports {observation.Visibility} for {hexagon}, the armies imply {visibility}.");
