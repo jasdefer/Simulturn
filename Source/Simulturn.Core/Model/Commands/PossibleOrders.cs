@@ -5,15 +5,15 @@ namespace Simulturn.Core.Model.Commands;
 /// <see cref="Engine.Orders.Possible"/>.
 /// </summary>
 /// <param name="Budget">The matter and the space the commands entered so far leave.</param>
-/// <param name="Hexagons">The hexagons on which something can still be ordered.</param>
-public sealed record PossibleOrders(OrderCost Budget, ImmutableDictionary<Hexagon, PossibleHexagonOrders> Hexagons)
+/// <param name="PerHexagon">What can still be ordered per hexagon. A hexagon on which nothing can be ordered is missing.</param>
+public sealed record PossibleOrders(OrderCost Budget, ImmutableDictionary<Hexagon, PossibleHexagonOrders> PerHexagon)
 {
     /// <summary>
-    /// What can still be ordered on the hexagon; nothing where <see cref="Hexagons"/> has no entry.
+    /// What can still be ordered on the hexagon; nothing where <see cref="PerHexagon"/> has no entry.
     /// </summary>
     public PossibleHexagonOrders On(Hexagon hexagon)
     {
-        return Hexagons.GetValueOrDefault(hexagon) ?? PossibleHexagonOrders.None;
+        return PerHexagon.GetValueOrDefault(hexagon) ?? PossibleHexagonOrders.None;
     }
 }
 

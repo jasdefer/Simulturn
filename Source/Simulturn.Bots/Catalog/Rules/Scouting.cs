@@ -44,8 +44,8 @@ internal static class Scouting
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
         if (scout is not { } walking)
         {
-            List<Hexagon> origins = [.. possible.Hexagons.Keys.Order()
-                .Where(x => possible.Hexagons[x].Movable.Dot > 0 && Economy.MissingDots(situation, knowledge, commands, x) < 0)];
+            List<Hexagon> origins = [.. possible.PerHexagon.Keys.Order()
+                .Where(x => possible.On(x).Movable.Dot > 0 && Economy.MissingDots(situation, knowledge, commands, x) < 0)];
             if (origins.Count == 0)
             {
                 return null;

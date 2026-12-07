@@ -12,8 +12,6 @@ namespace Simulturn.Test.Common;
 /// </summary>
 public static class OrderInvariants
 {
-    private static readonly PossibleHexagonOrders _nothing = new(Army.Empty, Compound.Empty, [], Army.Empty);
-
     /// <summary>
     /// Checks every order on every hexagon the player has an army or a building on, with the
     /// valid commands entered so far.
@@ -35,7 +33,7 @@ public static class OrderInvariants
         IEnumerable<Hexagon> hexagons = player.Armies.Keys.Union(player.Compounds.Keys).Order();
         foreach (Hexagon hexagon in hexagons)
         {
-            PossibleHexagonOrders orders = possible.Hexagons.GetValueOrDefault(hexagon, _nothing);
+            PossibleHexagonOrders orders = possible.On(hexagon);
             foreach (Unit unit in Enum.GetValues<Unit>())
             {
                 CheckLimit(violations, view, $"training {unit} on {hexagon}", orders.Training[unit],

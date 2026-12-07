@@ -43,9 +43,9 @@ internal static class ArmyMoves
         }
 
         Dictionary<Hexagon, Army> free = [];
-        foreach (Hexagon hexagon in possible.Hexagons.Keys.Order())
+        foreach (Hexagon hexagon in possible.PerHexagon.Keys.Order())
         {
-            Army army = possible.Hexagons[hexagon].Movable with { Dot = 0 };
+            Army army = possible.On(hexagon).Movable with { Dot = 0 };
             if (!army.IsEmpty)
             {
                 free.Add(hexagon, army);
@@ -273,9 +273,9 @@ internal static class ArmyMoves
 
     private static void Finale(Forces forces, CommandsBuilder commands, PossibleOrders possible)
     {
-        foreach (Hexagon hexagon in possible.Hexagons.Keys.Order())
+        foreach (Hexagon hexagon in possible.PerHexagon.Keys.Order())
         {
-            Army army = possible.Hexagons[hexagon].Movable;
+            Army army = possible.On(hexagon).Movable;
             if (!army.IsEmpty &&
                 (Nearest(OpponentHexagons(forces.Knowledge), hexagon) ?? Unexplored(forces.Situation, forces.Knowledge, hexagon)) is Hexagon target)
             {

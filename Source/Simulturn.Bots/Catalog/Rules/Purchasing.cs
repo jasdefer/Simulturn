@@ -55,11 +55,11 @@ internal static class Purchasing
     private static bool OrderAtHome(Situation situation, CommandsBuilder commands, Building building)
     {
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        Hexagon? site = possible.Hexagons.Keys
+        Hexagon? site = possible.PerHexagon.Keys
             .Order()
             .Where(hexagon => hexagon == situation.Home || !situation.Player.Compounds.GetValueOrDefault(hexagon).IsEmpty)
             .OrderBy(hexagon => hexagon == situation.Home ? 0 : 1)
-            .Where(hexagon => possible.Hexagons[hexagon].Construction[building] > 0)
+            .Where(hexagon => possible.On(hexagon).Construction[building] > 0)
             .Select(hexagon => (Hexagon?)hexagon)
             .FirstOrDefault();
         if (site is not Hexagon hexagon)
