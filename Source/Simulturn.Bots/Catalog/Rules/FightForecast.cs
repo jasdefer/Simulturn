@@ -15,9 +15,9 @@ internal sealed record Opposition(Army Neutral, ImmutableDictionary<string, Sigh
 /// <summary>
 /// A fight on a hexagon as far as the <see cref="RuleBot"/> can tell. A neutral army is known from
 /// the settings. The sight shows only the number of units of an opponent, not their types: every
-/// opponent fights in every composition the bot assumes (<see cref="OpponentModel.ArmyOf"/>), as
-/// in a real turn every side against every other one (<see cref="UncertainFight"/>), and the
-/// outcomes are weighed.
+/// opponent fights in every composition the bot assumes and with the upgrades it knows
+/// (<see cref="OpponentModel.ArmyOf"/>), as in a real turn every side against every other one
+/// (<see cref="UncertainFight"/>), and the outcomes are weighed.
 /// </summary>
 internal static class FightForecast
 {

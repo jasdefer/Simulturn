@@ -143,12 +143,12 @@ internal sealed class OpponentModel
 
     /// <summary>
     /// The army of the opponent with this many fighting units and dots, in every composition the
-    /// bot assumes, weighted by its expected mix. The upgrades of the opponent are left out.
+    /// bot assumes, weighted by its expected mix, with the upgrades known of the opponent.
     /// </summary>
     public UncertainArmy ArmyOf(string opponent, SightedUnits units)
     {
         Army dots = Army.FromUnit(Unit.Dot, (short)units.Dots);
         ImmutableArray<ArmyVariant> variants = Compositions.Weighted(units.Fighters, Mix(opponent, units.Fighters));
-        return new UncertainArmy(ImmutableDictionary<Upgrade, byte>.Empty, [.. variants.Select(x => x with { Army = x.Army + dots })]);
+        return new UncertainArmy(_knowledge.UpgradesOf(opponent), [.. variants.Select(x => x with { Army = x.Army + dots })]);
     }
 }
