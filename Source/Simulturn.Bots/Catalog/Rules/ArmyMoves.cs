@@ -36,7 +36,7 @@ internal static class ArmyMoves
     {
         Forces forces = new(situation, knowledge, opponents, options, random);
         PossibleOrders possible = Orders.Possible(situation.View, commands.Commands);
-        if (IsFinale(situation, knowledge, commands, scout))
+        if (IsFinale(situation, knowledge, opponents, commands, scout))
         {
             Finale(forces, commands, possible);
             return;
@@ -266,9 +266,9 @@ internal static class ArmyMoves
     /// No income this turn and none to come (<see cref="Economy.CanEarnAgain"/>). Waiting gains
     /// nothing more, so everything attacks and fights its way through.
     /// </summary>
-    private static bool IsFinale(Situation situation, Knowledge knowledge, CommandsBuilder commands, Scout? scout)
+    private static bool IsFinale(Situation situation, Knowledge knowledge, OpponentModel opponents, CommandsBuilder commands, Scout? scout)
     {
-        return situation.Income.IsEmpty && !Economy.CanEarnAgain(situation, knowledge, commands, scout);
+        return situation.Income.IsEmpty && !Economy.CanEarnAgain(situation, knowledge, opponents, commands, scout);
     }
 
     private static void Finale(Forces forces, CommandsBuilder commands, PossibleOrders possible)

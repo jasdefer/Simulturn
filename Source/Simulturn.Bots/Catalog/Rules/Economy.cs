@@ -153,10 +153,11 @@ internal static class Economy
 
     /// <summary>
     /// Whether the bot can earn again: a plane is in construction, or the matter pays a dot for an
-    /// own plane with harvest left, a plane for a dot waiting for one, or a plane on a hexagon free
-    /// for a pioneer (and a dot, without one).
+    /// own plane with harvest left, a plane for a dot waiting for one, or a plane on a hexagon to
+    /// claim (and a dot, without one): one free for a pioneer, or one whose neutral guard the
+    /// whole army beats.
     /// </summary>
-    public static bool CanEarnAgain(Situation situation, Knowledge knowledge, CommandsBuilder commands, Scout? scout)
+    public static bool CanEarnAgain(Situation situation, Knowledge knowledge, OpponentModel opponents, CommandsBuilder commands, Scout? scout)
     {
         PlayerState player = situation.Player;
         if (player.Constructions.Values.Any(x => x.Plane > 0))
@@ -175,7 +176,22 @@ internal static class Economy
             return true;
         }
         bool hasDot = player.Armies.Values.Any(x => x.Dot > 0);
-        return FreeFields(situation, knowledge, commands).Any() && player.Matter >= plane + (hasDot ? 0 : dot);
+        if (player.Matter < plane + (hasDot ? 0 : dot))
+        {
+            return false;
+        }
+        return FreeFields(situation, knowledge, commands).Any() || GuardedFields(situation, knowledge, opponents, commands).Any();
+    }
+
+    /// <summary>
+    /// The hexagons to claim on which a neutral guard stands that the whole army beats.
+    /// </summary>
+    private static IEnumerable<Hexagon> GuardedFields(Situation situation, Knowledge knowledge, OpponentModel opponents, CommandsBuilder commands)
+    {
+        Army army = situation.Player.Armies.Values.Sum();
+        return situation.Settings.HexagonSettings.Keys.Order()
+            .Where(x => !opponents.NeutralArmy(x).IsEmpty && IsToClaim(situation, knowledge, commands, x))
+            .Where(x => FightForecast.Survivors(situation, opponents, army, FightForecast.At(opponents, x)).Total > 0);
     }
 
     /// <summary>
