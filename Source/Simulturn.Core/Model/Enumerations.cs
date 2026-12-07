@@ -28,12 +28,8 @@ public enum Upgrade
 public enum Visibility
 {
     /// <summary>
-    /// The hex is completely unknown; the player has no knowledge of it.
-    /// </summary>
-    Unknown = 0,
-
-    /// <summary>
-    /// The hex is revealed on the map but has never been seen in play.
+    /// No army of the player is near enough to see anything of the hex. The map itself, with
+    /// what the hex started with, is known through the settings.
     /// </summary>
     Mapped = 1,
 
@@ -48,7 +44,7 @@ public enum Visibility
     Visible = 3,
 
     /// <summary>
-    /// The hex is fully visible because it is controlled by the player.
+    /// An army of the player stands on the hex. Seen like <see cref="Visible"/>.
     /// </summary>
     Occupied = 4
 }

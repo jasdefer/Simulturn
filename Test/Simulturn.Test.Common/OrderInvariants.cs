@@ -12,8 +12,6 @@ namespace Simulturn.Test.Common;
 /// </summary>
 public static class OrderInvariants
 {
-    private static readonly PossibleHexagonOrders _nothing = new(Army.Empty, Compound.Empty, [], Army.Empty);
-
     /// <summary>
     /// Checks every order on every hexagon the player has an army or a building on, with the
     /// valid commands entered so far.
@@ -32,10 +30,10 @@ public static class OrderInvariants
             violations.Add($"{view.PlayerId}: the budget is {possible.Budget}, but the state and the commands leave {expectedBudget}.");
         }
 
-        IEnumerable<Hexagon> hexagons = player.Armies.Keys.Union(player.Compounds.Keys).OrderBy(x => x.X).ThenBy(x => x.Y);
+        IEnumerable<Hexagon> hexagons = player.Armies.Keys.Union(player.Compounds.Keys).Order();
         foreach (Hexagon hexagon in hexagons)
         {
-            PossibleHexagonOrders orders = possible.Hexagons.GetValueOrDefault(hexagon, _nothing);
+            PossibleHexagonOrders orders = possible.On(hexagon);
             foreach (Unit unit in Enum.GetValues<Unit>())
             {
                 CheckLimit(violations, view, $"training {unit} on {hexagon}", orders.Training[unit],
@@ -51,7 +49,7 @@ public static class OrderInvariants
             {
                 // Any destination in range will do: the limit of a movement does not depend on it.
                 var destinations = Movement.Destinations(settings, hexagon, Army.FromUnit(unit, 1)).Keys
-                    .OrderBy(x => x.X).ThenBy(x => x.Y)
+                    .Order()
                     .ToList();
                 if (destinations.Count == 0)
                 {

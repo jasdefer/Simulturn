@@ -28,8 +28,6 @@ public static class FogOfWar
     public static ImmutableDictionary<Hexagon, Visibility> GetVisibility(IReadOnlyDictionary<Hexagon, Army> armies,
         GameSettings gameSettings)
     {
-        byte partialVisibilityRange = gameSettings.PartialVisibilityRange;
-        byte visibilityRange = gameSettings.VisibilityRange;
         ImmutableDictionary<Hexagon, Visibility>.Builder visibilities = ImmutableDictionary.CreateBuilder<Hexagon, Visibility>();
         foreach (Hexagon hexagon in gameSettings.HexagonSettings.Keys)
         {
@@ -40,25 +38,36 @@ public static class FogOfWar
                 {
                     continue;
                 }
-                var distance = hexagon.DistanceTo(armyHexagon);
-                if (distance == 0)
+                Visibility seen = VisibilityAt(gameSettings, hexagon.DistanceTo(armyHexagon));
+                if (seen > visibility)
                 {
-                    visibility = Visibility.Occupied;
-                    break;
-                }
-                if (distance <= visibilityRange)
-                {
-                    visibility = Visibility.Visible;
-                    continue;
-                }
-                if (visibility < Visibility.Visible && distance <= partialVisibilityRange)
-                {
-                    visibility = Visibility.PartiallyVisible;
+                    visibility = seen;
                 }
             }
             visibilities[hexagon] = visibility;
         }
         return visibilities.ToImmutableDictionary();
+    }
+
+    /// <summary>
+    /// What an army sees of a hexagon at the distance: <see cref="Visibility.Occupied"/> where it
+    /// stands, <see cref="Visibility.Visible"/> within <see cref="GameSettings.VisibilityRange"/>,
+    /// <see cref="Visibility.PartiallyVisible"/> within <see cref="GameSettings.PartialVisibilityRange"/>,
+    /// else <see cref="Visibility.Mapped"/>. The visibility of a hexagon is the best any army of
+    /// the player gets (<see cref="GetVisibility"/>).
+    /// </summary>
+    public static Visibility VisibilityAt(GameSettings gameSettings, int distance)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(distance);
+        if (distance == 0)
+        {
+            return Visibility.Occupied;
+        }
+        if (distance <= gameSettings.VisibilityRange)
+        {
+            return Visibility.Visible;
+        }
+        return distance <= gameSettings.PartialVisibilityRange ? Visibility.PartiallyVisible : Visibility.Mapped;
     }
 
     /// <summary>

@@ -131,7 +131,7 @@
     - Both sides kill at once, counted from the armies as they came
     - The killed units are dead, for the winner too
   - 2 Strength Phase
-    - Take the number of surviving units per type with an exponent of 1.2 (or similar and possibly increased by upgrades)
+    - Take the number of surviving units per type with an exponent of 1.5 (or similar and possibly increased by upgrades)
     - To compute the final strength, sum all three computed values and add the strength of workers (0.25 each)
   - 3 Completion Phase
     - If both strength values are equal, all units die in this tie

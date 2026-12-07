@@ -1,8 +1,10 @@
 ---
 id: client-possible-orders
 title: Ein Client kann nicht fragen, was möglich ist
-status: in_progress
+status: done
 created: 2026-11-16
+updated: 2026-12-05
+completed: 2026-11-18
 ---
 ## Problem
 

@@ -55,6 +55,6 @@ public static class GameStateSnapshot
 
     private static IEnumerable<KeyValuePair<Hexagon, TValue>> Sorted<TValue>(IReadOnlyDictionary<Hexagon, TValue> values)
     {
-        return values.OrderBy(x => x.Key.X).ThenBy(x => x.Key.Y);
+        return values.OrderBy(x => x.Key);
     }
 }

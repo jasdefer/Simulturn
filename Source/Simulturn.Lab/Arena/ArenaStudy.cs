@@ -3,7 +3,10 @@ using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
 using Simulturn.Core.Analysis;
 using Simulturn.Core.Engine;
+using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
+using Simulturn.Core.Model.Report;
+using Simulturn.Core.Model.State;
 
 namespace Simulturn.Lab.Arena;
 
@@ -136,7 +139,10 @@ public static class ArenaStudy
                 turns.Add(new PlayedTurn(
                     turn.State.Turn,
                     turn.State.RemainingMatter.Values.Sum(),
-                    [.. playerIds.Select(x => after[x])]));
+                    [.. playerIds.Select(x => after[x])],
+                    [.. playerIds.Select(x => HoldingsOf(turn, x))],
+                    [.. turn.Report.Fights.OrderBy(x => x.Key).Select(x => FightOf(x.Key, x.Value, playerIds))],
+                    [.. turn.Report.Destructions.Select(x => new PlayedDestruction(x.Hexagon, PlaceOf(playerIds, x.AttackerId), PlaceOf(playerIds, x.OwnerId), x.Buildings))]));
             });
             if (turns.Count == 0)
             {
@@ -152,6 +158,27 @@ public static class ArenaStudy
         {
             throw new ArenaGameException($"{key}: {exception.Message}", exception);
         }
+    }
+
+    private static Holdings HoldingsOf(TurnResult turn, string playerId)
+    {
+        PlayerState player = turn.State.PlayerStates[playerId];
+        return new Holdings(player.Armies, player.Compounds.Values.Sum(), player.Compounds.Count(x => x.Value.Plane > 0));
+    }
+
+    private static PlayedFight FightOf(Hexagon hexagon, FightReport fight, PerBot<string> playerIds)
+    {
+        return new PlayedFight(
+            hexagon,
+            [.. playerIds.Select(x => fight.Armies.GetValueOrDefault(x))],
+            [.. playerIds.Select(x => fight.Losses.GetValueOrDefault(x))],
+            fight.Armies.GetValueOrDefault(Neutral.Id),
+            fight.Losses.GetValueOrDefault(Neutral.Id));
+    }
+
+    private static int PlaceOf(PerBot<string> playerIds, string playerId)
+    {
+        return playerIds.Places.Single(x => playerIds[x] == playerId);
     }
 
     /// <summary>

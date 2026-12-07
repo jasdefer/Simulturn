@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Simulturn.Bots.Test" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Simulturn.Core\Simulturn.Core.csproj" />
   </ItemGroup>
 

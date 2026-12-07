@@ -25,15 +25,15 @@ public sealed class ComparisonStudyTest
     }
 
     /// <summary>
-    /// On "Open" the first bot wins twice from both seats, the second once and nobody twice. On "Guarded" only the first wins.
+    /// On "Expansions" the first bot wins twice from both seats, the second once and nobody twice. On "Guarded" only the first wins.
     /// </summary>
     private static readonly ImmutableArray<ArenaGameResult> _games =
     [
-        Game("Open", 1, 1, 0, MatchEnd.Victory, turns: 10, remainingMatter: 100, firstHarvested: 1000, secondHarvested: 400),
-        Game("Open", 1, 2, 1, MatchEnd.Victory, turns: 40, remainingMatter: 50, firstHarvested: 300, secondHarvested: 900),
-        Game("Open", 2, 1, null, MatchEnd.TurnLimit, turns: 500),
-        Game("Open", 2, 2, 0, MatchEnd.Victory, turns: 20, remainingMatter: 300, firstHarvested: 2000, secondHarvested: 600),
-        Game("Open", 3, 1, null, MatchEnd.Stall, turns: 100),
+        Game("Expansions", 1, 1, 0, MatchEnd.Victory, turns: 10, remainingMatter: 100, firstHarvested: 1000, secondHarvested: 400),
+        Game("Expansions", 1, 2, 1, MatchEnd.Victory, turns: 40, remainingMatter: 50, firstHarvested: 300, secondHarvested: 900),
+        Game("Expansions", 2, 1, null, MatchEnd.TurnLimit, turns: 500),
+        Game("Expansions", 2, 2, 0, MatchEnd.Victory, turns: 20, remainingMatter: 300, firstHarvested: 2000, secondHarvested: 600),
+        Game("Expansions", 3, 1, null, MatchEnd.Stall, turns: 100),
         Game("Guarded", 1, 1, 0, MatchEnd.Victory, turns: 30)
     ];
 
@@ -43,9 +43,9 @@ public sealed class ComparisonStudyTest
         ImmutableArray<ComparisonGroup> groups = ComparisonStudy.Of(_games);
 
         groups.Select(x => (x.Bots, x.Map, x.Winner, x.Games.Length)).ShouldBe([
-            (_bots, "Open", (int?)0, 2),
-            (_bots, "Open", 1, 1),
-            (_bots, "Open", null, 2),
+            (_bots, "Expansions", (int?)0, 2),
+            (_bots, "Expansions", 1, 1),
+            (_bots, "Expansions", null, 2),
             (_bots, "Guarded", 0, 1)
         ]);
     }
@@ -85,9 +85,9 @@ public sealed class ComparisonStudyTest
     /// </summary>
     private static readonly ImmutableArray<ArenaGameResult> _spread =
     [
-        Game("Open", 1, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 100, secondHarvested: 200),
-        Game("Open", 1, 2, 0, MatchEnd.Victory, turns: 10, firstHarvested: 400, secondHarvested: 200),
-        Game("Open", 2, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 1000, secondHarvested: 200)
+        Game("Expansions", 1, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 100, secondHarvested: 200),
+        Game("Expansions", 1, 2, 0, MatchEnd.Victory, turns: 10, firstHarvested: 400, secondHarvested: 200),
+        Game("Expansions", 2, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 1000, secondHarvested: 200)
     ];
 
     [Test]
@@ -95,7 +95,7 @@ public sealed class ComparisonStudyTest
     {
         ComparisonGroup won = ComparisonStudy.Of(_spread)[0];
 
-        won.Typical().Key.ShouldBe(new ArenaGameKey(["early", "late"], "Open", 1, 2));
+        won.Typical().Key.ShouldBe(new ArenaGameKey(["early", "late"], "Expansions", 1, 2));
     }
 
     [Test]
@@ -103,9 +103,9 @@ public sealed class ComparisonStudyTest
     {
         ComparisonGroup won = ComparisonStudy.Of(
         [
-            Game("Open", 1, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 500, secondHarvested: 0),
-            Game("Open", 1, 2, 0, MatchEnd.Victory, turns: 10, firstHarvested: 500, secondHarvested: 400),
-            Game("Open", 2, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 500, secondHarvested: 1100)
+            Game("Expansions", 1, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 500, secondHarvested: 0),
+            Game("Expansions", 1, 2, 0, MatchEnd.Victory, turns: 10, firstHarvested: 500, secondHarvested: 400),
+            Game("Expansions", 2, 1, 0, MatchEnd.Victory, turns: 10, firstHarvested: 500, secondHarvested: 1100)
         ])[0];
 
         won.Typical().Key.MapSeed.ShouldBe(1);
@@ -127,8 +127,8 @@ public sealed class ComparisonStudyTest
 
         ComparisonOutliers outliers = won.Outliers(0, x => x.Harvested).ShouldNotBeNull();
 
-        outliers.Lowest.Key.ShouldBe(new ArenaGameKey(["early", "late"], "Open", 1, 1));
-        outliers.Highest.Key.ShouldBe(new ArenaGameKey(["early", "late"], "Open", 2, 1));
+        outliers.Lowest.Key.ShouldBe(new ArenaGameKey(["early", "late"], "Expansions", 1, 1));
+        outliers.Highest.Key.ShouldBe(new ArenaGameKey(["early", "late"], "Expansions", 2, 1));
     }
 
     [Test]
@@ -147,9 +147,9 @@ public sealed class ComparisonStudyTest
 
         lines.ShouldBe([
             "FirstBot,SecondBot,Map,Winner,Games,Pick,Bot,Entry,Value,Average,MapSeed,Seat",
-            "early,late,Open,early,3,Typical,,,,,1,2",
-            "early,late,Open,early,3,Lowest,early,Harvested,100,500.0,1,1",
-            "early,late,Open,early,3,Highest,early,Harvested,1000,500.0,2,1"
+            "early,late,Expansions,early,3,Typical,,,,,1,2",
+            "early,late,Expansions,early,3,Lowest,early,Harvested,100,500.0,1,1",
+            "early,late,Expansions,early,3,Highest,early,Harvested,1000,500.0,2,1"
         ]);
     }
 
@@ -174,7 +174,7 @@ public sealed class ComparisonStudyTest
     {
         string table = ComparisonTable.Render(ComparisonStudy.Of(_games));
 
-        table.ShouldContain("early against late on Open");
+        table.ShouldContain("early against late on Expansions");
         table.ShouldContain("early against late on Guarded");
         table.ShouldContain("early won (2)");
         table.ShouldContain("late won (1)");
@@ -197,8 +197,8 @@ public sealed class ComparisonStudyTest
 
         lines.Length.ShouldBe(1 + 2 * 4);
         lines[0].ShouldStartWith("FirstBot,SecondBot,Map,Winner,Games,Victory,MutualDefeat,Stall,TurnLimit,Turns,RemainingMatter,Bot,StartMatter,");
-        lines[1].ShouldStartWith("early,late,Open,early,2,2,0,0,0,15.0,200.0,early,0.0,0.0,1500.0,");
-        lines[2].ShouldStartWith("early,late,Open,early,2,2,0,0,0,15.0,200.0,late,0.0,0.0,500.0,");
+        lines[1].ShouldStartWith("early,late,Expansions,early,2,2,0,0,0,15.0,200.0,early,0.0,0.0,1500.0,");
+        lines[2].ShouldStartWith("early,late,Expansions,early,2,2,0,0,0,15.0,200.0,late,0.0,0.0,500.0,");
         lines.ShouldAllBe(x => x.Split(',').Length == 12 + LedgerEntries.All.Length);
     }
 }

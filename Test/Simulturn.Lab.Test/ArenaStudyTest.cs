@@ -201,6 +201,43 @@ public sealed class ArenaStudyTest
     }
 
     [Test]
+    public void Replay_KeepsWhatTheBotsHoldAndTheDestructionsByTheirPlace()
+    {
+        PlayedGame replay = ArenaStudy.Replay(new ArenaGameKey(["deserter", "attacker"], "Line", MapSeed: 3, Seat: 2), _limits, _bots, _maps);
+
+        replay.Turns[0].Holdings[0].PlaneHexagons.ShouldBe(1);
+        replay.Turns[1].Holdings[0].Buildings.IsEmpty.ShouldBeTrue();
+        replay.Turns[1].Destructions.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            x => x.Attacker.ShouldBe(1),
+            x => x.Owner.ShouldBe(0),
+            x => x.Buildings.Plane.ShouldBe((short)1));
+        ReplayTable.RenderCourse(replay, every: 10).ShouldContain("t1 attacker destroys Plane 1 Axis 0 Dome 0 Pyramid 0 Cube 0 of deserter");
+    }
+
+    [Test]
+    public void ReplayCsv_NamesEveryTypeAndTakesTheIncomeFromTheLedgers()
+    {
+        PlayedGame replay = ArenaStudy.Replay(new ArenaGameKey(["deserter", "attacker"], "Line", MapSeed: 3, Seat: 2), _limits, _bots, _maps);
+
+        string[] lines = ReplayTable.RenderCsv(replay).Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        List<string> columns = [.. lines[0].Split(',')];
+        columns.ShouldContain("TriangleCount");
+        columns.ShouldContain("DotCount");
+        columns.ShouldContain("BuildingCount");
+        int income = columns.IndexOf("Income");
+        int turn = columns.IndexOf("Turn");
+        foreach (string line in lines.Skip(1))
+        {
+            string[] values = line.Split(',');
+            int place = replay.Game.Key.Bots.Places.Single(x => replay.Game.Key.Bots[x] == values[columns.IndexOf("Bot")]);
+            int index = int.Parse(values[turn], System.Globalization.CultureInfo.InvariantCulture);
+            int expected = index == 0 ? 0 : replay.Turns[index].Ledgers[place].Harvested - replay.Turns[index - 1].Ledgers[place].Harvested;
+            int.Parse(values[income], System.Globalization.CultureInfo.InvariantCulture).ShouldBe(expected);
+        }
+    }
+
+    [Test]
     public void Replay_OfAGameWithThreeBots_Throws()
     {
         Should.Throw<ArgumentException>(() => ArenaStudy.Replay(new ArenaGameKey(["deserter", "attacker", "idle"], "Line", MapSeed: 1, Seat: 1), _limits, _bots, _maps));
@@ -263,7 +300,7 @@ public sealed class ArenaStudyTest
 
         ArenaResult result = ArenaStudy.Run(options, BotCatalog.All, ArenaMaps.All);
 
-        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["Open", "HomeOnly", "Expansions", "Guarded"]);
+        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["HomeOnly", "Expansions", "Guarded"]);
         result.Rows.ShouldAllBe(x => x.Games == 2);
         result.EngineVersion.ShouldNotBeNullOrWhiteSpace();
     }

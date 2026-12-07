@@ -1,5 +1,7 @@
 using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
+using Simulturn.Core.Model.Commands;
+using Simulturn.Core.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
@@ -70,5 +72,68 @@ public sealed class OccupancyTest
         var compound = new Compound() { Plane = 1, Axis = 2, Dome = 3 };
 
         Occupancy.ProvidedSpace(settings, compound).ShouldBe(settings.ProvidedSpace.Plane + 2 * settings.ProvidedSpace.Axis + 3 * settings.ProvidedSpace.Dome);
+    }
+
+    private static readonly Hexagon _home = new(-1, 0);
+    private static readonly Dictionary<Hexagon, Command> _noOrders = [];
+
+    /// <summary>
+    /// Player01 starts on a line of 3 hexagons with a plane (10 space) and 5 dots (5 space).
+    /// An axis builds 2 turns and gives 10 space, a dot trains 1 turn and takes 1.
+    /// </summary>
+    private static readonly GameSettings _spaceSettings = TestSettings.Create(Maps.Line(-1, 1)
+        .SetItem(_home, Maps.Start("Player01"))
+        .SetItem(new Hexagon(1, 0), Maps.Start("Player02")));
+
+    private static readonly Dictionary<Hexagon, Command> _axisAndDot = Command.Create(
+        (_home, new Command() { Construction = new Compound() { Axis = 1 }, Training = new Army() { Dot = 1 } }));
+
+    [Test]
+    public void FreeSpace_OfTheCurrentTurn_IsTheSpaceOfTheBudget()
+    {
+        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_spaceSettings), "Player01");
+
+        Occupancy.FreeSpace(view, _axisAndDot, view.Turn).ShouldBe(Costs.Budget(_spaceSettings, view.PlayerState, _axisAndDot).Space);
+        Occupancy.FreeSpace(view, _axisAndDot, view.Turn).ShouldBe(4);
+    }
+
+    [Test]
+    public void FreeSpace_CountsAnOrderedBuildingFromTheTurnAfterItCompletes()
+    {
+        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_spaceSettings), "Player01");
+        ushort completion = Schedule.ConstructionCompletion(_spaceSettings, view.Turn, Building.Axis);
+
+        Occupancy.FreeSpace(view, _axisAndDot, completion).ShouldBe(4);
+        Occupancy.FreeSpace(view, _axisAndDot, (ushort)(completion + 1)).ShouldBe(14);
+    }
+
+    [Test]
+    public void FreeSpace_GivesTheSpaceTheTurnResolutionLeaves()
+    {
+        // Arrange: Player01 orders an axis and a dot, then waits until the axis gives its space.
+        GameState state = new(_spaceSettings);
+        ushort target = (ushort)(Schedule.ConstructionCompletion(_spaceSettings, state.Turn, Building.Axis) + 1);
+        int forecastAtOrder = Occupancy.FreeSpace(FogOfWar.GetPlayerGameState(state, "Player01"), _axisAndDot, target);
+
+        // Act
+        state = state.PlayTurn(new Dictionary<string, Dictionary<Hexagon, Command>>() { { "Player01", _axisAndDot } });
+        int forecastWhilePending = Occupancy.FreeSpace(FogOfWar.GetPlayerGameState(state, "Player01"), _noOrders, target);
+        while (state.Turn < target)
+        {
+            state = state.PlayEmptyTurn();
+        }
+
+        // Assert
+        PlayerState player = state.PlayerStates["Player01"];
+        forecastAtOrder.ShouldBe(player.AvailableSpace - player.UsedSpace);
+        forecastWhilePending.ShouldBe(player.AvailableSpace - player.UsedSpace);
+    }
+
+    [Test]
+    public void FreeSpace_OfAnEarlierTurn_Throws()
+    {
+        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_spaceSettings).PlayEmptyTurn(), "Player01");
+
+        Should.Throw<ArgumentOutOfRangeException>(() => Occupancy.FreeSpace(view, _noOrders, (ushort)(view.Turn - 1)));
     }
 }

@@ -16,15 +16,15 @@ Cards grouped into columns by `status`.
 
 ## in_progress
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
-- [Ein Client kann nicht fragen, was möglich ist](../workdown-items/client-possible-orders.md)
-- [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md)
 
 ## done
 - [Man sieht nicht, warum ein Bot verliert](../workdown-items/bot-game-diagnosis.md)
 - [Die Stärke eines Bots lässt sich nicht verlässlich messen](../workdown-items/bot-strength-measurement.md)
+- [Ein Client kann nicht fragen, was möglich ist](../workdown-items/client-possible-orders.md)
 - [Kampfausgang vorab berechnen können](../workdown-items/combat-forecast-core.md)
 - [Auf die nächste .NET-Version wechseln und neue Sprachfeatures nutzen](../workdown-items/dotnet-upgrade-and-union-types.md)
 - [Ein Client muss Regeln der Engine nachbauen](../workdown-items/engine-rules-for-clients.md)
+- [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md)
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md)
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md)
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md)
@@ -33,6 +33,7 @@ Cards grouped into columns by `status`.
 - [Wissen der Spieler liegt im Regelzustand](../workdown-items/player-knowledge-in-state.md)
 - [Forschung kostet nichts und nutzt die falsche Stufe](../workdown-items/research-cost-and-duration.md)
 - [Forschung kann über die Upgrade-Tabelle hinaus gestartet werden](../workdown-items/research-level-validation.md)
+- [Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander](../workdown-items/rule-bot-structure.md)
 - [GameState vereint Zustand, Zugauflösung und Validierung in einer Datei](../workdown-items/split-game-state.md)
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md)
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md)

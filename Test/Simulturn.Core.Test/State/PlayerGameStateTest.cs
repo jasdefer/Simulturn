@@ -80,6 +80,16 @@ public sealed class PlayerGameStateTest
     }
 
     [Test]
+    public void VisibilityAt_FallsWithTheDistance()
+    {
+        // A visibility range of 1 and a partial visibility range of 2.
+        FogOfWar.VisibilityAt(_gameSettings, 0).ShouldBe(Visibility.Occupied);
+        FogOfWar.VisibilityAt(_gameSettings, 1).ShouldBe(Visibility.Visible);
+        FogOfWar.VisibilityAt(_gameSettings, 2).ShouldBe(Visibility.PartiallyVisible);
+        FogOfWar.VisibilityAt(_gameSettings, 3).ShouldBe(Visibility.Mapped);
+    }
+
+    [Test]
     public void PartialVisibility_RevealsBuildingsAndMatterButNoUnits()
     {
         var gameSettings = WithPlayer2At(new Hexagon(-1, 0));

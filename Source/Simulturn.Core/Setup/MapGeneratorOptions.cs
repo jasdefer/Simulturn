@@ -23,7 +23,8 @@ public sealed record MapGeneratorOptions
 {
     /// <summary>
     /// Matter on every hexagon, upgrades researchable in the center.
-    /// Expanding is always possible and never contested for long.
+    /// Expanding is always possible and never contested for long. Not a map type of a real game
+    /// (<see cref="Playable"/>): the preset for tests and the console harness.
     /// </summary>
     public static MapGeneratorOptions Open { get; } = new();
 
@@ -62,6 +63,17 @@ public sealed record MapGeneratorOptions
         CenterGuard = new Army() { Triangle = 2, Circle = 2, Square = 2 },
         ExpansionGuard = new Army() { Dot = 3 }
     };
+
+    /// <summary>
+    /// The map types a real game is played on, by name: every preset but <see cref="Open"/>. The
+    /// arena and the tests of the bots play them.
+    /// </summary>
+    public static ImmutableArray<MapType> Playable { get; } =
+    [
+        new MapType(nameof(HomeOnly), HomeOnly),
+        new MapType(nameof(Expansions), Expansions),
+        new MapType(nameof(Guarded), Guarded)
+    ];
 
     /// <summary>
     /// The players in seat order. Only 2, 3 and 6 players can be placed exactly symmetric on a hexagon grid.
@@ -125,3 +137,8 @@ public sealed record MapGeneratorOptions
 
     public Compound StartCompound { get; init; } = Maps.StartCompound;
 }
+
+/// <summary>
+/// A preset of <see cref="MapGeneratorOptions"/> by name.
+/// </summary>
+public sealed record MapType(string Name, MapGeneratorOptions Options);

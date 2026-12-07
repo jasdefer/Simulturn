@@ -55,9 +55,9 @@ public sealed class OrdersTest
 
         // Assert
         possible.Budget.ShouldBe(new OrderCost(Matter: 500, Space: 5));
-        PossibleHexagonOrders start = possible.Hexagons.ShouldHaveSingleItem().Value;
+        PossibleHexagonOrders start = possible.PerHexagon.ShouldHaveSingleItem().Value;
         start.Training.ShouldBe(new Army() { Dot = 1 }, "one plane trains one dot at a time");
-        start.Construction.ShouldBe(new Compound() { Axis = 3, Dome = 5, Cube = 3, Pyramid = 3, Plane = 1 }, "five dots, the matter limits all but the dome");
+        start.Construction.ShouldBe(new Compound() { Axis = 3, Dome = 3, Cube = 3, Pyramid = 3, Plane = 1 }, "five dots, the matter limits every building");
         start.Research.ShouldBe([Upgrade.TriangleExponent, Upgrade.CircleExponent]);
         start.Movable.ShouldBe(new Army() { Dot = 5 });
     }
@@ -74,7 +74,7 @@ public sealed class OrdersTest
 
         // Assert
         possible.Budget.ShouldBe(new OrderCost(Matter: 150, Space: 5));
-        PossibleHexagonOrders start = possible.Hexagons[_start];
+        PossibleHexagonOrders start = possible.PerHexagon[_start];
         start.Training.ShouldBe(new Army() { Dot = 1 });
         start.Construction.ShouldBe(new Compound() { Axis = 1, Dome = 1, Cube = 1, Pyramid = 1 });
         start.Research.ShouldBe([Upgrade.TriangleExponent, Upgrade.CircleExponent], "the first level costs the 150 matter left");
@@ -86,10 +86,10 @@ public sealed class OrdersTest
     {
         var view = View(new GameState(Settings(new Compound() { Plane = 3 }, startMatter: 5000)));
 
-        Orders.Possible(view, _noCommands).Hexagons[_start].Training.ShouldBe(new Army() { Dot = 3 });
+        Orders.Possible(view, _noCommands).PerHexagon[_start].Training.ShouldBe(new Army() { Dot = 3 });
 
         var commands = new CommandsBuilder().Train(_start, new Army() { Dot = 2 }).ToImmutable();
-        Orders.Possible(view, commands).Hexagons[_start].Training.ShouldBe(new Army() { Dot = 1 });
+        Orders.Possible(view, commands).PerHexagon[_start].Training.ShouldBe(new Army() { Dot = 1 });
     }
 
     [Test]
@@ -99,7 +99,7 @@ public sealed class OrdersTest
         var view = View(new GameState(Settings(new Compound() { Plane = 1, Pyramid = 5 }, startMatter: 5000)));
 
         // Act
-        Army training = Orders.Possible(view, _noCommands).Hexagons[_start].Training;
+        Army training = Orders.Possible(view, _noCommands).PerHexagon[_start].Training;
 
         // Assert
         training.ShouldBe(new Army() { Dot = 1, Triangle = 1 });
@@ -112,7 +112,7 @@ public sealed class OrdersTest
         var view = View(new GameState(Settings(new Compound() { Plane = 1, Axis = 2, Pyramid = 5 })));
 
         // Act
-        Army training = Orders.Possible(view, _noCommands).Hexagons[_start].Training;
+        Army training = Orders.Possible(view, _noCommands).PerHexagon[_start].Training;
 
         // Assert
         training.ShouldBe(new Army() { Dot = 1, Triangle = 2 });
@@ -123,7 +123,7 @@ public sealed class OrdersTest
     {
         var view = View(new GameState(Settings(buildable: false)));
 
-        Orders.Possible(view, _noCommands).Hexagons[_start].Construction.ShouldBe(Compound.Empty);
+        Orders.Possible(view, _noCommands).PerHexagon[_start].Construction.ShouldBe(Compound.Empty);
     }
 
     [Test]
@@ -134,7 +134,7 @@ public sealed class OrdersTest
 
         // Act: three of the five dots leave.
         var commands = new CommandsBuilder().Move(_start, _center, new Army() { Dot = 3 }).ToImmutable();
-        PossibleHexagonOrders start = Orders.Possible(view, commands).Hexagons[_start];
+        PossibleHexagonOrders start = Orders.Possible(view, commands).PerHexagon[_start];
 
         // Assert
         start.Construction.ShouldBe(new Compound() { Axis = 2, Dome = 2, Cube = 2, Pyramid = 2, Plane = 2 });
@@ -149,7 +149,7 @@ public sealed class OrdersTest
 
         // Act
         var commands = new CommandsBuilder().Research(_start, Upgrade.TriangleExponent).ToImmutable();
-        PossibleHexagonOrders start = Orders.Possible(view, commands).Hexagons[_start];
+        PossibleHexagonOrders start = Orders.Possible(view, commands).PerHexagon[_start];
 
         // Assert
         start.Research.ShouldBeEmpty("a hexagon researches one upgrade at a time");
@@ -163,13 +163,13 @@ public sealed class OrdersTest
         var state = new GameState(Settings(startMatter: 5000))
             .PlayTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()));
         var view = View(state);
-        Orders.Possible(view, _noCommands).Hexagons[_center].Research.ShouldBe([Upgrade.TriangleExponent]);
+        Orders.Possible(view, _noCommands).PerHexagon[_center].Research.ShouldBe([Upgrade.TriangleExponent]);
 
         // Act
         var commands = new CommandsBuilder().Research(_start, Upgrade.TriangleExponent).ToImmutable();
 
         // Assert
-        Orders.Possible(view, commands).Hexagons[_center].Research.ShouldBeEmpty();
+        Orders.Possible(view, commands).PerHexagon[_center].Research.ShouldBeEmpty();
     }
 
     [Test]
@@ -180,13 +180,13 @@ public sealed class OrdersTest
             .PlayTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()))
             .PlayTurn(Player1(new CommandsBuilder().Research(_center, Upgrade.TriangleExponent).ToImmutable()));
         var view = View(state);
-        Orders.Possible(view, _noCommands).Hexagons[_center].Movable.ShouldBe(Army.Empty);
+        Orders.Possible(view, _noCommands).PerHexagon[_center].Movable.ShouldBe(Army.Empty);
 
         // Act
         var commands = new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable();
 
         // Assert
-        Orders.Possible(view, commands).Hexagons[_center].Movable.ShouldBe(new Army() { Dot = 1 });
+        Orders.Possible(view, commands).PerHexagon[_center].Movable.ShouldBe(new Army() { Dot = 1 });
     }
 
     [Test]
@@ -203,7 +203,7 @@ public sealed class OrdersTest
         PossibleOrders possible = Orders.Possible(view, _noCommands);
 
         // Assert
-        possible.Hexagons.ShouldBeEmpty();
+        possible.PerHexagon.ShouldBeEmpty();
     }
 
     [Test]

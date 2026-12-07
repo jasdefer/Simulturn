@@ -43,7 +43,7 @@ public sealed class RandomCommands
         List<Hexagon> armyHexagons = playerState.Armies
             .Where(x => !x.Value.IsEmpty)
             .Select(x => x.Key)
-            .OrderBy(x => x.X).ThenBy(x => x.Y)
+            .Order()
             .ToList();
 
         // Dots occupied by pending constructions must stay on their hexagon;
@@ -173,7 +173,7 @@ public sealed class RandomCommands
         Dictionary<Hexagon, Army> trainings = [];
         var compoundHexagons = playerState.Compounds
             .Where(x => !x.Value.IsEmpty)
-            .OrderBy(x => x.Key.X).ThenBy(x => x.Key.Y);
+            .OrderBy(x => x.Key);
         foreach ((Hexagon hexagon, Compound compound) in compoundHexagons)
         {
             if (_random.NextDouble() >= _options.TrainingProbability)
@@ -222,12 +222,12 @@ public sealed class RandomCommands
         List<Hexagon> enemyHexagons = _memories
             .Where(x => x.Value.Static.OpponentCompounds.Any(y => !y.Value.IsEmpty))
             .Select(x => x.Key)
-            .OrderBy(x => x.X).ThenBy(x => x.Y)
+            .Order()
             .ToList();
         List<Hexagon> ownCompoundHexagons = playerState.Compounds
             .Where(x => !x.Value.IsEmpty)
             .Select(x => x.Key)
-            .OrderBy(x => x.X).ThenBy(x => x.Y)
+            .Order()
             .ToList();
 
         Dictionary<Hexagon, MovementOrder> movements = [];

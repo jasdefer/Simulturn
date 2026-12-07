@@ -10,11 +10,11 @@ public sealed record MatchLimits
     /// The match ends after this many turns, whatever happens. The net for bots that keep
     /// doing something without ever deciding the game.
     /// </summary>
-    public ushort MaxTurns { get; init; } = 5000;
+    public ushort MaxTurns { get; init; } = 1000;
 
     /// <summary>
     /// The match ends after this many turns in a row in which nothing happened,
     /// see <see cref="Match.IsStill"/>.
     /// </summary>
-    public ushort StallTurns { get; init; } = 1000;
+    public ushort StallTurns { get; init; } = 200;
 }

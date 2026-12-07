@@ -8,6 +8,14 @@ namespace Simulturn.Core.Test.Model;
 public sealed class HexagonTest
 {
     [Test]
+    public void Order_IsByXThenByY()
+    {
+        Hexagon[] hexagons = [new(1, -1), new(-1, 2), new(0, 0), new(-1, 0)];
+
+        hexagons.Order().ShouldBe([new(-1, 0), new(-1, 2), new(0, 0), new(1, -1)]);
+    }
+
+    [Test]
     public void Neighbors_AreTheSixHexagonsAtDistanceOne()
     {
         Hexagon hexagon = new(2, -1);

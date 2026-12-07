@@ -230,12 +230,13 @@ public sealed class GameStateTest
     [Test]
     public void CancelConstructionsAfterDotKill()
     {
-        // Assign: a dot counts like a fighting unit here, so the 15 dots win and lose 4 of them.
-        var gameSettings = WithStarts((new Army() { Dot = 15 }, new Compound() { Plane = 10 }), (new Army() { Square = 3 }, new Compound() { Plane = 10 })) with { StartMatter = 2000, DotFightStrength = 100 };
+        // Assign: a dot counts like a fighting unit here, so the 15 dots win against 2 squares and
+        // a triangle (2^1.5 + 1 = 3.83) and lose 4 of them.
+        var gameSettings = WithStarts((new Army() { Dot = 15 }, new Compound() { Plane = 10 }), (new Army() { Square = 2, Triangle = 1 }, new Compound() { Plane = 10 })) with { StartMatter = 2000, DotFightStrength = 100 };
         var gameState = new GameState(gameSettings);
         var commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Construction = new Compound() { Plane = 2, Pyramid = 2} }),
-            ("Player02", _player2Start, new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 3}, Destination = new Hexagon(0,0) }] }),
+            ("Player02", _player2Start, new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 2, Triangle = 1 }, Destination = new Hexagon(0,0) }] }),
         ]);
 
         // Act
@@ -243,7 +244,7 @@ public sealed class GameStateTest
 
         commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Construction = new Compound() { Plane = 1, Dome = 1} }),
-            ("Player02", new Hexagon(0,0), new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 3}, Destination = _player1Start }] }),
+            ("Player02", new Hexagon(0,0), new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 2, Triangle = 1 }, Destination = _player1Start }] }),
         ]);
 
         var turn2 = turn1.PlayTurn(commands);

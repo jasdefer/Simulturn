@@ -1,3 +1,4 @@
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Engine;
 using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
@@ -15,15 +16,15 @@ namespace Simulturn.Bots.Catalog;
 /// </summary>
 public sealed class RandomBot : IBot
 {
-    private static readonly ImmutableArray<Unit> _fighters = [.. Enum.GetValues<Unit>().Where(x => x != Unit.Dot)];
     private static readonly Army _oneDot = new() { Dot = 1 };
-    private static readonly PossibleHexagonOrders _noOrders = new(Army.Empty, Compound.Empty, [], Army.Empty);
 
     private readonly Random _random;
     private readonly RandomBotOptions _options;
-    private ImmutableDictionary<Hexagon, HexagonMemory> _memories = ImmutableDictionary<Hexagon, HexagonMemory>.Empty;
+    private Knowledge? _knowledge;
     private Expedition? _expedition;
     private Dictionary<Hexagon, Guard> _guards = [];
+
+    private Knowledge Known => _knowledge ?? throw new InvalidOperationException("The bot has not seen a view yet.");
 
     public RandomBot(int seed, RandomBotOptions? options = null)
     {
@@ -33,7 +34,7 @@ public sealed class RandomBot : IBot
 
     public IReadOnlyDictionary<Hexagon, Command> GetCommands(PlayerGameState view)
     {
-        _memories = FogOfWar.UpdateMemories(_memories, view);
+        _knowledge = Knowledge.After(_knowledge, view);
         CommandsBuilder commands = new();
         if (Standing.IsDefeated(view.PlayerState))
         {
@@ -102,7 +103,7 @@ public sealed class RandomBot : IBot
     private IEnumerable<Hexagon> Fields(PlayerGameState view, CommandsBuilder commands)
     {
         PlayerState player = view.PlayerState;
-        foreach (Hexagon hexagon in Ordered(view.GameSettings.HexagonSettings.Keys))
+        foreach (Hexagon hexagon in view.GameSettings.HexagonSettings.Keys.Order())
         {
             Compound planes = player.Compounds.GetValueOrDefault(hexagon) + player.Constructions.On(hexagon) + commands.On(hexagon).Construction;
             if (planes.Plane <= 0 && !IsForeign(view, hexagon) && IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)))
@@ -113,14 +114,12 @@ public sealed class RandomBot : IBot
     }
 
     /// <summary>
-    /// The matter left on the hexagon as far as the player knows: what is in sight, else what was
-    /// last seen, else what the map started with.
+    /// The matter left on the hexagon as far as the player knows: what was last seen, else what
+    /// the map started with.
     /// </summary>
     private int RemainingMatter(PlayerGameState view, Hexagon hexagon)
     {
-        return view.Observations.GetValueOrDefault(hexagon)?.RemainingMatter
-            ?? _memories.GetValueOrDefault(hexagon)?.Static.RemainingMatter
-            ?? view.GameSettings.HexagonSettings[hexagon].Matter;
+        return Known.Matter(hexagon).Value;
     }
 
     /// <summary>
@@ -137,13 +136,7 @@ public sealed class RandomBot : IBot
     /// </summary>
     private Compound KnownBuildings(PlayerGameState view, Hexagon hexagon)
     {
-        if (_memories.GetValueOrDefault(hexagon) is { } memory)
-        {
-            return memory.Static.OpponentCompounds.Values.Sum();
-        }
-        return view.GameSettings.HexagonSettings[hexagon].PlayerInitialization is { } start && start.StartingPlayerId != view.PlayerId
-            ? start.InitialCompound
-            : Compound.Empty;
+        return Known.Buildings(hexagon).Value.Values.Sum();
     }
 
     /// <summary>
@@ -176,13 +169,7 @@ public sealed class RandomBot : IBot
     /// </summary>
     private int KnownUnits(PlayerGameState view, Hexagon hexagon)
     {
-        if (_memories.GetValueOrDefault(hexagon)?.Units is { } units)
-        {
-            return units.OpponentUnitCounts.Values.Sum();
-        }
-        HexagonSettings hexagonSettings = view.GameSettings.HexagonSettings[hexagon];
-        int startUnits = hexagonSettings.PlayerInitialization is { } start && start.StartingPlayerId != view.PlayerId ? start.InitialArmy.Total : 0;
-        return hexagonSettings.NeutralArmy.Total + startUnits;
+        return Known.Units(hexagon).Value.Values.Sum();
     }
 
     /// <summary>
@@ -192,7 +179,7 @@ public sealed class RandomBot : IBot
     private IEnumerable<Hexagon> PlaneSites(PlayerGameState view, CommandsBuilder commands)
     {
         PlayerState player = view.PlayerState;
-        foreach (Hexagon hexagon in Ordered(player.Armies.Keys))
+        foreach (Hexagon hexagon in player.Armies.Keys.Order())
         {
             if (_expedition?.Position == hexagon)
             {
@@ -203,7 +190,7 @@ public sealed class RandomBot : IBot
             if (player.Compounds.GetValueOrDefault(hexagon).Plane > 0 ||
                 constructions.Plane > 0 ||
                 Occupancy.FreeDots(player.Armies[hexagon], constructions) <= 0 ||
-                !IsWorthAPlane(view.GameSettings, hexagon, view.Observations[hexagon].RemainingMatter ?? 0))
+                !IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)))
             {
                 continue;
             }
@@ -222,7 +209,7 @@ public sealed class RandomBot : IBot
     {
         foreach (Hexagon hexagon in PlaneSites(view, commands))
         {
-            if (Limit(possible, hexagon).Construction.Plane > 0)
+            if (possible.On(hexagon).Construction.Plane > 0)
             {
                 commands.Construct(hexagon, Compound.FromBuilding(Building.Plane, 1));
                 return true;
@@ -238,11 +225,11 @@ public sealed class RandomBot : IBot
     private bool TryTrainDot(PlayerGameState view, CommandsBuilder commands, PossibleOrders possible, bool sendsExpedition)
     {
         PlayerState player = view.PlayerState;
-        foreach (Hexagon hexagon in Ordered(possible.Hexagons.Keys))
+        foreach (Hexagon hexagon in possible.PerHexagon.Keys.Order())
         {
             int dots = player.Armies.GetValueOrDefault(hexagon).Dot + player.Trainings.On(hexagon).Dot + commands.On(hexagon).Training.Dot;
             int wanted = DotNeed(view, commands, hexagon) + (sendsExpedition ? 1 : 0);
-            if (possible.Hexagons[hexagon].Training.Dot > 0 && dots < wanted)
+            if (possible.On(hexagon).Training.Dot > 0 && dots < wanted)
             {
                 commands.Train(hexagon, _oneDot);
                 return true;
@@ -259,7 +246,7 @@ public sealed class RandomBot : IBot
     {
         PlayerState player = view.PlayerState;
         Command command = commands.On(hexagon);
-        int remainingMatter = view.Observations.GetValueOrDefault(hexagon)?.RemainingMatter ?? 0;
+        int remainingMatter = RemainingMatter(view, hexagon);
         int harvesters = Math.Min(Harvest.Capacity(view.GameSettings, hexagon).Dot, remainingMatter / Math.Max(1, _options.DotPayback * Costs.Training(view.GameSettings, Unit.Dot).Matter));
         int builders = (player.Constructions.On(hexagon) + command.Construction).Sum();
         int researchers = command.Research is not null || player.Researches.ContainsKey(hexagon) ? 1 : 0;
@@ -272,7 +259,7 @@ public sealed class RandomBot : IBot
     private bool TryBuildAxis(PlayerGameState view, CommandsBuilder commands, PossibleOrders possible, int matter)
     {
         GameSettings settings = view.GameSettings;
-        Compound pending = view.PlayerState.Constructions.Values.Sum() + Ordered(commands);
+        Compound pending = view.PlayerState.Constructions.Values.Sum() + OrderedConstructions(commands);
         int demand = Costs.Training(settings, Occupancy.TrainingSlots(view.PlayerState.Compounds.Values.Sum() + pending)).Space;
         int supply = possible.Budget.Space + Occupancy.ProvidedSpace(settings, pending);
         return supply < demand && TryBuildOnABase(view, commands, possible, matter, [Building.Axis], together: false);
@@ -285,13 +272,13 @@ public sealed class RandomBot : IBot
     {
         GameSettings settings = view.GameSettings;
         List<(Hexagon Hexagon, Unit? Unit, Upgrade? Upgrade)> orders = [];
-        foreach (Hexagon hexagon in Ordered(possible.Hexagons.Keys))
+        foreach (Hexagon hexagon in possible.PerHexagon.Keys.Order())
         {
-            PossibleHexagonOrders limit = possible.Hexagons[hexagon];
+            PossibleHexagonOrders limit = possible.On(hexagon);
             orders.AddRange(limit.Research
                 .Where(upgrade => Costs.Research(settings, view.PlayerState.UpgradeLevels, upgrade).Matter <= matter)
                 .Select(upgrade => (hexagon, (Unit?)null, (Upgrade?)upgrade)));
-            orders.AddRange(_fighters
+            orders.AddRange(Combat.CounteringUnits
                 .Where(unit => limit.Training[unit] > 0 && Costs.Training(settings, unit).Matter <= matter)
                 .Select(unit => (hexagon, (Unit?)unit, (Upgrade?)null)));
         }
@@ -319,14 +306,14 @@ public sealed class RandomBot : IBot
     private bool TryBuildTrainingBuilding(PlayerGameState view, CommandsBuilder commands, PossibleOrders possible, int matter)
     {
         GameSettings settings = view.GameSettings;
-        Compound buildings = view.PlayerState.Compounds.Values.Sum() + view.PlayerState.Constructions.Values.Sum() + Ordered(commands);
-        int spentPerTurn = _fighters.Sum(unit =>
+        Compound buildings = view.PlayerState.Compounds.Values.Sum() + view.PlayerState.Constructions.Values.Sum() + OrderedConstructions(commands);
+        int spentPerTurn = Combat.CounteringUnits.Sum(unit =>
             buildings[GameSettings.TrainingBuilding(unit)] * Costs.Training(settings, unit).Matter / Math.Max(1, (int)settings.TrainingDuration[unit]));
         int spentAtOnce = Costs.Training(settings, Occupancy.TrainingSlots(buildings) with { Dot = 0 }).Matter;
         bool outgrown = Income(view, commands) > spentPerTurn;
         ImmutableArray<Building> wanted =
         [
-            .. _fighters
+            .. Combat.CounteringUnits
                 .Where(unit => outgrown || matter >= spentAtOnce + Costs.Construction(settings, GameSettings.TrainingBuilding(unit)).Matter + Costs.Training(settings, unit).Matter)
                 .Select(GameSettings.TrainingBuilding)
         ];
@@ -345,13 +332,13 @@ public sealed class RandomBot : IBot
 
         together = together && player.Compounds.Keys.Union(player.Armies.Keys).Any(hexagon => TrainsFighters(BuildingsOn(hexagon)));
         List<(Hexagon Hexagon, Building Building)> sites = [];
-        foreach (Hexagon hexagon in Ordered(possible.Hexagons.Keys))
+        foreach (Hexagon hexagon in possible.PerHexagon.Keys.Order())
         {
             Compound present = BuildingsOn(hexagon);
             if (together ? TrainsFighters(present) : !present.IsEmpty)
             {
                 sites.AddRange(buildings
-                    .Where(building => possible.Hexagons[hexagon].Construction[building] > 0 && Costs.Construction(view.GameSettings, building).Matter <= matter)
+                    .Where(building => possible.On(hexagon).Construction[building] > 0 && Costs.Construction(view.GameSettings, building).Matter <= matter)
                     .Select(building => (hexagon, building)));
             }
         }
@@ -373,7 +360,7 @@ public sealed class RandomBot : IBot
         GameSettings settings = view.GameSettings;
         PlayerState player = view.PlayerState;
         List<Hexagon> claims = [];
-        foreach (Hexagon hexagon in Ordered(settings.HexagonSettings.Keys))
+        foreach (Hexagon hexagon in settings.HexagonSettings.Keys.Order())
         {
             bool isOwn = player.Armies.GetValueOrDefault(hexagon).Dot > 0 ||
                 !(player.Compounds.GetValueOrDefault(hexagon) + player.Constructions.On(hexagon)).IsEmpty;
@@ -401,8 +388,8 @@ public sealed class RandomBot : IBot
         PossibleOrders possible = Orders.Possible(view, commands.Commands);
         if (_expedition is null && claims.Count > 0)
         {
-            List<Hexagon> origins = Ordered(possible.Hexagons.Keys)
-                .Where(hexagon => possible.Hexagons[hexagon].Movable.Dot > 0 &&
+            List<Hexagon> origins = possible.PerHexagon.Keys.Order()
+                .Where(hexagon => possible.On(hexagon).Movable.Dot > 0 &&
                     player.Compounds.GetValueOrDefault(hexagon).Plane > 0 &&
                     player.Armies.GetValueOrDefault(hexagon).Dot > DotNeed(view, commands, hexagon))
                 .ToList();
@@ -415,7 +402,7 @@ public sealed class RandomBot : IBot
         }
 
         if (_expedition is { } expedition &&
-            Limit(possible, expedition.Position).Movable.Dot > 0 &&
+            possible.On(expedition.Position).Movable.Dot > 0 &&
             Step(view, expedition.Position, expedition.Target, _oneDot, daring: false) is Hexagon step)
         {
             commands.Move(expedition.Position, step, _oneDot);
@@ -436,9 +423,9 @@ public sealed class RandomBot : IBot
             view.PlayerState.Trainings.IsEmpty &&
             commands.Commands.Values.All(x => x.Training.IsEmpty);
         Dictionary<Hexagon, Guard> guards = [];
-        foreach (Hexagon hexagon in Ordered(possible.Hexagons.Keys))
+        foreach (Hexagon hexagon in possible.PerHexagon.Keys.Order())
         {
-            Army army = possible.Hexagons[hexagon].Movable with { Dot = 0 };
+            Army army = possible.On(hexagon).Movable with { Dot = 0 };
             if (army.IsEmpty)
             {
                 continue;
@@ -482,7 +469,7 @@ public sealed class RandomBot : IBot
     {
         bool gathers = TrainsFighters(view.PlayerState.Compounds.GetValueOrDefault(origin));
         List<(Hexagon Hexagon, double Weight)> targets = [];
-        foreach (Hexagon hexagon in Ordered(view.GameSettings.HexagonSettings.Keys))
+        foreach (Hexagon hexagon in view.GameSettings.HexagonSettings.Keys.Order())
         {
             HexagonSettings hexagonSettings = view.GameSettings.HexagonSettings[hexagon];
             if (hexagon == origin)
@@ -531,9 +518,11 @@ public sealed class RandomBot : IBot
     /// </summary>
     private Hexagon? Step(PlayerGameState view, Hexagon origin, Hexagon target, Army army, bool daring)
     {
-        List<Hexagon> steps = Ordered(Movement.Destinations(view.GameSettings, origin, army)
+        List<Hexagon> steps = Movement.Destinations(view.GameSettings, origin, army)
             .Where(x => x.Value == army && (x.Key == target || IsSafeFor(view, x.Key, army, daring)))
-            .Select(x => x.Key)).ToList();
+            .Select(x => x.Key)
+            .Order()
+            .ToList();
         if (steps.Count == 0)
         {
             return null;
@@ -566,22 +555,9 @@ public sealed class RandomBot : IBot
         return Harvest.Forecast(view, commands.Commands).Values.Sum(x => x.Matter);
     }
 
-    private static Compound Ordered(CommandsBuilder commands)
+    private static Compound OrderedConstructions(CommandsBuilder commands)
     {
         return commands.Commands.Values.Select(x => x.Construction).Sum();
-    }
-
-    private static PossibleHexagonOrders Limit(PossibleOrders possible, Hexagon hexagon)
-    {
-        return possible.Hexagons.GetValueOrDefault(hexagon) ?? _noOrders;
-    }
-
-    /// <summary>
-    /// A dictionary has no order; the dice need one, so that a seed always gives the same play.
-    /// </summary>
-    private static IEnumerable<Hexagon> Ordered(IEnumerable<Hexagon> hexagons)
-    {
-        return hexagons.OrderBy(x => x.X).ThenBy(x => x.Y);
     }
 
     /// <summary>
