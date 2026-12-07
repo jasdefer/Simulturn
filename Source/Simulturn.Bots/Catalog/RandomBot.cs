@@ -1,3 +1,4 @@
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Engine;
 using Simulturn.Core.Extensions;
 using Simulturn.Core.Model;
@@ -19,9 +20,11 @@ public sealed class RandomBot : IBot
 
     private readonly Random _random;
     private readonly RandomBotOptions _options;
-    private ImmutableDictionary<Hexagon, HexagonMemory> _memories = ImmutableDictionary<Hexagon, HexagonMemory>.Empty;
+    private Knowledge? _knowledge;
     private Expedition? _expedition;
     private Dictionary<Hexagon, Guard> _guards = [];
+
+    private Knowledge Known => _knowledge ?? throw new InvalidOperationException("The bot has not seen a view yet.");
 
     public RandomBot(int seed, RandomBotOptions? options = null)
     {
@@ -31,7 +34,7 @@ public sealed class RandomBot : IBot
 
     public IReadOnlyDictionary<Hexagon, Command> GetCommands(PlayerGameState view)
     {
-        _memories = FogOfWar.UpdateMemories(_memories, view);
+        _knowledge = Knowledge.After(_knowledge, view);
         CommandsBuilder commands = new();
         if (Standing.IsDefeated(view.PlayerState))
         {
@@ -111,14 +114,12 @@ public sealed class RandomBot : IBot
     }
 
     /// <summary>
-    /// The matter left on the hexagon as far as the player knows: what is in sight, else what was
-    /// last seen, else what the map started with.
+    /// The matter left on the hexagon as far as the player knows: what was last seen, else what
+    /// the map started with.
     /// </summary>
     private int RemainingMatter(PlayerGameState view, Hexagon hexagon)
     {
-        return view.Observations.GetValueOrDefault(hexagon)?.RemainingMatter
-            ?? _memories.GetValueOrDefault(hexagon)?.Static.RemainingMatter
-            ?? view.GameSettings.HexagonSettings[hexagon].Matter;
+        return Known.Matter(hexagon).Value;
     }
 
     /// <summary>
@@ -135,13 +136,7 @@ public sealed class RandomBot : IBot
     /// </summary>
     private Compound KnownBuildings(PlayerGameState view, Hexagon hexagon)
     {
-        if (_memories.GetValueOrDefault(hexagon) is { } memory)
-        {
-            return memory.Static.OpponentCompounds.Values.Sum();
-        }
-        return view.GameSettings.HexagonSettings[hexagon].PlayerInitialization is { } start && start.StartingPlayerId != view.PlayerId
-            ? start.InitialCompound
-            : Compound.Empty;
+        return Known.Buildings(hexagon).Value.Values.Sum();
     }
 
     /// <summary>
@@ -174,13 +169,7 @@ public sealed class RandomBot : IBot
     /// </summary>
     private int KnownUnits(PlayerGameState view, Hexagon hexagon)
     {
-        if (_memories.GetValueOrDefault(hexagon)?.Units is { } units)
-        {
-            return units.OpponentUnitCounts.Values.Sum();
-        }
-        HexagonSettings hexagonSettings = view.GameSettings.HexagonSettings[hexagon];
-        int startUnits = hexagonSettings.PlayerInitialization is { } start && start.StartingPlayerId != view.PlayerId ? start.InitialArmy.Total : 0;
-        return hexagonSettings.NeutralArmy.Total + startUnits;
+        return Known.Units(hexagon).Value.Values.Sum();
     }
 
     /// <summary>
@@ -201,7 +190,7 @@ public sealed class RandomBot : IBot
             if (player.Compounds.GetValueOrDefault(hexagon).Plane > 0 ||
                 constructions.Plane > 0 ||
                 Occupancy.FreeDots(player.Armies[hexagon], constructions) <= 0 ||
-                !IsWorthAPlane(view.GameSettings, hexagon, view.Observations[hexagon].RemainingMatter ?? 0))
+                !IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)))
             {
                 continue;
             }
@@ -257,7 +246,7 @@ public sealed class RandomBot : IBot
     {
         PlayerState player = view.PlayerState;
         Command command = commands.On(hexagon);
-        int remainingMatter = view.Observations.GetValueOrDefault(hexagon)?.RemainingMatter ?? 0;
+        int remainingMatter = RemainingMatter(view, hexagon);
         int harvesters = Math.Min(Harvest.Capacity(view.GameSettings, hexagon).Dot, remainingMatter / Math.Max(1, _options.DotPayback * Costs.Training(view.GameSettings, Unit.Dot).Matter));
         int builders = (player.Constructions.On(hexagon) + command.Construction).Sum();
         int researchers = command.Research is not null || player.Researches.ContainsKey(hexagon) ? 1 : 0;
