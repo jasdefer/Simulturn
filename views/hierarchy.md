@@ -22,7 +22,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md) — status: todo · created: 2026-11-15
 - [Forschung kostet nichts und nutzt die falsche Stufe](../workdown-items/research-cost-and-duration.md) — status: done · created: 2026-10-14 · updated: 2026-11-10 · completed: 2026-11-10
 - [Forschung kann über die Upgrade-Tabelle hinaus gestartet werden](../workdown-items/research-level-validation.md) — status: done · created: 2026-10-14 · updated: 2026-11-09 · completed: 2026-11-09
-- [Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander](../workdown-items/rule-bot-structure.md) — status: todo · created: 2026-12-06 · updated: 2026-12-07
+- [Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander](../workdown-items/rule-bot-structure.md) — status: done · created: 2026-12-06 · updated: 2026-12-07 · completed: 2026-12-07
 - [GameState vereint Zustand, Zugauflösung und Validierung in einer Datei](../workdown-items/split-game-state.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md) — status: todo · created: 2026-11-16
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md) — status: done · created: 2026-11-08 · updated: 2026-11-09 · completed: 2026-11-09

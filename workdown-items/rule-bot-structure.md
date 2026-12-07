@@ -1,9 +1,10 @@
 ---
 id: rule-bot-structure
 title: Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander
-status: todo
+status: done
 created: 2026-12-06
 updated: 2026-12-07
+completed: 2026-12-07
 depends_on:
 - ai-opponents-too-weak
 ---
@@ -43,3 +44,15 @@ Am 2026-12-06 und 2026-12-07, in der Besprechung der Review. Alles wird in einem
 - **Die Grenzen eines Spiels stehen nur in `MatchLimits`.** Ein Profil nennt sie nur, wenn es bewusst abweicht.
 - **Forschung** bleibt im Regelbot nicht umgesetzt und ist in [[ai-opponents-too-weak]] so markiert.
 - **`rules-scout` bleibt** als Variante.
+
+## Umgesetzt
+
+Am 2026-12-07 in einem Durchgang auf `feature/rule-bot` (PR #29), alle Punkte von „Festgelegt“:
+
+- Der reine Umbau (Core: `Knowledge`, `UncertainFight`, `FogOfWar.VisibilityAt`, `Movement.MayReach`/`Turns`, vergleichbare `Hexagon`, `Army.FightingUnits`, `PossibleOrders.On`; Bot: `Situation`, `OpponentModel`, `Economy` mit `IsToClaim`/`IsFreeForAPioneer`, `Plan` statt `ReserveNeed`, `ExpectedMix`) spielt jede Partie der Arena wie vorher (`rules`, `rules-matter`, `rules-scout`, `random`, 4 Karten je Typ, 288 Partien identisch).
+- Eigene Commits ändern das Verhalten: der `RandomBot` liest die Matter mit Erinnerung, die Bedrohung ist das Größere aus Sicht und Erinnerung, das Finale zählt bewachte Felder mit, deren Wache die Armee schlägt, und die Vorhersage rechnet mit den bekannten Upgrades der Gegner. Danach gewinnen die Regelbots weiter alle Partien gegen `random`; unter sich enden etwas weniger Partien unentschieden.
+
+Offen, nicht entschieden:
+
+- Die Grenzen aus den Regeln (welche Armeen mit dem Bekannten vereinbar sind) wären ein Kandidat für den Core; bisher gibt es dafür keine Methode.
+- `UnitChoice` rechnet mit mehreren Gegnern jeden einzeln und nimmt den schlechtesten Fall und das Mittel über alle; mit zwei Spielern ist das dasselbe wie vorher, mit mehr ist es nicht gemessen.
