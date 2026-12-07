@@ -74,6 +74,12 @@ public static class Combat
     };
 
     /// <summary>
+    /// The unit types that counter each other, every type <see cref="CounteredBy"/> names a
+    /// counter for. They are the types an army is trained of to fight; the dot is not one of them.
+    /// </summary>
+    public static ImmutableArray<Unit> CounteringUnits { get; } = [.. EnumValues.Units.Where(x => CounteredBy(x) is not null)];
+
+    /// <summary>
     /// The fight exponent of an army whose player has the given upgrade levels: the exponent of
     /// the settings plus the bonus of every upgrade on the unit types it acts on. Only the level
     /// a player has counts, the levels before it add nothing. Dots have no exponent, they count

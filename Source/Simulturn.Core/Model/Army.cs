@@ -5,12 +5,6 @@ namespace Simulturn.Core.Model;
 public readonly struct Army : IEquatable<Army>, IAdditionOperators<Army, Army, Army>
 {
     public static readonly Army Empty = new Army();
-
-    /// <summary>
-    /// The unit types that are trained to fight, every type but the dot.
-    /// </summary>
-    public static ImmutableArray<Unit> FightingUnits { get; } = [Unit.Triangle, Unit.Circle, Unit.Square];
-
     public short Triangle { get; init; }
     public short Circle { get; init; }
     public short Square { get; init; }

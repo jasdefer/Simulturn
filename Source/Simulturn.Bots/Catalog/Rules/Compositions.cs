@@ -1,4 +1,5 @@
 using Simulturn.Core.Assessment;
+using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 
 namespace Simulturn.Bots.Catalog.Rules;
@@ -13,9 +14,9 @@ internal static class Compositions
 {
     private static readonly ImmutableArray<ImmutableArray<Unit>> _mixes =
     [
-        .. Army.FightingUnits.Select(x => ImmutableArray.Create(x)),
-        .. Army.FightingUnits.SelectMany((x, i) => Army.FightingUnits.Skip(i + 1).Select(y => ImmutableArray.Create(x, y))),
-        Army.FightingUnits
+        .. Combat.CounteringUnits.Select(x => ImmutableArray.Create(x)),
+        .. Combat.CounteringUnits.SelectMany((x, i) => Combat.CounteringUnits.Skip(i + 1).Select(y => ImmutableArray.Create(x, y))),
+        Combat.CounteringUnits
     ];
 
     /// <summary>
@@ -47,7 +48,7 @@ internal static class Compositions
         [
             .. _mixes.Select(mix => (mix, mix.Any(type => expected[type] <= 0)
                 ? 0
-                : Army.FightingUnits.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, expected[type]))))
+                : Combat.CounteringUnits.Sum(type => Math.Min(mix.Contains(type) ? 1.0 / mix.Length : 0, expected[type]))))
         ];
         double total = overlaps.Sum(x => x.Overlap);
         return [.. overlaps.Select(x => new ArmyVariant(Spread(units, x.Mix), x.Overlap / total))];

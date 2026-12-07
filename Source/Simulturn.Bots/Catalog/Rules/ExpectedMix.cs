@@ -1,3 +1,4 @@
+using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 
 namespace Simulturn.Bots.Catalog.Rules;
@@ -40,7 +41,7 @@ internal readonly record struct ExpectedMix
     /// </summary>
     public static ExpectedMix Of(Army army)
     {
-        double total = Army.FightingUnits.Sum(x => (double)army[x]);
+        double total = Combat.CounteringUnits.Sum(x => (double)army[x]);
         if (total <= 0)
         {
             return None;

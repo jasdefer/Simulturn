@@ -41,7 +41,7 @@ internal static class UnitChoice
         Army slots = Occupancy.TrainingSlots(situation.AllBuildings(commands)) with { Dot = 0 };
         int round = Math.Max(1, slots.Total);
         int size = own.Total + round;
-        return [.. Army.FightingUnits
+        return [.. Combat.CounteringUnits
             .Select(unit => (Value: Value(situation, opponents, unit, own.AddUnit(unit, (short)round), size), Roll: random.Next()))
             .OrderByDescending(x => x.Value)
             .ThenBy(x => x.Roll)

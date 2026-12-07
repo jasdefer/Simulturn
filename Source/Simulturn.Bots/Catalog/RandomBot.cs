@@ -278,7 +278,7 @@ public sealed class RandomBot : IBot
             orders.AddRange(limit.Research
                 .Where(upgrade => Costs.Research(settings, view.PlayerState.UpgradeLevels, upgrade).Matter <= matter)
                 .Select(upgrade => (hexagon, (Unit?)null, (Upgrade?)upgrade)));
-            orders.AddRange(Army.FightingUnits
+            orders.AddRange(Combat.CounteringUnits
                 .Where(unit => limit.Training[unit] > 0 && Costs.Training(settings, unit).Matter <= matter)
                 .Select(unit => (hexagon, (Unit?)unit, (Upgrade?)null)));
         }
@@ -307,13 +307,13 @@ public sealed class RandomBot : IBot
     {
         GameSettings settings = view.GameSettings;
         Compound buildings = view.PlayerState.Compounds.Values.Sum() + view.PlayerState.Constructions.Values.Sum() + OrderedConstructions(commands);
-        int spentPerTurn = Army.FightingUnits.Sum(unit =>
+        int spentPerTurn = Combat.CounteringUnits.Sum(unit =>
             buildings[GameSettings.TrainingBuilding(unit)] * Costs.Training(settings, unit).Matter / Math.Max(1, (int)settings.TrainingDuration[unit]));
         int spentAtOnce = Costs.Training(settings, Occupancy.TrainingSlots(buildings) with { Dot = 0 }).Matter;
         bool outgrown = Income(view, commands) > spentPerTurn;
         ImmutableArray<Building> wanted =
         [
-            .. Army.FightingUnits
+            .. Combat.CounteringUnits
                 .Where(unit => outgrown || matter >= spentAtOnce + Costs.Construction(settings, GameSettings.TrainingBuilding(unit)).Matter + Costs.Training(settings, unit).Matter)
                 .Select(GameSettings.TrainingBuilding)
         ];

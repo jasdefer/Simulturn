@@ -270,7 +270,7 @@ internal static class Economy
         {
             return building;
         }
-        double spentPerTurn = Army.FightingUnits
+        double spentPerTurn = Combat.CounteringUnits
             .Sum(x => (double)slots[x] * Costs.Training(settings, x).Matter / Math.Max(1, (int)settings.TrainingDuration[x]));
         double coming = situation.Income.Values.Sum(x => x.Matter) +
             (double)situation.Player.Matter / Math.Max(1, (int)settings.ConstructionDuration[building]);
