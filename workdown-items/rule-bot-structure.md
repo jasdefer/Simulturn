@@ -3,6 +3,7 @@ id: rule-bot-structure
 title: Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander
 status: todo
 created: 2026-12-06
+updated: 2026-12-07
 depends_on:
 - ai-opponents-too-weak
 ---
@@ -20,34 +21,25 @@ Die Architektur-Review von PR #29 (Regelbot) hat gezeigt, dass der Bot Wissen, R
 
 ## Festgelegt
 
-Am 2026-12-06, in der Besprechung der Review (Punkte 1 bis 8). Alles wird nach der Besprechung aller Punkte in einem Durchgang umgesetzt.
+Am 2026-12-06 und 2026-12-07, in der Besprechung der Review. Alles wird in einem Durchgang umgesetzt.
 
-- **Wissen aus der Sicht gehört in den Core** (`Assessment`): was über ein Feld bekannt ist, jeweils mit dem Zug der Sichtung, und was die Gegner im letzten Kampf behalten haben. Beide Bots benutzen es. Der `RandomBot` liest dann die Matter auch in `PlaneSites` mit Erinnerung; das ändert ihn leicht und kommt in einen eigenen Commit.
-- **Ein Kampf bei Ungewissheit gehört in den Core:** Eingabe sind die eigene Armee mit Upgrades, die neutrale Armee und eine gegebene, gewichtete Verteilung der Gegner. Ausgabe ist jeder Ausgang mit seinem Gewicht, nicht eine gerundete Mittelarmee; ein Mittel ist nur ein Helfer darauf.
+- **Wissen aus der Sicht gehört in den Core** (`Assessment`): was über ein Feld bekannt ist, jeweils mit dem Zug der Sichtung, was die Gegner im letzten Kampf behalten haben und die bekannten Upgrades eines Gegners (Start-Upgrades aus den Settings, was ein Kampf gezeigt hat). Beide Bots benutzen es. Der `RandomBot` liest dann die Matter auch in `PlaneSites` mit Erinnerung; das ändert ihn leicht und kommt in einen eigenen Commit.
+- **Ein Kampf bei Ungewissheit gehört in den Core:** Eingabe sind die eigene Armee mit Upgrades, die neutrale Armee und je Gegner, unter seiner echten Spieler-Id und mit seinen bekannten Upgrades, eine gegebene, gewichtete Verteilung seiner Armee. So kämpft wie im echten Zug jeder gegen jeden, und es braucht keine erfundene Id wie `"Estimate"`. Ausgabe ist jeder Ausgang mit seinem Gewicht, nicht eine gerundete Mittelarmee; ein Mittel ist nur ein Helfer darauf.
 - **Annahmen bleiben im Bot:** wie die Verteilung entsteht (Mischungen, Gewichte, erwartete Mischung), die Dots auf Plane-Feldern, die Wache nach Verlusten. In den Core kommen nur wirklich gute Methoden; die Grenzen aus den Regeln (was mit dem Bekannten vereinbar ist) wären ein Kandidat. `Compositions` verlässt den Core.
 - **Heuristiken bleiben je Bot getrennt**, auch wenn sie sich ähneln. Der `RandomBot` ist der Maßstab und darf sich durch Arbeit am Regelbot nicht mitändern.
 - **Sicht und Reichweite fragt der Bot die Engine.** Die Engine gibt heraus, welche Sicht eine Distanz ergibt (`GetVisibility` benutzt das selbst), ob eine Einheit unbekannten Typs eine Distanz erreicht und wie viele Züge ein Weg dauert; beides auf `Movement.ReachableArmy` aufgebaut. `Visibility.Unknown` entfällt, die Docs von `Mapped` und `Occupied` beschreiben, was `GetVisibility` tut.
 - **Zwei benannte Prädikate für Felder:** frei für einen Pionier, und überhaupt noch zu beanspruchen (auch hinter einer Wache). Ob der Bot noch verdienen kann, entscheidet die Wirtschaft. Das Finale zählt bewachte Felder mit, wenn die Armee die Wache schlägt.
 - **Die erwartete Mischung ist ein eigener Typ aus Anteilen**, keine `Army`. Namen: `ExpectedMix`, `Mean` für das gewichtete Mittel, `LastSurvivors` statt `KnownOpponents`, `SightedUnits` statt `Opponents`.
 - **Grundbegriffe stehen einmal:** die kämpfenden Typen im Model, `Hexagon` ist vergleichbar (nach X, dann Y), keine Orders auf einem Feld fragt man die Engine (`PossibleOrders.On`). Bot-eigene Helfer (alle eigenen Gebäude, nächstes Feld mit gewürfeltem Gleichstand) stehen einmal im Regelbot.
-- **`Situation` hält nur, was der Bot besitzt und wo er steht.** Vermutungen über den Gegner bekommen eine eigene interne Klasse im Regelbot, Wirtschaftsheuristiken gehen nach `Economy`. `Situation` weiß nichts vom Scout; welchen Dot der Scout belegt, reicht der Bot weiter.
+- **`Situation` hält nur, was der Bot besitzt und wo er steht.** Vermutungen über den Gegner bekommen eine eigene interne Klasse im Regelbot (`OpponentModel`); sie halten die Einheiten je Gegner, statt sie zu summieren. Wirtschaftsheuristiken gehen nach `Economy`. `Situation` weiß nichts vom Scout; welchen Dot der Scout belegt, reicht der Bot weiter.
 - **Sichtungen werden nicht addiert:** Für die Bedrohung eines Felds zählt das Größere aus aktueller Sicht und Erinnerung. Das ändert das Verhalten und kommt in einen eigenen Commit. Die Doku von [[opponent-estimate]] ist korrigiert.
 
-## Noch nicht besprochen
-
-Punkte 9 bis 15 der Review:
-
-- `AGENTS.md` beschreibt den Regelbot unvollständig: Er behält auch den Scout und die letzten Überlebenden über Züge, `rules-scout` und `Scouting` fehlen.
-- `ReserveNeed` ist kein Bedarf, sondern eine Regel für alle folgenden Bedarfe; ob ein Bedarf spart, steckt im Rückgabewert von `Purchasing`.
-- Replay: `Holdings.Income` zählt doppelt zum Ledger (Differenz von `Harvested`), die CSV hat zwei Spalten `Dots` und zwei `Buildings`, `Aggregate` statt `Sum()`.
-- Replay zählt Einheiten- und Gebäudetypen von Hand auf (`ReplayTable`).
-- Die Liste der spielbaren Kartentypen steht dreimal (`ArenaMaps`, `RandomBotTest`, `RuleBotTest`); `MapGeneratorOptions.Open` benutzen nur noch Tests und Konsole.
-- Die Bot-Tests haben eine eigene Spielschleife neben `Match.Play` (`RuleBotTest.Play`, `RandomBotTest.Play`).
-- `MaxTurns` und `StallTurns` stehen in `MatchLimits` und in jedem Profil von `appsettings.json`.
-- Nebenbei: Die Spieler-Id `"Estimate"` in `FightForecast` ist nicht reserviert; die Vorhersage ignoriert bekannte Upgrades des Gegners (Start-Upgrades, `FightReport.UpgradeLevels`).
-
-## Offene Fragen
-
-- Name der internen Klasse für die Vermutungen über den Gegner: `OpponentModel` oder `Threats`?
-- `ai-opponents-too-weak` führt Forschung unter „Entschieden“, der Regelbot forscht aber nie. Bewusst verschoben?
-- `rules-scout` verliert gegen `rules`. Als Variante behalten, obwohl der Scout das Wissen über gegnerische Trainingsgebäude liefert?
+- **`AGENTS.md` beschreibt den Regelbot vollständig:** was er über Züge behält (auch Scout und letzte Überlebende) und der Scout als Variante `rules-scout`. Der Absatz wird beim Umsetzen mit den neuen Namen geschrieben.
+- **Die Reserve ist kein Bedarf.** Sie steht nicht in der Liste der Bedarfe; `Economy` gibt den Betrag daneben zurück. Jeder Bedarf sagt selbst, ob er die Reserve angreifen darf und ob der Bot für ihn spart. Das Verhalten bleibt gleich.
+- **Replay ohne doppelte Werte:** Das Einkommen eines Zugs kommt aus der Differenz des Ledgers, nicht aus `Holdings`. Die neuen CSV-Spalten heißen eindeutig (`TriangleCount`, …, `BuildingCount`), Summen über `Sum()`.
+- **Replay zählt keine Typen von Hand auf:** Spalten und Verlaufstext kommen aus den Enums, im Verlauf mit vollem Typnamen statt Kürzel.
+- **Die spielbaren Kartentypen stehen einmal**, bei den Presets des Kartengenerators; Arena und Bot-Tests lesen sie. `Open` bleibt als Preset für Tests und Konsole und ist so dokumentiert.
+- **Die Bot-Tests spielen über `Match.Play`**, mit `IdleBot` als Gegner und einem Beobachter; der Helfer steht einmal für beide Bot-Tests.
+- **Die Grenzen eines Spiels stehen nur in `MatchLimits`.** Ein Profil nennt sie nur, wenn es bewusst abweicht.
+- **Forschung** bleibt im Regelbot nicht umgesetzt und ist in [[ai-opponents-too-weak]] so markiert.
+- **`rules-scout` bleibt** als Variante.

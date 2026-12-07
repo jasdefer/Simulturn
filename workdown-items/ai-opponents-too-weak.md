@@ -3,7 +3,7 @@ id: ai-opponents-too-weak
 title: AI-Gegner spielen zu schwach
 status: in_progress
 created: 2026-11-14
-updated: 2026-12-06
+updated: 2026-12-07
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -97,7 +97,7 @@ Jede Entscheidung ist von einer von drei Arten: eine Rechnung (folgt aus den Set
 - **Gebäude zu Hause.**
 - **Verteidigen als Grundhaltung.** Die Armee steht bei den eigenen Gebäuden, zieht zu einer gesehenen Bedrohung, wenn sie den Kampf gewinnt, und greift an, wenn sie klar gewinnt. Wie klar, ist eine Haltung, die die Arena misst.
 - **Eine Zielmischung für Gebäude und Einheiten.** Der Bot baut den Typ, dessen Konter gegen die geschätzte Mischung des Gegners ihm am meisten fehlt, Trainingsgebäude wie Einheiten. Die Mischung schätzt er aus dem letzten Kampf, sonst aus den gesehenen Trainingsgebäuden des Gegners; ohne beides ist sie gleich verteilt.
-- **Forschung, wenn sie mehr bringt als Einheiten.** Ein Upgrade lohnt, wenn es der eigenen Armee mehr Stärke gibt als dieselbe Matter in Einheiten, und nur ohne Bedrohung.
+- **Forschung, wenn sie mehr bringt als Einheiten.** Ein Upgrade lohnt, wenn es der eigenen Armee mehr Stärke gibt als dieselbe Matter in Einheiten, und nur ohne Bedrohung. Im Regelbot nicht umgesetzt (Stand 2026-12-07).
 - **Sichtungen werden nicht addiert.** Die Sicht gibt Armeen keine Identität, eine Armee kann in mehreren Erinnerungen stehen. Als Größe des Gegners zählt die größte Summe, die in einem Zug gleichzeitig zu sehen war, als Bedrohung die größte Armee, die zuletzt nahe bei eigenen Gebäuden stand. Gebäude bewegen sich nicht, dort gilt die jüngste Sichtung je Feld.
 - **Gewürfelt, wo alles gleich ist,** auch beim ersten Trainingsgebäude: Eine feste Wahl lässt sich bei gleichzeitigen Zügen auskontern. Der Bot würfelt mit dem Seed, mit dem er erzeugt wird.
 - **Schätzungen gehören allen Clients.** Was ein Spieler aus seiner Sicht schätzt (Mischung und Größe des Gegners, Bedrohung, was lohnt), braucht eine UI genauso wie ein Bot. Es ist keine Regel und steht nicht in der Engine, aber auch nicht in einem Bot. Was ein Bot daraus macht, bleibt im Bot. Damit entsteht ein erster Teil von [[opponent-estimate]] früher als dort vorgesehen. Am 2026-12-06 präzisiert: In den Core kommen nur das Wissen aus der Sicht und begründete Methoden; Annahmen über das Ungesehene bleiben im Bot, bis es eine begründete Methode gibt (siehe [[rule-bot-structure]]).
