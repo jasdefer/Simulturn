@@ -61,8 +61,9 @@ internal sealed class OpponentModel
     /// <summary>
     /// The units of every opponent that can stand on the hexagon at the end of the turn: an
     /// opponent can always move. Everything seen this turn that a unit of any type could bring
-    /// there counts. Out of sight, what was last seen on the hexagon counts too, and a hexagon
-    /// never seen holds the start army of an opponent.
+    /// there counts. Out of sight, what was last seen on the hexagon may still stand there, and a
+    /// hexagon never seen holds the start army of an opponent; the units seen now may be the
+    /// same ones, so per opponent the larger of the two counts, not their sum.
     /// </summary>
     public ImmutableDictionary<string, SightedUnits> Reaching(Hexagon hexagon)
     {
@@ -78,9 +79,12 @@ internal sealed class OpponentModel
         {
             return reaching.ToImmutableDictionary();
         }
-        foreach ((string opponent, SightedUnits units) in Remembered(hexagon))
+        foreach ((string opponent, SightedUnits remembered) in Remembered(hexagon))
         {
-            reaching[opponent] = reaching.GetValueOrDefault(opponent) + units;
+            if (remembered.Total > reaching.GetValueOrDefault(opponent).Total)
+            {
+                reaching[opponent] = remembered;
+            }
         }
         return reaching.ToImmutableDictionary();
     }
