@@ -28,7 +28,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-11
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
 - [Neue UI](../workdown-items/ui.md) — status: todo · created: 2026-10-14 · updated: 2026-11-14
-  - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: todo · created: 2026-10-14 · updated: 2026-11-14
+  - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: todo · created: 2026-10-14 · updated: 2026-12-12
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md) — status: done · created: 2026-11-13 · updated: 2026-11-15 · completed: 2026-11-15
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md) — status: todo · created: 2026-11-15
 - [Es gibt nur drei gleichartige Upgrades](../workdown-items/upgrade-variety.md) — status: todo · created: 2026-11-15
