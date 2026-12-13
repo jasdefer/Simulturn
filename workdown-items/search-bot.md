@@ -54,6 +54,30 @@ Die erste Idee waren Partikel: vollständige Spielzustände, mit den eigenen Bef
 - Das Vokabular der Optionen ist die Stelle, an der doch Wissen von Hand hineinkommt. Was es nicht ausdrücken kann, spielt der Bot nie.
 - Ein erster Schritt könnte nur die Wirtschaft planen (wann expandieren, wie viele Dots, welche Gebäude) und die Armeezüge des Regelbots übernehmen. Das lässt sich in der Arena direkt gegen `rules` messen.
 
+### Durchgespielt
+
+Stand 2026-12-13, an den Standardregeln, nichts davon gemessen außer der Rechenzeit unten.
+
+- Funde im Code: Die Sicht enthält den eigenen `PlayerState` vollständig. `GameState.FromParts` baut einen Zustand aus Teilen und ist laut Doku für What-if-Simulationen von Bots gedacht; die Konsistenz liegt beim Aufrufer. `TurnResolution.Resolve` prüft nicht, ob das Spiel vorbei ist, das tut nur `Game.PlayTurn`.
+- Ein simulierter Zustand könnte aus dem eigenen Teil und einem passiven Gegner bestehen: seine bekannten Gebäude und Armeen aus `Knowledge`, ohne Aufträge und ohne Befehle. Das ist die Annahme „er bleibt stehen“, und Kämpfe und Zerstörungen rechnet die Engine. Offen ist, ob `StateValidator` so einen Gegner annimmt (etwa eine gesehene Armee ohne genug bekannten Space).
+- „Er kommt mit allem“ braucht eine Größe. Weil die Karten symmetrisch sind, kann der Bot mit der Engine ausrechnen, was der Gegner bei reinem Armeeaufbau vom Start an höchstens hat. Sichtungen korrigieren diese Schranke: viele Dots oder eine zweite Plane heißen weniger Armee.
+- Eröffnung auf HomeOnly: Ein Dot (75) erntet 10 je Zug; bei einem Zins von 0,95 je Zug ist seine Ernte etwa 200 wert. Die Bewertung kauft also von selbst Dots bis zur Kapazität des Felds. Ob danach früh angegriffen oder weiter aufgebaut wird, entscheidet fast nur das Gewicht von Armee gegen Wirtschaft.
+- Budget, geschätzt: Ein simulierter Zug mit einem Spieler ohne Validierung, Sicht und Ledger kostet vielleicht 0,3 ms. Ein Plan über 25 Züge gegen 3 Annahmen kostet dann etwa 22 ms, bei 1 s je Zug sind das etwa 45 Pläne. Eine Arena mit 600 Spielen à 80 Züge braucht etwa 13 Kernstunden. Für eine Suche über einzelne Befehle reicht das nicht, nur über wenige Parameter.
+- Damit ist ein Plan praktisch ein Satz von Parametern (Dots bis, Expansion ab, Zahl der Trainingsgebäude, Mischung, Angriff ab welcher Stärke), und etwas übersetzt ihn in jedem simulierten Zug in Befehle. Diese Übersetzung ist ein kleiner Regelbot. Der Ansatz wird so zu einem Regelbot, dessen Parameter jeden Zug per Simulation gewählt werden: Zeitpunkte und Mengen folgen aus Kosten, Dauer und Zins und passen sich Regeländerungen an, das Vokabular und die Übersetzung bleiben von Hand.
+- Die Parametrisierung selbst lässt sich kalibrieren: verschiedene Vokabulare und Gewichte in der Arena gegeneinander spielen lassen und die besten behalten.
+
+Wo es scheitern könnte:
+
+- Die Übersetzung in Befehle wird so kompliziert wie die Wirtschaft des Regelbots, dann steht die Logik doppelt da.
+- Das Gewicht von Armee gegen Wirtschaft dominiert, und die Suche hat wenig zu entscheiden. Zu merken daran, dass mehr Budget kaum mehr Siege bringt.
+- Die Schranke „was er höchstens hat“ ist zu vorsichtig: Der Bot verteidigt zu viel und wird wirtschaftlich überholt.
+
+Mögliche Experimente, billig zuerst:
+
+- Messen, was ein simulierter Zug mit einem Spieler wirklich kostet. Das legt das Budget fest.
+- Nur die Wirtschaft auf HomeOnly mit 3–4 Parametern per Simulation wählen, die Armeezüge vom Regelbot, in der Arena gegen `rules` mit steigendem Budget.
+- Gegenprobe: dieselben Parameter fest auf ihre besten Werte. Spielt dieser Bot gleich gut, steckt der Gewinn in den Parametern, nicht in der Suche.
+
 ### Rechenzeit
 
 Am 2026-12-12 grob gemessen mit der Arena auf 20 Kernen, einschließlich Validierung, Sicht und Ledger:
