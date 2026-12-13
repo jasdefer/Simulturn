@@ -3,6 +3,7 @@ id: search-bot
 title: Jede Strategie eines Bots ist von Hand geschrieben
 status: todo
 created: 2026-12-12
+updated: 2026-12-13
 ---
 ## Problem
 
@@ -18,31 +19,40 @@ Lernen im Selbstspiel (neuronale Netze, Millionen Spiele) bietet sich hier nicht
 
 ## Gedanken
 
-Stand 2026-12-12, aus einem ersten Gespräch. Exploratives Nachdenken, nichts davon ist festgelegt.
+Stand 2026-12-13, aus zwei Gesprächen. Exploratives Nachdenken, nichts davon ist festgelegt.
 
-### Was der Gegner hat
+### Verworfen: den Zustand des Gegners rekonstruieren
 
-- Partikel: mehrere vollständige Spielzustände, vom Start an mit den eigenen, echten Befehlen und angenommenen Zügen des Gegners simuliert. Was den eigenen Beobachtungen widerspricht, wird gestrichen oder geringer gewichtet. Bleibt zu wenig übrig, geht man ein paar Züge zurück und zweigt neu ab.
-- Jeder Zustand eines Partikels hat die Engine erzeugt. Er ist also gültig, und neue Zustandsgrößen sind von selbst drin. Einen Zustand aus der eigenen Sicht zusammenzubauen ist nicht nötig.
-- Der eigene Zustand und die eigenen Kampfberichte müssen im Partikel genau stimmen. Dann bleiben die eigenen Befehle dort gültig, und die Kampfberichte (Zusammensetzung, Upgrades) sind starke Indizien.
-- Ein Partikel aus nur dem echten Zustand ergibt einen Bot mit voller Sicht, zum Debuggen.
+Die erste Idee waren Partikel: vollständige Spielzustände, mit den eigenen Befehlen und angenommenen Zügen des Gegners simuliert und an den Beobachtungen gefiltert. Das trägt nicht:
 
-### Was der Bot erwägt
+- Die Beobachtungen sind exakt (Zahl der Einheiten je Feld, Gebäude, Kampfberichte mit Zusammensetzung und Upgrades). Ein simuliertes Partikel trifft sie praktisch nie, gefiltert bleibt nach dem ersten Kontakt nichts übrig.
+- Den Zustand an die Beobachtungen anzupassen braucht viele Korrekturregeln, die an den Spielregeln hängen.
+- Gegnerbefehle zu suchen, die die Beobachtungen erklären, hat dieses Problem nicht, ist aber kombinatorisch: Beobachtungen hängen an aufsummierten Größen. Eine Armee in Zug 25 braucht die Planes aus Zug 5, eine frühe Änderung verschiebt das ganze Budget danach.
+- Einen angenommenen Zustand des Gegners direkt zu bauen braucht wieder viel Logik, die an den Regeln hängt.
+- Gleichzeitige Züge mit Optionen beider Seiten vervielfachen den Aufwand.
 
-- Nicht jeder mögliche Befehl, sondern Optionen: Gruppen und Absichten bei der Bewegung (angreifen, verteidigen, aufklären), Anteile der Matter bei der Wirtschaft. Umgesetzt über `Orders.Possible`.
-- Eine Option gilt vielleicht über mehrere Züge. Dann muss ein Ziel mitlaufen („nächstes bekanntes Gebäude“ statt eines festen Felds).
-- Das Vokabular der Optionen ist die Stelle, an der doch Wissen von Hand hineinkommt. Was es nicht ausdrücken kann, spielt der Bot nie.
+### Die eigenen Züge planen, der Gegner als wenige Annahmen
 
-### Wie er wählt
-
-- Gleichzeitige Züge: eigene Optionen gegen Optionen des Gegners aus demselben Vokabular, jede Kombination auf mehreren Partikeln durchgespielt. Aus der Matrix entsteht eine gemischte Strategie, aus der mit dem Seed gezogen wird.
-- Mögliche Verfahren: Monte Carlo Sampling, MCTS, ISMCTS, Rolling Horizon Evolutionary Algorithm, Enumeration überschaubarer Teile, Anytime-Suche.
+- Der Bot kennt den eigenen Zustand vollständig. Was aus den eigenen Aufträgen wird, rechnet die Engine exakt über viele Züge. Gesucht werden nur eigene Pläne, keine Kombinationen mit Zügen des Gegners. Das macht einen längeren Horizont bezahlbar (etwa 20–30 Züge), in dem sich eine Expansion auszahlt.
+- Der Gegner geht über wenige Annahmen ein: seine Zusammensetzung (Konter), seine ungefähre Größe über die Zeit und wohin er ziehen kann. Kämpfe rechnet `Combat.Fight` bzw. `UncertainFight` gegen die erwarteten Zusammensetzungen.
+- Größe des Gegners: Die Karten sind symmetrisch, er hat ungefähr, was man selbst bis jetzt hätte haben können. Das lässt sich aus dem Start rechnen und durch Sichtungen korrigieren.
+- Bewegung des Gegners, zwei Annahmen: Er bleibt, wo er gesehen wurde (lohnt sich ein Angriff dort?), oder er kommt mit allem auf die schwächste eigene Stelle (übersteht man den Gegenangriff?). Was seit der Sichtung in Reichweite gekommen sein kann, zählt mit.
+- Ein Plan wird gegen mehrere Annahmen geprüft und nach dem schlechtesten Fall gewertet, weil der Gegner im Modell nicht reagiert.
+- Was der Gegner jetzt verdeckt hat, bleibt eine Annahme des Bots, wie beim Regelbot. Die Folgen der eigenen Züge rechnet die Engine.
 
 ### Wie er bewertet
 
-- Am Ende des Horizonts ein Urteil über den Zustand (siehe [[state-evaluation]]): Matter, Planes samt dem, was dort noch abzubauen ist, auch im Bau, Gebäude, Aufträge, die Armee relativ zum Gegner über `Combat.Fight`.
-- Die Gewichte werden nicht gesetzt, sondern aus aufgezeichneten Spielen bestimmt.
-- Später eine Suche nach der besten Bewertung: erst, welche den Sieger am besten vorhersagt, dann, mit welcher ein Bot in der Arena am häufigsten gewinnt. Nach Regeländerungen läuft sie neu.
+- Am Ende des Horizonts ein Urteil über den Zustand (siehe [[state-evaluation]]): Matter, Gebäude, Aufträge, die Armee gegen den erwarteten Gegner über `Combat.Fight`.
+- Zukünftige Einnahmen werden abgezinst (ein Faktor je Zug, in der Suche üblich): Je später, desto unsicherer. Die Matter, die auf den eigenen Feldern noch liegt, zählt als abgezinste Ernte, eine Plane im Bau damit von selbst weniger als eine fertige.
+- Wissen über den Gegner bekommt einen Bonus: Standorte seiner Gebäude und die Zusammensetzung seiner Armeen. Er verfällt mit dem Alter der Sichtung, sonst sähe eine Suche über die eigenen Züge keinen Grund aufzuklären. Später vielleicht begründeter: Wissen ist so viel wert, wie es die Streuung der Kampfprognosen verkleinert.
+- Von Hand bleiben wenige Werte, alle in der Arena einstellbar: der Zins, Gewicht und Verfall des Wissens, das Verhältnis von Armee zu Wirtschaft.
+
+### Was der Bot erwägt
+
+- Nicht jeder mögliche Befehl, sondern Optionen: Gruppen und Absichten bei der Bewegung (angreifen, verteidigen, aufklären), Zeitpunkte und Anteile in der Wirtschaft. Umgesetzt über `Orders.Possible`.
+- Eine Option gilt vielleicht über mehrere Züge. Dann muss ein Ziel mitlaufen („nächstes bekanntes Gebäude“ statt eines festen Felds).
+- Das Vokabular der Optionen ist die Stelle, an der doch Wissen von Hand hineinkommt. Was es nicht ausdrücken kann, spielt der Bot nie.
+- Ein erster Schritt könnte nur die Wirtschaft planen (wann expandieren, wie viele Dots, welche Gebäude) und die Armeezüge des Regelbots übernehmen. Das lässt sich in der Arena direkt gegen `rules` messen.
 
 ### Rechenzeit
 
@@ -61,11 +71,9 @@ Daraus folgt:
 ## Offene Fragen
 
 - Trägt der Ansatz überhaupt, und welches der Suchverfahren passt?
-- Wer zieht in den Partikeln für den Gegner: Zufall aus dem Vokabular oder eine eigene Suche? Die Suche wäre realistischer, kostet aber die Suche hoch die Zahl der Partikel.
-- Wie lange überleben Partikel, wenn sich der Gegner lange nicht zeigt?
-- Reicht ein kurzer Horizont, wenn sich eine Expansion erst viel später auszahlt?
-- Die Suche sieht keinen Wert in Aufklärung, denn in jedem Partikel weiß sie alles.
-- Wo liegt eine Bewertung, die auf vollständigen Zuständen von Partikeln arbeitet? Weder `Analysis` noch `Assessment` passt genau.
+- Die Engine braucht einen ganzen `GameState`. Lässt sich einer aus dem eigenen Teil der Sicht und einem Gegner bauen, der nur nicht stört? Enthält die Sicht den eigenen Zustand vollständig?
+- Wie stark verzerrt es die Pläne, dass der Gegner im Modell nicht reagiert?
+- Wie viel bringt die Suche gegenüber einem Bot, der nur die Bewertung gierig nutzt? Ist der Abstand klein, steckt die Strategie in der Bewertung, nicht in der Suche.
 - Lohnt es sich, solange Regeln und Upgrades noch nicht stehen?
 
 ## Woran man es merkt

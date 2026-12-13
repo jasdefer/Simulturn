@@ -152,4 +152,4 @@ Am 2026-12-12 geschlossen. Mit dem Regelbot gibt es einen Bot mit Plan, der den 
 - Die Bots fragen jede Regel bei der Engine.
 - Eigene Upgrades und die bekannten des Gegners gehen in jede Kampfprognose ein. Selbst forschen tut der Regelbot nicht.
 - Ob ein Mensch, der die Regeln kennt, gegen ihn verlieren kann, lässt sich erst mit einer UI prüfen. Das Kriterium geht an [[ui]].
-- Die Voraussetzungen, die der Regelbot nicht braucht, sind entfallen. Was aus einem Zug folgt und was der Gegner hat, beantwortet ein Bot, der mit der Engine simuliert, mit seinen Partikeln (siehe [[search-bot]]). [[state-evaluation]] bleibt offen, ein solcher Bot braucht sie als Bewertung.
+- Die Voraussetzungen, die der Regelbot nicht braucht, sind entfallen. Was aus den eigenen Zügen folgt, rechnet ein Bot, der mit der Engine simuliert; was der Gegner hat, bleibt dort eine Annahme des Bots (siehe [[search-bot]]). [[state-evaluation]] bleibt offen, ein solcher Bot braucht sie als Bewertung.
