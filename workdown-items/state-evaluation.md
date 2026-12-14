@@ -12,7 +12,7 @@ Ein Bot muss zwischen Zügen wählen, und dafür muss er sagen können, welcher 
 
 Ein solches Urteil gewichtet Kennzahlen gegeneinander (siehe [[bot-game-diagnosis]]), und ob die Gewichte stimmen, ist keine Frage der Regeln. Nach Gefühl gesetzt, lässt sich nie sagen, ob das Urteil taugt. Prüfen lässt es sich nur an Spielen: Sagt es in Zug 30 den späteren Sieger häufiger richtig voraus als ein anderes?
 
-Ein Urteil über den Zustand ist nicht dasselbe wie ein guter Zug. Aber jeder Bot, der Züge vergleicht oder durchspielt (siehe [[client-what-if]]), ist höchstens so gut wie sein Urteil.
+Ein Urteil über den Zustand ist nicht dasselbe wie ein guter Zug. Aber jeder Bot, der Züge vergleicht oder durchspielt (siehe [[search-bot]]), ist höchstens so gut wie sein Urteil.
 
 ## Funde
 
@@ -20,7 +20,7 @@ Stand 2026-11-16, vor der Umsetzung neu zu prüfen.
 
 - Das Spiel kennt nur den Ausgang: `Standing.Of` sagt, wer besiegt ist und wer gewonnen hat.
 - Der Wert einer Armee hängt vom Gegner ab: Der Kampf vernichtet die schwächere Armee ganz, und die Stärke wächst mit der Größe (`Combat.Fight`). Zwei kleine Armeen sind nicht so viel wert wie eine große.
-- Ein fairer Bot bewertet nicht den Zustand, sondern das, was er davon weiß und annimmt (siehe [[opponent-estimate]]).
+- Ein fairer Bot bewertet nicht den Zustand, sondern das, was er davon weiß und annimmt (siehe [[search-bot]]).
 
 ## Ideen
 

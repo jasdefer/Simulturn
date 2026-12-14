@@ -109,4 +109,4 @@ Was der erste Lauf gezeigt hat:
 Offen für spätere Items:
 
 - Die Unentschieden auf `Open`: Erst ein Bot mit Plan zeigt, ob sie am Zufallsbot oder an der Karte liegen.
-- Die Armee zählt Einheiten und kennt keine Zusammensetzung. Eine Kampfvorhersage mit `Combat.Fight` gehört zum nächsten Bot ([[opponent-estimate]]).
+- Die Armee zählt Einheiten und kennt keine Zusammensetzung. Eine Kampfvorhersage mit `Combat.Fight` gehört zum nächsten Bot.

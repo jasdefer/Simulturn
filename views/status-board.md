@@ -3,10 +3,9 @@
 Cards grouped into columns by `status`.
 
 ## todo
-- [Ein Client kann nicht fragen, was passieren würde](../workdown-items/client-what-if.md)
 - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md)
-- [Ein Bot weiß nicht, womit er beim Gegner rechnen muss](../workdown-items/opponent-estimate.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
+- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Neue UI](../workdown-items/ui.md)
 - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
@@ -15,9 +14,10 @@ Cards grouped into columns by `status`.
 - [Upkeep steht im Konzept, aber nicht in der Engine](../workdown-items/upkeep.md)
 
 ## in_progress
-- [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
+_(no cards)_
 
 ## done
+- [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
 - [Man sieht nicht, warum ein Bot verliert](../workdown-items/bot-game-diagnosis.md)
 - [Die Stärke eines Bots lässt sich nicht verlässlich messen](../workdown-items/bot-strength-measurement.md)
 - [Ein Client kann nicht fragen, was möglich ist](../workdown-items/client-possible-orders.md)
