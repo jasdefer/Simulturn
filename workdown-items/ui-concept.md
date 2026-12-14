@@ -51,6 +51,18 @@ Am 2026-12-14 festgelegt:
 - Was mit gespeicherten Spielen geschieht, wenn sich die Regeln ändern.
 - Reicht die Rechenleistung im Browser für die Bots? Ein kleiner Versuch, wie lange der Regelbot in WebAssembly pro Zug braucht (Desktop und Handy), würde das klären.
 
+## Nächste Schritte
+
+Stand 2026-12-14, in dieser Reihenfolge:
+
+1. Ablauf eines Zugs und Report: Befehle eingeben, abgeben, auf den Bot warten; wie der neue Zug ankommt und was sich geändert hat (Kämpfe, Zerstörungen, fertige Aufträge), als kurze Animation (Pfeile werden zu Tinte, Kämpfe blitzen auf) oder als Report zum Durchklicken.
+2. Historie und Replay: durch die Züge blättern, die Karte zeigt den Stand von damals, Pfeile in Tinte; nach dem Spielende alles offen.
+3. Ein Spiel anlegen: Karte, Bot, Sitz, Seed optional.
+4. Umgang mit Engine-Fehlern.
+5. Die Umsetzungs-Items unter [[ui]] ableiten und dieses Item abschließen.
+
+Unabhängig davon und jederzeit einschiebbar: das Gerüst als erster Commit (siehe Ideen, Technik) auf einem eigenen Branch, dazu die Messung, wie lange der Regelbot in WebAssembly pro Zug braucht. Vorher den Branch mit diesem Konzept per PR nach `develop` bringen.
+
 ## Ideen
 
 Stand 2026-12-12 und 2026-12-14, aus mehreren Gesprächen. Exploratives Nachdenken, nichts davon ist festgelegt.
