@@ -35,10 +35,12 @@ Am 2026-12-14 festgelegt:
 - Research ist eine Marke, keine eigene Ansicht.
 - Die eigenen Bewegungen dieses Zugs sind ein Overlay über jeder Ansicht, keine Quelle; in der Historie zeigen Pfeile die Bewegungen des letzten Zugs in Tinte.
 - Ein Klick auf ein Feld öffnet die Detailansicht, gegliedert nach denselben Quellen wie die Karte; Befehle werden dort eingegeben, im Abschnitt dessen, worauf sie wirken (siehe Ideen, Detailansicht).
+- Ein Zug hat vier Schritte: 0 sehen, was im letzten Zug geschah, 1 planen, 2 abgeben, 3 warten (siehe Ideen, Ablauf eines Zugs). Schritt 0 zeigt die Kämpfe zuerst.
+- Die Abgabe ist endgültig, ohne Rückfrage; die Leiste zeigt vorher, was ungenutzt bleibt.
+- Bewegungen werden jeden Zug neu eingegeben, keine stehenden Befehle. Eine Bewegung geht ein Feld weit (`MovementRange` ist für jeden Typ 1).
 
 ## Offen
 
-- Der Ablauf eines Zugs: Befehle eingeben, abgeben, auf den Bot warten, und wie man danach den `TurnReport` sieht (Kämpfe, Zerstörungen, fertige Aufträge). Prägt das Spielgefühl vermutlich am stärksten.
 - Ein Spiel anlegen: Karte, Bot, Sitz, Seed.
 - Historie und Replay: wie man durch die Züge navigiert.
 - Die Detailansicht im Einzelnen (siehe Ideen): ob immer nur ein Abschnitt offen ist, ob die Steuerung der Befehle in den Abschnitten steht oder in einem eigenen Modus, ob die Prognose eines Kampfes ein Balken bleibt oder die Verteilung zeigt, wo das Panel auf dem Desktop steht.
@@ -55,13 +57,13 @@ Am 2026-12-14 festgelegt:
 
 Stand 2026-12-14, in dieser Reihenfolge:
 
-1. Ablauf eines Zugs und Report: Befehle eingeben, abgeben, auf den Bot warten; wie der neue Zug ankommt und was sich geändert hat (Kämpfe, Zerstörungen, fertige Aufträge), als kurze Animation (Pfeile werden zu Tinte, Kämpfe blitzen auf) oder als Report zum Durchklicken.
-2. Historie und Replay: durch die Züge blättern, die Karte zeigt den Stand von damals, Pfeile in Tinte; nach dem Spielende alles offen.
+1. Eine zweite Fassung der Zeichenfläche „Turn“ mit dem Notizblock (Seite mit durchscheinender Vorseite, Randnotizen, Rotstift, doppeltes Unterstreichen) neben die erste stellen, vergleichen und die Tastatur fürs Abgeben festlegen.
+2. Historie und Replay (Daumenkino, Eselsohr, siehe Notizblock): durch die Züge blättern, die Karte zeigt den Stand von damals, Pfeile in Tinte; nach dem Spielende alles offen. Schritt 0 eines Zugs ist schon ein Blick in die Historie, das Replay baut darauf auf.
 3. Ein Spiel anlegen: Karte, Bot, Sitz, Seed optional.
 4. Umgang mit Engine-Fehlern.
 5. Die Umsetzungs-Items unter [[ui]] ableiten und dieses Item abschließen.
 
-Unabhängig davon und jederzeit einschiebbar: das Gerüst als erster Commit (siehe Ideen, Technik) auf einem eigenen Branch, dazu die Messung, wie lange der Regelbot in WebAssembly pro Zug braucht. Vorher den Branch mit diesem Konzept per PR nach `develop` bringen.
+Unabhängig davon und jederzeit einschiebbar: das Gerüst als erster Commit (siehe Ideen, Technik) auf einem eigenen Branch, dazu die Messung, wie lange der Regelbot in WebAssembly pro Zug braucht.
 
 ## Ideen
 
@@ -182,7 +184,7 @@ Sonst:
 - Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Wechsel per Mausrad (mit einer Schwelle, ein Trackpad scrollt mit Schwung), per Taste und über eine Leiste am Rand.
 - Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.
 - Alle Ansichten einmal als SVG zeichnen und nur per CSS wechseln: Der Wechsel bleibt flüssig und braucht keine Runde über den Server.
-- Mock-ups als Artifact: https://claude.ai/artifact/LHurpz2qqqrUmS2J49BsDr. Die Zeichenfläche „Map: one source per channel“ zeigt die Voreinstellungen und zwei eigene Kombinationen auf einer kleinen Karte, jeweils mit der Belegung der Kanäle; „Detail panel“ die Detailansicht.
+- Mock-ups als Artifact: https://claude.ai/artifact/LHurpz2qqqrUmS2J49BsDr. Die Zeichenfläche „Map: one source per channel“ zeigt die Voreinstellungen und zwei eigene Kombinationen auf einer kleinen Karte, jeweils mit der Belegung der Kanäle; „Detail panel“ die Detailansicht, „Turn“ den Ablauf eines Zugs.
 
 ### Detailansicht
 
@@ -216,6 +218,33 @@ Jede Ansicht ist auch ein Werkzeug: Sie zeigt, was man dort bestellen kann.
 - Bewegen durch Ziehen von der Armee zum Ziel, auf dem Handy erst die Armee antippen, dann das Ziel. Vorbelegt ist die ganze bewegliche Armee.
 - Die Pfeile der eigenen Bewegungen liegen über allen Ansichten, damit sie beim Wechsel nicht verschwinden; Bau, Ausbildung und Forschung zeigt die Ansicht Orders, nach Art getrennt.
 - Tastatur: Ziffern wählen die Ansicht, Enter gibt den Zug ab, Entf nimmt den Befehl auf dem ausgewählten Feld zurück.
+
+### Ablauf eines Zugs
+
+Stand 2026-12-14, Mock-up auf der Zeichenfläche „Turn“.
+
+- Schritt 0, was geschah: Nach der Auflösung öffnet sich das Spiel mit dem neuen Stand und den Spuren des letzten Zugs in Tinte. Die eigenen Pfeile sind jetzt Tinte, Marken zeigen Kampf (gekreuzte Striche), Fertiges (Haken) und Abgebrochenes (Kreuz). Keine Pflicht-Animation; eine kurze, abschaltbare kann später dazukommen.
+- Daneben der Report aus dem Ausschnitt des Spielers (`PlayerTurnReport`): Kämpfe zuerst, je mit den Armeen vorher und nachher, dann Abgebrochenes und Verlorenes, Fertiges, Einkommen und was neu gesehen oder nicht mehr gesehen wird. Das Letzte steht nicht im Report, es folgt aus dem Unterschied zweier `Knowledge`. Ein Klick auf einen Eintrag wählt sein Feld.
+- Eine Bewegung des Gegners ist kein Ereignis: Man sieht nur, wo seine Einheiten jetzt stehen, die Karte zeigt dafür keinen Pfeil.
+- Ein Kampf öffnet ein eigenes Panel: die Armeen vorher und nachher, dann das Warum in den Phasen von `Combat.Duel` (Konter, dann Stärke), die gezeigten Upgrades, und die Prognose, die man hatte, neben dem Ergebnis. Gegen eine Wache ist die Prognose exakt, gegen einen Gegner zeigt der Balken die Streuung aus `UncertainFight` und wo das Ergebnis lag.
+- Schritt 0 endet mit „Plan turn n“ oder einem Klick auf die Karte; der Report schrumpft auf eine Zeile und lässt sich wieder öffnen.
+- Schritt 1, planen: Die Spuren des letzten Zugs bleiben blass liegen, bis man abgibt, die neuen Befehle sind Bleistift darüber.
+- Schritt 2, abgeben: endgültig, ohne Dialog. Die Leiste zeigt vorher leise, was ungenutzt bleibt (Matter, freie Plätze).
+- Schritt 3, warten: Der Bot rechnet ab Zugbeginn und ist meist fertig; sonst zeigt die Leiste „waiting for the opponent“. Danach wieder Schritt 0.
+- Mit menschlichen Gegnern vielleicht eine Schachuhr.
+- Zu klären: Wenn Enter in Schritt 0 zum Planen führt und beim Planen abgibt, gibt zweimal Enter einen leeren Zug ab. Vorschläge: Abgeben mit Strg+Enter, oder Abgeben durch Halten (siehe Notizblock).
+
+### Der Zug als Seite im Notizblock
+
+Stand 2026-12-14, Ideen zu den Schritten eines Zugs, noch nicht gezeichnet. Lesbarkeit vor Charme: Jede Idee ist in unter einer Sekunde lesbar und kostet keinen Klick mehr.
+
+- Jeder Zug ist eine Seite, Abgeben ist Umblättern (kurz, unter `prefers-reduced-motion` aus). Auf der neuen Seite scheint die alte durch: Das sind die blassen Spuren des letzten Zugs.
+- Abgeben durch doppeltes Unterstreichen, wie ein Ergebnis in der Schule: Knopf oder Enter halten, dabei zieht sich ein Strich zweimal unter die Zugnummer; vorher loslassen gibt nichts ab. Löst das Problem mit zweimal Enter ohne Dialog.
+- Der Report als Randnotizen am roten Rand, auf Höhe ihres Feldes oder mit einem Strich dorthin; ein Kampf als kleine Notiz wie „5▲ 2● 1■ → 5▲“.
+- Rotstift für Verluste und Abgebrochenes, wie eine Korrektur. Rot kommt sonst nicht vor; es muss sich deutlich vom Orange des Gegners abheben.
+- Daumenkino für Historie und Replay: Unten rechts die Kanten der Seiten, eine pro Zug; Ziehen an der Ecke blättert durch die Züge.
+- Eselsohr als Lesezeichen: automatisch bei großen Kämpfen, von Hand für eigene; das Daumenkino springt dorthin.
+- Eher später: die Zugnummer im Feld „Datum“ oben rechts wie im Schulheft, die Matter als schriftliche Rechnung am Rand, Kritzeleien am Rand während des Wartens. Der Report als gefalteter Zettel ist charmant, kostet aber jeden Zug einen Klick.
 
 ## Beobachtungen aus der alten UI
 
