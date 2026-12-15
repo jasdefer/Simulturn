@@ -45,6 +45,17 @@ Was der Workflow ausführen könnte, sind die Befehle aus `AGENTS.md`:
 
 Das Repo ist öffentlich, die Laufzeit kostet nichts.
 
+## Erster Lauf
+
+Der Workflow `.github/workflows/checks.yml` (Job `build-and-test`) lief am 2026-12-15 im Pull Request #33 auf `ubuntu-latest` und beantwortet die vier Fragen:
+
+- Der Runner bringt .NET 10 mit; `actions/setup-dotnet` lädt das SDK 11.0.101 aus `global.json` in 8 Sekunden nach.
+- Der Lauf dauert 1 Minute 22 Sekunden: Restore 9, Build 26, Tests 19, Format 14 Sekunden. Ein Cache für NuGet-Pakete sparte höchstens die 9 Sekunden des Restore und lohnt nicht.
+- Alle 381 Tests bestehen im Runner. Ein Lauf sagt noch nichts über die Stabilität.
+- Das Vorschau-Paket `Aspire.Hosting.Blazor` macht beim Restore keine Schwierigkeiten.
+
+Entschieden: Build, Tests und Format sind Pflicht, eine Warnung ist nur im Workflow ein Fehler (`-warnaserror`), der Workflow läuft bei Pull Requests gegen `develop`, bei jedem Push auf `develop` und von Hand, und ein neuer Push bricht den laufenden Lauf desselben Pull Requests ab. Die Regel für `develop` steht noch aus.
+
 ## Woran man es merkt
 
 - Ein Pull Request mit einem fehlschlagenden Test zeigt einen roten Check und lässt sich nicht mergen.
