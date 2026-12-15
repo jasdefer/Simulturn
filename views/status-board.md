@@ -8,8 +8,6 @@ Cards grouped into columns by `status`.
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
-- [Neue UI](../workdown-items/ui.md)
-- [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
 - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
 - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md)
@@ -19,7 +17,7 @@ Cards grouped into columns by `status`.
 - [Upkeep steht im Konzept, aber nicht in der Engine](../workdown-items/upkeep.md)
 
 ## in_progress
-_(no cards)_
+- [Neue UI](../workdown-items/ui.md)
 
 ## done
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
@@ -43,6 +41,7 @@ _(no cards)_
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md)
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md)
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md)
+- [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md)
 - [Regressionstests für Validate mit Warteschlangen auf anderen Hexagons](../workdown-items/validate-regression-tests.md)
 

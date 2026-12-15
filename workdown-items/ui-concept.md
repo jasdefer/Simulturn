@@ -1,16 +1,17 @@
 ---
 id: ui-concept
 title: UI-Konzept erarbeiten
-status: todo
+status: done
 created: 2026-10-14
 updated: 2026-12-15
+completed: 2026-12-15
 parent: ui
 ---
 ## Ziel
 
 Grundsätzliche Planung der neuen UI, bevor Umsetzungs-Items angelegt werden. Der alte Blazor-Ansatz aus `archive/add-web-ui` wird nicht fortgeführt.
 
-Stand 2026-12-15. Das Item ist nach Themen geordnet: was feststeht, was offen ist, die nächsten Schritte, dann Ideen, die noch nicht entschieden sind.
+Stand 2026-12-15, abgeschlossen. Das Item bleibt das Nachschlagewerk für die Umsetzung. Es ist nach Themen geordnet: was feststeht, was offen ist, dann Ideen, die noch nicht entschieden sind.
 
 ## Mock-ups
 
@@ -212,18 +213,7 @@ Blockiert ihn nicht:
 
 ## Nächste Schritte
 
-Stand 2026-12-15, ein Vorschlag, noch nicht besprochen:
-
-1. Die Zeichenflächen am Bildschirm durchsehen und korrigieren, was abgeschnitten ist oder nicht trägt.
-2. Die Umsetzungs-Items unter [[ui]] ableiten. Ein Item ist ein Pull Request und endet mit etwas, das man sieht oder das ein Test belegt. Geschnitten wird nach spielbaren Scheiben, nicht nach Schichten, in dieser Reihenfolge (besprochen am 2026-12-15):
-   1. Gerüst: Aspire startet Server und Client, der Browser zeichnet eine Karte aus `MapGenerator`, die Messung von Regelbot und `Combat.Fight` in WebAssembly liegt vor.
-   2. `Games`: Koordinator, Sitze, Sitz-Verbindung im Prozess, `Match.Play` darauf umgezogen, Tests. Keine UI.
-   3. Stil-Grundlage und Rahmen der App: Farben, Schriften, Papier, die wackligen Linien, die Zeichen der Legende, die Knöpfe, die vier Zonen des Spielbildschirms, der Umschlag.
-   4. Zuschauen: Bot gegen Bot läuft im Browser Zug für Zug durch, mit der Ansicht Overview, vor und zurück.
-   5. Erstes Spiel: ein ganzes Spiel gegen den Regelbot mit schlichter Eingabe (Regler aus `Orders.Possible`, Bewegen per Klick-Klick), Abgeben, Report als Liste.
-   6. Danach ersetzt jedes Item ein schlichtes Teil durch das aus dem Mock-up, das Spiel bleibt spielbar: die Ansichten der Karte; Bewegen; Detailansicht und Leiste; die Seite eines Zugs mit Report und Kampf-Panel; Spiel anlegen und Engine-Fehler. Später: Speicher mit Reload, Forschen, Replay-Viewer mit Zeitstrahl, Feinschliff auf dem Handy.
-3. Die offenen Punkte, die den Durchstich nicht blockieren, am laufenden Spiel entscheiden.
-4. Dieses Item abschließen, sobald die Items stehen. Was offen bleibt, wandert in die Items.
+Das Konzept ist abgeschlossen. Die Umsetzung und ihre Reihenfolge stehen in [[ui]], Abschnitt „Umsetzung“. Die offenen Punkte oben werden an den Umsetzungs-Items entschieden, die sie betreffen.
 
 ## Ideen
 

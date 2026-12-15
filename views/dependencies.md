@@ -13,7 +13,6 @@ flowchart TD
     engine-rules-for-clients["Ein Client muss Regeln der Engine nachbauen"]
     fight-rule["Die Kampfregel kippt an einzelnen Einheiten"]
     flat-pending-queues["Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries"]
-    game-persistence["Spielstände speichern und wiederherstellen"]
     map-generator-and-default-settings["Karten erzeugen und Settings nicht sechsfach pflegen"]
     movement-range["Bewegungsreichweite pro Einheitentyp"]
     occupancy-rules-in-one-place["Belegungsregeln stehen mehrfach im Code"]
@@ -30,6 +29,7 @@ flowchart TD
     turn-report["Nachvollziehbarkeit der Zugauflösung"]
     turn-result["NextTurn liefert Zustand und Ereignisse getrennt"]
     subgraph ui ["Neue UI"]
+        game-persistence["Spielstände speichern und wiederherstellen"]
         games-coordinator["Koordinator, Sitze und Sitz-Verbindung in Games"]
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
@@ -49,6 +49,7 @@ flowchart TD
     ai-opponents-too-weak --> fight-rule
     ai-opponents-too-weak --> upgrade-concept
     bot-game-diagnosis --> bot-strength-measurement
+    game-persistence --> games-coordinator
     games-coordinator --> ui-scaffold
     pending-only-queues --> training-cancellation-after-completion
     research-cost-and-duration --> research-level-validation

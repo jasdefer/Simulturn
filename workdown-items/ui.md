@@ -1,7 +1,7 @@
 ---
 id: ui
 title: Neue UI
-status: todo
+status: in_progress
 created: 2026-10-14
 updated: 2026-12-15
 depends_on:
@@ -31,4 +31,4 @@ Noch nicht angelegt. Jedes ersetzt ein schlichtes Teil durch das aus den Mock-up
 - Detailansicht und Leiste: Ausbilden und Bauen wie im Mock-up, „To do“.
 - Die Seite eines Zugs: Report, Kampf-Panel, Spuren des letzten Zugs.
 - Spiel anlegen als Formular.
-- Später: der Speicher mit Reload und der Liste der Spiele, Forschen, der Replay-Viewer mit Wahl der Perspektive, Feinschliff auf dem Handy.
+- Später: der Speicher mit Reload und der Liste der Spiele ([[game-persistence]]), Forschen, der Replay-Viewer mit Wahl der Perspektive, Feinschliff auf dem Handy.

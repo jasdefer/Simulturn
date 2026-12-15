@@ -11,7 +11,6 @@ Hierarchical outline following `parent` upward to roots.
 - [Ein Client muss Regeln der Engine nachbauen](../workdown-items/engine-rules-for-clients.md) — status: done · created: 2026-11-14 · updated: 2026-11-15 · completed: 2026-11-15
 - [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md) — status: done · created: 2026-11-27 · updated: 2026-12-05 · completed: 2026-12-05
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md) — status: done · created: 2026-11-10 · completed: 2026-11-12
-- [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-10
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md) — status: done · created: 2026-10-14 · updated: 2026-11-13 · completed: 2026-11-13
 - [Belegungsregeln stehen mehrfach im Code](../workdown-items/occupancy-rules-in-one-place.md) — status: done · created: 2026-11-18 · completed: 2026-11-18
@@ -27,9 +26,10 @@ Hierarchical outline following `parent` upward to roots.
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md) — status: done · created: 2026-11-08 · updated: 2026-11-09 · completed: 2026-11-09
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-11
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
-- [Neue UI](../workdown-items/ui.md) — status: todo · created: 2026-10-14 · updated: 2026-12-15
+- [Neue UI](../workdown-items/ui.md) — status: in_progress · created: 2026-10-14 · updated: 2026-12-15
+  - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14 · updated: 2026-12-15
   - [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md) — status: todo · created: 2026-12-15
-  - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: todo · created: 2026-10-14 · updated: 2026-12-15
+  - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: done · created: 2026-10-14 · updated: 2026-12-15 · completed: 2026-12-15
   - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15
   - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: todo · created: 2026-12-15
   - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md) — status: todo · created: 2026-12-15
