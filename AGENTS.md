@@ -98,6 +98,16 @@ cd publish
 dotnet Simulturn.Web.dll --urls https://0.0.0.0:5443
 ```
 
+### Checks on a pull request
+`.github/workflows/checks.yml` runs the job `build-and-test` on every pull request against `develop`, on every push to `develop` and by hand. It fails on a build error, a warning, a failing test or a file `dotnet format` would change. Run the same before a push:
+```bash
+dotnet restore Simulturn.sln
+dotnet build Simulturn.sln -c Release --no-restore -warnaserror
+dotnet test Simulturn.sln -c Release --no-build
+dotnet format Simulturn.sln --verify-no-changes --no-restore
+```
+A warning is an error only there; a local build without `-warnaserror` still shows it as a warning.
+
 ## Current Build Health
 At generation time, `dotnet build Simulturn.sln` and
 `dotnet test Simulturn.sln` passed.
