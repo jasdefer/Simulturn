@@ -107,6 +107,7 @@ dotnet test Simulturn.sln -c Release --no-build
 dotnet format Simulturn.sln --verify-no-changes --no-restore
 ```
 A warning is an error only there; a local build without `-warnaserror` still shows it as a warning.
+The ruleset `develop needs green checks` of the repository on GitHub lets a pull request into `develop` only when `build-and-test` passed; nobody is exempt and nothing is pushed to `develop` directly. It is a setting of the repository, not a file: renaming the job means changing the ruleset too.
 
 ## Current Build Health
 At generation time, `dotnet build Simulturn.sln` and

@@ -1,8 +1,10 @@
 ---
 id: pr-checks
 title: Ein Pull Request lässt sich mergen, ohne dass die Tests gelaufen sind
-status: todo
+status: done
 created: 2026-12-15
+updated: 2026-12-15
+completed: 2026-12-15
 ---
 ## Problem
 
@@ -54,7 +56,9 @@ Der Workflow `.github/workflows/checks.yml` (Job `build-and-test`) lief am 2026-
 - Alle 381 Tests bestehen im Runner. Ein Lauf sagt noch nichts über die Stabilität.
 - Das Vorschau-Paket `Aspire.Hosting.Blazor` macht beim Restore keine Schwierigkeiten.
 
-Entschieden: Build, Tests und Format sind Pflicht, eine Warnung ist nur im Workflow ein Fehler (`-warnaserror`), der Workflow läuft bei Pull Requests gegen `develop`, bei jedem Push auf `develop` und von Hand, und ein neuer Push bricht den laufenden Lauf desselben Pull Requests ab. Die Regel für `develop` steht noch aus.
+Entschieden: Build, Tests und Format sind Pflicht, eine Warnung ist nur im Workflow ein Fehler (`-warnaserror`), der Workflow läuft bei Pull Requests gegen `develop`, bei jedem Push auf `develop` und von Hand, und ein neuer Push bricht den laufenden Lauf desselben Pull Requests ab.
+
+Die Regel ist das Ruleset „develop needs green checks“ am Repo: Es verlangt den Check `build-and-test` für `develop`, ohne Ausnahme für den Besitzer, ohne Pflicht-Review und ohne den Zwang, den Branch vorher zu aktualisieren. Ein direkter Push auf `develop` geht damit nicht mehr. Die Probe war der Pull Request #34 mit einem fehlschlagenden Test: Der Check war rot, der Merge gesperrt. Der Pull Request #33 mit grünem Check war zur selben Zeit mergebar.
 
 ## Woran man es merkt
 

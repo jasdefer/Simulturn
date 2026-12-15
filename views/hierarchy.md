@@ -16,7 +16,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Belegungsregeln stehen mehrfach im Code](../workdown-items/occupancy-rules-in-one-place.md) — status: done · created: 2026-11-18 · completed: 2026-11-18
 - [Warteschlangen enthalten nur offene Aufträge](../workdown-items/pending-only-queues.md) — status: done · created: 2026-11-09 · updated: 2026-11-09 · completed: 2026-11-09
 - [Wissen der Spieler liegt im Regelzustand](../workdown-items/player-knowledge-in-state.md) — status: done · created: 2026-11-11 · updated: 2026-11-11 · completed: 2026-11-11
-- [Ein Pull Request lässt sich mergen, ohne dass die Tests gelaufen sind](../workdown-items/pr-checks.md) — status: todo · created: 2026-12-15
+- [Ein Pull Request lässt sich mergen, ohne dass die Tests gelaufen sind](../workdown-items/pr-checks.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md) — status: todo · created: 2026-11-15
 - [Forschung kostet nichts und nutzt die falsche Stufe](../workdown-items/research-cost-and-duration.md) — status: done · created: 2026-10-14 · updated: 2026-11-10 · completed: 2026-11-10
 - [Forschung kann über die Upgrade-Tabelle hinaus gestartet werden](../workdown-items/research-level-validation.md) — status: done · created: 2026-10-14 · updated: 2026-11-09 · completed: 2026-11-09
