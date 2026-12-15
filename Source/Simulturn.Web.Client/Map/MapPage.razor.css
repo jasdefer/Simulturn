@@ -1,0 +1,23 @@
+.map {
+    max-width: 40rem;
+    width: 100%;
+}
+
+polygon {
+    fill: white;
+    stroke: black;
+}
+
+polygon.start {
+    fill: lightblue;
+}
+
+polygon.guarded {
+    fill: lightgray;
+}
+
+text {
+    dominant-baseline: central;
+    font-size: 12px;
+    text-anchor: middle;
+}

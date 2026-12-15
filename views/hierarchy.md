@@ -20,7 +20,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Forschung kostet nichts und nutzt die falsche Stufe](../workdown-items/research-cost-and-duration.md) — status: done · created: 2026-10-14 · updated: 2026-11-10 · completed: 2026-11-10
 - [Forschung kann über die Upgrade-Tabelle hinaus gestartet werden](../workdown-items/research-level-validation.md) — status: done · created: 2026-10-14 · updated: 2026-11-09 · completed: 2026-11-09
 - [Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander](../workdown-items/rule-bot-structure.md) — status: done · created: 2026-12-06 · updated: 2026-12-07 · completed: 2026-12-07
-- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md) — status: todo · created: 2026-12-12 · updated: 2026-12-13
+- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md) — status: todo · created: 2026-12-12 · updated: 2026-12-15
 - [GameState vereint Zustand, Zugauflösung und Validierung in einer Datei](../workdown-items/split-game-state.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md) — status: todo · created: 2026-11-16
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md) — status: done · created: 2026-11-08 · updated: 2026-11-09 · completed: 2026-11-09
@@ -31,7 +31,7 @@ Hierarchical outline following `parent` upward to roots.
   - [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md) — status: todo · created: 2026-12-15
   - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: done · created: 2026-10-14 · updated: 2026-12-15 · completed: 2026-12-15
   - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15
-  - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: todo · created: 2026-12-15
+  - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15
   - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md) — status: todo · created: 2026-12-15
   - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md) — status: todo · created: 2026-12-15
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md) — status: done · created: 2026-11-13 · updated: 2026-11-15 · completed: 2026-11-15

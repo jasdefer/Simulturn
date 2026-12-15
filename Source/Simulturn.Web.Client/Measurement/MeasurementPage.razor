@@ -1,0 +1,61 @@
+@page "/measurement"
+@using System.Globalization
+@using System.Text
+
+<PageTitle>Measurement</PageTitle>
+
+<h1>Measurement</h1>
+
+<p>Plays one game between two rule bots in this browser and stops the time. Measure a release build.</p>
+
+<button @onclick="Measure" disabled="@_running">@(_running ? "Running" : "Measure")</button>
+
+@if (_report is not null)
+{
+    <pre>@_report</pre>
+}
+
+@code {
+    private bool _running;
+    private string? _report;
+
+    private async Task Measure()
+    {
+        _running = true;
+        _report = null;
+        // The game blocks the only thread, so the page is drawn before it starts.
+        await Task.Delay(50);
+
+        // The first game pays for the start of the runtime, the second one is the measurement.
+        MeasurementResult cold = BrowserMeasurement.Run();
+        MeasurementResult warm = BrowserMeasurement.Run();
+
+        _report = Report(cold, warm);
+        _running = false;
+    }
+
+    private static string Report(MeasurementResult cold, MeasurementResult warm)
+    {
+        int turns = warm.BotTurns.Length;
+        StringBuilder text = new();
+#if DEBUG
+        text.AppendLine("Build: Debug (not a measurement)");
+#else
+        text.AppendLine("Build: Release");
+#endif
+        text.AppendLine(warm.Game);
+        text.AppendLine($"End: {warm.Match.End} after {warm.Match.Turns} turns");
+        text.AppendLine($"Whole game, first run: {Number(cold.GameMilliseconds)} ms");
+        text.AppendLine($"Whole game, second run: {Number(warm.GameMilliseconds)} ms");
+        text.AppendLine($"First turn of the first run: {Number(cold.BotTurns.FirstOrDefault())} ms");
+        text.AppendLine("One turn of one bot, second run:");
+        text.AppendLine($"  early (median of turns 1 to 10): {Number(warm.Median(0, 10))} ms");
+        text.AppendLine($"  late (median of the last quarter): {Number(warm.Median(turns - turns / 4, turns))} ms");
+        text.AppendLine($"  median: {Number(warm.Median(0, turns))} ms");
+        text.AppendLine($"  slowest: {Number(warm.BotTurns.DefaultIfEmpty().Max())} ms");
+        text.AppendLine($"Combat.Fight, mean of {warm.FightRuns}: {Number(warm.FightMicroseconds)} µs");
+        return text.ToString();
+    }
+
+    private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}

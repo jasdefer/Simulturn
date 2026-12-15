@@ -3,7 +3,7 @@ id: search-bot
 title: Jede Strategie eines Bots ist von Hand geschrieben
 status: todo
 created: 2026-12-12
-updated: 2026-12-13
+updated: 2026-12-15
 ---
 ## Problem
 
@@ -99,6 +99,7 @@ Daraus folgt:
 - Wie stark verzerrt es die Pläne, dass der Gegner im Modell nicht reagiert?
 - Wie viel bringt die Suche gegenüber einem Bot, der nur die Bewertung gierig nutzt? Ist der Abstand klein, steckt die Strategie in der Bewertung, nicht in der Suche.
 - Lohnt es sich, solange Regeln und Upgrades noch nicht stehen?
+- Wie viel der Browser rechnet, ist gemessen ([[ui-scaffold]], 2026-12-15): Ein ganzes Spiel zwischen zwei Regelbots braucht dort gut eine Sekunde bei rund 120 Zügen, ein gespielter Zug mit beiden Bots und der Auflösung also rund 10 ms, auf dem Desktop wie auf einem Pixel 10 Pro. Eine Suche, die Züge mit dem Regelbot vorausspielt, schafft im Browser damit rund 100 vorausgespielte Züge pro Sekunde auf einem Thread. Das reicht für kaum eine Suche: Sie braucht einen Web Worker, eine billigere Art vorauszuspielen oder den Server. `/measurement` der Web-App misst es nach, wenn es einen ersten Such-Bot gibt.
 
 ## Woran man es merkt
 

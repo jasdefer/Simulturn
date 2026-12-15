@@ -33,3 +33,7 @@ Eine Stelle, die ein Spiel führt, und eine Schnittstelle, über die ein Sitz da
 ## Nicht Teil
 
 Der Speicher (serialisierte Form, DTOs, Reload) kommt als eigenes Item, ebenso die Sitz-Verbindung übers Netz, Lobby und Phasen.
+
+## Offen
+
+- Die Richtung zwischen `Games` und `Bots`. Heute verweist `Games` auf `Bots` (`Core` ← `Bots` ← `Games`), damit der Koordinator Bots aus dem Katalog erzeugen kann und `Match` nach `Games` zieht. Die Alternative ist `Core` ← `Games` ← `Bots`: Der Koordinator kennt nur Sitz-Verbindungen, ein Bot ist ein Client wie ein Mensch, und wer ein Spiel mit Bot-Sitzen anlegt oder fortsetzt, erzeugt die Bots außerhalb von `Games`; `Match` bliebe dann in `Bots`. Zu entscheiden, sobald der Koordinator geschrieben wird. Das Projekt `Simulturn.Games` ist bis dahin leer.
