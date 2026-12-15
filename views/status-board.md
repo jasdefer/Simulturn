@@ -17,7 +17,6 @@ Cards grouped into columns by `status`.
 
 ## in_progress
 - [Neue UI](../workdown-items/ui.md)
-- [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
 
 ## done
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
@@ -42,6 +41,7 @@ Cards grouped into columns by `status`.
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md)
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md)
 - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
+- [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md)
 - [Regressionstests für Validate mit Warteschlangen auf anderen Hexagons](../workdown-items/validate-regression-tests.md)
 

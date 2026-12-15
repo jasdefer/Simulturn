@@ -1,7 +1,7 @@
 ---
 id: ui-scaffold
 title: Gerüst der Web-App mit Aspire und WebAssembly
-status: in_progress
+status: done
 created: 2026-12-15
 updated: 2026-12-15
 parent: ui
@@ -33,7 +33,7 @@ Koordinator und Sitz-Verbindung ([[games-coordinator]]), Stil ([[ui-style-base]]
 
 ## Stand
 
-Stand 2026-12-15. Alle Akzeptanzkriterien sind erfüllt.
+Stand 2026-12-15. Alle Akzeptanzkriterien sind erfüllt, umgesetzt mit Pull Request #32.
 
 ### Was steht
 
