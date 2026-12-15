@@ -30,7 +30,12 @@ flowchart TD
     turn-report["Nachvollziehbarkeit der Zugauflösung"]
     turn-result["NextTurn liefert Zustand und Ereignisse getrennt"]
     subgraph ui ["Neue UI"]
+        games-coordinator["Koordinator, Sitze und Sitz-Verbindung in Games"]
         ui-concept["UI-Konzept erarbeiten"]
+        ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
+        ui-scaffold["Gerüst der Web-App mit Aspire und WebAssembly"]
+        ui-style-base["Stil-Grundlage und Rahmen der App"]
+        ui-watch["Einem Spiel zwischen zwei Bots zuschauen"]
     end
     upgrade-concept["Upgrade-Konzept erarbeiten"]
     upgrade-draft["Spieler starten alle mit denselben Voraussetzungen"]
@@ -44,6 +49,7 @@ flowchart TD
     ai-opponents-too-weak --> fight-rule
     ai-opponents-too-weak --> upgrade-concept
     bot-game-diagnosis --> bot-strength-measurement
+    games-coordinator --> ui-scaffold
     pending-only-queues --> training-cancellation-after-completion
     research-cost-and-duration --> research-level-validation
     rule-bot-structure --> ai-opponents-too-weak
@@ -51,4 +57,8 @@ flowchart TD
     turn-report --> turn-result
     ui --> engine-rules-for-clients
     ui --> upgrade-concept
+    ui-first-game --> ui-watch
+    ui-style-base --> ui-scaffold
+    ui-watch --> games-coordinator
+    ui-watch --> ui-style-base
 ```

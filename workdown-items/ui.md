@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: todo
 created: 2026-10-14
-updated: 2026-11-14
+updated: 2026-12-15
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -11,3 +11,24 @@ depends_on:
 Die Blazor-UI aus dem Tag `archive/add-web-ui` (ehemaliger Branch) wird verworfen und neu gebaut. Dieses Item sammelt die UI-Arbeit. Zuerst wird das Konzept erarbeitet ([[ui-concept]]); die Umsetzungs-Items entstehen bei dessen Bearbeitung.
 
 Mit der ersten UI wird geprüft, ob ein Mensch, der die Regeln kennt, gegen den Regelbot verlieren kann. Das ist das letzte Kriterium aus [[ai-opponents-too-weak]], das sich ohne UI nicht prüfen ließ.
+
+## Umsetzung
+
+Stand 2026-12-15. Ein Item ist ein Pull Request und endet mit etwas, das man sieht oder das ein Test belegt. Geschnitten wird nach spielbaren Scheiben, nicht nach Schichten.
+
+Angelegt, in dieser Reihenfolge:
+
+1. [[ui-scaffold]]: die Projekte mit Aspire und WebAssembly, eine Karte im Browser, die Messung.
+2. [[games-coordinator]]: Koordinator, Sitze, Sitz-Verbindung; `Match.Play` baut darauf auf.
+3. [[ui-style-base]]: Stile, Zeichen der Legende, Zeichenmittel der Karte, der Rahmen der App.
+4. [[ui-watch]]: einem Spiel zwischen zwei Bots zuschauen.
+5. [[ui-first-game]]: ein ganzes Spiel gegen den Regelbot mit schlichter Eingabe.
+
+Noch nicht angelegt. Jedes ersetzt ein schlichtes Teil durch das aus den Mock-ups, das Spiel bleibt spielbar; was die ersten Items zeigen, darf diese ändern:
+
+- Die Ansichten der Karte: Kanäle, Quellen, Overview, Matter, Units, Orders.
+- Bewegen: der Ring als Griff, das Etikett am Pfeil, drei Tipper auf dem Handy.
+- Detailansicht und Leiste: Ausbilden und Bauen wie im Mock-up, „To do“.
+- Die Seite eines Zugs: Report, Kampf-Panel, Spuren des letzten Zugs.
+- Spiel anlegen als Formular.
+- Später: der Speicher mit Reload und der Liste der Spiele, Forschen, der Replay-Viewer mit Wahl der Perspektive, Feinschliff auf dem Handy.

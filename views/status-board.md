@@ -4,11 +4,16 @@ Cards grouped into columns by `status`.
 
 ## todo
 - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md)
+- [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Neue UI](../workdown-items/ui.md)
 - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
+- [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
+- [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
+- [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md)
+- [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
 - [Es gibt nur drei gleichartige Upgrades](../workdown-items/upgrade-variety.md)
 - [Upkeep steht im Konzept, aber nicht in der Engine](../workdown-items/upkeep.md)
