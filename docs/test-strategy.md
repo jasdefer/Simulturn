@@ -101,10 +101,31 @@ Test/
   Simulturn.Core.Test/      layers 1, 2 and 3
   Simulturn.Bots.Test/      layer 4, tests Simulturn.Bots; holds ScriptedBot
   Simulturn.Lab.Test/       layer 4, tests Simulturn.Lab; compiles ScriptedBot as a linked file
+  Simulturn.Games.Test/     tests Simulturn.Games
   Simulturn.Core.Console/   not a test, manual play
 ```
 
 `Simulturn.Test.Common` references `Simulturn.Core` and Shouldly, never a bot project. Production code gets no test dependency. The standard rules and the maps live in production code, in `Simulturn.Core/Setup`: `DefaultSettings` is the only copy of the rules, `Maps` builds fixed maps by hand, `MapGenerator` builds fair maps from `MapGeneratorOptions` (types `Open`, `HomeOnly`, `Expansions`, `Guarded`). `TestSettings` delegates to `DefaultSettings`; console and tests share that source.
+
+## UI and server
+
+The UI keeps its logic out of the components, so that most of it is tested without a browser. A test project is created with its first test, not before.
+
+| Project | What it tests | When |
+|---|---|---|
+| `Simulturn.Games.Test` | everything in `Simulturn.Games` (coordinator, seats), plain TUnit | exists |
+| `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
+| `Simulturn.Web.Test` | the server as a whole inside the test process (`WebApplicationFactory`) | with the first endpoint of the server |
+
+Not planned: end-to-end tests in a real browser and tests of the Aspire AppHost. The UI still changes too much for the first, and the second would only prove that the app starts.
+
+## Performance
+
+No test measures time, and no performance project exists yet. Where a question about speed goes:
+
+- Two variants of the same code on desktop .NET: a benchmark with BenchmarkDotNet in `Test/Simulturn.Benchmarks`, a console app that runs in Release only and is no part of `dotnet test`. Created with the first question it answers.
+- Where the time of a game goes: a profiler (`dotnet-trace`, Visual Studio) on a run of the lab. `arena` plays many games, `replay` one of them again exactly; no project is needed.
+- How fast a browser computes: the page `/measurement` of the web app, on a release build. Only the browser can answer that.
 
 ## Conventions
 

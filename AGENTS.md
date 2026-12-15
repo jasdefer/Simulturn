@@ -8,7 +8,10 @@ Use it as the default workflow and style baseline for this repository.
 - Core project: `Source/Simulturn.Core/Simulturn.Core.csproj`
 - Bots: `Source/Simulturn.Bots` (library: bot contract, catalog, one match)
 - Lab: `Source/Simulturn.Lab` (console app for studies that are not tests; the first one is the arena)
-- Test projects: `Test/Simulturn.Core.Test` (engine, including the random games against the invariants), `Test/Simulturn.Bots.Test` (match), `Test/Simulturn.Lab.Test` (arena), `Test/Simulturn.Test.Common` (shared fixtures)
+- Games: `Source/Simulturn.Games` (library, still empty: the game with its seats and the coordinator; plain .NET without ASP.NET or a file system, so it runs on the server and in the browser)
+- Web: `Source/Simulturn.Web` (ASP.NET server, serves the app) and `Source/Simulturn.Web.Client` (Blazor WebAssembly, the UI)
+- Aspire: `Source/Simulturn.AppHost` (starts the server with the dashboard), `Source/Simulturn.ServiceDefaults` (telemetry and health checks of the server), `Source/Simulturn.Web.Client.ServiceDefaults` (telemetry of the client)
+- Test projects: `Test/Simulturn.Core.Test` (engine, including the random games against the invariants), `Test/Simulturn.Bots.Test` (match), `Test/Simulturn.Lab.Test` (arena), `Test/Simulturn.Games.Test` (games), `Test/Simulturn.Test.Common` (shared fixtures)
 - Test strategy: `docs/test-strategy.md` (read before adding tests)
 - Console project: `Test/Simulturn.Core.Console/Simulturn.Core.Console.csproj`
 - Test stack: TUnit + Shouldly
@@ -82,6 +85,19 @@ dotnet run --project Source/Simulturn.Lab -c Release -- arena --profile full --M
 dotnet run --project Source/Simulturn.Lab -c Release -- replay --Bots random,idle --Maps Guarded --MapSeed 2 --Seat 1
 ```
 
+### Run the web app
+Aspire starts the server, which serves the client, and prints the link to its dashboard. The app is at `https://localhost:7002`.
+```bash
+dotnet run --project Source/Simulturn.AppHost
+```
+Stop the AppHost before building: the running server locks its files, the build fails, and the next builds can fail with a missing `Simulturn.Web.Client.<hash>.pdb`. `dotnet build-server shutdown` clears that.
+A release build without Aspire, reachable from other devices of the network (a phone); `/measurement` only says something on such a build. Start it from its folder, where it finds `wwwroot`, and over HTTPS: a browser starts the .NET runtime only on HTTPS or on `localhost`. The phone opens `https://<address>:5443` and warns once about the development certificate:
+```bash
+dotnet publish Source/Simulturn.Web -c Release -o publish
+cd publish
+dotnet Simulturn.Web.dll --urls https://0.0.0.0:5443
+```
+
 ## Current Build Health
 At generation time, `dotnet build Simulturn.sln` and
 `dotnet test Simulturn.sln` passed.
@@ -126,6 +142,13 @@ At generation time, `dotnet build Simulturn.sln` and
 - Mutable transition helpers use builders in `PlayerStateBuilder` (internal working state of `TurnResolution`)
 - Cross-cutting helpers are in `Source/Simulturn.Core/Extensions/`
 - Global aliases/usings are in `Source/Simulturn.Core/GlobalUsings.cs`
+- The references run one way: `Core` ← `Bots` ← `Games` ← `Web.Client` ← `Web`. `Games` references no ASP.NET; `Web.Client` holds everything that runs in the browser, `Web` only what needs a server
+- The UI runs in the browser only: the render mode is WebAssembly for the whole app, without prerendering (`App.razor`). A game against a bot needs the server only to load the app
+- `Web.Client` is ordered by feature, one folder each (`Map`, `Measurement`); a folder holds its pages and the code only they need
+- `HexLayout` is the only place that puts a hexagon on the screen
+- `/measurement` is a tool, no test: it plays one game between two rule bots in the browser through `Match.Play` and stops the time of every turn (`TimedBot`) and of `Combat.Fight`
+- Telemetry goes to the Aspire dashboard, from the server directly and from the browser through the server: the AppHost (`ProxyBlazorTelemetry`, a preview API of Aspire) hands the server a reverse proxy route `/_otlp` and the settings of the client, `ClientTelemetry` passes the settings on to the browser. Without the AppHost neither exists and the client sends nothing
+- The AppHost needs the HTTP endpoint of the dashboard for telemetry (`ASPIRE_DASHBOARD_OTLP_HTTP_ENDPOINT_URL` in its launch settings): a browser cannot send gRPC
 - A bot is a client: `IBot.GetCommands(PlayerGameState)` in `Source/Simulturn.Bots` gets the view of its player and nothing else, and asks every rule from the engine. One instance plays one game on one seat and holds its memories itself
 - `Match.Play(settings, bots, limits)` is the only place that plays a game between bots. Whoever wants to look at the game passes an observer (`onTurn`), which gets the start and the `TurnResult` of every turn; the bots never see it. A `MatchResult` is built with `MatchResult.WonBy` or `MatchResult.Drawn`, so only a victory has a winner. It ends with `Victory`, `MutualDefeat`, `Stall` (nothing happened for `MatchLimits.StallTurns` turns, `Match.IsStill`) or `TurnLimit`; invalid commands of a bot are a bug and throw `InvalidBotCommandsException`. The engine knows no turn limit
 - The engine and the maps do not roll dice. A match follows from the settings and the bots; the spread of a run comes from the map seeds and from bots that roll dice with the seed they are created with

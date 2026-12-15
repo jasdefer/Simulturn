@@ -9,7 +9,6 @@ Cards grouped into columns by `status`.
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
-- [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
 - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md)
 - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
@@ -18,6 +17,7 @@ Cards grouped into columns by `status`.
 
 ## in_progress
 - [Neue UI](../workdown-items/ui.md)
+- [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
 
 ## done
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)

@@ -1,0 +1,82 @@
+@page "/map"
+@using System.Globalization
+@using Simulturn.Core.Model
+@using Simulturn.Core.Setup
+
+<PageTitle>Map</PageTitle>
+
+<h1>Map</h1>
+
+<p>
+    <label>
+        Type
+        <select @bind="_mapName" @bind:after="Generate">
+            @foreach (MapType type in MapGeneratorOptions.Playable)
+            {
+                <option value="@type.Name">@type.Name</option>
+            }
+        </select>
+    </label>
+    <label>
+        Seed
+        <input type="number" @bind="_seed" @bind:after="Generate" />
+    </label>
+</p>
+
+<svg class="map" viewBox="@_viewBox" xmlns="http://www.w3.org/2000/svg">
+    @foreach ((Hexagon hexagon, HexagonSettings settings) in _map.OrderBy(x => x.Key))
+    {
+        (double x, double y) = HexLayout.Center(hexagon, Size);
+        <g>
+            <polygon class="@CssClass(settings)" points="@HexLayout.Corners(hexagon, Size)" />
+            <text x="@Number(x)" y="@Number(y)">@Label(settings)</text>
+        </g>
+    }
+</svg>
+
+@code {
+    private const double Size = 30;
+
+    private string _mapName = MapGeneratorOptions.Playable[0].Name;
+    private int _seed = 1;
+    private IReadOnlyDictionary<Hexagon, HexagonSettings> _map = new Dictionary<Hexagon, HexagonSettings>();
+    private string _viewBox = "0 0 0 0";
+
+    protected override void OnInitialized()
+    {
+        Generate();
+    }
+
+    private void Generate()
+    {
+        MapGeneratorOptions options = MapGeneratorOptions.Playable.First(x => x.Name == _mapName).Options;
+        _map = MapGenerator.Generate(options with { Seed = _seed });
+
+        var centers = _map.Keys.Select(x => HexLayout.Center(x, Size)).ToList();
+        double left = centers.Min(c => c.X) - Size;
+        double top = centers.Min(c => c.Y) - Size;
+        double width = centers.Max(c => c.X) + Size - left;
+        double height = centers.Max(c => c.Y) + Size - top;
+        _viewBox = $"{Number(left)} {Number(top)} {Number(width)} {Number(height)}";
+    }
+
+    private static string CssClass(HexagonSettings settings)
+    {
+        if (settings.PlayerInitialization is not null)
+        {
+            return "start";
+        }
+        return settings.NeutralArmy.IsEmpty ? "free" : "guarded";
+    }
+
+    private static string Label(HexagonSettings settings)
+    {
+        if (settings.PlayerInitialization is var (playerId, _, _))
+        {
+            return playerId;
+        }
+        return settings.Matter == 0 ? "" : (settings.Matter / 1000).ToString(CultureInfo.InvariantCulture) + "k";
+    }
+
+    private static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+}
