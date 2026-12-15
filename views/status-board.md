@@ -33,6 +33,7 @@ Cards grouped into columns by `status`.
 - [Belegungsregeln stehen mehrfach im Code](../workdown-items/occupancy-rules-in-one-place.md)
 - [Warteschlangen enthalten nur offene Aufträge](../workdown-items/pending-only-queues.md)
 - [Wissen der Spieler liegt im Regelzustand](../workdown-items/player-knowledge-in-state.md)
+- [Ein Pull Request lässt sich mergen, ohne dass die Tests gelaufen sind](../workdown-items/pr-checks.md)
 - [Forschung kostet nichts und nutzt die falsche Stufe](../workdown-items/research-cost-and-duration.md)
 - [Forschung kann über die Upgrade-Tabelle hinaus gestartet werden](../workdown-items/research-level-validation.md)
 - [Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander](../workdown-items/rule-bot-structure.md)

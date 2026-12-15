@@ -1,0 +1,40 @@
+name: Checks
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+# A new push to a pull request ends the run of the push before it; a run on develop always finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # The ruleset of develop requires this job by its name.
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore Simulturn.sln
+
+      - name: Build
+        run: dotnet build Simulturn.sln -c Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test Simulturn.sln -c Release --no-build
+
+      - name: Format
+        run: dotnet format Simulturn.sln --verify-no-changes --no-restore
