@@ -18,7 +18,7 @@ Stand 2026-12-15. Ein Item ist ein Pull Request und endet mit etwas, das man sie
 
 Angelegt, in dieser Reihenfolge:
 
-1. [[ui-scaffold]]: die Projekte mit Aspire und WebAssembly, eine Karte im Browser, die Messung.
+1. [[ui-scaffold]]: die Projekte mit Aspire und WebAssembly, eine Karte im Browser, die Messung. Erledigt am 2026-12-15 (Pull Request #32).
 2. [[games-coordinator]]: Koordinator, Sitze, Sitz-Verbindung; `Match.Play` baut darauf auf.
 3. [[ui-style-base]]: Stile, Zeichen der Legende, Zeichenmittel der Karte, der Rahmen der App.
 4. [[ui-watch]]: einem Spiel zwischen zwei Bots zuschauen.

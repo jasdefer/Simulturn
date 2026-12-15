@@ -18,6 +18,7 @@ flowchart TD
     occupancy-rules-in-one-place["Belegungsregeln stehen mehrfach im Code"]
     pending-only-queues["Warteschlangen enthalten nur offene Aufträge"]
     player-knowledge-in-state["Wissen der Spieler liegt im Regelzustand"]
+    pr-checks["Ein Pull Request lässt sich mergen, ohne dass die Tests gelaufen sind"]
     reconnaissance["Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf"]
     research-cost-and-duration["Forschung kostet nichts und nutzt die falsche Stufe"]
     research-level-validation["Forschung kann über die Upgrade-Tabelle hinaus gestartet werden"]

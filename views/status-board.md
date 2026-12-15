@@ -5,6 +5,7 @@ Cards grouped into columns by `status`.
 ## todo
 - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md)
 - [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md)
+- [Ein Pull Request lässt sich mergen, ohne dass die Tests gelaufen sind](../workdown-items/pr-checks.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
