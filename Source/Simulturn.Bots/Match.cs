@@ -3,6 +3,7 @@ using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
 using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
+using Simulturn.Core.Play;
 
 namespace Simulturn.Bots;
 
@@ -22,58 +23,55 @@ public static class Match
     /// <exception cref="InvalidBotCommandsException">A bot issued invalid commands.</exception>
     public static MatchResult Play(GameSettings settings, IReadOnlyDictionary<string, IBot> bots, MatchLimits limits, Action<TurnResult>? onTurn = null)
     {
-        TurnResult turn = Game.Start(settings);
+        GameSession session = Session.Start(settings);
         ImmutableArray<string> playerIds = settings.SeatOrder();
-        if (!turn.State.PlayerIds.SetEquals(bots.Keys))
+        if (!session.Current.State.PlayerIds.SetEquals(bots.Keys))
         {
             throw new ArgumentException(
                 $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the settings ({string.Join(", ", playerIds)}).",
                 nameof(bots));
         }
-        onTurn?.Invoke(turn);
+        onTurn?.Invoke(session.Current);
 
         int stillTurns = 0;
         while (true)
         {
-            GameStanding standing = Standing.Of(turn.State);
-            switch (standing.Outcome.Value)
+            ushort turn = session.Current.State.Turn;
+            switch (Standing.Of(session.Current.State).Outcome.Value)
             {
                 case Victory victory:
-                    return MatchResult.WonBy(victory.WinnerId, turn.State.Turn);
+                    return MatchResult.WonBy(victory.WinnerId, turn);
                 case MutualDefeat:
-                    return MatchResult.Drawn(MatchEnd.MutualDefeat, turn.State.Turn);
+                    return MatchResult.Drawn(MatchEnd.MutualDefeat, turn);
             }
-            if (turn.State.Turn >= limits.MaxTurns)
+            if (turn >= limits.MaxTurns)
             {
-                return MatchResult.Drawn(MatchEnd.TurnLimit, turn.State.Turn);
+                return MatchResult.Drawn(MatchEnd.TurnLimit, turn);
             }
             if (stillTurns >= limits.StallTurns)
             {
-                return MatchResult.Drawn(MatchEnd.Stall, turn.State.Turn);
+                return MatchResult.Drawn(MatchEnd.Stall, turn);
             }
 
-            Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-            foreach (string playerId in playerIds)
+            foreach (string playerId in Session.Awaited(session))
             {
-                if (!standing.DefeatedPlayerIds.Contains(playerId))
+                IReadOnlyDictionary<Hexagon, Command> commands = bots[playerId].GetCommands(Session.View(session, playerId));
+                switch (Session.Submit(session, playerId, commands).Value)
                 {
-                    commands[playerId] = bots[playerId].GetCommands(FogOfWar.GetPlayerGameState(turn, playerId));
+                    case Accepted accepted:
+                        session = accepted.Session;
+                        break;
+                    case TurnResolved resolved:
+                        session = resolved.Session;
+                        onTurn?.Invoke(session.Current);
+                        break;
+                    case BrokenRules broken:
+                        throw new InvalidBotCommandsException(playerId, turn, broken.Validations);
+                    default:
+                        throw new InvalidOperationException($"The submission of {playerId} on turn {turn} was neither taken nor refused for its commands.");
                 }
             }
-
-            switch (Game.PlayTurn(turn.State, commands).Value)
-            {
-                case TurnResult next:
-                    turn = next;
-                    onTurn?.Invoke(turn);
-                    break;
-                case RefusedCommands refused:
-                    string culprit = refused.Validations.Keys.Order(StringComparer.Ordinal).First();
-                    throw new InvalidBotCommandsException(culprit, turn.State.Turn, refused.Validations[culprit]);
-                default:
-                    throw new InvalidOperationException("The turn attempt holds no value.");
-            }
-            stillTurns = IsStill(turn.Report) ? stillTurns + 1 : 0;
+            stillTurns = IsStill(session.Current.Report) ? stillTurns + 1 : 0;
         }
     }
 

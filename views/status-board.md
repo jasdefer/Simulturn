@@ -15,7 +15,7 @@ Cards grouped into columns by `status`.
 - [Upkeep steht im Konzept, aber nicht in der Engine](../workdown-items/upkeep.md)
 
 ## in_progress
-- [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md)
+- [Der Ablauf eines Spiels in Core mit Spiel, Sicht und Abgabe](../workdown-items/games-coordinator.md)
 - [Neue UI](../workdown-items/ui.md)
 
 ## done

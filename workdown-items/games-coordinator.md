@@ -1,87 +1,68 @@
 ---
 id: games-coordinator
-title: Koordinator, Sitze und Sitz-Verbindung in Games
+title: Der Ablauf eines Spiels in Core mit Spiel, Sicht und Abgabe
 status: in_progress
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 parent: ui
 depends_on:
 - ui-scaffold
 ---
 ## Ziel
 
-Eine Stelle, die ein Spiel führt, und eine Schnittstelle, über die ein Sitz daran teilnimmt. Die UI und die Bots kennen danach nur die Sitz-Verbindung, nie den vollen Zustand. Das Konzept steht in [[ui-concept]], Abschnitt „Spiel, Sitze, Ablage“.
+Eine Stelle für den Ablauf eines Spiels um die Engine herum: was ein Spiel ist, was ein Spieler davon sieht und was mit einer Abgabe geschieht. Ein Mensch, ein Bot und später ein Server rufen dieselben Funktionen. Das Konzept steht in [[ui-concept]], Abschnitt „Spiel, Sitze, Ablage“; es nennt dafür noch ein Projekt `Games` und einen Koordinator.
 
 ## Stand
 
-2026-12-15: Branch `feature/games-coordinator` angelegt, noch kein Code. Die Richtung der Verweise ist entschieden, der Aufbau der Bibliothek ist ein Vorschlag, die Frage „wer treibt das Spiel“ ist offen. Nächster Schritt: die offene Frage klären, dann die Typen der vier Schichten mit Namen und Signaturen entwerfen, noch ohne Code.
+2026-12-16: Der Ablauf kommt als Ordner nach `Core`, nicht in ein eigenes Projekt. Die Projekte `Simulturn.Games` und `Simulturn.Games.Test` sind entfernt, `Web.Client` verweist auf `Bots`. Der Ablauf steht in `Source/Simulturn.Core/Play/` (`GameSession`, `Session`, `SubmissionResult`) mit seinen Tests (`SessionTest`), `Match.Play` gibt die Befehle der Bots darüber ab. Die Arena spielt dieselben Spiele wie vorher (1800 Spiele `random` gegen `rules`, die Datei der Spiele ist gleich) in derselben Zeit (abwechselnd gemessen, je vier Läufe: 16,8 s vorher, 16,5 s nachher, innerhalb der Schwankung). Noch nicht committet.
 
 ## Entschieden
 
-Die Verweise laufen `Core` ← `Games` ← `Bots` ← `Web.Client` ← `Web`, nicht wie im Gerüst `Core` ← `Bots` ← `Games`.
+Der Ablauf liegt in `Core`, neben `Engine`, in einem eigenen Ordner und Namespace. Die Verweise bleiben `Core` ← `Bots` ← `Web.Client` ← `Web`.
 
-- Der Koordinator braucht nichts aus `Bots`: nur `Game.PlayTurn`, `FogOfWar`, `Standing` und `CommandValidator`. Ein Bot-Sitz im Spiel ist Name und Seed, also Daten.
-- Ein Bot ist ein Client des Spiels wie die UI. `Web.Client` verweist auf `Games`, nicht umgekehrt; für Bots gilt dieselbe Beziehung. Der Compiler erzwingt so, dass der Koordinator keinen Bot kennt.
-- Nur drei Stücke brauchen beide Seiten: der Adapter „Bot an einer Sitz-Verbindung“, `Match.Play` und das Erzeugen der Bots für die Sitze eines Spiels. Sie liegen in `Bots`.
-- `Match`, `MatchResult`, `MatchLimits` und ihre Tests bleiben in `Bots`, das Lab ändert keinen Verweis.
-- `Games` bleibt klein. Phasen, Ablage und DTOs kommen dort später noch hinzu.
+- Ein Projekt lohnt sich, wenn etwas etwas anderes nicht kennen darf oder Abhängigkeiten mitbringt, die der Rest nicht haben soll. Der Ablauf braucht nur die Engine und bringt nichts mit. Dafür reicht ein Ordner, wie bei `Analysis` und `Assessment`.
+- `Core` läuft schon im Browser und auf dem Server. Ein lokales Spiel gegen einen Bot rechnet der Browser, ein PvP-Spiel der Server, beide mit demselben Code.
+- Der Ablauf kennt keinen Bot und keinen Menschen, nur Spieler, die abgeben. Die Garantie „ein Spieler erfährt nur, was `FogOfWar` ihm gibt“ gilt so einmal für alle. Weil `Bots` auf `Core` verweist, kann der Ablauf einen Bot gar nicht kennen.
+- Der Ablauf besteht aus einem Wert und reinen Funktionen, er hält nichts. Wo ein Spiel liegt (im Speicher, im Speicher des Browsers, in einer Datenbank), entscheidet, wer die Funktionen ruft.
+- Die Funktionen rufen niemanden. Dass die Spieler abgeben, besorgt Code außerhalb: in der Arena die Schleife `Match.Play`, in der UI der Klick auf „Submit“, später der Server im Auftrag einer App. Keine Threads, kein `async`.
 
-Der Preis:
-
-- `Bots` hat zwei Teile: die Bots selbst (brauchen nur `Core`) und das Spielen-Lassen von Bots (braucht `Games`). Wird das unhandlich, wandern die drei Stücke in ein eigenes Projekt.
-- Ein gespeichertes Spiel mit Bot-Sitzen setzt jemand oberhalb von `Games` fort: `Games` rechnet die Zustände nach, der Aufrufer erzeugt die Bots aus dem Katalog und gibt ihnen alle alten Sichten.
+Ein Projekt `Games` bekäme erst einen Grund mit dem, was Browser und Server über ein Spiel teilen und was keine Regel ist: die ID, wer auf welchem Platz sitzt (Mensch oder Bot mit Name und Seed), das gespeicherte Format, Lobby und Draft der Start-Upgrades. Das kommt mit [[game-persistence]] oder dem ersten PvP.
 
 ## Umfang
 
-- Ein Spiel in `Simulturn.Games`: eine ID, die Settings, die Sitze (Spieler-ID → Bot mit Name und Seed oder lokaler Spieler) und die Befehle aller Züge. Jeder Zustand folgt aus Settings und Befehlen.
-- Ein Koordinator pro Spiel: sammelt die Abgaben der Sitze, löst über `Game.PlayTurn` auf, wenn alle abgegeben haben, und benachrichtigt die Sitze. Er verarbeitet die Abgaben eines Spiels nacheinander.
-- Die Sitz-Verbindung: die Sicht des eigenen Sitzes holen (`PlayerGameState`, auch die eines früheren Zugs), Befehle abgeben, Benachrichtigung bei einem neuen Zug. Zuerst nur im Prozess.
-- Ein Bot hängt als Client an einer Sitz-Verbindung, wie später ein Mensch. Der Adapter liegt in `Bots`.
-- Ein Beobachter mit vollem Zustand für Spiele ohne Menschen und für beendete Spiele (Zuschauen, Replay).
-- `Match.Play` baut auf dem Koordinator auf, damit es nur eine Spielschleife gibt. `Match` bleibt in `Bots`.
-- Die Projektverweise drehen: `Games` verweist nur auf `Core`, `Bots` auf `Games`.
-- `docs/test-strategy.md` bekommt die Schicht für `Games`, `AGENTS.md` die neue Struktur und die neue Richtung der Verweise. [[ui-concept]] nennt noch die alte Richtung.
-
-## Vorschlag: Aufbau der Bibliothek
-
-Vier Schichten, von innen nach außen:
-
-1. Das Spiel als Wert: ID, Settings, Sitze, Befehle aller Züge. Unveränderlich, es wird nur angehängt. Das ist später, was gespeichert wird.
-2. Die Regeln einer Zugrunde als reine Funktionen: wer noch abgeben muss, ob eine Abgabe angenommen wird, wann aufgelöst wird. Im Stil der Engine.
-3. Der Koordinator: hält das laufende Spiel und die offenen Abgaben und ruft die Funktionen. Die einzige veränderliche Stelle.
-4. Die Türen: die Sitz-Verbindung, an eine Spieler-ID gebunden (der Client kann keine andere wählen), und getrennt davon der Beobachter mit vollem Zustand.
+- Das Spiel als Wert (`GameSession`): die Befehle jedes aufgelösten Zugs (`Turns`, die Stelle in der Liste ist der Zug), die Abgaben des offenen Zugs (`Pending`) und der letzte aufgelöste Zug (`Current`). `Current` folgt aus den Settings und `Turns` und wird nur gehalten, damit die Arena nicht jeden Zug nachrechnet; gespeichert wird es nicht.
+- Die Sicht eines Spielers (`Session.View`), der einzige Weg von einem Spiel zu einem Spieler.
+- Wer noch abgeben muss (`Session.Awaited`).
+- Die Abgabe (`Session.Submit`): Spieler und Befehle. Die Antwort kommt sofort: angenommen, Zug aufgelöst, schon abgegeben, Spiel vorbei oder gebrochene Regeln (auch für einen unbekannten und einen besiegten Spieler).
+- `Match.Play` ruft diese Funktionen, damit es nur einen Ablauf gibt. `Match` bleibt in `Bots`.
+- `docs/test-strategy.md` und `AGENTS.md` bekommen den neuen Ordner.
 
 ## Worauf zu achten ist
 
-- Abgabe sofort prüfen. `Game.PlayTurn` lehnt erst ab, wenn alle abgegeben haben; für einen Menschen ist das zu spät. Die Befehle eines Spielers lassen sich allein prüfen (`CommandValidator.Validate`), also kann die Abgabe gleich antworten: angenommen, gebrochene Regeln, schon abgegeben, falscher Zug, besiegt, Spiel vorbei. Das wäre ein eigenes `union`, kein `TurnAttempt`.
-- Die Abgabe nennt ihren Zug. Sonst landet eine verspätete oder doppelte Abgabe übers Netz im nächsten Zug.
-- Die Sitz-Verbindung klein halten: Jedes Mitglied muss später als Nachricht übers Netz gehen können.
-- Der Koordinator kennt kein Zuglimit, wie die Engine. Zuglimit und Stillstand (`MatchLimits`, `Match.IsStill`) sind Sache dessen, der ein Spiel ohne Menschen laufen lässt. [[ui-watch]] soll enden wie `replay` im Lab, also gehört die Endregel in eine reine Funktion, die die Arena und die UI beide fragen.
-- Ein Bot braucht jede Sicht genau einmal und in der Reihenfolge der Züge (`IBot`), weil er sein Wissen selbst hält. Der Adapter sorgt dafür, auch beim Fortsetzen.
-- Die Arena nicht bremsen: Doppelte Prüfung der Befehle und aufgehobene Zustände kosten pro Zug. Die Laufzeit der Arena vorher und nachher messen.
-- Namen: `Simulturn.Core.Engine.Game` gibt es schon, dazu den Namespace `Simulturn.Games`. Ein Typ `Game` in `Games` wäre die dritte Bedeutung.
-- Eine Exception der Engine beim Auflösen: Der Zustand vor dem Zug und die Abgaben bleiben. Zu klären ist, was das Spiel danach ist (ein Zustand „gestört“, den die Sitze sehen und den man exportieren kann).
+- Abgabe sofort prüfen. `Game.PlayTurn` lehnt erst ab, wenn alle abgegeben haben; für einen Menschen ist das zu spät. Die Befehle eines Spielers lassen sich allein prüfen (`CommandValidator.Validate`). Die Antwort ist ein eigenes `union`, kein `TurnAttempt`.
+- Die Abgabe nennt ihren Zug nicht. Lokal und in der Arena liegt nichts zwischen Sicht und Abgabe, der Zug wäre dort ein Parameter ohne Nutzen. Übers Netz kann eine verspätete oder doppelte Nachricht im nächsten Zug landen, und die Prüfung der Befehle fängt das nicht sicher ab; die Sicherung gehört zu dem, der die Nachricht empfängt.
+- Die Abgaben eines offenen Zugs gehören zum Wert. In einem PvP-Spiel liegen Stunden zwischen zwei Abgaben, und dazwischen hält niemand etwas im Speicher.
+- Der Ablauf kennt kein Zuglimit, wie die Engine. Zuglimit und Stillstand (`MatchLimits`, `Match.IsStill`) sind Sache dessen, der ein Spiel ohne Menschen laufen lässt.
+- Ein Bot braucht jede Sicht genau einmal und in der Reihenfolge der Züge (`IBot`), weil er sein Wissen selbst hält.
+- Die Arena nicht bremsen: Doppelte Prüfung der Befehle und nachgerechnete Zustände kosten pro Zug. Die Laufzeit der Arena vorher und nachher messen.
+- Namen: `Simulturn.Core.Engine.Game` gibt es schon, `Match` in `Bots`. Der Wert heißt `GameSession`, die Funktionen `Session`, der Ordner `Play`.
+- `Submit` prüft jede Abgabe einzeln und löst mit `TurnResolution.Resolve` auf, damit nichts doppelt geprüft wird. `Game.PlayTurn` (alle Befehle auf einmal) bleibt für die Konsole und die Tests.
 
 ## Akzeptanzkriterien
 
-- Über die Sitz-Verbindung ist nichts zu erfahren, was `FogOfWar` dem Sitz nicht gibt. Ein Test belegt das an einem Spiel mit zwei Sitzen.
-- Ein Spiel zwischen zwei Bots über den Koordinator endet wie dasselbe Spiel über das bisherige `Match.Play` (gleiche Settings, gleiche Seeds). Die Arena und `replay` liefern dieselben Ergebnisse wie vorher.
-- Ein Zug wird erst aufgelöst, wenn alle nicht besiegten Sitze abgegeben haben. Eine zweite Abgabe für denselben Zug wird abgelehnt.
-- Ungültige Befehle kommen als gebrochene Regeln zum Sitz zurück, der Zug bleibt offen. Für einen Bot bleibt das ein Fehler (`InvalidBotCommandsException`).
-- Eine Exception aus der Engine beendet das Spiel nicht: Der Zustand vor dem Zug und die Abgaben bleiben erhalten.
-- `Games` verweist auf kein ASP.NET, kein Dateisystem und nicht auf `Bots`.
+- Über die Sicht ist nichts zu erfahren, was `FogOfWar` dem Spieler nicht gibt. Ein Test belegt das an einem Spiel mit zwei Spielern.
+- Ein Spiel zwischen zwei Bots endet wie dasselbe Spiel über das bisherige `Match.Play` (gleiche Settings, gleiche Seeds). Die Arena und `replay` liefern dieselben Ergebnisse wie vorher.
+- Ein Zug wird erst aufgelöst, wenn alle nicht besiegten Spieler abgegeben haben. Eine zweite Abgabe für denselben Zug wird abgelehnt.
+- Ungültige Befehle kommen als gebrochene Regeln zurück, der Zug bleibt offen. Für einen Bot bleibt das ein Fehler (`InvalidBotCommandsException`).
+- Der Ordner des Ablaufs hängt nur von `Model` und `Engine` ab, nichts in `Engine` oder `Model` hängt von ihm ab.
 
 ## Nicht Teil
 
-Der Speicher (serialisierte Form, DTOs, Reload) kommt als eigenes Item, ebenso die Sitz-Verbindung übers Netz, Lobby und Phasen.
+- Wer ein Spiel hält: das Objekt im Speicher für die UI kommt mit [[ui-first-game]], der Beobachter mit vollem Zustand mit [[ui-watch]].
+- Der Speicher (serialisierte Form, Reload) und das Nachrechnen eines Spiels aus seinen Befehlen (Replay, die Sicht eines früheren Zugs) mit [[game-persistence]].
+- Abgaben übers Netz mit ihrer Sicherung gegen verspätete und doppelte Nachrichten, Lobby, Draft der Start-Upgrades.
 
 ## Offen
 
-Wer treibt das Spiel? Die Frage war im Gespräch noch nicht verständlich erklärt, deshalb hier ausführlich.
-
-Der Koordinator löst einen Zug auf, sobald die letzte Abgabe da ist. Danach muss jeder Sitz erfahren, dass ein neuer Zug begonnen hat, und wieder abgeben. Es gibt zwei Arten, das zu bauen:
-
-- Der Koordinator ruft die Sitze. Nach dem Auflösen meldet er jedem Sitz „neuer Zug“, und ein Bot antwortet in dieser Meldung sofort mit seiner Abgabe. Die letzte Abgabe löst wieder auf, das meldet wieder, der Bot gibt wieder ab: Ein Aufruf steckt im anderen, bei 1000 Zügen 1000 tief. Im Browser gibt es nur einen Thread, die UI stünde, bis das Spiel vorbei ist.
-- Der Koordinator ruft niemanden zum Spielen (Vorschlag). Er nimmt Abgaben an, löst auf und sagt, dass es einen neuen Zug gibt, mehr nicht. Dass die Sitze abgeben, besorgt Code außerhalb, hier „Treiber“ genannt. In der Arena ist der Treiber eine Schleife: jeden Bot nach seinen Befehlen fragen, abgeben, bis das Spiel vorbei ist; das ist das heutige `Match.Play`. In der UI ist der Treiber der Klick des Menschen auf „Submit“ und ein Stück Code, das den Bot rechnen lässt, ohne die UI anzuhalten, und das man pausieren kann.
-
-Dazu gehört: Der Koordinator selbst hat keine Threads und kein `async`. Die Arena spielt tausende Spiele parallel und braucht die schlichte, schnelle Form; `async` kommt nur an den Rändern vor (Bot in der UI, später das Netz).
+- Eine Exception der Engine beim Auflösen geht durch `Submit` hindurch. Das Spiel vor der Abgabe ist unveränderlich und bleibt beim Aufrufer. Ob ein Spiel einen Zustand „gestört“ bekommt, den die Spieler sehen, entscheidet sich, wenn die UI ihn anzeigen soll.
+- Ob `Game.PlayTurn` weg kann, wenn die Konsole über `Session` spielt.

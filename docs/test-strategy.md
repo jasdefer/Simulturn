@@ -28,6 +28,7 @@ Goal: every rule of the engine has at least one test that shows it in isolation.
 - Every case of the `CommandValidation` union has a test that produces exactly that validation, and a neighbour that shows when it does not appear.
 - Every phase of `TurnResolution.Resolve` (income, training, construction, research, movement, fight, building destruction, cancellation of constructions and trainings, defeat) has a test with exactly one turn.
 - Every rule a client can ask (`Costs`, `Harvest`, `Occupancy`, `Schedule`, `Orders`, `Destruction`, `Standing`, `Game`) has tests of the function itself and one test that shows that `TurnResolution.Resolve` comes to the same result.
+- Every case of the `SubmissionResult` union has a test that produces exactly that case (`SessionTest`), and one test shows that the turn `Session.Submit` resolves is the one `Game.PlayTurn` gives for the same commands.
 - One class per rule area, for example `ValidatePendingWorkTest`, `NextTurnIncomeTest`, `FightTest`. The existing `GameStateTest` is not split in one go. When an area is touched, its tests move into the matching class.
 
 ### Layer 2: Scenario
@@ -101,7 +102,6 @@ Test/
   Simulturn.Core.Test/      layers 1, 2 and 3
   Simulturn.Bots.Test/      layer 4, tests Simulturn.Bots; holds ScriptedBot
   Simulturn.Lab.Test/       layer 4, tests Simulturn.Lab; compiles ScriptedBot as a linked file
-  Simulturn.Games.Test/     tests Simulturn.Games
   Simulturn.Core.Console/   not a test, manual play
 ```
 
@@ -113,7 +113,6 @@ The UI keeps its logic out of the components, so that most of it is tested witho
 
 | Project | What it tests | When |
 |---|---|---|
-| `Simulturn.Games.Test` | everything in `Simulturn.Games` (coordinator, seats), plain TUnit | exists |
 | `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
 | `Simulturn.Web.Test` | the server as a whole inside the test process (`WebApplicationFactory`) | with the first endpoint of the server |
 
