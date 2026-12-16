@@ -29,7 +29,7 @@ Hierarchical outline following `parent` upward to roots.
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
 - [Neue UI](../workdown-items/ui.md) — status: in_progress · created: 2026-10-14 · updated: 2026-12-15
   - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14 · updated: 2026-12-15
-  - [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md) — status: todo · created: 2026-12-15
+  - [Der Ablauf eines Spiels in Core mit Spiel, Sicht und Abgabe](../workdown-items/games-coordinator.md) — status: in_progress · created: 2026-12-15 · updated: 2026-12-16
   - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: done · created: 2026-10-14 · updated: 2026-12-15 · completed: 2026-12-15
   - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15
   - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15

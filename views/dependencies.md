@@ -31,7 +31,7 @@ flowchart TD
     turn-result["NextTurn liefert Zustand und Ereignisse getrennt"]
     subgraph ui ["Neue UI"]
         game-persistence["Spielstände speichern und wiederherstellen"]
-        games-coordinator["Koordinator, Sitze und Sitz-Verbindung in Games"]
+        games-coordinator["Der Ablauf eines Spiels in Core mit Spiel, Sicht und Abgabe"]
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-scaffold["Gerüst der Web-App mit Aspire und WebAssembly"]
