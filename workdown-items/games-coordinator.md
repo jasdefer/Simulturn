@@ -33,7 +33,7 @@ Ein Projekt `Games` bekäme erst einen Grund mit dem, was Browser und Server üb
 - Das Spiel als Wert (`GameSession`): die Befehle jedes aufgelösten Zugs (`Turns`, die Stelle in der Liste ist der Zug), die Abgaben des offenen Zugs (`Pending`) und der letzte aufgelöste Zug (`Current`). `Current` folgt aus den Settings und `Turns` und wird nur gehalten, damit die Arena nicht jeden Zug nachrechnet; gespeichert wird es nicht.
 - Die Sicht eines Spielers (`Session.View`), der einzige Weg von einem Spiel zu einem Spieler.
 - Wer noch abgeben muss (`Session.Awaited`).
-- Die Abgabe (`Session.Submit`): Spieler und Befehle. Die Antwort kommt sofort: angenommen, Zug aufgelöst, schon abgegeben, Spiel vorbei oder gebrochene Regeln (auch für einen unbekannten und einen besiegten Spieler).
+- Die Abgabe (`Session.Submit`): Spieler und Befehle. Die Antwort kommt sofort: angenommen, Zug aufgelöst, Spiel vorbei oder gebrochene Regeln (auch für einen unbekannten und einen besiegten Spieler). Solange der Zug offen ist, ersetzt eine neue Abgabe die alte.
 - `Match.Play` ruft diese Funktionen, damit es nur einen Ablauf gibt. `Match` bleibt in `Bots`.
 - `docs/test-strategy.md` und `AGENTS.md` bekommen den neuen Ordner.
 
@@ -52,7 +52,7 @@ Ein Projekt `Games` bekäme erst einen Grund mit dem, was Browser und Server üb
 
 - Über die Sicht ist nichts zu erfahren, was `FogOfWar` dem Spieler nicht gibt. Ein Test belegt das an einem Spiel mit zwei Spielern.
 - Ein Spiel zwischen zwei Bots endet wie dasselbe Spiel über das bisherige `Match.Play` (gleiche Settings, gleiche Seeds). Die Arena und `replay` liefern dieselben Ergebnisse wie vorher.
-- Ein Zug wird erst aufgelöst, wenn alle nicht besiegten Spieler abgegeben haben. Eine zweite Abgabe für denselben Zug wird abgelehnt.
+- Ein Zug wird erst aufgelöst, wenn alle nicht besiegten Spieler abgegeben haben. Solange der Zug offen ist, ersetzt eine zweite Abgabe eines Spielers seine erste; mit der letzten erwarteten Abgabe ist der Zug aufgelöst und nichts daran mehr zu ändern.
 - Ungültige Befehle kommen als gebrochene Regeln zurück, der Zug bleibt offen. Für einen Bot bleibt das ein Fehler (`InvalidBotCommandsException`).
 - Der Ordner des Ablaufs hängt nur von `Model` und `Engine` ab, nichts in `Engine` oder `Model` hängt von ihm ab.
 

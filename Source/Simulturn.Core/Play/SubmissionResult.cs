@@ -7,13 +7,14 @@ namespace Simulturn.Core.Play;
 /// <see cref="Accepted"/> and <see cref="TurnResolved"/> give a new session, every other
 /// case changes nothing.
 /// </summary>
-public union SubmissionResult(Accepted, TurnResolved, AlreadySubmitted, GameOver, BrokenRules)
+public union SubmissionResult(Accepted, TurnResolved, GameOver, BrokenRules)
 {
     public override string ToString() => Value?.ToString() ?? nameof(SubmissionResult);
 }
 
 /// <summary>
 /// The commands are taken, the turn stays open until the other players have submitted.
+/// Until then the player may replace them with another submission.
 /// </summary>
 public sealed record Accepted(GameSession Session);
 
@@ -23,16 +24,12 @@ public sealed record Accepted(GameSession Session);
 public sealed record TurnResolved(GameSession Session);
 
 /// <summary>
-/// The player has already submitted for the open turn. A submission is final.
-/// </summary>
-public sealed record AlreadySubmitted;
-
-/// <summary>
 /// The game has ended, no turn is open.
 /// </summary>
 public sealed record GameOver;
 
 /// <summary>
-/// The rules the commands break, never empty. The turn stays open and the player may submit again.
+/// The rules the commands break, never empty. The turn stays open, what the player submitted
+/// before still stands, and the player may submit again.
 /// </summary>
 public sealed record BrokenRules(ImmutableArray<CommandValidation> Validations);

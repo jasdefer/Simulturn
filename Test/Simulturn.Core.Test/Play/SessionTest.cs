@@ -116,13 +116,38 @@ public sealed class SessionTest
     }
 
     [Test]
-    public void SecondSubmissionOfAPlayerForTheSameTurn_IsRefused()
+    public void SecondSubmissionOfAPlayerForTheOpenTurn_ReplacesTheFirst()
     {
-        GameSession open = Taken(Session.Submit(Session.Start(_twoPlayers), "Player01", _noCommands));
+        // Arrange: Player01 has submitted a move of 4 dots and the turn is still open.
+        GameSession open = Taken(Session.Submit(Session.Start(_twoPlayers), "Player01", Move(_player1Start, _center, new Army() { Dot = 4 })));
 
-        SubmissionResult result = Session.Submit(open, "Player01", Move(_player1Start, _center, new Army() { Dot = 2 }));
+        // Act: Player01 thinks again and moves 2 dots, then Player02 submits.
+        SubmissionResult second = Session.Submit(open, "Player01", Move(_player1Start, _center, new Army() { Dot = 2 }));
+        GameSession replaced = second.Value.ShouldBeOfType<Accepted>().Session;
+        GameSession resolved = Taken(Session.Submit(replaced, "Player02", _noCommands));
 
-        result.Value.ShouldBeOfType<AlreadySubmitted>();
+        // Assert: the turn stayed open for Player02 and was resolved with the second commands only.
+        replaced.Pending.ByPlayer.Keys.ShouldBe(["Player01"]);
+        Session.Awaited(replaced).ShouldBe(["Player02"]);
+        resolved.Current.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 2 });
+        resolved.Current.State.PlayerStates["Player01"].Armies[_player1Start].ShouldBe(new Army() { Dot = 3 });
+    }
+
+    [Test]
+    public void SubmissionAfterTheTurnWasResolved_CountsForTheNextTurn()
+    {
+        // Arrange: both players have submitted, the first turn is resolved.
+        GameSession open = Taken(Session.Submit(Session.Start(_twoPlayers), "Player01", Move(_player1Start, _center, new Army() { Dot = 4 })));
+        GameSession resolved = Taken(Session.Submit(open, "Player02", _noCommands));
+
+        // Act
+        SubmissionResult result = Session.Submit(resolved, "Player01", _noCommands);
+
+        // Assert: the first turn keeps its commands, the submission is the first of the second turn.
+        GameSession session = result.Value.ShouldBeOfType<Accepted>().Session;
+        session.Turns.ShouldHaveSingleItem().ByPlayer["Player01"].ShouldContainKey(_player1Start);
+        session.Pending.ByPlayer["Player01"].ShouldBeEmpty();
+        session.Current.State.Turn.ShouldBe((ushort)1);
     }
 
     [Test]

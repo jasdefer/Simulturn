@@ -55,7 +55,9 @@ public static class Session
     /// Takes the commands of a player for the open turn or says why not. They are checked at
     /// once with <see cref="CommandValidator.Validate(GameState, string, IReadOnlyDictionary{Hexagon, Command})"/>,
     /// which also refuses an unknown player; a defeated player takes no part, whatever it
-    /// submits. With the last awaited submission the turn is resolved.
+    /// submits. While the turn is open a player may submit again: the new commands replace the
+    /// ones it submitted before, and refused commands leave them as they were. With the last
+    /// awaited submission the turn is resolved, from then on nothing of it can be changed.
     /// </summary>
     public static SubmissionResult Submit(GameSession session, string playerId, IReadOnlyDictionary<Hexagon, Command> commands)
     {
@@ -69,17 +71,13 @@ public static class Session
         {
             return new BrokenRules([new PlayerDefeated(playerId)]);
         }
-        if (session.Pending.ByPlayer.ContainsKey(playerId))
-        {
-            return new AlreadySubmitted();
-        }
         ImmutableArray<CommandValidation> validations = [.. CommandValidator.Validate(state, playerId, commands)];
         if (!validations.IsEmpty)
         {
             return new BrokenRules(validations);
         }
 
-        TurnCommands pending = new(session.Pending.ByPlayer.Add(playerId, commands.ToImmutableDictionary()));
+        TurnCommands pending = new(session.Pending.ByPlayer.SetItem(playerId, commands.ToImmutableDictionary()));
         if (state.PlayerIds.Any(x => IsAwaited(x, standing, pending)))
         {
             return new Accepted(session with { Pending = pending });
