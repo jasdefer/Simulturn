@@ -75,20 +75,21 @@ public sealed class EngineInvariantsTest
         IReadOnlyDictionary<string, CommandSource> players,
         Action<GameState, Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>, TurnResult> onTurnResolved)
     {
-        TurnResult turnResult = Game.Start(gameSettings);
-        while (!Standing.Of(turnResult.State).IsGameOver && turnResult.State.Turn < MaxTurns)
+        OpenTurn open = Game.Open(Game.Start(gameSettings));
+        while (!Standing.Of(open.State).IsGameOver && open.State.Turn < MaxTurns)
         {
-            GameState state = turnResult.State;
+            GameState state = open.State;
             Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-            foreach (string playerId in state.PlayerIds)
+            foreach (string playerId in Game.Awaited(open))
             {
-                commands[playerId] = players[playerId](FogOfWar.GetPlayerGameState(turnResult, playerId));
+                commands[playerId] = players[playerId](FogOfWar.GetPlayerGameState(open.Last, playerId));
+                SubmissionResult submission = Game.Submit(open, playerId, state.Turn, commands[playerId]);
+                (submission.Answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The random commands of {playerId} on turn {state.Turn} were not taken: {submission.Answer}");
+                open = submission.Turn;
             }
-            TurnAttempt attempt = Game.PlayTurn(state, commands);
-            turnResult = attempt.Value.ShouldBeOfType<TurnResult>($"The random commands of turn {state.Turn} were refused: {attempt}");
-            onTurnResolved(state, commands, turnResult);
+            onTurnResolved(state, commands, open.Last);
         }
-        return turnResult.State;
+        return open.State;
     }
 
     [Test]

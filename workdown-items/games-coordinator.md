@@ -22,12 +22,20 @@ Ein Spieler gibt seine Befehle für einen Zug ab, unabhängig von den anderen, u
 
 Pull Request #35 baute den Ablauf als zweite Stelle neben `Game` und ließ `Game.PlayTurn` stehen. Danach gab es zwei Arten, einen Zug zu spielen. Die Idee dieses Items ist das Gegenteil.
 
+## Entschieden
+
+- Es gibt eine Stelle: Die Abgabe ist der Zug in `Game`. `Game.PlayTurn` entfÃ¤llt; wer alle Befehle schon hat, gibt sie nacheinander ab.
+- Die Regel ist ein Wert und reine Funktionen im Core. VerÃ¤nderlich ist nur, wer ein Spiel hÃ¤lt: bei `Match.Play` eine lokale Variable, sonst der Koordinator in `Games`. Wer auf einem Sitz spielt, bekommt vom Koordinator die Sicht und die Antwort auf die Abgabe, nie den vollen Zustand.
+- Eine Abgabe ist endgÃ¼ltig. Abgelehnte Befehle zÃ¤hlen nicht als Abgabe und lassen sich korrigieren.
+- Ein besiegter Spieler wird nicht erwartet und immer abgelehnt, auch ohne Befehle.
+- Eine Abgabe nach dem Spielende ist eine Antwort, kein Fehler.
+- Eine Abgabe nennt den Zug ihrer Sicht; fÃ¼r einen anderen Zug wird sie nicht genommen.
+- Der offene Zug hÃ¤lt nur den letzten aufgelÃ¶sten Zug und die Abgaben bisher. Die Befehle aller ZÃ¼ge gehÃ¶ren zum Speicher ([[game-persistence]]).
+
 ## Offen
 
-- Ist eine Abgabe endgültig oder ersetzbar, solange der Zug offen ist? [[ui-first-game]] sagt „Abgeben ist endgültig“.
-- Darf ein besiegter Spieler noch abgeben?
-- Wer ein Spiel hält, sieht den vollen Zustand. Braucht es eine Grenze, wie die Sitz-Verbindung aus [[ui-concept]]?
-- Wo der Ablauf liegt; [[ui-concept]] sah ein Projekt `Games` mit einem Koordinator vor.
+- Die Sitz-Verbindung aus [[ui-concept]] (Benachrichtigung bei neuem Zug, Abgaben Ã¼bers Netz) entsteht mit ihrem ersten Nutzer in [[ui-first-game]].
+- Die Hilfsfunktion `PlayTurn` der Tests prÃ¼ft die Befehle und ruft `TurnResolution.Resolve`. Sie testet die Regeln eines Zugs, nicht den Ablauf, trÃ¤gt aber noch den alten Namen.
 
 ## Nicht Teil
 
