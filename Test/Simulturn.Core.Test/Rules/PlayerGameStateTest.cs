@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -28,7 +27,7 @@ public sealed class PlayerGameStateTest
 
     private static Dictionary<string, Dictionary<Hexagon, Command>> Move(string playerId, Hexagon from, Hexagon to, Army army)
     {
-        return DictionaryExtensions.MovementsToDictionary([(playerId, from, to, army)]);
+        return TestCommands.MovementsToDictionary([(playerId, from, to, army)]);
     }
 
     /// <summary>

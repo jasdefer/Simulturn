@@ -98,6 +98,7 @@ Test/
     GameStateSnapshot.cs    canonical string of a state for determinism checks
     RandomCommands.cs       valid random commands for one player, the command source of layer 3
     GameStateExtensions.cs  AfterTurn: validate the commands, resolve the turn, check the state invariants; ResolveTurn does the same and also returns the report
+    TestCommands.cs         the commands of all players for one turn from a flat list (MovementsToDictionary, CommandsToDictionary)
   Simulturn.Core.Test/      layers 1, 2 and 3
   Simulturn.Bots.Test/      layer 4, tests Simulturn.Bots; holds ScriptedBot
   Simulturn.Lab.Test/       layer 4, tests Simulturn.Lab; compiles ScriptedBot as a linked file

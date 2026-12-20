@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -34,12 +33,12 @@ public sealed class TurnReportTest
 
     private static Dictionary<string, Dictionary<Hexagon, Command>> Player1Orders(Command command)
     {
-        return DictionaryExtensions.CommandsToDictionary([("Player01", _player1Start, command)]);
+        return TestCommands.CommandsToDictionary([("Player01", _player1Start, command)]);
     }
 
     private static TurnResult FightInTheCenter()
     {
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, new Army() { Dot = 5 }),
             ("Player02", _player2Start, _center, new Army() { Dot = 3 })
         ]);
@@ -52,10 +51,10 @@ public sealed class TurnReportTest
     /// </summary>
     private static TurnResult Raid()
     {
-        GameState turn1 = new GameState(_raidSettings).AfterTurn(DictionaryExtensions.MovementsToDictionary([
+        GameState turn1 = new GameState(_raidSettings).AfterTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
-        var commands = DictionaryExtensions.CommandsToDictionary([
+        var commands = TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command()
             {
                 Training = new Army() { Square = 1 },
@@ -130,7 +129,7 @@ public sealed class TurnReportTest
     [Test]
     public void Movement_IsReportedWithOriginDestinationAndArmy()
     {
-        TurnResult result = new GameState(_gameSettings).ResolveTurn(DictionaryExtensions.MovementsToDictionary([
+        TurnResult result = new GameState(_gameSettings).ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, new Army() { Dot = 2 })
         ]));
 
@@ -161,7 +160,7 @@ public sealed class TurnReportTest
         GameSettings settings = TestSettings.Create(Maps.Line(-1, 1)
             .SetItem(_player1Start, Maps.Start("Player01", army: new Army() { Circle = 5 }))
             .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 3 })));
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, new Army() { Circle = 5 }),
             ("Player02", _player2Start, _center, new Army() { Square = 3 })
         ]);

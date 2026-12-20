@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -31,7 +30,7 @@ public sealed class NeutralArmyTest
 
     private static TurnResult Resolve(GameState state, params (string PlayerId, Hexagon Origin, Hexagon Destination, Army Army)[] movements)
     {
-        var commands = DictionaryExtensions.MovementsToDictionary(movements);
+        var commands = TestCommands.MovementsToDictionary(movements);
         TurnResult result = state.ResolveTurn(commands);
         StateInvariants.CheckTransition(state, commands, result).ShouldBeEmpty();
         return result;

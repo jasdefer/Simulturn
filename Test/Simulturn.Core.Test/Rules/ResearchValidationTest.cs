@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -48,7 +47,7 @@ public sealed class ResearchValidationTest
 
     private static Dictionary<string, Dictionary<Hexagon, Command>> MoveDotsToCenter(short dots)
     {
-        return DictionaryExtensions.MovementsToDictionary([("Player01", _start, _center, new Army() { Dot = dots })]);
+        return TestCommands.MovementsToDictionary([("Player01", _start, _center, new Army() { Dot = dots })]);
     }
 
     private static List<CommandValidation> Validate(GameState state, Dictionary<string, Dictionary<Hexagon, Command>> commands)
@@ -276,7 +275,7 @@ public sealed class ResearchValidationTest
             .AfterTurn(Research("Player01", _center));
 
         // Act: the dot leaves the center while another one arrives.
-        var swap = DictionaryExtensions.MovementsToDictionary([
+        var swap = TestCommands.MovementsToDictionary([
             ("Player01", _center, _start, new Army() { Dot = 1 }),
             ("Player01", _start, _center, new Army() { Dot = 1 })
         ]);

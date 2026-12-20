@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Report;
@@ -77,7 +76,7 @@ public sealed class DestructionTest
         Compound forecast = Destruction.Of(_gameSettings, squares, state.PlayerStates["Player01"].Compounds[_player1Start]);
 
         // Act
-        TurnResult result = state.ResolveTurn(DictionaryExtensions.MovementsToDictionary([
+        TurnResult result = state.ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player2Start, _player1Start, squares)
         ]));
 

@@ -1,5 +1,4 @@
 using Simulturn.Core.Rules.Engine;
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
@@ -38,7 +37,7 @@ public sealed class MemoryTest
         foreach (short x in path)
         {
             Hexagon to = new(x, 0);
-            state = state.AfterTurn(DictionaryExtensions.MovementsToDictionary([("Player01", from, to, new Army() { Dot = 1 })]));
+            state = state.AfterTurn(TestCommands.MovementsToDictionary([("Player01", from, to, new Army() { Dot = 1 })]));
             views.Add(FogOfWar.GetPlayerGameState(state, "Player01"));
             from = to;
         }
@@ -109,7 +108,7 @@ public sealed class MemoryTest
         var (views, state) = Scout(new GameState(_gameSettings), _player1Start, -2, -1, 0, 1, 0);
 
         // The opponent constructs an axis while unseen.
-        state = state.AfterTurn(DictionaryExtensions.CommandsToDictionary([
+        state = state.AfterTurn(TestCommands.CommandsToDictionary([
             ("Player02", _player2Start, new Command() { Construction = new Compound() { Axis = 1 } })
         ]));
         views.Add(FogOfWar.GetPlayerGameState(state, "Player01"));

@@ -1,6 +1,6 @@
 ﻿using Simulturn.Core.Rules.Model;
 
-namespace Simulturn.Core.Extensions;
+namespace Simulturn.Core.Rules.Extensions;
 
 public static class CollectionExtensions
 {

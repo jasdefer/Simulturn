@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
@@ -31,12 +30,12 @@ public sealed class ResearchResolutionTest
 
     private static Dictionary<string, Dictionary<Hexagon, Command>> Research(Hexagon hexagon)
     {
-        return DictionaryExtensions.CommandsToDictionary([("Player01", hexagon, new Command() { Research = Upgrade.TriangleExponent })]);
+        return TestCommands.CommandsToDictionary([("Player01", hexagon, new Command() { Research = Upgrade.TriangleExponent })]);
     }
 
     private static Dictionary<string, Dictionary<Hexagon, Command>> MoveOneDotToCenter()
     {
-        return DictionaryExtensions.MovementsToDictionary([("Player01", _start, _center, new Army() { Dot = 1 })]);
+        return TestCommands.MovementsToDictionary([("Player01", _start, _center, new Army() { Dot = 1 })]);
     }
 
     /// <summary>
@@ -44,7 +43,7 @@ public sealed class ResearchResolutionTest
     /// </summary>
     private static Dictionary<string, Dictionary<Hexagon, Command>> AttackCenter()
     {
-        return DictionaryExtensions.MovementsToDictionary([("Player02", _opponentStart, _center, new Army() { Dot = 5 })]);
+        return TestCommands.MovementsToDictionary([("Player02", _opponentStart, _center, new Army() { Dot = 5 })]);
     }
 
     [Test]
@@ -146,7 +145,7 @@ public sealed class ResearchResolutionTest
             .AfterTurn(Research(_center));
 
         // Act: the researching dot goes home while another one takes its place.
-        var swap = DictionaryExtensions.MovementsToDictionary([
+        var swap = TestCommands.MovementsToDictionary([
             ("Player01", _center, _start, new Army() { Dot = 1 }),
             ("Player01", _start, _center, new Army() { Dot = 1 })
         ]);

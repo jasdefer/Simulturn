@@ -1,6 +1,6 @@
 using Simulturn.Core.Assessment;
 using Simulturn.Core.Rules.Engine;
-using Simulturn.Core.Extensions;
+using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 

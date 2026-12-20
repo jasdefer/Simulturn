@@ -1,5 +1,5 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
@@ -37,7 +37,7 @@ public sealed class DefeatTest
     /// </summary>
     private static GameState SquaresInTheCenter()
     {
-        return new GameState(_gameSettings).AfterTurn(DictionaryExtensions.MovementsToDictionary([
+        return new GameState(_gameSettings).AfterTurn(TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _outpost, new Army() { Dot = 2 }),
             ("Player02", _player2Start, _center, new Army() { Square = 10 })
         ]));
@@ -55,7 +55,7 @@ public sealed class DefeatTest
             commands.Add(("Player01", _outpost, outpostOrder));
         }
         GameState before = SquaresInTheCenter();
-        var orders = DictionaryExtensions.CommandsToDictionary(commands);
+        var orders = TestCommands.CommandsToDictionary(commands);
         TurnResult result = before.ResolveTurn(orders);
         StateInvariants.CheckTransition(before, orders, result).ShouldBeEmpty();
         return result;
@@ -115,7 +115,7 @@ public sealed class DefeatTest
             .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 20 })));
         GameSettings gameSettings = line with { MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } };
 
-        TurnResult result = new GameState(gameSettings).ResolveTurn(DictionaryExtensions.MovementsToDictionary([
+        TurnResult result = new GameState(gameSettings).ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _player2Start, new Army() { Square = 20 }),
             ("Player02", _player2Start, _player1Start, new Army() { Square = 20 })
         ]));
@@ -200,7 +200,7 @@ public sealed class DefeatTest
         Army squares = state.PlayerStates["Player02"].Armies[_player1Start];
 
         // Act: the squares move on to the outpost.
-        TurnResult result = state.ResolveTurn(DictionaryExtensions.MovementsToDictionary([
+        TurnResult result = state.ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player1Start, _outpost, squares)
         ]));
 

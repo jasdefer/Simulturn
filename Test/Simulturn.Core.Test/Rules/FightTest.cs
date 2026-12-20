@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -51,7 +50,7 @@ public sealed class FightTest
     {
         // Assign
         var gameState = new GameState(_gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Dot = 5 }),
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Dot = 3 })
         ]);
@@ -84,7 +83,7 @@ public sealed class FightTest
         // Assign
         var gameSettings = WithStarts((new Army() { Circle = 5, Dot = 5 }, new Compound() { Plane = 1 }), (new Army() { Circle = 3, Dot = 5 }, new Compound() { Plane = 1 }));
         var gameState = new GameState(gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Circle = 5 }),
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Circle = 3 })
         ]);
@@ -106,7 +105,7 @@ public sealed class FightTest
         // Assign
         var gameSettings = WithStarts((new Army() { Circle = 3, Dot = 5 }, new Compound() { Plane = 1 }), (new Army() { Square = 4, Dot = 5 }, new Compound() { Plane = 1 }));
         var gameState = new GameState(gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Circle = 3 }),
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 4 })
         ]);
@@ -128,7 +127,7 @@ public sealed class FightTest
         // Assign
         var gameSettings = WithStarts((new Army() { Circle = 5, Dot = 5, Square = 5, Triangle = 5 }, new Compound() { Plane = 1 }), (new Army() { Square = 15, Dot = 5 }, new Compound() { Plane = 1 }));
         var gameState = new GameState(gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Circle = 5, Dot = 5, Square = 5, Triangle = 5 }),
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 15, Dot = 5 })
         ]);
@@ -159,7 +158,7 @@ public sealed class FightTest
         // Assign
         var gameSettings = WithStarts((new Army() { Square = 15 }, new Compound() { Plane = 1 }), (new Army() { Square = 15 }, new Compound() { Plane = 1 }));
         var gameState = new GameState(gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Square = 15 }),
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 5 })
         ]);
@@ -167,14 +166,14 @@ public sealed class FightTest
         // Act
         var result1 = gameState.ResolveTurn(commands, validateCommands: false);
 
-        commands = DictionaryExtensions.MovementsToDictionary([
+        commands = TestCommands.MovementsToDictionary([
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 5 })
         ]);
 
         // Act
         var result2 = result1.State.ResolveTurn(commands, validateCommands: false);
 
-        commands = DictionaryExtensions.MovementsToDictionary([
+        commands = TestCommands.MovementsToDictionary([
             ("Player02", new Hexagon(1,0), new Hexagon(0,0), new Army() { Square = 5 })
         ]);
 
@@ -444,7 +443,7 @@ public sealed class FightTest
             .SetItem(_player2Start, Maps.Start("Player02", matter: 10000, army: new Army() { Dot = 6 }))
             .SetItem(_player3Start, Maps.Start("Player03", matter: 10000, army: new Army() { Dot = 6 })));
         var gameState = new GameState(gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, new Army() { Dot = 10 }),
             ("Player02", _player2Start, _center, new Army() { Dot = 6 }),
             ("Player03", _player3Start, _center, new Army() { Dot = 6 })
@@ -470,7 +469,7 @@ public sealed class FightTest
         var gameState = new GameState(gameSettings);
         Army attackers = new Army() { Circle = 5, Triangle = 2 };
         Army defenders = new Army() { Square = 4, Circle = 3 };
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, attackers),
             ("Player02", _player2Start, _center, defenders)
         ]);
@@ -635,7 +634,7 @@ public sealed class FightTest
             StartUpgrades = new Dictionary<string, ImmutableArray<Upgrade>>() { ["Player01"] = [Upgrade.TriangleExponent] }.ToFrozenDictionary()
         };
         var gameState = new GameState(gameSettings);
-        var commands = DictionaryExtensions.MovementsToDictionary([
+        var commands = TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, triangles),
             ("Player02", _player2Start, _center, triangles)
         ]);

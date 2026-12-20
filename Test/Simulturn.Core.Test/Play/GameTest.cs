@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -226,9 +225,9 @@ public sealed class GameTest
         // Arrange: the settings and the commands of every turn are all a stored game needs.
         List<Dictionary<string, Dictionary<Hexagon, Command>>> turns =
         [
-            DictionaryExtensions.MovementsToDictionary([("Player01", _player1Start, _center, new Army() { Dot = 2 })]),
-            DictionaryExtensions.CommandsToDictionary([("Player01", _player1Start, new Command() { Training = new Army() { Dot = 1 } })]),
-            DictionaryExtensions.MovementsToDictionary([("Player02", _player2Start, _center, new Army() { Square = 4 })])
+            TestCommands.MovementsToDictionary([("Player01", _player1Start, _center, new Army() { Dot = 2 })]),
+            TestCommands.CommandsToDictionary([("Player01", _player1Start, new Command() { Training = new Army() { Dot = 1 } })]),
+            TestCommands.MovementsToDictionary([("Player02", _player2Start, _center, new Army() { Square = 4 })])
         ];
 
         // Act

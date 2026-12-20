@@ -1,4 +1,3 @@
-using Simulturn.Core.Extensions;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -61,7 +60,7 @@ public sealed class StartUpgradeTest
     {
         // Arrange
         var state = new GameState(_gameSettings);
-        var research = DictionaryExtensions.CommandsToDictionary([("Player01", _start, new Command() { Research = Upgrade.StartMatter })]);
+        var research = TestCommands.CommandsToDictionary([("Player01", _start, new Command() { Research = Upgrade.StartMatter })]);
 
         // Act
         var completed = state.AfterTurn(research).PlayUntilResearchesComplete("Player01");

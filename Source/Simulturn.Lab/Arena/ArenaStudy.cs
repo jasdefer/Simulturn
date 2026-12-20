@@ -3,7 +3,7 @@ using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
 using Simulturn.Core.Analysis;
 using Simulturn.Core.Rules.Engine;
-using Simulturn.Core.Extensions;
+using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
