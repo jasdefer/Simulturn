@@ -13,7 +13,7 @@ Ein Mensch spielt ein ganzes Spiel gegen den Regelbot, mit Fog of War und schlic
 
 ## Umfang
 
-- Der Umschlag startet ein Spiel gegen `rules` mit Vorgaben für Karte, Sitz und Seed.
+- Das leere Heft auf dem Tisch startet ein Spiel gegen `rules` mit Vorgaben für Karte, Sitz und Seed.
 - Die UI hängt an der Sitz-Verbindung und zeigt nur die Sicht des eigenen Sitzes. Was nicht mehr in Sicht ist, zeigt sie als Erinnerung (`Knowledge`), schraffiert und mit dem Zug der Sichtung.
 - Der Zettel eines eigenen Feldes: pro Einheitentyp und pro Gebäudetyp eine Zeile mit − / +, der Zahl und „max n“ aus `Orders.Possible`. Nach jeder Änderung wird neu gefragt. Was nicht geht, ist grau mit dem Grund.
 - Bewegen schlicht: Feld wählen, greifen, Ziel wählen; bewegt werden alle beweglichen Kämpfer, auf einem Feld mit nur Dots ein Dot. Die Menge lässt sich im Zettel ändern. Die Ziele kommen aus `Movement.Destinations`.

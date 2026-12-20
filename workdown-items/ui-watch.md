@@ -14,7 +14,7 @@ Das erste Spiel im Browser, noch ohne Eingabe: zwei Bots spielen, man sieht jede
 
 ## Umfang
 
-- Der Umschlag bekommt „Watch two bots play“: zwei Bots aus `BotCatalog`, eine Karte aus `MapGeneratorOptions.Playable`, ein Seed.
+- Der Tisch bekommt „Watch two bots play“: zwei Bots aus `BotCatalog`, eine Karte aus `MapGeneratorOptions.Playable`, ein Seed.
 - Das Spiel läuft im Browser über den Koordinator. Die UI ist Beobachter mit vollem Zustand.
 - Die Karte in der Ansicht Overview: Einheiten in der Mitte mit der Fläche des Besitzers, sonst Matter, Gebäude als Rand, laufender Bau gestrichelt.
 - Der Zeitstrahl als Streifen: vor, zurück, zur letzten Seite, laufen lassen und anhalten. Eine Marke für Züge mit Kampf.

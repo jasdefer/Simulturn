@@ -9,7 +9,7 @@ depends_on:
 ---
 ## Ziel
 
-Das Erscheinungsbild steht als Code, bevor Bildschirme gebaut werden: Was ein Feld, ein Knopf oder ein Zettel ist, wird einmal gebaut und danach nur noch benutzt. Grundlage sind die Zeichenflächen „Legend“ und „App“ aus [[ui-concept]].
+Das Erscheinungsbild steht als Code, bevor Bildschirme gebaut werden: Was ein Feld, ein Knopf oder ein Zettel ist, wird einmal gebaut und danach nur noch benutzt. Grundlage sind die Zeichenflächen „Legend“, „App“ und „Desk“ aus [[ui-concept]].
 
 ## Umfang
 
@@ -18,7 +18,7 @@ Das Erscheinungsbild steht als Code, bevor Bildschirme gebaut werden: Was ein Fe
 - Die drei Knöpfe (Umriss, gefüllt, gestrichelt in Stiftfarbe), mindestens 44 px, mit Tastaturfokus.
 - Die Zeichen der Legende als Komponenten: die vier Einheiten, die fünf Gebäude, die Marken der Ecken.
 - Die Zeichenmittel der Karte: Hex-Geometrie (Position, Nachbarn, Ecken), die wacklige Linie mit festem Seed pro Feld, die drei Striche (durchgezogen, gestrichelt, Bleistift), Fläche, Schraffur, Textmarker. Die Geometrie liegt als reine Funktionen vor und ist getestet.
-- Der Rahmen der App: der Umschlag mit Titel und einem Knopf, der ein Spiel mit Vorgaben startet, und der Spielbildschirm mit seinen vier Zonen (Leiste, Laschen, Zettel, Zeitstrahl), noch leer. Auf dem Handy ordnen sich die Zonen untereinander an.
+- Der Rahmen der App: der Tisch mit Titel und einem leeren Heft, dessen Knopf ein Spiel mit Vorgaben startet (Zeichenfläche „Desk“), und der Spielbildschirm mit seinen vier Zonen (Leiste, Laschen, Zettel, Zeitstrahl), noch leer. Auf dem Handy ordnen sich die Zonen untereinander an.
 - Eine Seite, die alle Zeichen und Stile zeigt, als Gegenstück zur Zeichenfläche „Legend“.
 
 ## Akzeptanzkriterien

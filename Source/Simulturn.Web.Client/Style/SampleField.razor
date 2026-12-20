@@ -1,0 +1,43 @@
+@* One sample of the style page: a small drawing with its caption, by default on a field. *@
+<figure class="sample" style="width: @(BoxWidth)px">
+    <svg class="@Pen.CssClass" width="@Width" height="@Height" viewBox="0 0 @Width @Height" role="img" aria-label="@Caption">
+        @if (Field)
+        {
+            <path class="field-line" d="@Outline" />
+        }
+        @ChildContent
+    </svg>
+    <figcaption class="muted">@Caption</figcaption>
+</figure>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Caption { get; set; } = "";
+
+    [Parameter]
+    public Pen Pen { get; set; } = Pen.Ink;
+
+    [Parameter]
+    public int Width { get; set; } = 104;
+
+    [Parameter]
+    public int Height { get; set; } = 104;
+
+    [Parameter]
+    public double Radius { get; set; } = 46;
+
+    [Parameter]
+    public int BoxWidth { get; set; } = 132;
+
+    /// <summary>Whether the outline of a field is drawn around the center.</summary>
+    [Parameter]
+    public bool Field { get; set; } = true;
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    private string Outline => Sketch.Outline(
+        HexLayout.CornerPoints(new ScreenPoint(Width / 2.0, Height / 2.0), Radius),
+        SketchRandom.Of("field:" + Caption),
+        Sketch.Wobble * 1.1);
+}

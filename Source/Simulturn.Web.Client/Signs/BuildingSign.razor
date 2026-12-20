@@ -1,0 +1,15 @@
+@* A building of the legend as a sign of its own, for a line of text or a row of a slip. *@
+<svg class="@Pen.CssClass" width="@Size" height="@Size" viewBox="0 0 @Size @Size" role="img" aria-label="@Building">
+    <path class="sign-building" d="@SignPaths.Of(Building, new ScreenPoint(Size / 2.0, Size / 2.0), Size)" stroke-width="@Sketch.Number(Math.Max(1.2, Size * 0.045))" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public Building Building { get; set; }
+
+    [Parameter]
+    public Pen Pen { get; set; } = Pen.Ink;
+
+    [Parameter]
+    public int Size { get; set; } = 22;
+}

@@ -1,0 +1,25 @@
+@* One line of the map in one of its three kinds. Pencil is lighter and drawn twice, a little apart. *@
+@switch (Kind)
+{
+    case LineKind.Pencil:
+        <path class="line line-pencil" d="@Path" stroke-width="@Sketch.Number(Width * 0.75)" />
+        <path class="line line-pencil-again" d="@Path" stroke-width="@Sketch.Number(Width * 0.45)" transform="translate(0.9 0.7)" />
+        break;
+    case LineKind.Dashed:
+        <path class="line line-dashed" d="@Path" stroke-width="@Sketch.Number(Width)" />
+        break;
+    default:
+        <path class="line" d="@Path" stroke-width="@Sketch.Number(Width)" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Path { get; set; } = "";
+
+    [Parameter]
+    public LineKind Kind { get; set; } = LineKind.Solid;
+
+    [Parameter]
+    public double Width { get; set; } = 2;
+}
