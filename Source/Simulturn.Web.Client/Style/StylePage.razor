@@ -1,0 +1,384 @@
+@page "/style"
+
+<PageTitle>Style</PageTitle>
+
+@* Everything the app is drawn with, as the counterpart of the board "Legend": one property, one meaning. *@
+<div class="style-page grid-paper @_scheme">
+    <header>
+        <a href="">‹ Desk</a>
+        <h1>Style</h1>
+        <p class="muted">Everything drawn follows these rules. A property of a sign stands for one thing only, so a sign reads the same in every view.</p>
+        <div class="row" role="group" aria-label="Scheme">
+            @foreach ((string name, string scheme) in _schemes)
+            {
+                <button type="button" class="button" aria-pressed="@(scheme == _scheme ? "true" : "false")" @onclick="() => _scheme = scheme">@name</button>
+            }
+        </div>
+    </header>
+
+    <section>
+        <h2>Surfaces and pens</h2>
+        <div class="row">
+            @foreach ((string name, string variable) in _colours)
+            {
+                <div class="swatch">
+                    <div class="swatch-colour" style="background-color: var(@variable)"></div>
+                    <span>@name</span>
+                    <span class="muted">@variable</span>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section>
+        <h2>Type</h2>
+        <h1 class="specimen">Caveat for headings</h1>
+        <p>Patrick Hand for everything else: the bar, a slip, a number on the map.</p>
+        <p class="muted">Muted for what explains: a label, a limit, a hint.</p>
+        <p>Numbers keep their width, so nothing jumps when a value changes. Patrick Hand has no such digits, so a number is set in Shantell Sans:</p>
+        <div class="row">
+            <div class="described">
+                <p class="number specimen-number">1111 · 760<br />9080 · 160</p>
+                <span class="muted">Shantell Sans: every digit as wide as the next.</span>
+            </div>
+            <div class="described">
+                <p class="specimen-number">1111 · 760<br />9080 · 160</p>
+                <span class="muted">Patrick Hand: the second line is wider.</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Buttons</h2>
+        <div class="row">
+            <div class="described">
+                <button type="button" class="button">Next field</button>
+                <span class="muted">An ink outline: a normal action.</span>
+            </div>
+            <div class="described">
+                <button type="button" class="button button-main">Submit turn</button>
+                <span class="muted">Filled ink: the one main action of a screen.</span>
+            </div>
+            <div class="described">
+                <button type="button" class="button button-order">3 triangles</button>
+                <span class="muted">Dashed in your pen: an order you can still change.</span>
+            </div>
+            <div class="described">
+                <button type="button" class="button" disabled>Not now</button>
+                <span class="muted">What cannot be done is grey.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="legend">
+        <h2>Legend</h2>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Shape</h3>
+                <p>The type.</p>
+                <p class="muted">A unit is flat and filled, a building is a solid drawn as an outline. Every building is told by its outline alone, the lines inside are extra: in a ring a sign is about 10 px.</p>
+            </div>
+            <div class="row">
+                @foreach (Unit unit in _units)
+                {
+                    <figure class="sign">
+                        <UnitSign Unit="unit" Size="56" />
+                        <figcaption class="muted">@unit</figcaption>
+                    </figure>
+                }
+                @foreach (Building building in _buildings)
+                {
+                    <figure class="sign">
+                        <BuildingSign Building="building" Size="56" />
+                        <figcaption class="muted">@building</figcaption>
+                    </figure>
+                }
+                @foreach (Unit unit in _units)
+                {
+                    <figure class="sign">
+                        <UnitSign Unit="unit" Size="12" />
+                        <figcaption class="muted">in a ring</figcaption>
+                    </figure>
+                }
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Colour</h3>
+                <p>The owner.</p>
+                <p class="muted">One pen per player, up to four, and graphite violet for neutral. A colour never says anything about a type, a state or an age.</p>
+            </div>
+            <div class="row">
+                @foreach ((Pen pen, string caption) in _owners)
+                {
+                    <SampleField Caption="@caption" Pen="pen">
+                        <g>
+                            <path class="wash" d="@Wash(caption)" />
+                            <text class="map-text" x="@X" y="@Y" font-size="22">8</text>
+                        </g>
+                    </SampleField>
+                }
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Line</h3>
+                <p>How far it is.</p>
+                <p class="muted">The same three lines on the ring, the border and an arrow. Pencil is lighter and drawn twice; it is the only line you can still change.</p>
+            </div>
+            <div class="row">
+                <SampleField Caption="solid: it is there" Pen="Pen.Own" BoxWidth="150">
+                    <Stroke Path="@Border("solid")" Kind="LineKind.Solid" Width="2.5" />
+                </SampleField>
+                <SampleField Caption="dashed: on its way (training, construction)" Pen="Pen.Own" BoxWidth="170">
+                    <Stroke Path="@Border("dashed")" Kind="LineKind.Dashed" Width="2.5" />
+                </SampleField>
+                <SampleField Caption="pencil: ordered this turn" Pen="Pen.Own" BoxWidth="150">
+                    <Stroke Path="@Border("pencil")" Kind="LineKind.Pencil" Width="3.3" />
+                </SampleField>
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Hatching</h3>
+                <p>Remembered, not seen now.</p>
+                <p class="muted">One look for every memory, however old. The age is the number below. Only for what is not yours: your own things are always seen now.</p>
+            </div>
+            <div class="row">
+                <SampleField Caption="seen now" Pen="Pen.Second">
+                    <g>
+                        <path class="wash" d="@Wash("seen")" />
+                        <text class="map-text" x="@X" y="@Y" font-size="22">9</text>
+                    </g>
+                </SampleField>
+                <SampleField Caption="remembered, seen 4 turns ago" Pen="Pen.Second" BoxWidth="170">
+                    <g>
+                        <path class="hatching" d="@Sketch.Hatching(_center, Radius * 0.8, Radius * 0.17, SketchRandom.Of("hatching"))" />
+                        <text class="map-text remembered" x="@X" y="@Sketch.Number(_center.Y - Radius * 0.07)" font-size="22">9</text>
+                        <text class="map-text map-text-muted" x="@X" y="@Sketch.Number(_center.Y + Radius * 0.36)" font-size="10">t−4</text>
+                    </g>
+                </SampleField>
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Place in the field</h3>
+                <p>The channel.</p>
+                <p class="muted">Every kind of sign has its place and never moves: research top right, a fight top left, cancelled bottom left, done bottom right. The foot holds a second number, chosen by the view: +n in training, or the matter under your own units.</p>
+            </div>
+            <div class="row">
+                <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Radius="AnatomyRadius" BoxWidth="700">
+                    <g>
+                        <path class="wash" d="@Sketch.Area(HexLayout.CornerPoints(_anatomy, AnatomyRadius * 0.95), SketchRandom.Of("anatomy:wash"))" />
+                        <Stroke Path="@Sketch.Outline(HexLayout.CornerPoints(_anatomy, AnatomyRadius * 0.8), SketchRandom.Of("anatomy:border"))" Width="6" />
+                        <SampleRing Name="anatomy" Center="_anatomy" Radius="AnatomyRadius" />
+                        <text class="map-text" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y - AnatomyRadius * 0.05)" font-size="40">12</text>
+                        <text class="map-text map-text-muted" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y + AnatomyRadius * 0.2)" font-size="19">+3</text>
+                    </g>
+                    @foreach (CornerMark mark in Enum.GetValues<CornerMark>())
+                    {
+                        ScreenPoint place = SignPaths.Place(mark, _anatomy, AnatomyRadius);
+                        <g class="@MarkPen(mark).CssClass">
+                            <path class="mark-ground" d="@SignPaths.Circle(place, MarkSize * 0.75)" />
+                            @if (mark == CornerMark.Research)
+                            {
+                                <path class="sign-unit" d="@SignPaths.Of(Unit.Circle, new ScreenPoint(place.X - MarkSize * 0.2, place.Y + MarkSize * 0.05), MarkSize * 0.75)" />
+                                <path class="line" d="@SignPaths.Of(mark, new ScreenPoint(place.X + MarkSize * 0.32, place.Y), MarkSize)" stroke-width="1.5" />
+                            }
+                            else
+                            {
+                                <path class="line" d="@SignPaths.Of(mark, place, MarkSize)" stroke-width="2.2" />
+                            }
+                        </g>
+                    }
+                    <g class="pen-ink">
+                        @foreach (Label label in _labels)
+                        {
+                            <g>
+                                <path class="line leader" d="M@(Sketch.Point(label.From))L@(Sketch.Number(label.LineEnd)) @(Sketch.Number(label.Y))" stroke-width="1" />
+                                <text class="map-text label-text" x="@Sketch.Number(label.X)" y="@Sketch.Number(label.Y)" font-size="18">@label.Text</text>
+                            </g>
+                        }
+                    </g>
+                </SampleField>
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Between two fields</h3>
+                <p>An order or an event, never a state.</p>
+                <p class="muted">An arrow with its label. Pencil while it is an order, ink once it happened.</p>
+            </div>
+            <div class="row">
+                <SampleField Caption="an order of this turn" Pen="Pen.Own" Width="216" Field="false" BoxWidth="230">
+                    <path class="field-line" d="@PairOutline(_pairFrom, "order:from")" />
+                    <path class="field-line" d="@PairOutline(_pairTo, "order:to")" />
+                    <Stroke Path="@PairArrow("order")" Kind="LineKind.Pencil" Width="4.6" />
+                </SampleField>
+                <SampleField Caption="what moved last turn" Pen="Pen.Own" Width="216" Field="false" BoxWidth="230">
+                    <path class="field-line" d="@PairOutline(_pairFrom, "moved:from")" />
+                    <path class="field-line" d="@PairOutline(_pairTo, "moved:to")" />
+                    <Stroke Path="@PairArrow("moved")" Width="2.6" />
+                </SampleField>
+                <SampleField Caption="a fight last turn">
+                    <path class="line" d="@SignPaths.Of(CornerMark.Fight, _center, Radius * 0.63)" stroke-width="2.4" />
+                </SampleField>
+                <SampleField Caption="done last turn">
+                    <path class="line" d="@SignPaths.Of(CornerMark.Done, _center, Radius * 0.63)" stroke-width="2.4" />
+                </SampleField>
+                <SampleField Caption="cancelled last turn" Pen="Pen.Red">
+                    <path class="line" d="@SignPaths.Of(CornerMark.Cancelled, _center, Radius * 0.63)" stroke-width="2.4" />
+                </SampleField>
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Ink without a colour</h3>
+                <p>The interface.</p>
+                <p class="muted">What you selected, where you can go, what you hold. It is never part of the game state.</p>
+            </div>
+            <div class="row">
+                <SampleField Caption="selected">
+                    <path class="line selected" d="@Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 1.02), SketchRandom.Of("selected"), Sketch.Wobble * 0.8)" stroke-width="3.2" />
+                    <path class="line selected-again" d="@Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 1.02), SketchRandom.Of("selected:again"), Sketch.Wobble * 1.4)" stroke-width="1.3" />
+                </SampleField>
+                <SampleField Caption="a possible destination">
+                    <path class="line line-dotted" d="@Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.9), SketchRandom.Of("destination"), Sketch.Wobble * 0.8)" stroke-width="1.6" />
+                </SampleField>
+                <SampleField Caption="the circles are held" Pen="Pen.Own">
+                    <g>
+                        <path class="wash" d="@Wash("held")" />
+                        <SampleRing Name="held" Center="_center" Radius="Radius" Held="Unit.Circle" />
+                        <text class="map-text" x="@X" y="@Y" font-size="18">12</text>
+                    </g>
+                </SampleField>
+            </div>
+        </div>
+
+        <div class="legend-row">
+            <div class="meaning">
+                <h3>Highlighter</h3>
+                <p>The scale of a view.</p>
+                <p class="muted">Yellow for matter, later green for vision. The stronger, the more. Never used for the interface. There is no threat view: it would be a guess.</p>
+            </div>
+            <div class="row">
+                <SampleField Caption="Matter">
+                    <g>
+                        <path class="marker-matter" d="@Wash("matter")" />
+                        <text class="map-text" x="@X" y="@Y" font-size="18">140</text>
+                    </g>
+                </SampleField>
+                <SampleField Caption="Vision">
+                    <g>
+                        <path class="marker-vision" d="@Wash("vision")" />
+                        <text class="map-text" x="@X" y="@Y" font-size="18">140</text>
+                    </g>
+                </SampleField>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Corner marks</h2>
+        <div class="row">
+            @foreach (CornerMark mark in Enum.GetValues<CornerMark>())
+            {
+                <figure class="sign">
+                    <MarkSign Mark="mark" Researched="Unit.Circle" Size="40" />
+                    <figcaption class="muted">@mark</figcaption>
+                </figure>
+            }
+        </div>
+    </section>
+
+    <section>
+        <h2>Limits</h2>
+        <p>A field shows at most one number, one footnote, one ring, one area, one border and one sign per corner. What does not fit stands in the detail panel.</p>
+        <p>The map shows facts and memories, no guesses. A forecast exists only where every army is known.</p>
+        <p>Lightness is not used for a meaning. Pencil is lighter only because it is pencil.</p>
+        <p>Red is the red pen for losses and cancelled orders, nothing else.</p>
+        <p>Nothing depends on colour alone: the owner also shows in the label, the state in the line, the type in the shape.</p>
+    </section>
+</div>
+
+@code {
+    private const double Radius = 46;
+    private const double AnatomyRadius = 112;
+    private const double MarkSize = 25;
+
+    private static readonly ScreenPoint _center = new(52, 52);
+    private static readonly ScreenPoint _anatomy = new(350, 165);
+    private static readonly ScreenPoint _pairFrom = new(58, 52);
+    private static readonly ScreenPoint _pairTo = new(58 + Math.Sqrt(3) * Radius, 52);
+
+    private static readonly (string Name, string Scheme)[] _schemes = [("As the system", ""), ("Paper", "paper"), ("Board", "board")];
+
+    private static readonly Unit[] _units = [Unit.Triangle, Unit.Circle, Unit.Square, Unit.Dot];
+    private static readonly Building[] _buildings = [Building.Pyramid, Building.Dome, Building.Cube, Building.Plane, Building.Axis];
+
+    private static readonly (Pen Pen, string Caption)[] _owners =
+    [
+        (Pen.Own, "you"), (Pen.Second, "an opponent"), (Pen.Third, "a second opponent"), (Pen.Fourth, "a third opponent"), (Pen.Neutral, "neutral")
+    ];
+
+    private static readonly (string Name, string Variable)[] _colours =
+    [
+        ("Paper", "--paper"), ("Slip", "--slip"), ("Desk", "--desk"),
+        ("Ink", "--ink"), ("Pencil", "--pencil"), ("Muted", "--muted"),
+        ("Your pen", "--pen-own"), ("Second pen", "--pen-second"), ("Third pen", "--pen-third"), ("Fourth pen", "--pen-fourth"), ("Neutral", "--pen-neutral"),
+        ("Red pen", "--red-pen"), ("Marker: matter", "--marker-matter"), ("Marker: vision", "--marker-vision")
+    ];
+
+    private static readonly Label[] _labels =
+    [
+        new("Corner: a fight", SignPaths.Place(CornerMark.Fight, _anatomy, AnatomyRadius), 110, 40),
+        new("Area: owner or scale", _anatomy.Polar(180, AnatomyRadius * 0.3), 105, 125),
+        new("Border: buildings", _anatomy.Polar(165, AnatomyRadius * 0.8), 110, 205),
+        new("Corner: cancelled", SignPaths.Place(CornerMark.Cancelled, _anatomy, AnatomyRadius), 110, 290),
+        new("Corner: research", SignPaths.Place(CornerMark.Research, _anatomy, AnatomyRadius), 590, 40),
+        new("Middle: one number", _anatomy.Polar(0, AnatomyRadius * 0.18), 600, 125),
+        new("Ring: the mix", _anatomy.Polar(40, AnatomyRadius * 0.55), 600, 200),
+        new("Foot: a second number", _anatomy.Polar(80, AnatomyRadius * 0.3), 595, 250),
+        new("Corner: done", SignPaths.Place(CornerMark.Done, _anatomy, AnatomyRadius), 590, 300)
+    ];
+
+    private string _scheme = "";
+
+    private static string X => Sketch.Number(_center.X);
+
+    private static string Y => Sketch.Number(_center.Y);
+
+    private static string Wash(string name) => Sketch.Area(HexLayout.CornerPoints(_center, Radius * 0.95), SketchRandom.Of("wash:" + name));
+
+    private static string Border(string name) => Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.8), SketchRandom.Of("border:" + name));
+
+    private static string PairOutline(ScreenPoint center, string name) => Sketch.Outline(HexLayout.CornerPoints(center, Radius), SketchRandom.Of("pair:" + name), Sketch.Wobble * 1.1);
+
+    private static string PairArrow(string name)
+    {
+        ScreenPoint from = new(_pairFrom.X + Radius * 0.3, _pairFrom.Y);
+        ScreenPoint to = new(_pairTo.X - Radius * 0.45, _pairTo.Y);
+        return Sketch.Arrow(from, to, Radius * 0.22, SketchRandom.Of("arrow:" + name));
+    }
+
+    private static Pen MarkPen(CornerMark mark) => mark switch
+    {
+        CornerMark.Research => Pen.Own,
+        CornerMark.Cancelled => Pen.Red,
+        _ => Pen.Ink
+    };
+
+    /// <summary>A label of the anatomy: its text around a point, and the point of the field it names.</summary>
+    private readonly record struct Label(string Text, ScreenPoint From, double X, double Y)
+    {
+        /// <summary>Where the line from the field ends: at the edge of the text that faces the field.</summary>
+        public double LineEnd => X < _anatomy.X ? X + Text.Length * 4.2 + 8 : X - Text.Length * 4.2 - 8;
+    }
+}

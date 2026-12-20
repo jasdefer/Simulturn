@@ -18,8 +18,9 @@ The engine (`Simulturn.Core`) is deterministic and pure: `TurnResolution.Resolve
 | 2 Scenario | Several scripted turns whose interplay has rules (a fight while a training is pending, a research completing and then a fight) | Exact values | `Simulturn.Core.Test` |
 | 3 Invariants | Random games over many seeds, maps and option presets | Invariants after every turn, no exact values | `Simulturn.Core.Test` |
 | 4 Bots | `Match`, the arena of the lab, the bots themselves (`RandomBotTest`) | Exact outcome of scripted bots (winner, turn count, rows of a run) | `Simulturn.Bots.Test` (`Match`), `Simulturn.Lab.Test` (arena) |
+| 5 UI | The pure functions of the web client: where a hexagon lies (`HexLayout`), the hand-drawn lines and their dice (`Sketch`, `SketchRandom`), the shapes of the legend (`SignPaths`), the contrast of the colours of `style.css` | Exact values; the same input draws the same line | `Simulturn.Web.Client.Test` |
 
-Not planned: integration tests across process or system boundaries. There is no API, no database, no UI. When they arrive, they get their own tests there.
+Not planned: integration tests across process or system boundaries. There is no API and no database, and no test renders a component or opens a browser: what a page looks like is checked at `/style` and on the page itself. When they arrive, they get their own tests there.
 
 ### Layer 1: Unit
 

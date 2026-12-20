@@ -22,7 +22,8 @@ Alle Zeichenflächen liegen in einem Artifact: https://claude.ai/artifact/LHurpz
 - „Detail panel and bar“: die Detailansicht mit Ausbilden, Bauen und Forschen, die Leiste, ein Feld des Gegners, eine neutrale Wache.
 - „Orders: moving units“: Bewegen mit der Maus und auf dem Handy.
 - „Turn: a page on the timeline“: eine neue Seite mit Report, ein geöffneter Kampf, Planen und Abgeben.
-- „App: the whole screen, cover, states“: der ganze Spielbildschirm auf Desktop und Handy, der Umschlag mit „New game“ und der Liste der Spiele, die Zustände Warten, Fehler und Spielende.
+- „App: the whole screen, cover, states“: der ganze Spielbildschirm auf Desktop und Handy, der Umschlag mit „New game“ und der Liste der Spiele, die Zustände Warten, Fehler und Spielende. Der Abschnitt „The cover“ ist durch „Desk“ überholt.
+- „Desk: a game is a notebook“ (2026-12-20): der Tisch als Startbildschirm auf Desktop und Handy, der Baum der Wege, das leere Heft als Formular.
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -44,12 +45,23 @@ Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildsch
 
 Zeichenfläche „App: the whole screen, cover, states“.
 
-- Die ganze App ist das Heft, nicht nur die Karte: ein Umschlag (Startbildschirm) und Seiten (ein Spiel, eine Seite pro Zug). Kein Kopfbereich, kein Menü, kein Fuß. „Contents“ führt zurück zum Umschlag, sonst verlässt nichts ein Spiel.
-- Der Spielbildschirm hat vier Zonen, die nie wandern: oben die Kopfzeile des Blatts (die Leiste), am linken Rand die Ansichten als Registerlaschen mit ihren Tasten, rechts die Detailansicht als aufgelegter Zettel, unten die Seitenkanten als Zeitstrahl. Die Karte hat die Mitte. Der Zettel verdeckt die Karte nie und verschwindet, wenn kein Feld gewählt ist.
+- Ein Heft ist ein Spiel, eine Seite ein Zug. Die App ist eine Stufe weiter außen: der Tisch, auf dem die Hefte liegen (Zeichenfläche „Desk“). Geändert am 2026-12-20, vorher war die ganze App ein Heft mit dem Umschlag als Startbildschirm. Kein Kopfbereich, kein Menü, kein Fuß. „Close“ führt zurück zum Tisch, sonst verlässt nichts ein Spiel.
+- Der Tisch ist der Startbildschirm und die einzige Fläche, die kein Papier ist: ein flacher Ton, kein Holz, kein Schatten, im Dark Mode die Wand um die Tafel. Auf ihm liegt nur, was ein Weg irgendwohin ist. Nichts ist weiter als zwei Schritte vom Tisch entfernt, Untermenüs gibt es nicht: Was eines wäre, ist ein Feld eines Formulars.
+
+| Auf dem Tisch | Führt zu | Wann |
+|---|---|---|
+| Leeres Heft | „New game“, ein Formular | erste Version |
+| Laufendes Heft | das Spiel | erste Version |
+| Fertiges Heft | das Replay | mit gespeicherten Spielen |
+| Namensschild | Profil und Einstellungen | später |
+| Regelblatt | die Regeln | vielleicht |
+
+- Ein Heft liegt mit dem Deckblatt nach oben. Das Deckblatt sagt, was ein Listeneintrag sagen würde: gegen wen, welche Karte, welche Seite, wer dran ist. Ein fertiges Spiel trägt den Stempel seiner letzten Seite auf dem Deckblatt. Auf dem Handy liegen die Hefte als Stapel, eine Zeile pro Heft.
+- Überholt durch [[ui-table]] (2026-12-20): Am Bildschirm wirkten die vier Zonen wie das Gerüst einer gewöhnlichen App. Dieser und der nächste Punkt gelten, bis dort entschieden ist. Der Spielbildschirm hat vier Zonen, die nie wandern: oben die Kopfzeile des Blatts (die Leiste), am linken Rand die Ansichten als Registerlaschen mit ihren Tasten, rechts die Detailansicht als aufgelegter Zettel, unten die Seitenkanten als Zeitstrahl. Die Karte hat die Mitte. Der Zettel verdeckt die Karte nie und verschwindet, wenn kein Feld gewählt ist.
 - Auf dem Handy dieselben Zonen von oben nach unten: Leiste (zwei Zeilen), Karte, Ansichten als Reihe von Laschen (kein Wischen, das verschiebt die Karte), Zeitstrahl als zwei Pfeile und eine Zeile, der Zettel von unten.
-- Der Umschlag: der Titel, „New game“ als Formular (Karte, Gegner, Sitz, Seed) und „Contents“, die Liste der Spiele mit „Continue“ oder „Read“. Die Liste setzt gespeicherte Spiele voraus; bis dahin hat der Umschlag nur das Formular.
+- Das leere Heft liegt immer vorn und trägt den einen gefüllten Knopf des Tischs. Es startet ein Spiel mit dem, was sein Formular sagt (Gegner, Karte, Sitz, Seed). Gegen wen gespielt wird (ein Bot, ein Freund per Link, irgendwer) und ob das Spiel gewertet ist, sind später Felder dieses Formulars. Die Liste der Spiele sind die Hefte selbst, „Open“ oder „Read“; sie setzt gespeicherte Spiele voraus, bis dahin liegt nur das leere Heft auf dem Tisch.
 - Ein Zustand steht auf der Seite, die er betrifft: Warten in der Leiste (die Seite bleibt, ihre Befehle sind jetzt Tinte), ein Fehler als aufgelegter Zettel in Tinte (nicht rot, die Seite darunter bleibt, die Befehle sind erhalten), das Spielende als Stempel auf der letzten Seite in der Farbe des Siegers. Kein Dialog stellt eine Frage, nichts sperrt die Seite.
-- Zwei Schriften: eine Handschrift für Überschriften, eine für alles andere. Zahlen behalten ihre Breite.
+- Zwei Schriften: eine Handschrift für Überschriften (Caveat), eine für alles andere (Patrick Hand). Zahlen behalten ihre Breite. Patrick Hand hat keine gleich breiten Ziffern (gemessen am 2026-12-20: 36 bis 50 Einheiten je Ziffer), deshalb stehen Zahlen in einer dritten Schrift, Shantell Sans. Ob das am Bildschirm trägt, ist an der Stil-Seite zu entscheiden.
 - Drei Arten von Knöpfen: Umriss in Tinte ist eine normale Aktion, gefüllte Tinte die eine Hauptaktion eines Bildschirms, gestrichelt in der eigenen Stiftfarbe gehört zu einem Befehl, den man noch ändern kann.
 - Karopapier unter der Karte und der Liste, glattes Papier für Zettel. Die rote Randlinie trennt den Rand mit den Laschen von der Seite.
 
@@ -63,7 +75,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 ### Stil und Zeichen
 
-- Der Stil ist Bleistift auf Papier, Lesbarkeit geht vor Charme. Dark Mode als Kreide auf der Tafel.
+- Der Stil ist Bleistift auf Papier, Lesbarkeit geht vor Charme. Dark Mode als Kreide auf der Tafel; er folgt der Einstellung des Systems, einen Schalter gibt es erst mit dem Profil.
 - Jede Eigenschaft eines Zeichens bedeutet genau eine Sache (Zeichenfläche „Legend“):
 
 | Eigenschaft | Bedeutet | Werte |

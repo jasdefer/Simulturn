@@ -1,0 +1,19 @@
+.sample {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.125rem;
+    margin: 0;
+    max-width: 100%;
+}
+
+.sample svg {
+    max-width: 100%;
+    height: auto;
+}
+
+figcaption {
+    font-size: var(--text-small);
+    line-height: 1.25;
+    text-align: center;
+}

@@ -1,0 +1,5 @@
+.held {
+    stroke: var(--ink);
+    stroke-linecap: butt;
+    opacity: 0.2;
+}

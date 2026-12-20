@@ -1,0 +1,33 @@
+@* A corner mark of the legend as a sign of its own. A cancelled order is the red pen, whoever looks. *@
+<svg class="@Pen.CssClass" width="@Size" height="@Size" viewBox="0 0 @Size @Size" role="img" aria-label="@Mark">
+    @if (Mark == CornerMark.Research && Researched is Unit unit)
+    {
+        <path class="sign-unit" d="@SignPaths.Of(unit, new ScreenPoint(Size * 0.3, Size * 0.55), Size * 0.75)" />
+        <path class="line" d="@SignPaths.Of(CornerMark.Research, new ScreenPoint(Size * 0.82, Size / 2.0), Size)" stroke-width="@Width" />
+    }
+    else
+    {
+        <path class="line" d="@SignPaths.Of(Mark, new ScreenPoint(Size / 2.0, Size / 2.0), Size)" stroke-width="@Width" />
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public CornerMark Mark { get; set; }
+
+    /// <summary>The unit a research acts on.</summary>
+    [Parameter]
+    public Unit? Researched { get; set; }
+
+    [Parameter]
+    public int Size { get; set; } = 22;
+
+    private Pen Pen => Mark switch
+    {
+        CornerMark.Research => Pen.Own,
+        CornerMark.Cancelled => Pen.Red,
+        _ => Pen.Ink
+    };
+
+    private string Width => Sketch.Number(Math.Max(1.5, Size * 0.09));
+}

@@ -1,0 +1,29 @@
+.desk {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-large);
+    min-height: 100dvh;
+    padding: var(--gap-large);
+    background-color: var(--desk);
+}
+
+.tools {
+    margin-top: auto;
+    font-size: var(--text-small);
+}
+
+.tools a {
+    display: inline-block;
+    padding: 0.75rem 0.25rem;
+}
+
+@media (max-width: 720px) {
+    .desk {
+        padding: var(--gap);
+    }
+
+    h1 {
+        font-size: var(--heading-medium);
+    }
+}

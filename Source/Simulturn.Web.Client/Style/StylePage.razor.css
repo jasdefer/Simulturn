@@ -1,0 +1,125 @@
+.style-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-large);
+    min-height: 100dvh;
+    padding: var(--gap-large);
+}
+
+header, section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-small);
+}
+
+section {
+    padding-top: var(--gap);
+    border-top: var(--stroke) solid var(--rule);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gap) 1.375rem;
+}
+
+.button[aria-pressed="true"] {
+    border-width: 2.5px;
+}
+
+.swatch {
+    display: flex;
+    flex-direction: column;
+    width: 8rem;
+    font-size: var(--text-small);
+    line-height: 1.25;
+}
+
+.swatch-colour {
+    height: 3rem;
+    border: var(--stroke) solid var(--rule);
+    border-radius: var(--corners-slip);
+}
+
+.specimen {
+    font-size: var(--heading-large);
+}
+
+.specimen-number {
+    font-size: var(--heading-medium);
+    line-height: 1.1;
+}
+
+.described {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    align-items: flex-start;
+    width: 14rem;
+    font-size: var(--text-small);
+}
+
+.legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap) var(--gap-large);
+    padding-top: var(--gap);
+    border-top: 1px dashed var(--rule);
+}
+
+.meaning {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 0 0 20rem;
+    max-width: 100%;
+}
+
+.meaning .muted {
+    font-size: var(--text-small);
+}
+
+.legend-row > .row {
+    flex: 1 1 20rem;
+    min-width: 0;
+}
+
+.sign {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.125rem;
+    width: 5.25rem;
+    min-height: 4.75rem;
+    margin: 0;
+    font-size: var(--text-small);
+}
+
+.selected {
+    opacity: 0.9;
+}
+
+.selected-again {
+    opacity: 0.6;
+}
+
+.leader {
+    opacity: 0.45;
+}
+
+@media (max-width: 720px) {
+    .style-page {
+        padding: var(--gap);
+    }
+
+    .specimen {
+        font-size: var(--heading-medium);
+    }
+}
+
+.label-text {
+    font-family: var(--hand);
+}

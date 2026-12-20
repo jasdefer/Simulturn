@@ -1,0 +1,45 @@
+@* The ring of a field as the style page shows it: the mix of an army, one arc and one sign per type. *@
+@foreach (Part part in Parts())
+{
+    @if (part.Held)
+    {
+        <path class="line held" d="@Sketch.Arc(Center, RingRadius, part.From - 2, part.To + 2, SketchRandom.Of(Name + ":held"))" stroke-width="@Sketch.Number(Radius * 0.26)" />
+    }
+    <path class="line" d="@Sketch.Arc(Center, RingRadius, part.From, part.To, SketchRandom.Of(Name + ":" + part.Unit))" stroke-width="@Sketch.Number(Math.Max(2, Radius * 0.075))" />
+    <path class="sign-unit" d="@SignPaths.Of(part.Unit, Center.Polar((part.From + part.To) / 2, RingRadius + SignSize * 0.95), SignSize)" />
+}
+
+@code {
+    private static readonly (Unit Unit, int Count)[] _army = [(Unit.Triangle, 5), (Unit.Circle, 4), (Unit.Square, 1), (Unit.Dot, 2)];
+
+    [Parameter, EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public ScreenPoint Center { get; set; }
+
+    [Parameter, EditorRequired]
+    public double Radius { get; set; }
+
+    /// <summary>The type that is held, if one is.</summary>
+    [Parameter]
+    public Unit? Held { get; set; }
+
+    private double RingRadius => Radius * 0.55;
+
+    private double SignSize => Radius * 0.24;
+
+    private IEnumerable<Part> Parts()
+    {
+        int total = _army.Sum(x => x.Count);
+        double start = -90;
+        foreach ((Unit unit, int count) in _army)
+        {
+            double span = 360.0 * count / total;
+            yield return new Part(unit, start + 5, start + span - 5, unit == Held);
+            start += span;
+        }
+    }
+
+    private readonly record struct Part(Unit Unit, double From, double To, bool Held);
+}

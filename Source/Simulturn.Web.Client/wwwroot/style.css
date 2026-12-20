@@ -1,0 +1,359 @@
+/*
+    The look of the whole app. Every colour, typeface and size stands here once, as a variable;
+    a component names the variable and never the value.
+
+    A colour is written as light-dark(paper, board): pencil on paper is the light scheme,
+    chalk on a board the dark one. The scheme follows the system; the classes "paper" and
+    "board" fix it for a part of the page.
+*/
+
+@font-face {
+    font-family: 'Caveat';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('fonts/caveat-700.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Patrick Hand';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/patrick-hand-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Shantell Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    /* Drawn wider than Patrick Hand: brought to its size, so a number sits in a line of text. */
+    size-adjust: 80%;
+    src: url('fonts/shantell-sans-400.woff2') format('woff2');
+}
+
+:root {
+    color-scheme: light dark;
+
+    /* Surfaces */
+    --paper: light-dark(#fbf9f1, #22302a);
+    --slip: light-dark(#fdfcf7, #26352e);
+    --desk: light-dark(#e6dfcf, #141c18);
+
+    /* What writes */
+    --ink: light-dark(#2e2c28, #efeee6);
+    --pencil: light-dark(#3d3a35, #d9d8cf);
+    --muted: light-dark(#655f55, #aab1a9);
+
+    /* The pens of the players: yours, then the opponents in seat order, then neutral */
+    --pen-own: light-dark(#1f4ea6, #93b9ff);
+    --pen-second: light-dark(#b84f0c, #ffad6b);
+    --pen-third: light-dark(#0f7a5a, #7fe0bd);
+    --pen-fourth: light-dark(#b0447f, #f3a0cf);
+    --pen-neutral: light-dark(#6c5a8e, #cfbaf2);
+
+    /* The red pen: losses and cancelled orders, nothing else */
+    --red-pen: light-dark(#c22f2f, #ff8c8c);
+
+    /* The highlighters: the scale of a view */
+    --marker-matter: light-dark(#f0cc2a, #f3e27a);
+    --marker-vision: light-dark(#5fc865, #8fe39a);
+    --marker-strength: light-dark(0.55, 0.42);
+
+    /* Lines of the paper */
+    --rule: light-dark(rgba(60, 60, 60, 0.25), rgba(255, 255, 255, 0.22));
+    --grid: light-dark(rgba(60, 110, 190, 0.13), rgba(255, 255, 255, 0.05));
+    --margin: light-dark(rgba(214, 80, 80, 0.35), rgba(255, 140, 140, 0.25));
+    --grid-step: 22px;
+
+    /* Typefaces */
+    --hand: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+    /* Patrick Hand has no digits of one width, Shantell Sans has. */
+    --numbers: 'Shantell Sans', 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
+    --heading: 'Caveat', 'Segoe Print', 'Comic Sans MS', cursive;
+
+    /* Sizes of text */
+    --text-small: 0.9375rem;
+    --text: 1.125rem;
+    --text-large: 1.3125rem;
+    --heading-small: 1.625rem;
+    --heading-medium: 2.25rem;
+    --heading-large: 3.75rem;
+
+    /* Distances */
+    --gap-small: 0.5rem;
+    --gap: 1rem;
+    --gap-large: 2rem;
+
+    /* What a finger hits */
+    --touch: 44px;
+
+    /* Strokes */
+    --stroke: 1.5px;
+    --corners: 10px 13px 9px 12px;
+    --corners-slip: 7px 11px 8px 10px;
+}
+
+.paper {
+    color-scheme: light;
+}
+
+.board {
+    color-scheme: dark;
+}
+
+html {
+    background-color: var(--desk);
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--hand);
+    font-size: var(--text);
+    line-height: 1.3;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-family: var(--heading);
+    font-weight: 700;
+    line-height: 1;
+}
+
+h1 {
+    font-size: var(--heading-large);
+}
+
+h2 {
+    font-size: var(--heading-medium);
+}
+
+h3 {
+    font-size: var(--heading-small);
+}
+
+h1:focus {
+    outline: none;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--pen-own);
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* A number keeps its width, so nothing jumps when a value changes. */
+.number {
+    font-family: var(--numbers);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Paper */
+
+.grid-paper {
+    background-color: var(--paper);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: var(--grid-step) var(--grid-step);
+}
+
+.plain-paper {
+    background-color: var(--slip);
+}
+
+.slip {
+    background-color: var(--slip);
+    border: var(--stroke) solid var(--rule);
+    border-radius: var(--corners-slip);
+}
+
+/*
+    The three buttons. An ink outline is a normal action, filled ink the one main action of a
+    screen, a dashed outline in your pen belongs to an order you can still change.
+*/
+
+.button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0 var(--gap);
+    background-color: transparent;
+    border: var(--stroke) solid var(--ink);
+    border-radius: var(--corners);
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--hand);
+    font-size: var(--text-large);
+    line-height: 1.1;
+    text-decoration: none;
+}
+
+.button-main {
+    background-color: var(--ink);
+    color: var(--slip);
+}
+
+.button-order {
+    border-style: dashed;
+    border-color: var(--pen-own);
+    color: var(--pen-own);
+}
+
+.button:disabled {
+    border-color: var(--rule);
+    color: var(--muted);
+    cursor: default;
+}
+
+/*
+    What is drawn on the map. A pen class sets the colour of everything drawn inside it;
+    without one a sign is ink, which is the interface and never a player.
+*/
+
+.pen-ink {
+    --pen: var(--ink);
+}
+
+.pen-own {
+    --pen: var(--pen-own);
+}
+
+.pen-second {
+    --pen: var(--pen-second);
+}
+
+.pen-third {
+    --pen: var(--pen-third);
+}
+
+.pen-fourth {
+    --pen: var(--pen-fourth);
+}
+
+.pen-neutral {
+    --pen: var(--pen-neutral);
+}
+
+.pen-red {
+    --pen: var(--red-pen);
+}
+
+.pen-text {
+    color: var(--pen, var(--ink));
+}
+
+/* A unit is flat and filled, a building a solid drawn as an outline. */
+
+.sign-unit {
+    fill: var(--pen, var(--ink));
+    stroke: none;
+}
+
+.sign-building {
+    fill: none;
+    stroke: var(--pen, var(--ink));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The three lines: solid is there, dashed is on its way, pencil is an order of this turn. */
+
+.line {
+    fill: none;
+    stroke: var(--pen, var(--ink));
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.line-dashed {
+    stroke-dasharray: 5 5;
+}
+
+.line-pencil {
+    opacity: 0.7;
+}
+
+.line-pencil-again {
+    opacity: 0.45;
+}
+
+.line-dotted {
+    stroke-dasharray: 2 7;
+    opacity: 0.6;
+}
+
+.field-line {
+    fill: none;
+    stroke: var(--pencil);
+    stroke-width: 0.9;
+    stroke-linecap: round;
+    opacity: 0.5;
+}
+
+.wash {
+    fill: var(--pen, var(--ink));
+    fill-opacity: 0.22;
+    stroke: none;
+}
+
+.hatching {
+    fill: none;
+    stroke: var(--pen, var(--ink));
+    stroke-width: 1.1;
+    stroke-linecap: round;
+    opacity: 0.5;
+}
+
+.marker-matter {
+    fill: var(--marker-matter);
+    fill-opacity: var(--marker-strength);
+    stroke: none;
+}
+
+.marker-vision {
+    fill: var(--marker-vision);
+    fill-opacity: var(--marker-strength);
+    stroke: none;
+}
+
+.mark-ground {
+    fill: var(--slip);
+    fill-opacity: 0.95;
+    stroke: none;
+}
+
+.map-text {
+    fill: var(--pen, var(--ink));
+    font-family: var(--numbers);
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.map-text-muted {
+    fill: var(--muted);
+}
+
+.remembered {
+    opacity: 0.6;
+}
+
+/* Inside a part with a fixed scheme the text takes the ink of that scheme. */
+.paper, .board {
+    color: var(--ink);
+}

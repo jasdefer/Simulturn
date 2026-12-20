@@ -1,0 +1,15 @@
+@* A unit of the legend as a sign of its own, for a line of text or a row of a slip. *@
+<svg class="@Pen.CssClass" width="@Size" height="@Size" viewBox="0 0 @Size @Size" role="img" aria-label="@Unit">
+    <path class="sign-unit" d="@SignPaths.Of(Unit, new ScreenPoint(Size / 2.0, Size / 2.0), Size)" />
+</svg>
+
+@code {
+    [Parameter, EditorRequired]
+    public Unit Unit { get; set; }
+
+    [Parameter]
+    public Pen Pen { get; set; } = Pen.Ink;
+
+    [Parameter]
+    public int Size { get; set; } = 22;
+}
