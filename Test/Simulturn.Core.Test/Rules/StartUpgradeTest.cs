@@ -8,7 +8,7 @@ using Simulturn.Test.Common;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The upgrades a player starts the game with (<see cref="GameSettings.StartUpgrades"/>) and the

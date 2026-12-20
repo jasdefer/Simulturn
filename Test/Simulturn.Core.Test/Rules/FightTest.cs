@@ -9,7 +9,7 @@ using Simulturn.Test.Common;
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The fight rule: <see cref="Combat.Fight"/> on its own and as the fight phase of the turn resolution.

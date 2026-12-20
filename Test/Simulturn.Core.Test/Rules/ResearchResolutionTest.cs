@@ -5,7 +5,7 @@ using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The research phase of <see cref="TurnResolution.Resolve"/> (work item research-cost-and-duration):

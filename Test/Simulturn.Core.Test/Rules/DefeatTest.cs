@@ -8,7 +8,7 @@ using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 public sealed class DefeatTest
 {

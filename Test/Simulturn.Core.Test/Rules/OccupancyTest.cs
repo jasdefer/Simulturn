@@ -5,7 +5,7 @@ using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The functions of <see cref="Occupancy"/> on their own. That the validators and the turn

@@ -7,7 +7,7 @@ using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// Trainings, Constructions and Researches only hold pending work: NextTurn removes an entry in the

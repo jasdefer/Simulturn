@@ -6,7 +6,7 @@ using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// Validate must report a validation instead of throwing when the player has pending work on a

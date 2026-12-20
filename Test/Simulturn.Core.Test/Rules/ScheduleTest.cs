@@ -6,7 +6,7 @@ using Simulturn.Core.Rules.Model.Upgrades;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The completion turns of <see cref="Schedule"/> and that <see cref="TurnResolution.Resolve"/>

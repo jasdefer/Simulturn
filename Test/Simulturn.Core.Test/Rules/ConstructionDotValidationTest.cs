@@ -6,7 +6,7 @@ using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// A dot that builds stays: <see cref="CommandValidator.Validate"/> refuses a movement that leaves

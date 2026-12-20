@@ -9,7 +9,7 @@ using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Play;
 
 public sealed class GameTest
 {

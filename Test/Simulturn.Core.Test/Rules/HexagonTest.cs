@@ -1,6 +1,6 @@
 using Simulturn.Core.Rules.Model;
 
-namespace Simulturn.Core.Test.Model;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The geometry of <see cref="Hexagon"/>: neighbors, rotation, rings and discs around the origin.

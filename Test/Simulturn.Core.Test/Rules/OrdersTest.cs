@@ -7,7 +7,7 @@ using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using System.Collections.Immutable;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// <see cref="Orders.Possible"/> and the <see cref="CommandsBuilder"/>: what limits an order and how an order entered

@@ -7,7 +7,7 @@ using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using System.Collections.Immutable;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 public sealed class HarvestTest
 {

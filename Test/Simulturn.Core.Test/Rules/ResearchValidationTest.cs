@@ -8,7 +8,7 @@ using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using System.Collections.Immutable;
 
-namespace Simulturn.Core.Test.State;
+namespace Simulturn.Core.Test.Rules;
 
 /// <summary>
 /// The research rules of <see cref="CommandValidator.Validate"/> and <see cref="StateValidator.Validate"/>
