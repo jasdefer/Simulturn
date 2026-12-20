@@ -8,7 +8,6 @@ Cards grouped into columns by `status`.
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
-- [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md)
 - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
 - [Es gibt nur drei gleichartige Upgrades](../workdown-items/upgrade-variety.md)
@@ -43,6 +42,7 @@ Cards grouped into columns by `status`.
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md)
 - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
 - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
+- [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md)
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md)
 - [Regressionstests für Validate mit Warteschlangen auf anderen Hexagons](../workdown-items/validate-regression-tests.md)
 

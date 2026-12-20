@@ -1,8 +1,10 @@
 ---
 id: ui-style-base
 title: Stil-Grundlage und Rahmen der App
-status: todo
+status: done
 created: 2026-12-15
+updated: 2026-12-20
+completed: 2026-12-20
 parent: ui
 depends_on:
 - ui-scaffold
