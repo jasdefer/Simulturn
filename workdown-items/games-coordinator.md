@@ -1,39 +1,42 @@
 ---
 id: games-coordinator
-title: Koordinator, Sitze und Sitz-Verbindung in Games
-status: todo
+title: Ein Spieler kann seine Befehle nicht allein abgeben
+status: done
 created: 2026-12-15
+updated: 2026-12-20
+completed: 2026-12-20
 parent: ui
 depends_on:
 - ui-scaffold
 ---
-## Ziel
+## Idee
 
-Eine Stelle, die ein Spiel führt, und eine Schnittstelle, über die ein Sitz daran teilnimmt. Die UI und die Bots kennen danach nur die Sitz-Verbindung, nie den vollen Zustand. Das Konzept steht in [[ui-concept]], Abschnitt „Spiel, Sitze, Ablage“.
+Ein Spieler gibt seine Befehle für einen Zug ab, unabhängig von den anderen, und erfährt sofort, ob sie gelten. Der Zug wird aufgelöst, sobald alle abgegeben haben. Ob ein Bot, ein Mensch im Browser oder später ein Server die Abgabe macht, ist gleich: Ein Zug wird auf genau eine Art gespielt.
 
-## Umfang
+## Was heute ist
 
-- Ein Spiel in `Simulturn.Games`: eine ID, die Settings, die Sitze (Spieler-ID → Bot mit Name und Seed oder lokaler Spieler) und die Befehle aller Züge. Jeder Zustand folgt aus Settings und Befehlen.
-- Ein Koordinator pro Spiel: sammelt die Abgaben der Sitze, löst über `Game.PlayTurn` auf, wenn alle abgegeben haben, und benachrichtigt die Sitze. Er verarbeitet die Abgaben eines Spiels nacheinander.
-- Die Sitz-Verbindung: die Sicht des eigenen Sitzes holen (`PlayerGameState`, auch die eines früheren Zugs), Befehle abgeben, Benachrichtigung bei einem neuen Zug. Zuerst nur im Prozess.
-- Ein Bot hängt als Client an einer Sitz-Verbindung, wie später ein Mensch.
-- Ein Beobachter mit vollem Zustand für Spiele ohne Menschen und für beendete Spiele (Zuschauen, Replay).
-- `Match.Play` baut auf dem Koordinator auf, damit es nur eine Spielschleife gibt. `Match` zieht dafür nach `Games`, das Lab verweist auf `Games`.
-- `docs/test-strategy.md` bekommt die Schicht für `Games`, `AGENTS.md` die neue Struktur.
+- `Game` ist die Stelle für „Wie führe ich ein Spiel Zug für Zug?“ ([[engine-rules-for-clients]]). `Game.PlayTurn` nimmt aber nur die Befehle aller Spieler auf einmal. Wie die Befehle eingesammelt werden, blieb damals offen.
+- Wer ein Spiel laufen lässt, sammelt selbst ein, jeder auf seine Weise: `Match.Play`, die Konsole, die Zufallsspiele in den Tests.
+- Ungültige Befehle fallen erst auf, wenn alle abgegeben haben.
 
-## Akzeptanzkriterien
+## Erster Anlauf
 
-- Über die Sitz-Verbindung ist nichts zu erfahren, was `FogOfWar` dem Sitz nicht gibt. Ein Test belegt das an einem Spiel mit zwei Sitzen.
-- Ein Spiel zwischen zwei Bots über den Koordinator endet wie dasselbe Spiel über das bisherige `Match.Play` (gleiche Settings, gleiche Seeds). Die Arena und `replay` liefern dieselben Ergebnisse wie vorher.
-- Ein Zug wird erst aufgelöst, wenn alle nicht besiegten Sitze abgegeben haben. Eine zweite Abgabe für denselben Zug wird abgelehnt.
-- Ungültige Befehle kommen als gebrochene Regeln zum Sitz zurück (`TurnAttempt`), der Zug bleibt offen. Für einen Bot bleibt das ein Fehler (`InvalidBotCommandsException`).
-- Eine Exception aus der Engine beendet das Spiel nicht: Der Zustand vor dem Zug und die Abgaben bleiben erhalten.
-- `Games` verweist auf kein ASP.NET und kein Dateisystem.
+Pull Request #35 baute den Ablauf als zweite Stelle neben `Game` und ließ `Game.PlayTurn` stehen. Danach gab es zwei Arten, einen Zug zu spielen. Die Idee dieses Items ist das Gegenteil.
 
-## Nicht Teil
+## Entschieden
 
-Der Speicher (serialisierte Form, DTOs, Reload) kommt als eigenes Item, ebenso die Sitz-Verbindung übers Netz, Lobby und Phasen.
+- Es gibt eine Stelle: Die Abgabe ist der Zug in `Game`. `Game.PlayTurn` entfällt; wer alle Befehle schon hat, gibt sie nacheinander ab.
+- Der Ablauf ist keine Regel, sondern Infrastruktur um die Regeln: eine veränderliche Klasse `Game` im Core (`Play`), die die Abgaben sammelt und die Regeln aufruft. Sie ist die einzige Stelle, die ein Spiel hält; `Match.Play`, die Konsole und später die UI benutzen sie. Einen eigenen Koordinator gibt es nicht. Das leere Projekt `Simulturn.Games` ist entfernt; ein Projekt für die Sitze entsteht mit seinem ersten Typ in [[ui-first-game]].
+- Eine Abgabe ist endgültig. Abgelehnte Befehle zählen nicht als Abgabe und lassen sich korrigieren.
+- Ein besiegter Spieler wird nicht erwartet und immer abgelehnt, auch ohne Befehle.
+- Eine Abgabe nach dem Spielende ist eine Antwort, kein Fehler.
+- Eine Abgabe nennt den Zug ihrer Sicht; für einen anderen Zug wird sie nicht genommen.
+- `Game` hält nur den letzten aufgelösten Zug und die Abgaben des offenen Zugs. Die Befehle aller Züge gehören zum Speicher ([[game-persistence]]).
 
 ## Offen
 
-- Die Richtung zwischen `Games` und `Bots`. Heute verweist `Games` auf `Bots` (`Core` ← `Bots` ← `Games`), damit der Koordinator Bots aus dem Katalog erzeugen kann und `Match` nach `Games` zieht. Die Alternative ist `Core` ← `Games` ← `Bots`: Der Koordinator kennt nur Sitz-Verbindungen, ein Bot ist ein Client wie ein Mensch, und wer ein Spiel mit Bot-Sitzen anlegt oder fortsetzt, erzeugt die Bots außerhalb von `Games`; `Match` bliebe dann in `Bots`. Zu entscheiden, sobald der Koordinator geschrieben wird. Das Projekt `Simulturn.Games` ist bis dahin leer.
+- Die Sitz-Verbindung aus [[ui-concept]] (Benachrichtigung bei neuem Zug, Abgaben übers Netz) entsteht mit ihrem ersten Nutzer in [[ui-first-game]].
+
+## Nicht Teil
+
+Wer ein Spiel in der UI hält ([[ui-first-game]]), der Beobachter mit vollem Zustand ([[ui-watch]]), der Speicher ([[game-persistence]]), Abgaben übers Netz.

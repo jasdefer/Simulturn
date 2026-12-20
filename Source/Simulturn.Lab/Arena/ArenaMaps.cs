@@ -1,4 +1,4 @@
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Setup;
 
 namespace Simulturn.Lab.Arena;

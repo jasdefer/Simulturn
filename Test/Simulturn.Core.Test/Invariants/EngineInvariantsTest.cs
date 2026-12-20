@@ -1,9 +1,10 @@
 using Simulturn.Core.Analysis;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
+using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
@@ -75,20 +76,20 @@ public sealed class EngineInvariantsTest
         IReadOnlyDictionary<string, CommandSource> players,
         Action<GameState, Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>, TurnResult> onTurnResolved)
     {
-        TurnResult turnResult = Game.Start(gameSettings);
-        while (!Standing.Of(turnResult.State).IsGameOver && turnResult.State.Turn < MaxTurns)
+        Game game = Game.Start(gameSettings);
+        while (!Standing.Of(game.Last.State).IsGameOver && game.Last.State.Turn < MaxTurns)
         {
-            GameState state = turnResult.State;
+            GameState state = game.Last.State;
             Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-            foreach (string playerId in state.PlayerIds)
+            foreach (string playerId in game.Awaited())
             {
-                commands[playerId] = players[playerId](FogOfWar.GetPlayerGameState(turnResult, playerId));
+                commands[playerId] = players[playerId](game.View(playerId));
+                SubmissionAnswer answer = game.Submit(playerId, state.Turn, commands[playerId]);
+                answer.Value.ShouldBeOfType<Accepted>($"The random commands of {playerId} on turn {state.Turn} were not taken: {answer}");
             }
-            TurnAttempt attempt = Game.PlayTurn(state, commands);
-            turnResult = attempt.Value.ShouldBeOfType<TurnResult>($"The random commands of turn {state.Turn} were refused: {attempt}");
-            onTurnResolved(state, commands, turnResult);
+            onTurnResolved(state, commands, game.Last);
         }
-        return turnResult.State;
+        return game.Last.State;
     }
 
     [Test]
@@ -167,7 +168,7 @@ public sealed class EngineInvariantsTest
             for (int seed = 0; seed < Seeds; seed++)
             {
                 var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
-                var ledgers = Ledger.Start(Game.Start(gameSettings).State);
+                var ledgers = Ledger.Start(new GameState(gameSettings));
                 PlayGame(gameSettings, players, (_, _, next) =>
                 {
                     ledgers = Ledger.After(ledgers, next);

@@ -97,11 +97,11 @@ Test/
     StateInvariants.cs      the invariants of layer 3, also usable in scenario tests
     GameStateSnapshot.cs    canonical string of a state for determinism checks
     RandomCommands.cs       valid random commands for one player, the command source of layer 3
-    GameStateExtensions.cs  PlayTurn: validate the commands, resolve the turn, check the state invariants; ResolveTurn does the same and also returns the report
+    GameStateExtensions.cs  AfterTurn: validate the commands, resolve the turn, check the state invariants; ResolveTurn does the same and also returns the report
+    TestCommands.cs         the commands of all players for one turn from a flat list (MovementsToDictionary, CommandsToDictionary)
   Simulturn.Core.Test/      layers 1, 2 and 3
   Simulturn.Bots.Test/      layer 4, tests Simulturn.Bots; holds ScriptedBot
   Simulturn.Lab.Test/       layer 4, tests Simulturn.Lab; compiles ScriptedBot as a linked file
-  Simulturn.Games.Test/     tests Simulturn.Games
   Simulturn.Core.Console/   not a test, manual play
 ```
 
@@ -113,7 +113,7 @@ The UI keeps its logic out of the components, so that most of it is tested witho
 
 | Project | What it tests | When |
 |---|---|---|
-| `Simulturn.Games.Test` | everything in `Simulturn.Games` (coordinator, seats), plain TUnit | exists |
+| the test project of the seats | the seats of a game and what connects them to it, plain TUnit | with the first type of the seats |
 | `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
 | `Simulturn.Web.Test` | the server as a whole inside the test process (`WebApplicationFactory`) | with the first endpoint of the server |
 
@@ -131,7 +131,7 @@ No test measures time, and no performance project exists yet. Where a question a
 
 - TUnit and Shouldly. No `Retry`.
 - Test names: `Scenario_Expectation`, for example `TrainingWithoutBuilding_YieldsMissingBuildingForTraining`.
-- A test builds its state with `TestSettings` and `Maps` (a small hand-built map for layers 1 and 2) or with `DefaultSettings.Create(MapGeneratorOptions)` (a generated map for layer 3), changes it only through `TurnResolution.Resolve` (via `PlayTurn`), and validates commands before resolving them, unless the test checks the opposite.
+- A test builds its state with `TestSettings` and `Maps` (a small hand-built map for layers 1 and 2) or with `DefaultSettings.Create(MapGeneratorOptions)` (a generated map for layer 3), changes it only through `TurnResolution.Resolve` (via `AfterTurn`), and validates commands before resolving them, unless the test checks the opposite.
 - A test asserts validation types exactly (`ShouldBeOfType<...>`), not just "not empty".
 
 ## Commands

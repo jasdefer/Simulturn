@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-15
+updated: 2026-12-20
 completed: 2026-12-15
 parent: ui
 ---
@@ -192,7 +192,7 @@ Daraus:
 Blockiert den ersten spielbaren Durchstich:
 
 - Ein Spiel anlegen: Karte, Bot, Sitz, Seed. Für den Anfang reichen Vorgaben und ein Knopf.
-- Umgang mit Engine-Fehlern: Eine Exception aus `Game.PlayTurn` oder einer Funktion, die die UI fragt, darf die Sitzung nicht beenden und keine eingegebenen Befehle verlieren.
+- Umgang mit Engine-Fehlern: Eine Exception aus `Game.PlayTurn` oder einer Funktion, die die UI fragt, darf die Sitzung nicht beenden und keine eingegebenen Befehle verlieren. Überholt durch [[games-coordinator]]: `Game.PlayTurn` gibt es nicht mehr, gemeint ist `Game.Submit`.
 - Reicht die Rechenleistung im Browser? Ein Versuch, wie lange der Regelbot und die Kampfprognose in WebAssembly brauchen (Desktop und Handy). Dazu gehört das Fortsetzen nach einem Reload: Ein Bot hält sein Wissen selbst und muss dafür durch alle Züge neu gespielt werden.
 
 Blockiert ihn nicht:
@@ -246,12 +246,12 @@ Logisch ist es immer Client und Server. Wo der Server physisch läuft, hängt vo
 - Ein Spiel wird als Settings plus Befehle aller Züge gespeichert, jeder Zustand wird nachgerechnet. Die Settings werden komplett mitgespeichert, dazu die Engine-Version. Replay, Zeitreise, Export und später [[game-persistence]] folgen daraus. Ein Replay braucht die Bots nicht; ein laufendes Spiel fortzusetzen schon.
 - Jedes Spiel wird gespeichert, auch gegen Bots. Zuerst im Arbeitsspeicher, bald im Browser, damit ein Reload kein Spiel beendet (Spiel-ID in der URL); eine Datenbank auf dem Server erst mit Accounts und PvP. Dazu das Ergebnis, damit die Liste ein Spiel auch dann zeigt, wenn es zu einer neueren Engine nicht mehr passt.
 - Der Speicher im Arbeitsspeicher legt die serialisierte Form ab, nicht die Objekte, und baut beim Laden neu. So verhält er sich wie später die Datenbank. Achtung: Records vergleichen ein `ImmutableDictionary` über die Referenz, zwei neu gebaute, inhaltlich gleiche Zustände sind also nicht `==`.
-- Ein Spiel hat eine ID, verglichen wird über ID und Zugnummer. Gespeichert wird nur angehängt. Das laufende Spiel hält der Koordinator, der Speicher ist nur Ablage. Eine gemeinsame Testsuite läuft gegen jede Implementierung des Speichers.
+- Ein Spiel hat eine ID, verglichen wird über ID und Zugnummer. Gespeichert wird nur angehängt. Das laufende Spiel hält der Koordinator, der Speicher ist nur Ablage. Eine gemeinsame Testsuite läuft gegen jede Implementierung des Speichers. Überholt durch [[games-coordinator]]: Das laufende Spiel hält `Game` im Core.
 - Der Core kennt keine Benutzer. Ein Spiel hat Sitze: Spieler-ID → Bot (Name, Seed), lokaler Spieler oder später ein Benutzer.
 - Ein Spiel hat Phasen: Lobby, später ein Draft der Start-Upgrades ([[upgrade-draft]]), dann die Züge. Die Regeln des Drafts wären Spielregeln und gehörten in den Core.
-- Ein Koordinator pro Spiel sammelt die Abgaben, löst über `Game.PlayTurn` auf und benachrichtigt die Sitze.
-- `Match.Play` baut auf dem Koordinator auf, damit es nur eine Spielschleife gibt. Weil `Games` auf `Bots` aufbaut, zieht `Match` dann nach `Games`, und das Lab verweist auf `Games`. Erst wenn es den Koordinator gibt.
-- Die UI und die Bots kennen nur eine Sitz-Verbindung (Sicht holen, Befehle abgeben, Benachrichtigung bei neuem Zug), nie den Koordinator. Sie gibt es im Prozess und übers Netz.
+- Ein Koordinator pro Spiel sammelt die Abgaben, löst über `Game.PlayTurn` auf und benachrichtigt die Sitze. Überholt durch [[games-coordinator]]: Es gibt keinen Koordinator. `Game` im Core sammelt die Abgaben und löst auf; wer das Spiel hält, benachrichtigt die Sitze ([[ui-first-game]]).
+- `Match.Play` baut auf dem Koordinator auf, damit es nur eine Spielschleife gibt. Weil `Games` auf `Bots` aufbaut, zieht `Match` dann nach `Games`, und das Lab verweist auf `Games`. Erst wenn es den Koordinator gibt. Überholt durch [[games-coordinator]]: `Match.Play` baut auf `Game` auf und bleibt in `Bots`.
+- Die UI und die Bots kennen nur eine Sitz-Verbindung (Sicht holen, Befehle abgeben, Benachrichtigung bei neuem Zug), nie den Koordinator. Sie gibt es im Prozess und übers Netz. Überholt durch [[games-coordinator]]: An die Stelle des Koordinators tritt, wer das `Game` hält.
 - Gespeichert und übertragen wird über eigene DTOs, nicht über die Core-Typen.
 
 ### Projekte und Muster

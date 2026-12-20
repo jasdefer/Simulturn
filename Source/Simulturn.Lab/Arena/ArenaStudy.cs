@@ -2,11 +2,11 @@ using System.Reflection;
 using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
 using Simulturn.Core.Analysis;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Extensions;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Extensions;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
 
 namespace Simulturn.Lab.Arena;
 
@@ -213,7 +213,7 @@ public static class ArenaStudy
 
     private static string EngineVersion()
     {
-        Assembly engine = typeof(Game).Assembly;
+        Assembly engine = typeof(TurnResolution).Assembly;
         return engine.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? engine.GetName().Version?.ToString()
             ?? "unknown";

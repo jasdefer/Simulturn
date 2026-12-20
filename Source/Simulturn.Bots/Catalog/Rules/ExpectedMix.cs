@@ -1,5 +1,5 @@
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Bots.Catalog.Rules;
 

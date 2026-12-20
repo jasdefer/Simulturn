@@ -1,9 +1,8 @@
 using Simulturn.Core.Analysis;
-using Simulturn.Core.Extensions;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
@@ -53,7 +52,7 @@ public sealed class LedgerTest
     public void Orders_AreSpentByKindAndStayInTheStockUntilTheyComplete()
     {
         GameState start = new GameState(_settings);
-        var commands = DictionaryExtensions.CommandsToDictionary([
+        var commands = TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command()
             {
                 Training = new Army() { Dot = 1, Square = 1 },
@@ -87,7 +86,7 @@ public sealed class LedgerTest
             .SetItem(_center, Maps.Hexagon().WithGuard(new Army() { Dot = 3 }))
             .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 6 }))));
 
-        TurnResult turn = start.ResolveTurn(DictionaryExtensions.MovementsToDictionary([
+        TurnResult turn = start.ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
         MatterLedger ledger = Ledger.After(Ledger.Start(start), turn)["Player02"];
@@ -106,10 +105,10 @@ public sealed class LedgerTest
         // square, an axis and the triangle upgrade there. The 5 dots die with 1 of the squares,
         // the 5 surviving squares destroy the cube but not the plane, and all three orders are canceled.
         GameState start = new GameState(_settings);
-        TurnResult turn1 = start.ResolveTurn(DictionaryExtensions.MovementsToDictionary([
+        TurnResult turn1 = start.ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
-        TurnResult turn2 = turn1.State.ResolveTurn(DictionaryExtensions.CommandsToDictionary([
+        TurnResult turn2 = turn1.State.ResolveTurn(TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command()
             {
                 Training = new Army() { Square = 1 },

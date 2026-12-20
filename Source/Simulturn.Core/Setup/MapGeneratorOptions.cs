@@ -1,4 +1,4 @@
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Core.Setup;
 

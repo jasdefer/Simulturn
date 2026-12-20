@@ -1,5 +1,5 @@
 using Simulturn.Core.Assessment;
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Bots.Catalog.Rules;
 

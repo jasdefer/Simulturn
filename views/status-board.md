@@ -4,7 +4,6 @@ Cards grouped into columns by `status`.
 
 ## todo
 - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md)
-- [Koordinator, Sitze und Sitz-Verbindung in Games](../workdown-items/games-coordinator.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
@@ -28,6 +27,7 @@ Cards grouped into columns by `status`.
 - [Ein Client muss Regeln der Engine nachbauen](../workdown-items/engine-rules-for-clients.md)
 - [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md)
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md)
+- [Ein Spieler kann seine Befehle nicht allein abgeben](../workdown-items/games-coordinator.md)
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md)
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md)
 - [Belegungsregeln stehen mehrfach im Code](../workdown-items/occupancy-rules-in-one-place.md)

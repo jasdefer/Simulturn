@@ -1,9 +1,9 @@
 using Simulturn.Bots.Catalog;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
@@ -65,7 +65,7 @@ public sealed class RandomBotTest
     public void FreeHexagonWithMatter_KeepsThePriceOfAPlaneBack()
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 4000);
-        GameState start = Game.Start(settings).State;
+        GameState start = new GameState(settings);
 
         var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 
@@ -77,7 +77,7 @@ public sealed class RandomBotTest
     public void NoHexagonLeftToHarvest_SpendsThePriceOfAPlaneToo()
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000);
-        GameState start = Game.Start(settings).State;
+        GameState start = new GameState(settings);
 
         var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 

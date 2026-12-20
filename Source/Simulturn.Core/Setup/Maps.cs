@@ -1,4 +1,4 @@
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Core.Setup;
 
@@ -66,7 +66,7 @@ public static class Maps
     /// </summary>
     public static ImmutableDictionary<Hexagon, HexagonSettings> Disc(int radius, int matter = 0)
     {
-        return Model.Hexagon.Disc(radius).ToImmutableDictionary(x => x, _ => Hexagon(matter));
+        return Rules.Model.Hexagon.Disc(radius).ToImmutableDictionary(x => x, _ => Hexagon(matter));
     }
 
     /// <summary>

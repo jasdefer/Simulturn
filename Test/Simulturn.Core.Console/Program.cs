@@ -1,22 +1,22 @@
 ﻿using Simulturn.Core.Console;
-using Simulturn.Core.Helper;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.State;
+using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using System.Collections.Immutable;
 
 Console.WriteLine("Hello, Simulturn World!");
 
 // Two players on opposite sides of a 7 hexagon disc, all matter at home, research in the center.
-GameState gameState = Game.Start(DefaultSettings.Create(MapGeneratorOptions.Open with
+Game game = Game.Start(DefaultSettings.Create(MapGeneratorOptions.Open with
 {
     Radius = 1,
     HexagonMatter = 0,
     StartHexagonMatter = 10000
-})).State;
+}));
+GameState gameState = game.Last.State;
 string stateString = Printer.PrintState(gameState, Printer.GetFullInfo);
 File.WriteAllText($"Turn{gameState.Turn}.svg", stateString);
 File.WriteAllText($"CurrentTurn.svg", stateString);
@@ -24,15 +24,10 @@ while (!Standing.Of(gameState).IsGameOver)
 {
     Console.WriteLine($"Turn {gameState.Turn}: Please add commands for the next turn in CSV format and press any key to continue.");
     Console.ReadKey();
-    Dictionary<string, Dictionary<Hexagon, Command>> commands = [];
-    foreach (var player in gameState.PlayerIds)
+    // A player without a file gives no orders. Whoever is refused corrects its file; the others have submitted.
+    foreach (string player in game.Awaited())
     {
-        if (!File.Exists($"{player}.csv"))
-        {
-            continue;
-        }
-
-        string[] lines = File.ReadAllLines($"{player}.csv");
+        string[] lines = File.Exists($"{player}.csv") ? File.ReadAllLines($"{player}.csv") : [];
         Dictionary<Hexagon, Command> playerCommands = [];
         for (int i = 1; i < lines.Length; i++)
         {
@@ -94,20 +89,16 @@ while (!Standing.Of(gameState).IsGameOver)
             playerCommands[hexagon] = command;
         }
 
-        commands.Add(player, playerCommands);
+        if (game.Submit(player, gameState.Turn, playerCommands).Value is Refused refused)
+        {
+            Console.WriteLine($"{player}: {string.Join(", ", refused.Validations)}");
+        }
     }
-    switch (Game.PlayTurn(gameState, commands))
+    if (game.Last.State.Turn == gameState.Turn)
     {
-        case RefusedCommands refused:
-            foreach ((string player, var validations) in refused.Validations.OrderBy(x => x.Key))
-            {
-                Console.WriteLine($"{player}: {string.Join(", ", validations)}");
-            }
-            continue;
-        case TurnResult resolved:
-            gameState = resolved.State;
-            break;
+        continue;
     }
+    gameState = game.Last.State;
     stateString = Printer.PrintState(gameState, Printer.GetFullInfo);
     File.WriteAllText($"Turn{gameState.Turn}.svg", stateString);
     File.WriteAllText($"CurrentTurn.svg", stateString);

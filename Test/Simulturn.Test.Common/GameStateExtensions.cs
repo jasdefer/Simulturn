@@ -1,9 +1,9 @@
 using Shouldly;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
 
 namespace Simulturn.Test.Common;
 
@@ -12,17 +12,17 @@ public static class GameStateExtensions
     extension(GameState state)
     {
         /// <summary>
-        /// Resolves one turn the way a server would: the commands must pass <see cref="CommandValidator.Validate"/>,
+        /// The state after one turn, resolved by <see cref="TurnResolution.Resolve"/> without the submissions of <see cref="Game"/>: the commands must pass <see cref="CommandValidator.Validate"/>,
         /// and the resulting state must satisfy every state invariant.
         /// </summary>
-        public GameState PlayTurn<TCommands>(IReadOnlyDictionary<string, TCommands> commands, bool validateCommands = true)
+        public GameState AfterTurn<TCommands>(IReadOnlyDictionary<string, TCommands> commands, bool validateCommands = true)
             where TCommands : IReadOnlyDictionary<Hexagon, Command>
         {
             return state.ResolveTurn(commands, validateCommands).State;
         }
 
         /// <summary>
-        /// Like <see cref="PlayTurn"/>, for tests that also check the report of the turn.
+        /// Like <see cref="AfterTurn"/>, for tests that also check the report of the turn.
         /// </summary>
         public TurnResult ResolveTurn<TCommands>(IReadOnlyDictionary<string, TCommands> commands, bool validateCommands = true)
             where TCommands : IReadOnlyDictionary<Hexagon, Command>
@@ -42,9 +42,9 @@ public static class GameStateExtensions
         /// <summary>
         /// Resolves a turn without any commands.
         /// </summary>
-        public GameState PlayEmptyTurn()
+        public GameState AfterEmptyTurn()
         {
-            return state.PlayTurn(new Dictionary<string, Dictionary<Hexagon, Command>>());
+            return state.AfterTurn(new Dictionary<string, Dictionary<Hexagon, Command>>());
         }
 
         /// <summary>
@@ -55,7 +55,7 @@ public static class GameStateExtensions
             GameState current = state;
             for (int turn = 0; turn < 10 && !current.PlayerStates[playerId].Researches.IsEmpty; turn++)
             {
-                current = current.PlayEmptyTurn();
+                current = current.AfterEmptyTurn();
             }
             current.PlayerStates[playerId].Researches.ShouldBeEmpty($"The researches of {playerId} did not complete within ten turns.");
             return current;
