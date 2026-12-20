@@ -8,6 +8,7 @@ Cards grouped into columns by `status`.
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
+- [Der Tisch als Oberfläche des Spiels](../workdown-items/ui-table.md)
 - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
 - [Es gibt nur drei gleichartige Upgrades](../workdown-items/upgrade-variety.md)

@@ -214,6 +214,10 @@ a {
     color: var(--pen-own);
 }
 
+.button-main:disabled {
+    background-color: transparent;
+}
+
 .button:disabled {
     border-color: var(--rule);
     color: var(--muted);

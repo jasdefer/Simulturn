@@ -16,7 +16,8 @@
             <div class="label-line"></div>
         </div>
         <p class="muted">@MapGeneratorOptions.Playable[0].Name · against rules · first seat</p>
-        <a class="button button-main" href="game">New game</a>
+        @* A game needs its table first (work item ui-table). *@
+        <button type="button" class="button button-main" disabled>New game</button>
     </section>
 
     <nav class="tools muted" aria-label="Tools">

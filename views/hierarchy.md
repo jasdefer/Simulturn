@@ -34,6 +34,7 @@ Hierarchical outline following `parent` upward to roots.
   - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15
   - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15
   - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
+  - [Der Tisch als Oberfläche des Spiels](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20
   - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md) — status: todo · created: 2026-12-15
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md) — status: done · created: 2026-11-13 · updated: 2026-11-15 · completed: 2026-11-15
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md) — status: todo · created: 2026-11-15

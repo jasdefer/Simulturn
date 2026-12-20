@@ -7,6 +7,7 @@ parent: ui
 depends_on:
 - games-coordinator
 - ui-style-base
+- ui-table
 ---
 ## Ziel
 
