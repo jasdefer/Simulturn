@@ -27,6 +27,17 @@ Ein erster Anlauf am Material vom 2026-12-20 ist verworfen und nicht aufgehoben:
 - Der Zettel zu einem Feld ist nicht von sich aus offen.
 - Auf dem Handy gibt es weniger Effekte, dort fehlt der Platz.
 
+Zum Aussehen des Tischs (2026-12-20):
+
+- Der Bildschirm ist die Tischplatte, von oben gesehen. Der Tisch ist kein Gegenstand mit Kanten in einem Raum. Ob er einen Rand bekommt, zeigt sich am Bild; ein Rand kostet Platz.
+- Der Tisch ist aus schlichtem Holz, nicht mehr ein flacher Ton. Das Holz ist dunkel oder entsättigt und nicht honigfarben: Der Stift des zweiten Spielers ist ein Orangebraun. Die Maserung ist schwach, läuft in eine Richtung und hat keine Fugen, damit sie nicht mit Bleistift und Schraffur konkurriert und nichts aufteilt.
+- Tisch und Papier sind Material, gezeichnet ist nur, was auf dem Papier steht.
+- Im Dark Mode ist der Tisch dunkleres Holz, darauf liegen schwarze Blätter mit weißer Schrift. Die Tafel an der Wand entfällt als Bild: Der Tisch ist in beiden Schemata ein Tisch, die Gesten sind dieselben. Das Blatt muss sich vom Holz abheben, etwa durch eine feine helle Kante.
+- Alles liegt gerade.
+- Papier wirft einen Schatten. Ein Licht für alles, der Schatten fällt überall in dieselbe Richtung. Zwei Höhen: ein knapper Schatten für das, was liegt, ein größerer für das, was angehoben oder gegriffen ist.
+- Ein Ortswechsel (Hauptmenü, Spiel, Replay, Statistik) räumt den Tisch ab und deckt ihn neu: Was liegt, wird heruntergewischt, das Neue fällt aus der Höhe auf seinen Platz. Es gleitet nicht über eine Kante herein: Es erscheint angehoben mit dem größeren Schatten und setzt auf. Das geht schnell, der Wechsel kommt oft vor.
+- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz.
+
 ## Ideen
 
 Aus dem Gespräch, nichts davon ist entschieden.
@@ -46,11 +57,13 @@ Aus dem Gespräch, nichts davon ist entschieden.
 
 ## Offen
 
-- Welche Gegenstände es gibt und was auf dem aufgeräumten Tisch liegt. Die Zeichenfläche „Desk“ zeigt einen Stand davon, der aufgebaute Tisch ist nicht gezeichnet.
+- Welche Gegenstände es gibt und was an welchem Ort auf dem Tisch liegt: Hauptmenü, laufendes Spiel, Replay, Statistik über die eigenen Spiele. Die Zeichenfläche „Desk“ zeigt einen Stand des Hauptmenüs, der Tisch im Spiel ist nicht gezeichnet.
 - Wohin sich der Zettel eines Feldes öffnet: neben das Heft auf den Tisch, als Klebezettel auf die Karte neben das Feld (verdeckt Nachbarn), halb über den Rand des Hefts.
 - Ob die Karte in einem Heft liegt oder ein einzelnes Blatt ist. Ohne Heft geht „eine Seite pro Zug“ verloren.
 - Wie der Tisch auf dem Handy aussieht, wo nur ein Gegenstand auf einmal passt.
-- Wie das Papier zu Material wird (Korn, Schatten, Seitenkanten), ohne dass es auf dem Handy stört.
+- Wie das Papier zu Material wird (Korn, Seitenkanten), ohne dass es auf dem Handy stört.
+- In welche Richtung gewischt wird und wie lang ein Ortswechsel im Ganzen dauern darf.
+- Welche Bewegung es im Spiel gibt (Zettel auflegen, Seite abgeben) und was ohne bleibt (ein anderes Feld wählen).
 
 ## Danach
 
