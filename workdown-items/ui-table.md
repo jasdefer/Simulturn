@@ -17,7 +17,7 @@ Dieses Item entwirft den Tisch, es baut ihn nicht. Am Ende steht er auf der Zeic
 
 [[ui-style-base]] hatte den Spielbildschirm mit vier Zonen gebaut, wie ihn die Zeichenfläche „App“ zeigt (Leiste oben, Laschen links, Zettel rechts, Seiten unten), und ein leeres Heft auf dem Tisch. Am Bildschirm wirkte der Spielbildschirm wie das Gerüst einer gewöhnlichen App, auf Papier gemalt, und nicht wie ein Heft; die Flächen waren flach, Seiten sah man nicht. Beides ist wieder entfernt. Die App zeigt den Tisch als leere Fläche mit dem Titel.
 
-Ein erster Anlauf am Material vom 2026-12-20 liegt auf dem Branch `feature/ui-table`, zum Abschauen und nicht zum Weiterbauen: Korn und Schatten für Papier, ein Karton-Deckel für das Heft, ein Stapel von Seitenkanten unter der Spielseite. Korn und Deckel wirkten. Der Stapel war falsch gezeichnet: Unten liefen die Kanten erst gerade und dann schräg, die Ecke unten rechts stimmte nicht.
+Ein erster Anlauf am Material vom 2026-12-20 ist verworfen und nicht aufgehoben: Korn und Schatten für Papier, ein Karton-Deckel für das Heft, ein Stapel von Seitenkanten unter der Spielseite. Korn und Deckel wirkten. Der Stapel war falsch gezeichnet: Unten liefen die Kanten erst gerade und dann schräg, die Ecke unten rechts stimmte nicht.
 
 ## Entschieden
 
