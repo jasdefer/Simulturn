@@ -38,6 +38,21 @@ Zum Aussehen des Tischs (2026-12-20):
 - Ein Ortswechsel (Hauptmenü, Spiel, Replay, Statistik) räumt den Tisch ab und deckt ihn neu: Was liegt, wird heruntergewischt, das Neue fällt aus der Höhe auf seinen Platz. Es gleitet nicht über eine Kante herein: Es erscheint angehoben mit dem größeren Schatten und setzt auf. Das geht schnell, der Wechsel kommt oft vor.
 - Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz.
 
+Zum Tisch im laufenden Spiel (2026-12-20):
+
+- In der Mitte liegt ein Malblock, etwa A3. Sein oberstes Blatt ist der aktuelle Zug mit der Karte und den eigenen Befehlen. Es ist kein Heft und kein loses Blatt: Die übrigen Blätter sind der Block darunter.
+- Zug, Matter (jetzt, nach den Befehlen, Einkommen) und Platz stehen auf einem Post-it neben dem Block, nicht in einer Kopfzeile: Die Höhe ist knapp, die Seiten sind frei. Das Post-it gehört zum Blatt, bei einem alten Zug zeigt es dessen Zahlen. Es muss nicht gelb sein.
+- Abgegeben wird an einer Schachuhr ohne Zifferblätter: ein Knopf pro Spieler in dessen Stiftfarbe, gedrückt heißt abgegeben. Sie zeigt so auch das Warten. Der Stempel bleibt das Spielende.
+- Die Ansichten sind Klebezettel am Rand des Blocks, wie die Register in einem Gesetzbuch.
+- Der Report und die alten Züge sind ein Gegenstand: ein Logbuch mit einem Eintrag pro Zug. Geschlossen zeigt es die eine Zeile zum letzten Zug.
+- Ein Ding auf dem Tisch sieht man genauer an, indem man es hochhebt: Ein Klick öffnet eine Nahansicht, in der nur dieses Ding zu sehen ist, groß und mit mehr Einzelheiten als auf dem Tisch. Ein Klick daneben oder Esc legt es zurück. Was der Routinezug braucht, steht nie nur in der Nahansicht.
+- Ein Feld ist die Ausnahme: Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, die Karte bleibt ganz sichtbar. Dort wird bestellt, und für Befehle gilt „kein Modus, kein Dialog“.
+- Was vor dem Abgeben noch offen ist („To do“, ungenutzte Matter), steht auf einem schmalen Zettel, der unter der Schachuhr klemmt. Er liegt nur da, wenn etwas offen ist, und nennt auf dem Tisch nur die Zahl. Welche Felder es sind, zeigt die Nahansicht; ein Tipper auf ein Feld dort legt den Zettel zurück und wählt das Feld.
+- Zu einem alten Zug führen zwei Wege: Am Block blättert man an den Ecken einen Zug vor oder zurück, im Logbuch springt ein Tipper auf einen Eintrag zu dessen Zug und legt das Logbuch zurück.
+- Jeder Spieler hat eine kleine Karte in seiner Stiftfarbe. Die eigene zeigt die Upgrades und die laufende Forschung, die eines Gegners, was man von ihm weiß.
+- Ein Spiel verlässt man über den Stapel der anderen Spiele, der an einer Ecke über den Rand des Bildschirms hereinragt. Ein Tipper räumt den Tisch ab. Eine Rückfrage gibt es nicht, das Spiel bleibt mit seinen eingegebenen Befehlen, wie es ist.
+- Mehr Dinge kommen im Spiel nicht auf den Tisch: Block mit Klebezetteln, Post-it, Schachuhr mit Zettel, Logbuch, Spielerkarten, Zettel eines Feldes, Stapel in der Ecke.
+
 ## Ideen
 
 Aus dem Gespräch, nichts davon ist entschieden.
@@ -57,10 +72,9 @@ Aus dem Gespräch, nichts davon ist entschieden.
 
 ## Offen
 
-- Welche Gegenstände es gibt und was an welchem Ort auf dem Tisch liegt: Hauptmenü, laufendes Spiel, Replay, Statistik über die eigenen Spiele. Die Zeichenfläche „Desk“ zeigt einen Stand des Hauptmenüs, der Tisch im Spiel ist nicht gezeichnet.
-- Wohin sich der Zettel eines Feldes öffnet: neben das Heft auf den Tisch, als Klebezettel auf die Karte neben das Feld (verdeckt Nachbarn), halb über den Rand des Hefts.
-- Ob die Karte in einem Heft liegt oder ein einzelnes Blatt ist. Ohne Heft geht „eine Seite pro Zug“ verloren.
-- Wie der Tisch auf dem Handy aussieht, wo nur ein Gegenstand auf einmal passt.
+- Was im Hauptmenü, im Replay und in der Statistik über die eigenen Spiele auf dem Tisch liegt. Die Zeichenfläche „Desk“ zeigt einen Stand des Hauptmenüs. Mit dem Malblock im Spiel sind die Spiele dort wohl Blöcke mit Deckblatt und keine Hefte.
+- Auf welcher Seite des Blocks was liegt. Ein Vorschlag, noch an keinem Bild geprüft: links, was man tut (oben die Spielerkarten, darunter das Post-it, unten die Schachuhr mit ihrem Zettel), rechts, was man ansieht (oben der Platz für den Zettel eines Feldes, unten das Logbuch), die Klebezettel am rechten Rand des Blocks, der Stapel der anderen Spiele in der Ecke oben links.
+- Wie der Tisch auf dem Handy aussieht, wo nur ein Gegenstand auf einmal passt. Eine Idee: Die Dinge liegen untereinander, der Block oben, und ein Tipper öffnet wie auf dem Desktop die Nahansicht. Offen ist der Zettel eines Feldes, der neben der Karte keinen Platz hat.
 - Wie das Papier zu Material wird (Korn, Seitenkanten), ohne dass es auf dem Handy stört.
 - In welche Richtung gewischt wird und wie lang ein Ortswechsel im Ganzen dauern darf.
 - Welche Bewegung es im Spiel gibt (Zettel auflegen, Seite abgeben) und was ohne bleibt (ein anderes Feld wählen).
