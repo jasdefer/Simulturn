@@ -57,7 +57,7 @@ public static class Match
                 SubmissionAnswer answer = game.Submit(playerId, view.Turn, bots[playerId].GetCommands(view));
                 switch (answer.Value)
                 {
-                    case Accepted or TurnResolved:
+                    case Accepted:
                         break;
                     case Refused refused:
                         throw new InvalidBotCommandsException(playerId, state.Turn, refused.Validations);

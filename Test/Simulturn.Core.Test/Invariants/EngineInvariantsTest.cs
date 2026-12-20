@@ -85,7 +85,7 @@ public sealed class EngineInvariantsTest
             {
                 commands[playerId] = players[playerId](game.View(playerId));
                 SubmissionAnswer answer = game.Submit(playerId, state.Turn, commands[playerId]);
-                (answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The random commands of {playerId} on turn {state.Turn} were not taken: {answer}");
+                answer.Value.ShouldBeOfType<Accepted>($"The random commands of {playerId} on turn {state.Turn} were not taken: {answer}");
             }
             onTurnResolved(state, commands, game.Last);
         }

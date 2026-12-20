@@ -64,10 +64,11 @@ public sealed class Game
     /// Takes the commands of a player for the open turn or says why not. <paramref name="turn"/>
     /// is the turn of the view the commands were made for. The commands are checked at once with
     /// <see cref="CommandValidator.Validate(GameState, string, IReadOnlyDictionary{Hexagon, Command})"/>,
-    /// which also refuses an unknown player; a defeated player takes no part, whatever it submits.
+    /// which also refuses an unknown and a defeated player, whatever it submits.
     /// A player who gives no orders submits empty commands. Taken commands are final. The last
-    /// awaited submission resolves the turn, which is <see cref="Last"/> from then on. A submission
-    /// that is not taken, or a resolution that throws, changes nothing.
+    /// awaited submission resolves the turn, which is <see cref="Last"/> from then on; the answer does
+    /// not say so, it is the same for every taken submission. A submission that is not taken, or a
+    /// resolution that throws, changes nothing.
     /// </summary>
     public SubmissionAnswer Submit(string playerId, ushort turn, IReadOnlyDictionary<Hexagon, Command> commands)
     {
@@ -80,10 +81,6 @@ public sealed class Game
         if (turn != state.Turn)
         {
             return new WrongTurn(turn, state.Turn);
-        }
-        if (standing.DefeatedPlayerIds.Contains(playerId))
-        {
-            return new Refused([new PlayerDefeated(playerId)]);
         }
         if (_submissions.ContainsKey(playerId))
         {
@@ -103,7 +100,7 @@ public sealed class Game
         }
         Last = TurnResolution.Resolve(state, submissions);
         _submissions = _submissions.Clear();
-        return new TurnResolved();
+        return new Accepted();
     }
 
     private static bool IsAwaited(string playerId, GameStanding standing, ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> submissions)

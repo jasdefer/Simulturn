@@ -37,7 +37,7 @@ public sealed class GameTest
 
     private static void ShouldBeTaken(SubmissionAnswer answer)
     {
-        (answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The submission was not taken: {answer}");
+        answer.Value.ShouldBeOfType<Accepted>($"The submission was not taken: {answer}");
     }
 
     [Test]
@@ -83,7 +83,7 @@ public sealed class GameTest
 
         SubmissionAnswer answer = game.Submit("Player02", 0, _noOrders);
 
-        answer.Value.ShouldBeOfType<TurnResolved>();
+        answer.Value.ShouldBeOfType<Accepted>();
         game.Last.State.Turn.ShouldBe((ushort)1);
         game.Last.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 2 });
         game.Last.Report.Activities["Player01"].Movements.ShouldHaveSingleItem();
@@ -129,7 +129,7 @@ public sealed class GameTest
         refused.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value
             .ShouldBe(new MissingArmyForMovement("Player01", _player1Start, Unit.Dot, 10, 5));
         awaitedAfterRefusal.ShouldBe(["Player01"]);
-        corrected.Value.ShouldBeOfType<TurnResolved>();
+        corrected.Value.ShouldBeOfType<Accepted>();
         game.Last.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 5 });
     }
 

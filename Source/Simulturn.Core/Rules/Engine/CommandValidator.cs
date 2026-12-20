@@ -79,26 +79,18 @@ public sealed class CommandValidator
     }
 
     /// <summary>
-    /// A defeated player takes no more orders. Nothing else is reported then: every other rule
+    /// A defeated player takes no more orders and submits nothing, not even empty commands. Nothing else is reported then: every other rule
     /// would only repeat that the player has nothing left to order with.
     /// </summary>
     private IEnumerable<CommandValidation> ValidateCommands()
     {
         if (Standing.IsDefeated(_playerState))
         {
-            return _commands.Values.Any(HasOrders) ? [new PlayerDefeated(_playerId)] : [];
+            return [new PlayerDefeated(_playerId)];
         }
         return ValidateSpace()
             .Concat(_commands.SelectMany(x => ValidateCommand(x.Key, x.Value)))
             .Concat(ValidateMatter());
-    }
-
-    private static bool HasOrders(Command command)
-    {
-        return !command.Training.IsEmpty ||
-            !command.Construction.IsEmpty ||
-            command.Research is not null ||
-            command.Movements.Any(x => !x.Army.IsEmpty);
     }
 
     private IEnumerable<CommandValidation> ValidateCommand(Hexagon hexagon, Command command)

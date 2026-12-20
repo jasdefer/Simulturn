@@ -5,22 +5,18 @@ namespace Simulturn.Core.Play;
 /// <summary>
 /// The answer of <see cref="Game.Submit"/> to the commands of a player. No case holds anything
 /// of the game state, so it can be handed to the player as it is. Only <see cref="Accepted"/>
-/// and <see cref="TurnResolved"/> take the commands; every other answer leaves the game as it was.
+/// takes the commands; every other answer leaves the game as it was.
 /// </summary>
-public union SubmissionAnswer(Accepted, TurnResolved, Refused, AlreadySubmitted, WrongTurn, GameOver)
+public union SubmissionAnswer(Accepted, Refused, AlreadySubmitted, WrongTurn, GameOver)
 {
     public override string ToString() => Value?.ToString() ?? nameof(SubmissionAnswer);
 }
 
 /// <summary>
-/// The commands are taken, other players are still awaited.
+/// The commands are taken. Whether they were the last ones awaited and the turn is resolved
+/// tells the game, not the answer: every player learns of a new turn the same way.
 /// </summary>
 public sealed record Accepted;
-
-/// <summary>
-/// The commands are taken and were the last ones awaited: the turn is resolved.
-/// </summary>
-public sealed record TurnResolved;
 
 /// <summary>
 /// The commands break rules and are not taken. The player may submit again.

@@ -183,12 +183,12 @@ public sealed class DefeatTest
     }
 
     [Test]
-    public void DefeatedPlayerWithoutOrders_IsValid()
+    public void DefeatedPlayerWithoutOrders_YieldsPlayerDefeated()
     {
         GameState state = Raid().State;
 
-        CommandValidator.Validate(state, "Player01", _noOrders).ShouldBeEmpty();
-        CommandValidator.Validate(state, "Player01", Command.Create((_outpost, new Command()))).ShouldBeEmpty();
+        CommandValidator.Validate(state, "Player01", _noOrders).ShouldHaveSingleItem().Value.ShouldBe(new PlayerDefeated("Player01"));
+        CommandValidator.Validate(state, "Player01", Command.Create((_outpost, new Command()))).ShouldHaveSingleItem().Value.ShouldBe(new PlayerDefeated("Player01"));
     }
 
     [Test]
