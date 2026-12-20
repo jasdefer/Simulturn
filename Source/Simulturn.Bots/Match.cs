@@ -51,7 +51,7 @@ public static class Match
                 return MatchResult.Drawn(MatchEnd.Stall, state.Turn);
             }
 
-            foreach (string playerId in game.Awaited)
+            foreach (string playerId in game.Awaited())
             {
                 PlayerGameState view = game.View(playerId);
                 SubmissionAnswer answer = game.Submit(playerId, view.Turn, bots[playerId].GetCommands(view));

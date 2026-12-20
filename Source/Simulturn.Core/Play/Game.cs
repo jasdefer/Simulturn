@@ -42,17 +42,14 @@ public sealed class Game
     /// The players who still have to submit for the open turn, in seat order: everyone who is
     /// not defeated and has not submitted. Empty once the game is over.
     /// </summary>
-    public ImmutableArray<string> Awaited
+    public ImmutableArray<string> Awaited()
     {
-        get
+        GameStanding standing = Standing.Of(Last.State);
+        if (standing.IsGameOver)
         {
-            GameStanding standing = Standing.Of(Last.State);
-            if (standing.IsGameOver)
-            {
-                return [];
-            }
-            return [.. Last.State.GameSettings.SeatOrder().Where(x => IsAwaited(x, standing, _submissions))];
+            return [];
         }
+        return [.. Last.State.GameSettings.SeatOrder().Where(x => IsAwaited(x, standing, _submissions))];
     }
 
     /// <summary>

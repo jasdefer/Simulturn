@@ -48,7 +48,7 @@ public sealed class GameTest
         game.Last.State.Turn.ShouldBe((ushort)0);
         game.Last.State.PlayerIds.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
         game.Last.Report.ShouldBe(TurnReport.Empty);
-        game.Awaited.ShouldBe(["Player01", "Player02"]);
+        game.Awaited().ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
@@ -72,7 +72,7 @@ public sealed class GameTest
 
         answer.Value.ShouldBeOfType<Accepted>();
         game.Last.State.Turn.ShouldBe((ushort)0);
-        game.Awaited.ShouldBe(["Player01"]);
+        game.Awaited().ShouldBe(["Player01"]);
     }
 
     [Test]
@@ -88,7 +88,7 @@ public sealed class GameTest
         game.Last.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 2 });
         game.Last.Report.Activities["Player01"].Movements.ShouldHaveSingleItem();
         game.View("Player01").Turn.ShouldBe((ushort)1);
-        game.Awaited.ShouldBe(["Player01", "Player02"]);
+        game.Awaited().ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
@@ -103,7 +103,7 @@ public sealed class GameTest
 
         // Act
         Game game = Game.Start(_gameSettings);
-        foreach (string playerId in game.Awaited)
+        foreach (string playerId in game.Awaited())
         {
             ShouldBeTaken(game.Submit(playerId, 0, commands[playerId]));
         }
@@ -122,7 +122,7 @@ public sealed class GameTest
 
         // Act
         SubmissionAnswer refused = game.Submit("Player01", 0, Move(_player1Start, _center, new Army() { Dot = 10 }));
-        var awaitedAfterRefusal = game.Awaited;
+        var awaitedAfterRefusal = game.Awaited();
         SubmissionAnswer corrected = game.Submit("Player01", 0, Move(_player1Start, _center, new Army() { Dot = 5 }));
 
         // Assert: the refused submission leaves the turn as it was.
@@ -141,7 +141,7 @@ public sealed class GameTest
         SubmissionAnswer answer = game.Submit("Player03", 0, _noOrders);
 
         answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value.ShouldBe(new InvalidPlayerId("Player03"));
-        game.Awaited.ShouldBe(["Player01", "Player02"]);
+        game.Awaited().ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
@@ -173,7 +173,7 @@ public sealed class GameTest
 
         // Assert
         answer.Value.ShouldBe(new WrongTurn(0, 1));
-        game.Awaited.ShouldBe(["Player01", "Player02"]);
+        game.Awaited().ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
@@ -190,7 +190,7 @@ public sealed class GameTest
 
         // Assert
         answer.Value.ShouldBeOfType<GameOver>();
-        game.Awaited.ShouldBeEmpty();
+        game.Awaited().ShouldBeEmpty();
         game.Last.State.Turn.ShouldBe((ushort)1);
     }
 
@@ -217,7 +217,7 @@ public sealed class GameTest
 
         // Assert
         answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value.ShouldBe(new PlayerDefeated("Player01"));
-        game.Awaited.ShouldBe(["Player02", "Player03"]);
+        game.Awaited().ShouldBe(["Player02", "Player03"]);
     }
 
     [Test]
@@ -244,7 +244,7 @@ public sealed class GameTest
         Game game = Game.Start(_gameSettings);
         foreach (var commands in turns)
         {
-            foreach (string playerId in game.Awaited)
+            foreach (string playerId in game.Awaited())
             {
                 ShouldBeTaken(game.Submit(playerId, game.Last.State.Turn, commands.GetValueOrDefault(playerId, _noOrders)));
             }

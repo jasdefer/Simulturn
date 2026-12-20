@@ -81,7 +81,7 @@ public sealed class EngineInvariantsTest
         {
             GameState state = game.Last.State;
             Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-            foreach (string playerId in game.Awaited)
+            foreach (string playerId in game.Awaited())
             {
                 commands[playerId] = players[playerId](game.View(playerId));
                 SubmissionAnswer answer = game.Submit(playerId, state.Turn, commands[playerId]);

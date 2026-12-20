@@ -25,7 +25,7 @@ while (!Standing.Of(gameState).IsGameOver)
     Console.WriteLine($"Turn {gameState.Turn}: Please add commands for the next turn in CSV format and press any key to continue.");
     Console.ReadKey();
     // A player without a file gives no orders. Whoever is refused corrects its file; the others have submitted.
-    foreach (string player in game.Awaited)
+    foreach (string player in game.Awaited())
     {
         string[] lines = File.Exists($"{player}.csv") ? File.ReadAllLines($"{player}.csv") : [];
         Dictionary<Hexagon, Command> playerCommands = [];
