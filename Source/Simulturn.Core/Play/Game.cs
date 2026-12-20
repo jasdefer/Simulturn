@@ -8,43 +8,59 @@ using Simulturn.Core.Model.State.Validation;
 namespace Simulturn.Core.Play;
 
 /// <summary>
-/// The steps of running a game, for whoever holds the full state: a server, a hot seat client,
-/// a runner of bots. A turn is played in one way only: every player submits its commands
-/// (<see cref="Submit"/>), and the last submission resolves it. Nothing is kept here. The state
-/// of a turn follows from the settings and the commands of all turns before it, so a game is
-/// stored by storing its commands.
+/// One running game, and the only way to play a turn: every player submits its commands
+/// (<see cref="Submit"/>), and the last awaited submission resolves the turn. It collects the
+/// submissions and applies no rule itself: the commands are checked by <see cref="CommandValidator"/>
+/// and the turn is resolved by <see cref="TurnResolution"/>. Whoever runs the game (a runner of
+/// bots, a UI, a server) holds it and sees everything; a player gets its <see cref="View"/> and
+/// the answer to its submission. It is not thread-safe: submissions come one after the other.
 /// </summary>
-public static class Game
+public sealed class Game
 {
-    /// <summary>
-    /// The start of a game: the start state of the settings and an empty report. Hand every
-    /// player its view with <see cref="FogOfWar.GetPlayerGameState(TurnResult, string)"/>.
-    /// </summary>
-    public static TurnResult Start(GameSettings settings)
+    private ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> _submissions = ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>>.Empty;
+
+    private Game(TurnResult start)
     {
-        return new TurnResult(new GameState(settings), TurnReport.Empty);
+        Last = start;
     }
 
     /// <summary>
-    /// The turn after the given one, with no submission yet.
+    /// A new game: the start state of the settings and an empty report, no turn played.
     /// </summary>
-    public static OpenTurn Open(TurnResult last)
+    public static Game Start(GameSettings settings)
     {
-        return new OpenTurn() { Last = last, Submissions = ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>>.Empty };
+        return new Game(new TurnResult(new GameState(settings), TurnReport.Empty));
     }
+
+    /// <summary>
+    /// The last resolved turn, or the start of the game, with the full state and report.
+    /// Whether the game has ended tells <see cref="Standing.Of"/>.
+    /// </summary>
+    public TurnResult Last { get; private set; }
 
     /// <summary>
     /// The players who still have to submit for the open turn, in seat order: everyone who is
     /// not defeated and has not submitted. Empty once the game is over.
     /// </summary>
-    public static ImmutableArray<string> Awaited(OpenTurn open)
+    public ImmutableArray<string> Awaited
     {
-        GameStanding standing = Standing.Of(open.State);
-        if (standing.IsGameOver)
+        get
         {
-            return [];
+            GameStanding standing = Standing.Of(Last.State);
+            if (standing.IsGameOver)
+            {
+                return [];
+            }
+            return [.. Last.State.GameSettings.SeatOrder().Where(x => IsAwaited(x, standing, _submissions))];
         }
-        return [.. open.State.GameSettings.SeatOrder().Where(x => IsAwaited(x, standing, open.Submissions))];
+    }
+
+    /// <summary>
+    /// What the player sees now: its cut of <see cref="Last"/>, made by <see cref="FogOfWar"/>.
+    /// </summary>
+    public PlayerGameState View(string playerId)
+    {
+        return FogOfWar.GetPlayerGameState(Last, playerId);
     }
 
     /// <summary>
@@ -53,42 +69,44 @@ public static class Game
     /// <see cref="CommandValidator.Validate(GameState, string, IReadOnlyDictionary{Hexagon, Command})"/>,
     /// which also refuses an unknown player; a defeated player takes no part, whatever it submits.
     /// A player who gives no orders submits empty commands. Taken commands are final. The last
-    /// awaited submission resolves the turn with <see cref="TurnResolution.Resolve"/>: the result
-    /// is <see cref="OpenTurn.Last"/> of the turn that comes back, and whether the game has ended
-    /// tells <see cref="Standing.Of"/>.
+    /// awaited submission resolves the turn, which is <see cref="Last"/> from then on. A submission
+    /// that is not taken, or a resolution that throws, changes nothing.
     /// </summary>
-    public static SubmissionResult Submit(OpenTurn open, string playerId, ushort turn, IReadOnlyDictionary<Hexagon, Command> commands)
+    public SubmissionAnswer Submit(string playerId, ushort turn, IReadOnlyDictionary<Hexagon, Command> commands)
     {
-        GameState state = open.State;
+        GameState state = Last.State;
         GameStanding standing = Standing.Of(state);
         if (standing.IsGameOver)
         {
-            return new SubmissionResult(open, new GameOver());
+            return new GameOver();
         }
         if (turn != state.Turn)
         {
-            return new SubmissionResult(open, new WrongTurn(turn, state.Turn));
+            return new WrongTurn(turn, state.Turn);
         }
         if (standing.DefeatedPlayerIds.Contains(playerId))
         {
-            return new SubmissionResult(open, new Refused([new PlayerDefeated(playerId)]));
+            return new Refused([new PlayerDefeated(playerId)]);
         }
-        if (open.Submissions.ContainsKey(playerId))
+        if (_submissions.ContainsKey(playerId))
         {
-            return new SubmissionResult(open, new AlreadySubmitted(playerId));
+            return new AlreadySubmitted(playerId);
         }
         ImmutableArray<CommandValidation> validations = [.. CommandValidator.Validate(state, playerId, commands)];
         if (!validations.IsEmpty)
         {
-            return new SubmissionResult(open, new Refused(validations));
+            return new Refused(validations);
         }
 
-        var submissions = open.Submissions.Add(playerId, commands.ToImmutableDictionary());
+        var submissions = _submissions.Add(playerId, commands.ToImmutableDictionary());
         if (state.PlayerIds.Any(x => IsAwaited(x, standing, submissions)))
         {
-            return new SubmissionResult(open with { Submissions = submissions }, new Accepted());
+            _submissions = submissions;
+            return new Accepted();
         }
-        return new SubmissionResult(Open(TurnResolution.Resolve(state, submissions)), new TurnResolved());
+        Last = TurnResolution.Resolve(state, submissions);
+        _submissions = _submissions.Clear();
+        return new TurnResolved();
     }
 
     private static bool IsAwaited(string playerId, GameStanding standing, ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> submissions)

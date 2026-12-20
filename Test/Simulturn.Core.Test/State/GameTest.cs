@@ -35,76 +35,66 @@ public sealed class GameTest
         return new() { [from] = new Command() { Movements = [new MovementOrder() { Destination = destination, Army = army }] } };
     }
 
-    private static OpenTurn Taken(SubmissionResult submission)
+    private static void ShouldBeTaken(SubmissionAnswer answer)
     {
-        (submission.Answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The submission was not taken: {submission.Answer}");
-        return submission.Turn;
-    }
-
-    /// <summary>
-    /// The squares kill the dots and destroy the plane, the only building of Player01.
-    /// </summary>
-    private static OpenTurn Raided(GameSettings settings)
-    {
-        OpenTurn open = Game.Open(Game.Start(settings));
-        open = Taken(Game.Submit(open, "Player01", 0, _noOrders));
-        return Taken(Game.Submit(open, "Player02", 0, Move(_player2Start, _player1Start, new Army() { Square = 10 })));
+        (answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The submission was not taken: {answer}");
     }
 
     [Test]
-    public void Start_GivesTheStartStateWithAnEmptyReport()
+    public void Start_GivesTheStartStateWithAnEmptyReportAndAwaitsEveryPlayerInSeatOrder()
     {
-        TurnResult start = Game.Start(_gameSettings);
+        Game game = Game.Start(_gameSettings);
 
-        start.State.Turn.ShouldBe((ushort)0);
-        start.State.PlayerIds.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
-        start.Report.ShouldBe(TurnReport.Empty);
+        game.Last.State.Turn.ShouldBe((ushort)0);
+        game.Last.State.PlayerIds.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
+        game.Last.Report.ShouldBe(TurnReport.Empty);
+        game.Awaited.ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
-    public void OpenTurn_AwaitsEveryPlayerInSeatOrder()
+    public void View_IsTheCutOfThePlayer()
     {
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
+        Game game = Game.Start(_gameSettings);
 
-        open.Submissions.ShouldBeEmpty();
-        Game.Awaited(open).ShouldBe(["Player01", "Player02"]);
+        PlayerGameState view = game.View("Player01");
+
+        view.PlayerId.ShouldBe("Player01");
+        view.Turn.ShouldBe((ushort)0);
+        view.Observations.Keys.ShouldBe(FogOfWar.GetPlayerGameState(game.Last, "Player01").Observations.Keys, ignoreOrder: true);
     }
 
     [Test]
     public void FirstSubmission_IsAcceptedAndLeavesTheTurnOpen()
     {
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
+        Game game = Game.Start(_gameSettings);
 
-        SubmissionResult submission = Game.Submit(open, "Player02", 0, _noOrders);
+        SubmissionAnswer answer = game.Submit("Player02", 0, _noOrders);
 
-        submission.Answer.Value.ShouldBeOfType<Accepted>();
-        submission.Turn.State.Turn.ShouldBe((ushort)0);
-        Game.Awaited(submission.Turn).ShouldBe(["Player01"]);
-        Game.Awaited(open).ShouldBe(["Player01", "Player02"], "The turn submitted to is a value and does not change.");
+        answer.Value.ShouldBeOfType<Accepted>();
+        game.Last.State.Turn.ShouldBe((ushort)0);
+        game.Awaited.ShouldBe(["Player01"]);
     }
 
     [Test]
     public void LastSubmission_ResolvesTheTurn()
     {
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
-        open = Taken(Game.Submit(open, "Player01", 0, Move(_player1Start, _center, new Army() { Dot = 2 })));
+        Game game = Game.Start(_gameSettings);
+        ShouldBeTaken(game.Submit("Player01", 0, Move(_player1Start, _center, new Army() { Dot = 2 })));
 
-        SubmissionResult submission = Game.Submit(open, "Player02", 0, _noOrders);
+        SubmissionAnswer answer = game.Submit("Player02", 0, _noOrders);
 
-        submission.Answer.Value.ShouldBeOfType<TurnResolved>();
-        TurnResult result = submission.Turn.Last;
-        result.State.Turn.ShouldBe((ushort)1);
-        result.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 2 });
-        result.Report.Activities["Player01"].Movements.ShouldHaveSingleItem();
-        submission.Turn.Submissions.ShouldBeEmpty();
-        Game.Awaited(submission.Turn).ShouldBe(["Player01", "Player02"]);
+        answer.Value.ShouldBeOfType<TurnResolved>();
+        game.Last.State.Turn.ShouldBe((ushort)1);
+        game.Last.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 2 });
+        game.Last.Report.Activities["Player01"].Movements.ShouldHaveSingleItem();
+        game.View("Player01").Turn.ShouldBe((ushort)1);
+        game.Awaited.ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
     public void Submit_ResolvesTheTurnLikeTurnResolution()
     {
         // Arrange
-        GameState start = Game.Start(_gameSettings).State;
         Dictionary<string, Dictionary<Hexagon, Command>> commands = new()
         {
             ["Player01"] = Move(_player1Start, _center, new Army() { Dot = 2 }),
@@ -112,84 +102,96 @@ public sealed class GameTest
         };
 
         // Act
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
-        foreach (string playerId in Game.Awaited(open))
+        Game game = Game.Start(_gameSettings);
+        foreach (string playerId in game.Awaited)
         {
-            open = Taken(Game.Submit(open, playerId, 0, commands[playerId]));
+            ShouldBeTaken(game.Submit(playerId, 0, commands[playerId]));
         }
 
         // Assert
-        GameStateSnapshot.Of(open.State).ShouldBe(GameStateSnapshot.Of(TurnResolution.Resolve(start, commands).State));
+        GameState resolved = TurnResolution.Resolve(new GameState(_gameSettings), commands).State;
+        GameStateSnapshot.Of(game.Last.State).ShouldBe(GameStateSnapshot.Of(resolved));
     }
 
     [Test]
     public void InvalidCommands_AreRefusedWithTheBrokenRulesAndMayBeCorrected()
     {
         // Arrange: Player02 has submitted, Player01 moves more dots than there are.
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
-        open = Taken(Game.Submit(open, "Player02", 0, _noOrders));
+        Game game = Game.Start(_gameSettings);
+        ShouldBeTaken(game.Submit("Player02", 0, _noOrders));
 
         // Act
-        SubmissionResult refused = Game.Submit(open, "Player01", 0, Move(_player1Start, _center, new Army() { Dot = 10 }));
-        SubmissionResult corrected = Game.Submit(refused.Turn, "Player01", 0, Move(_player1Start, _center, new Army() { Dot = 5 }));
+        SubmissionAnswer refused = game.Submit("Player01", 0, Move(_player1Start, _center, new Army() { Dot = 10 }));
+        var awaitedAfterRefusal = game.Awaited;
+        SubmissionAnswer corrected = game.Submit("Player01", 0, Move(_player1Start, _center, new Army() { Dot = 5 }));
 
         // Assert: the refused submission leaves the turn as it was.
-        refused.Answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value
+        refused.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value
             .ShouldBe(new MissingArmyForMovement("Player01", _player1Start, Unit.Dot, 10, 5));
-        refused.Turn.ShouldBeSameAs(open);
-        corrected.Answer.Value.ShouldBeOfType<TurnResolved>();
+        awaitedAfterRefusal.ShouldBe(["Player01"]);
+        corrected.Value.ShouldBeOfType<TurnResolved>();
+        game.Last.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 5 });
     }
 
     [Test]
     public void CommandsOfAnUnknownPlayer_AreRefused()
     {
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
+        Game game = Game.Start(_gameSettings);
 
-        SubmissionResult submission = Game.Submit(open, "Player03", 0, _noOrders);
+        SubmissionAnswer answer = game.Submit("Player03", 0, _noOrders);
 
-        submission.Answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value.ShouldBe(new InvalidPlayerId("Player03"));
-        submission.Turn.ShouldBeSameAs(open);
+        answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value.ShouldBe(new InvalidPlayerId("Player03"));
+        game.Awaited.ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
     public void SecondSubmissionOfAPlayer_IsNotTaken()
     {
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
-        open = Taken(Game.Submit(open, "Player01", 0, Move(_player1Start, _center, new Army() { Dot = 2 })));
+        // Arrange
+        Game game = Game.Start(_gameSettings);
+        ShouldBeTaken(game.Submit("Player01", 0, Move(_player1Start, _center, new Army() { Dot = 2 })));
 
-        SubmissionResult submission = Game.Submit(open, "Player01", 0, _noOrders);
+        // Act
+        SubmissionAnswer answer = game.Submit("Player01", 0, _noOrders);
 
-        submission.Answer.Value.ShouldBe(new AlreadySubmitted("Player01"));
-        submission.Turn.ShouldBeSameAs(open);
+        // Assert: the first commands are the ones that count.
+        answer.Value.ShouldBe(new AlreadySubmitted("Player01"));
+        ShouldBeTaken(game.Submit("Player02", 0, _noOrders));
+        game.Last.State.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 2 });
     }
 
     [Test]
     public void SubmissionForAnotherTurn_IsNotTaken()
     {
         // Arrange: turn 0 is resolved, turn 1 is open.
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
-        open = Taken(Game.Submit(open, "Player01", 0, _noOrders));
-        open = Taken(Game.Submit(open, "Player02", 0, _noOrders));
+        Game game = Game.Start(_gameSettings);
+        ShouldBeTaken(game.Submit("Player01", 0, _noOrders));
+        ShouldBeTaken(game.Submit("Player02", 0, _noOrders));
 
         // Act: a submission for turn 0 arrives late.
-        SubmissionResult submission = Game.Submit(open, "Player01", 0, _noOrders);
+        SubmissionAnswer answer = game.Submit("Player01", 0, _noOrders);
 
         // Assert
-        submission.Answer.Value.ShouldBe(new WrongTurn(0, 1));
-        submission.Turn.ShouldBeSameAs(open);
+        answer.Value.ShouldBe(new WrongTurn(0, 1));
+        game.Awaited.ShouldBe(["Player01", "Player02"]);
     }
 
     [Test]
     public void SubmissionAfterTheGameIsOver_IsNotTaken()
     {
-        OpenTurn open = Raided(_gameSettings);
-        Standing.Of(open.State).Outcome.Value.ShouldBe(new Victory("Player02"));
+        // Arrange: the squares kill the dots and destroy the plane, the only building of Player01.
+        Game game = Game.Start(_gameSettings);
+        ShouldBeTaken(game.Submit("Player01", 0, _noOrders));
+        ShouldBeTaken(game.Submit("Player02", 0, Move(_player2Start, _player1Start, new Army() { Square = 10 })));
+        Standing.Of(game.Last.State).Outcome.Value.ShouldBe(new Victory("Player02"));
 
-        SubmissionResult submission = Game.Submit(open, "Player02", open.State.Turn, _noOrders);
+        // Act
+        SubmissionAnswer answer = game.Submit("Player02", 1, _noOrders);
 
-        submission.Answer.Value.ShouldBeOfType<GameOver>();
-        submission.Turn.ShouldBeSameAs(open);
-        Game.Awaited(open).ShouldBeEmpty();
+        // Assert
+        answer.Value.ShouldBeOfType<GameOver>();
+        game.Awaited.ShouldBeEmpty();
+        game.Last.State.Turn.ShouldBe((ushort)1);
     }
 
     [Test]
@@ -204,19 +206,18 @@ public sealed class GameTest
         {
             MovementRange = _gameSettings.MovementRange
         };
-        OpenTurn open = Game.Open(Game.Start(threePlayers));
-        open = Taken(Game.Submit(open, "Player01", 0, _noOrders));
-        open = Taken(Game.Submit(open, "Player02", 0, Move(_player2Start, _player1Start, new Army() { Square = 10 })));
-        open = Taken(Game.Submit(open, "Player03", 0, _noOrders));
-        Standing.Of(open.State).DefeatedPlayerIds.ShouldBe(["Player01"]);
+        Game game = Game.Start(threePlayers);
+        ShouldBeTaken(game.Submit("Player01", 0, _noOrders));
+        ShouldBeTaken(game.Submit("Player02", 0, Move(_player2Start, _player1Start, new Army() { Square = 10 })));
+        ShouldBeTaken(game.Submit("Player03", 0, _noOrders));
+        Standing.Of(game.Last.State).DefeatedPlayerIds.ShouldBe(["Player01"]);
 
         // Act
-        SubmissionResult submission = Game.Submit(open, "Player01", 1, _noOrders);
+        SubmissionAnswer answer = game.Submit("Player01", 1, _noOrders);
 
         // Assert
-        Game.Awaited(open).ShouldBe(["Player02", "Player03"]);
-        submission.Answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value.ShouldBe(new PlayerDefeated("Player01"));
-        submission.Turn.ShouldBeSameAs(open);
+        answer.Value.ShouldBeOfType<Refused>().Validations.ShouldHaveSingleItem().Value.ShouldBe(new PlayerDefeated("Player01"));
+        game.Awaited.ShouldBe(["Player02", "Player03"]);
     }
 
     [Test]
@@ -240,14 +241,14 @@ public sealed class GameTest
 
     private static GameState Replay(List<Dictionary<string, Dictionary<Hexagon, Command>>> turns)
     {
-        OpenTurn open = Game.Open(Game.Start(_gameSettings));
+        Game game = Game.Start(_gameSettings);
         foreach (var commands in turns)
         {
-            foreach (string playerId in Game.Awaited(open))
+            foreach (string playerId in game.Awaited)
             {
-                open = Taken(Game.Submit(open, playerId, open.State.Turn, commands.GetValueOrDefault(playerId, _noOrders)));
+                ShouldBeTaken(game.Submit(playerId, game.Last.State.Turn, commands.GetValueOrDefault(playerId, _noOrders)));
             }
         }
-        return open.State;
+        return game.Last.State;
     }
 }

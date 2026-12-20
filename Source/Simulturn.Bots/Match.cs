@@ -22,19 +22,19 @@ public static class Match
     /// <exception cref="InvalidBotCommandsException">A bot issued invalid commands.</exception>
     public static MatchResult Play(GameSettings settings, IReadOnlyDictionary<string, IBot> bots, MatchLimits limits, Action<TurnResult>? onTurn = null)
     {
-        OpenTurn open = Game.Open(Game.Start(settings));
-        if (!open.State.PlayerIds.SetEquals(bots.Keys))
+        Game game = Game.Start(settings);
+        if (!game.Last.State.PlayerIds.SetEquals(bots.Keys))
         {
             throw new ArgumentException(
                 $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the settings ({string.Join(", ", settings.SeatOrder())}).",
                 nameof(bots));
         }
-        onTurn?.Invoke(open.Last);
+        onTurn?.Invoke(game.Last);
 
         int stillTurns = 0;
         while (true)
         {
-            GameState state = open.State;
+            GameState state = game.Last.State;
             switch (Standing.Of(state).Outcome.Value)
             {
                 case Victory victory:
@@ -51,23 +51,22 @@ public static class Match
                 return MatchResult.Drawn(MatchEnd.Stall, state.Turn);
             }
 
-            foreach (string playerId in Game.Awaited(open))
+            foreach (string playerId in game.Awaited)
             {
-                PlayerGameState view = FogOfWar.GetPlayerGameState(open.Last, playerId);
-                SubmissionResult submission = Game.Submit(open, playerId, view.Turn, bots[playerId].GetCommands(view));
-                switch (submission.Answer.Value)
+                PlayerGameState view = game.View(playerId);
+                SubmissionAnswer answer = game.Submit(playerId, view.Turn, bots[playerId].GetCommands(view));
+                switch (answer.Value)
                 {
                     case Accepted or TurnResolved:
-                        open = submission.Turn;
                         break;
                     case Refused refused:
                         throw new InvalidBotCommandsException(playerId, state.Turn, refused.Validations);
                     default:
-                        throw new InvalidOperationException($"The submission of {playerId} on turn {state.Turn} was not taken: {submission.Answer}.");
+                        throw new InvalidOperationException($"The submission of {playerId} on turn {state.Turn} was not taken: {answer}.");
                 }
             }
-            onTurn?.Invoke(open.Last);
-            stillTurns = IsStill(open.Last.Report) ? stillTurns + 1 : 0;
+            onTurn?.Invoke(game.Last);
+            stillTurns = IsStill(game.Last.Report) ? stillTurns + 1 : 0;
         }
     }
 

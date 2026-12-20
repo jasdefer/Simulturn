@@ -5,7 +5,6 @@ using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
-using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
@@ -31,7 +30,7 @@ public sealed class KnowledgeTest
 
     private static PlayerGameState StartView(GameSettings settings)
     {
-        return FogOfWar.GetPlayerGameState(Game.Start(settings).State, Player);
+        return FogOfWar.GetPlayerGameState(new GameState(settings), Player);
     }
 
     private static FightReport Fight(params (string Player, Army Army, Army Losses, ImmutableDictionary<Upgrade, byte> Upgrades)[] sides)

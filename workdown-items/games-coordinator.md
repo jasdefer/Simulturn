@@ -25,17 +25,17 @@ Pull Request #35 baute den Ablauf als zweite Stelle neben `Game` und ließ `Game
 
 ## Entschieden
 
-- Es gibt eine Stelle: Die Abgabe ist der Zug in `Game`. `Game.PlayTurn` entfÃ¤llt; wer alle Befehle schon hat, gibt sie nacheinander ab.
-- Die Regel ist ein Wert und reine Funktionen im Core. VerÃ¤nderlich ist nur, wer ein Spiel hÃ¤lt: bei `Match.Play` eine lokale Variable, sonst der Koordinator in `Games`. Wer auf einem Sitz spielt, bekommt vom Koordinator die Sicht und die Antwort auf die Abgabe, nie den vollen Zustand.
-- Eine Abgabe ist endgÃ¼ltig. Abgelehnte Befehle zÃ¤hlen nicht als Abgabe und lassen sich korrigieren.
+- Es gibt eine Stelle: Die Abgabe ist der Zug in `Game`. `Game.PlayTurn` entfällt; wer alle Befehle schon hat, gibt sie nacheinander ab.
+- Der Ablauf ist keine Regel, sondern Infrastruktur um die Regeln: eine veränderliche Klasse `Game` im Core (`Play`), die die Abgaben sammelt und die Regeln aufruft. Sie ist die einzige Stelle, die ein Spiel hält; `Match.Play`, die Konsole und später die UI benutzen sie. Einen eigenen Koordinator in `Games` gibt es nicht, das Projekt bleibt leer, bis es Sitze gibt.
+- Eine Abgabe ist endgültig. Abgelehnte Befehle zählen nicht als Abgabe und lassen sich korrigieren.
 - Ein besiegter Spieler wird nicht erwartet und immer abgelehnt, auch ohne Befehle.
 - Eine Abgabe nach dem Spielende ist eine Antwort, kein Fehler.
-- Eine Abgabe nennt den Zug ihrer Sicht; fÃ¼r einen anderen Zug wird sie nicht genommen.
-- Der offene Zug hÃ¤lt nur den letzten aufgelÃ¶sten Zug und die Abgaben bisher. Die Befehle aller ZÃ¼ge gehÃ¶ren zum Speicher ([[game-persistence]]).
+- Eine Abgabe nennt den Zug ihrer Sicht; für einen anderen Zug wird sie nicht genommen.
+- `Game` hält nur den letzten aufgelösten Zug und die Abgaben des offenen Zugs. Die Befehle aller Züge gehören zum Speicher ([[game-persistence]]).
 
 ## Offen
 
-- Die Sitz-Verbindung aus [[ui-concept]] (Benachrichtigung bei neuem Zug, Abgaben Ã¼bers Netz) entsteht mit ihrem ersten Nutzer in [[ui-first-game]].
+- Die Sitz-Verbindung aus [[ui-concept]] (Benachrichtigung bei neuem Zug, Abgaben übers Netz) entsteht mit ihrem ersten Nutzer in [[ui-first-game]].
 
 ## Nicht Teil
 

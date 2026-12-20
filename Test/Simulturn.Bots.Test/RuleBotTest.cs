@@ -5,7 +5,6 @@ using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
 using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
-using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 
@@ -94,7 +93,7 @@ public sealed class RuleBotTest
     private static PlayerGameState DotWaitingForAPlane(int startMatter)
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 10000, startMatter);
-        GameState state = Game.Start(settings).State.AfterTurn(new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
+        GameState state = new GameState(settings).AfterTurn(new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
         {
             { Player, new CommandsBuilder().Move(_start, _center, Army.FromUnit(Unit.Dot, 1)).ToImmutable() }
         });

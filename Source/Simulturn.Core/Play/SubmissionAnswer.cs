@@ -3,14 +3,9 @@ using Simulturn.Core.Model.State.Validation;
 namespace Simulturn.Core.Play;
 
 /// <summary>
-/// What <see cref="Game.Submit"/> makes of the commands of a player: the turn to go on
-/// with and the answer for the player. A submission that was not taken leaves the turn as it was.
-/// </summary>
-public sealed record SubmissionResult(OpenTurn Turn, SubmissionAnswer Answer);
-
-/// <summary>
-/// The answer a player gets for a submission. No case holds anything of the game state, so it
-/// can be handed to the player as it is.
+/// The answer of <see cref="Game.Submit"/> to the commands of a player. No case holds anything
+/// of the game state, so it can be handed to the player as it is. Only <see cref="Accepted"/>
+/// and <see cref="TurnResolved"/> take the commands; every other answer leaves the game as it was.
 /// </summary>
 public union SubmissionAnswer(Accepted, TurnResolved, Refused, AlreadySubmitted, WrongTurn, GameOver)
 {

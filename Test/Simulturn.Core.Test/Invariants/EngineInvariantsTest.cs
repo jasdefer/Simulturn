@@ -76,21 +76,20 @@ public sealed class EngineInvariantsTest
         IReadOnlyDictionary<string, CommandSource> players,
         Action<GameState, Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>, TurnResult> onTurnResolved)
     {
-        OpenTurn open = Game.Open(Game.Start(gameSettings));
-        while (!Standing.Of(open.State).IsGameOver && open.State.Turn < MaxTurns)
+        Game game = Game.Start(gameSettings);
+        while (!Standing.Of(game.Last.State).IsGameOver && game.Last.State.Turn < MaxTurns)
         {
-            GameState state = open.State;
+            GameState state = game.Last.State;
             Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-            foreach (string playerId in Game.Awaited(open))
+            foreach (string playerId in game.Awaited)
             {
-                commands[playerId] = players[playerId](FogOfWar.GetPlayerGameState(open.Last, playerId));
-                SubmissionResult submission = Game.Submit(open, playerId, state.Turn, commands[playerId]);
-                (submission.Answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The random commands of {playerId} on turn {state.Turn} were not taken: {submission.Answer}");
-                open = submission.Turn;
+                commands[playerId] = players[playerId](game.View(playerId));
+                SubmissionAnswer answer = game.Submit(playerId, state.Turn, commands[playerId]);
+                (answer.Value is Accepted or TurnResolved).ShouldBeTrue($"The random commands of {playerId} on turn {state.Turn} were not taken: {answer}");
             }
-            onTurnResolved(state, commands, open.Last);
+            onTurnResolved(state, commands, game.Last);
         }
-        return open.State;
+        return game.Last.State;
     }
 
     [Test]
@@ -169,7 +168,7 @@ public sealed class EngineInvariantsTest
             for (int seed = 0; seed < Seeds; seed++)
             {
                 var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
-                var ledgers = Ledger.Start(Game.Start(gameSettings).State);
+                var ledgers = Ledger.Start(new GameState(gameSettings));
                 PlayGame(gameSettings, players, (_, _, next) =>
                 {
                     ledgers = Ledger.After(ledgers, next);
