@@ -1,9 +1,10 @@
 ---
 id: games-coordinator
 title: Ein Spieler kann seine Befehle nicht allein abgeben
-status: todo
+status: done
 created: 2026-12-15
 updated: 2026-12-20
+completed: 2026-12-20
 parent: ui
 depends_on:
 - ui-scaffold
@@ -35,7 +36,6 @@ Pull Request #35 baute den Ablauf als zweite Stelle neben `Game` und ließ `Game
 ## Offen
 
 - Die Sitz-Verbindung aus [[ui-concept]] (Benachrichtigung bei neuem Zug, Abgaben Ã¼bers Netz) entsteht mit ihrem ersten Nutzer in [[ui-first-game]].
-- Die Hilfsfunktion `PlayTurn` der Tests prÃ¼ft die Befehle und ruft `TurnResolution.Resolve`. Sie testet die Regeln eines Zugs, nicht den Ablauf, trÃ¤gt aber noch den alten Namen.
 
 ## Nicht Teil
 
