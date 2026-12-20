@@ -44,12 +44,7 @@ public sealed class Game
     /// </summary>
     public ImmutableArray<string> Awaited()
     {
-        GameStanding standing = Standing.Of(Last.State);
-        if (standing.IsGameOver)
-        {
-            return [];
-        }
-        return [.. Last.State.GameSettings.SeatOrder().Where(x => IsAwaited(x, standing, _submissions))];
+        return Awaited(Last.State, Standing.Of(Last.State), _submissions);
     }
 
     /// <summary>
@@ -93,18 +88,21 @@ public sealed class Game
         }
 
         var submissions = _submissions.Add(playerId, commands.ToImmutableDictionary());
-        if (state.PlayerIds.Any(x => IsAwaited(x, standing, submissions)))
+        if (Awaited(state, standing, submissions).IsEmpty)
         {
-            _submissions = submissions;
-            return new Accepted();
+            Last = TurnResolution.Resolve(state, submissions);
+            submissions = submissions.Clear();
         }
-        Last = TurnResolution.Resolve(state, submissions);
-        _submissions = _submissions.Clear();
+        _submissions = submissions;
         return new Accepted();
     }
 
-    private static bool IsAwaited(string playerId, GameStanding standing, ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> submissions)
+    private static ImmutableArray<string> Awaited(GameState state, GameStanding standing, ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> submissions)
     {
-        return !standing.DefeatedPlayerIds.Contains(playerId) && !submissions.ContainsKey(playerId);
+        if (standing.IsGameOver)
+        {
+            return [];
+        }
+        return [.. state.GameSettings.SeatOrder().Where(x => !standing.DefeatedPlayerIds.Contains(x) && !submissions.ContainsKey(x))];
     }
 }
