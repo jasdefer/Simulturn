@@ -8,10 +8,9 @@ Use it as the default workflow and style baseline for this repository.
 - Core project: `Source/Simulturn.Core/Simulturn.Core.csproj`
 - Bots: `Source/Simulturn.Bots` (library: bot contract, catalog, one match)
 - Lab: `Source/Simulturn.Lab` (console app for studies that are not tests; the first one is the arena)
-- Games: `Source/Simulturn.Games` (library, still empty: the seats of a game and what connects them to it; plain .NET without ASP.NET or a file system, so it runs on the server and in the browser)
 - Web: `Source/Simulturn.Web` (ASP.NET server, serves the app) and `Source/Simulturn.Web.Client` (Blazor WebAssembly, the UI)
 - Aspire: `Source/Simulturn.AppHost` (starts the server with the dashboard), `Source/Simulturn.ServiceDefaults` (telemetry and health checks of the server), `Source/Simulturn.Web.Client.ServiceDefaults` (telemetry of the client)
-- Test projects: `Test/Simulturn.Core.Test` (engine, including the random games against the invariants), `Test/Simulturn.Bots.Test` (match), `Test/Simulturn.Lab.Test` (arena), `Test/Simulturn.Games.Test` (games), `Test/Simulturn.Test.Common` (shared fixtures)
+- Test projects: `Test/Simulturn.Core.Test` (engine, including the random games against the invariants), `Test/Simulturn.Bots.Test` (match), `Test/Simulturn.Lab.Test` (arena), `Test/Simulturn.Test.Common` (shared fixtures)
 - Test strategy: `docs/test-strategy.md` (read before adding tests)
 - Console project: `Test/Simulturn.Core.Console/Simulturn.Core.Console.csproj`
 - Test stack: TUnit + Shouldly
@@ -154,7 +153,7 @@ At generation time, `dotnet build Simulturn.sln` and
 - Mutable transition helpers use builders in `PlayerStateBuilder` (internal working state of `TurnResolution`)
 - Cross-cutting helpers are in `Source/Simulturn.Core/Extensions/`
 - Global aliases/usings are in `Source/Simulturn.Core/GlobalUsings.cs`
-- The references run one way: `Core` ← `Bots` ← `Games` ← `Web.Client` ← `Web`. `Games` references no ASP.NET; `Web.Client` holds everything that runs in the browser, `Web` only what needs a server
+- The references run one way: `Core` ← `Bots` ← `Web.Client` ← `Web`. `Core` and `Bots` reference no ASP.NET and no file system, so they run on the server and in the browser; `Web.Client` holds everything that runs in the browser, `Web` only what needs a server
 - The UI runs in the browser only: the render mode is WebAssembly for the whole app, without prerendering (`App.razor`). A game against a bot needs the server only to load the app
 - `Web.Client` is ordered by feature, one folder each (`Map`, `Measurement`); a folder holds its pages and the code only they need
 - `HexLayout` is the only place that puts a hexagon on the screen

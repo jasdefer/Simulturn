@@ -101,7 +101,6 @@ Test/
   Simulturn.Core.Test/      layers 1, 2 and 3
   Simulturn.Bots.Test/      layer 4, tests Simulturn.Bots; holds ScriptedBot
   Simulturn.Lab.Test/       layer 4, tests Simulturn.Lab; compiles ScriptedBot as a linked file
-  Simulturn.Games.Test/     tests Simulturn.Games
   Simulturn.Core.Console/   not a test, manual play
 ```
 
@@ -113,7 +112,7 @@ The UI keeps its logic out of the components, so that most of it is tested witho
 
 | Project | What it tests | When |
 |---|---|---|
-| `Simulturn.Games.Test` | everything in `Simulturn.Games` (seats), plain TUnit | exists |
+| the test project of the seats | the seats of a game and what connects them to it, plain TUnit | with the first type of the seats |
 | `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
 | `Simulturn.Web.Test` | the server as a whole inside the test process (`WebApplicationFactory`) | with the first endpoint of the server |
 

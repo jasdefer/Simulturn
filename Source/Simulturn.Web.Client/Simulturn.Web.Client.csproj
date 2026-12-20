@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Simulturn.Games\Simulturn.Games.csproj" />
+    <ProjectReference Include="..\Simulturn.Bots\Simulturn.Bots.csproj" />
     <ProjectReference Include="..\Simulturn.Web.Client.ServiceDefaults\Simulturn.Web.Client.ServiceDefaults.csproj" />
   </ItemGroup>
 

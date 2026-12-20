@@ -26,7 +26,7 @@ Pull Request #35 baute den Ablauf als zweite Stelle neben `Game` und ließ `Game
 ## Entschieden
 
 - Es gibt eine Stelle: Die Abgabe ist der Zug in `Game`. `Game.PlayTurn` entfällt; wer alle Befehle schon hat, gibt sie nacheinander ab.
-- Der Ablauf ist keine Regel, sondern Infrastruktur um die Regeln: eine veränderliche Klasse `Game` im Core (`Play`), die die Abgaben sammelt und die Regeln aufruft. Sie ist die einzige Stelle, die ein Spiel hält; `Match.Play`, die Konsole und später die UI benutzen sie. Einen eigenen Koordinator in `Games` gibt es nicht, das Projekt bleibt leer, bis es Sitze gibt.
+- Der Ablauf ist keine Regel, sondern Infrastruktur um die Regeln: eine veränderliche Klasse `Game` im Core (`Play`), die die Abgaben sammelt und die Regeln aufruft. Sie ist die einzige Stelle, die ein Spiel hält; `Match.Play`, die Konsole und später die UI benutzen sie. Einen eigenen Koordinator gibt es nicht. Das leere Projekt `Simulturn.Games` ist entfernt; ein Projekt für die Sitze entsteht mit seinem ersten Typ in [[ui-first-game]].
 - Eine Abgabe ist endgültig. Abgelehnte Befehle zählen nicht als Abgabe und lassen sich korrigieren.
 - Ein besiegter Spieler wird nicht erwartet und immer abgelehnt, auch ohne Befehle.
 - Eine Abgabe nach dem Spielende ist eine Antwort, kein Fehler.
