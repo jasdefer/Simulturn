@@ -20,7 +20,7 @@ Das Erscheinungsbild steht als Code, bevor Bildschirme gebaut werden: Was ein Fe
 - Die drei Knöpfe (Umriss, gefüllt, gestrichelt in Stiftfarbe), mindestens 44 px, mit Tastaturfokus.
 - Die Zeichen der Legende als Komponenten: die vier Einheiten, die fünf Gebäude, die Marken der Ecken.
 - Die Zeichenmittel der Karte: Hex-Geometrie (Position, Nachbarn, Ecken), die wacklige Linie mit festem Seed pro Feld, die drei Striche (durchgezogen, gestrichelt, Bleistift), Fläche, Schraffur, Textmarker. Die Geometrie liegt als reine Funktionen vor und ist getestet.
-- Der Rahmen der App: der Tisch mit Titel und einem leeren Heft (Zeichenfläche „Desk“). Der Spielbildschirm mit seinen vier Zonen war gebaut und ist wieder entfernt: Am Bildschirm wirkte er wie das Gerüst einer gewöhnlichen App. Er entsteht neu in [[ui-table]]; bis dahin ist „New game“ ohne Ziel und ausgegraut.
+- Der Rahmen der App: der Tisch als Fläche mit dem Titel und den Links zu den Werkzeugen. Das leere Heft und der Spielbildschirm mit seinen vier Zonen waren gebaut und sind wieder entfernt: Am Bildschirm wirkte der Spielbildschirm wie das Gerüst einer gewöhnlichen App, und was auf dem Tisch liegt, entwirft erst [[ui-table]].
 - Eine Seite, die alle Zeichen und Stile zeigt, als Gegenstück zur Zeichenfläche „Legend“.
 
 ## Akzeptanzkriterien

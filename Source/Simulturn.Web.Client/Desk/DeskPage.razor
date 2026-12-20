@@ -1,24 +1,13 @@
 @page "/"
-@using Simulturn.Core.Setup
 
 <PageTitle>Simulturn</PageTitle>
 
+@* What lies on the desk is not designed yet (work item ui-table). *@
 <main class="desk">
     <header>
         <h1>Simulturn</h1>
         <p class="muted">Both write their orders at the same time. Then the page turns.</p>
     </header>
-
-    <section class="notebook plain-paper" aria-label="A blank notebook">
-        <div class="label">
-            <h2>A blank notebook</h2>
-            <div class="label-line"></div>
-            <div class="label-line"></div>
-        </div>
-        <p class="muted">@MapGeneratorOptions.Playable[0].Name · against rules · first seat</p>
-        @* A game needs its table first (work item ui-table). *@
-        <button type="button" class="button button-main" disabled>New game</button>
-    </section>
 
     <nav class="tools muted" aria-label="Tools">
         Tools: <a href="style">Style</a> · <a href="map">Map</a> · <a href="measurement">Measurement</a>

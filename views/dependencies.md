@@ -36,7 +36,7 @@ flowchart TD
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-scaffold["Gerüst der Web-App mit Aspire und WebAssembly"]
         ui-style-base["Stil-Grundlage und Rahmen der App"]
-        ui-table["Der Tisch als Oberfläche des Spiels"]
+        ui-table["Den Tisch als Oberfläche des Spiels entwerfen"]
         ui-watch["Einem Spiel zwischen zwei Bots zuschauen"]
     end
     upgrade-concept["Upgrade-Konzept erarbeiten"]

@@ -8,43 +8,6 @@
     background-color: var(--desk);
 }
 
-/* A notebook lies with its cover up, the spine on the left. */
-.notebook {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-    width: min(100%, 15rem);
-    min-height: 19rem;
-    padding: var(--gap);
-    border: 2px solid var(--ink);
-    border-left-width: 16px;
-    border-radius: 4px 12px 13px 4px;
-    transform: rotate(-0.6deg);
-}
-
-.label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding: var(--gap-small) 0.625rem 0.75rem;
-    border: var(--stroke) solid var(--rule);
-    border-radius: 3px 5px 2px 4px;
-}
-
-.label h2 {
-    font-size: var(--heading-small);
-}
-
-.label-line {
-    height: 0.5rem;
-    border-bottom: var(--stroke) solid var(--rule);
-}
-
-.notebook .button {
-    margin-top: auto;
-}
-
 .tools {
     margin-top: auto;
     font-size: var(--text-small);
@@ -62,17 +25,5 @@
 
     h1 {
         font-size: var(--heading-medium);
-    }
-
-    /* On a phone the notebooks lie on each other as a stack: one row each. */
-    .notebook {
-        width: 100%;
-        min-height: 0;
-        border-left-width: 10px;
-        transform: none;
-    }
-
-    .label-line {
-        display: none;
     }
 }
