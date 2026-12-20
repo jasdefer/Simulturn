@@ -52,7 +52,7 @@ public sealed class ResearchResolutionTest
     {
         var state = new GameState(_gameSettings);
 
-        var turn1 = state.PlayTurn(Research(_start));
+        var turn1 = state.AfterTurn(Research(_start));
 
         turn1.PlayerStates["Player01"].Matter.ShouldBe(850);
         turn1.PlayerStates["Player01"].Researches[_start].ShouldBe(new Research(Upgrade.TriangleExponent, 2));
@@ -66,8 +66,8 @@ public sealed class ResearchResolutionTest
         var state = new GameState(_gameSettings);
 
         // Act
-        var turn3 = state.PlayTurn(Research(_start)).PlayEmptyTurn().PlayEmptyTurn();
-        var turn7 = turn3.PlayTurn(Research(_start)).PlayEmptyTurn().PlayEmptyTurn().PlayEmptyTurn();
+        var turn3 = state.AfterTurn(Research(_start)).AfterEmptyTurn().AfterEmptyTurn();
+        var turn7 = turn3.AfterTurn(Research(_start)).AfterEmptyTurn().AfterEmptyTurn().AfterEmptyTurn();
 
         // Assert
         turn3.Turn.ShouldBe((ushort)3);
@@ -85,12 +85,12 @@ public sealed class ResearchResolutionTest
     {
         // Arrange: one dot researches on the center.
         var state = new GameState(_gameSettings)
-            .PlayTurn(MoveOneDotToCenter())
-            .PlayTurn(Research(_center));
+            .AfterTurn(MoveOneDotToCenter())
+            .AfterTurn(Research(_center));
         state.PlayerStates["Player01"].Researches.ShouldContainKey(_center);
 
         // Act
-        var afterFight = state.PlayTurn(AttackCenter());
+        var afterFight = state.AfterTurn(AttackCenter());
 
         // Assert
         afterFight.PlayerStates["Player01"].Armies.ShouldNotContainKey(_center);
@@ -104,13 +104,13 @@ public sealed class ResearchResolutionTest
     {
         // Arrange: the research on the center is due in the turn of the attack.
         var state = new GameState(_gameSettings)
-            .PlayTurn(MoveOneDotToCenter())
-            .PlayTurn(Research(_center))
-            .PlayEmptyTurn();
+            .AfterTurn(MoveOneDotToCenter())
+            .AfterTurn(Research(_center))
+            .AfterEmptyTurn();
         state.PlayerStates["Player01"].Researches[_center].CompletionTurn.ShouldBe(state.Turn);
 
         // Act
-        var afterFight = state.PlayTurn(AttackCenter());
+        var afterFight = state.AfterTurn(AttackCenter());
 
         // Assert
         afterFight.PlayerStates["Player01"].Armies.ShouldNotContainKey(_center);
@@ -124,12 +124,12 @@ public sealed class ResearchResolutionTest
     {
         // Arrange: one dot on the center.
         var state = new GameState(_gameSettings)
-            .PlayTurn(MoveOneDotToCenter());
+            .AfterTurn(MoveOneDotToCenter());
 
         // Act: the research starts in the turn of the attack.
         var commands = Research(_center);
         commands["Player02"] = AttackCenter()["Player02"];
-        var afterFight = state.PlayTurn(commands);
+        var afterFight = state.AfterTurn(commands);
 
         // Assert
         afterFight.PlayerStates["Player01"].Researches.ShouldBeEmpty();
@@ -142,15 +142,15 @@ public sealed class ResearchResolutionTest
     {
         // Arrange: one dot researches on the center, four dots wait at the start.
         var state = new GameState(_gameSettings)
-            .PlayTurn(MoveOneDotToCenter())
-            .PlayTurn(Research(_center));
+            .AfterTurn(MoveOneDotToCenter())
+            .AfterTurn(Research(_center));
 
         // Act: the researching dot goes home while another one takes its place.
         var swap = DictionaryExtensions.MovementsToDictionary([
             ("Player01", _center, _start, new Army() { Dot = 1 }),
             ("Player01", _start, _center, new Army() { Dot = 1 })
         ]);
-        var afterSwap = state.PlayTurn(swap);
+        var afterSwap = state.AfterTurn(swap);
 
         // Assert
         afterSwap.PlayerStates["Player01"].Armies[_center].ShouldBe(new Army() { Dot = 1 });

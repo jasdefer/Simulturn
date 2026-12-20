@@ -61,7 +61,7 @@ public sealed class ScheduleTest
         };
 
         // Act
-        PlayerState player = state.PlayTurn(commands).PlayerStates["Player01"];
+        PlayerState player = state.AfterTurn(commands).PlayerStates["Player01"];
 
         // Assert
         player.Trainings.ShouldHaveSingleItem().Key

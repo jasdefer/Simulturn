@@ -38,7 +38,7 @@ public sealed class ValidatePendingWorkTest
     {
         // Arrange: a circle takes two turns, so it is still pending on the next turn.
         var state = new GameState(_gameSettings)
-            .PlayTurn(Player1(_start, new Command() { Training = new Army() { Circle = 1 } }));
+            .AfterTurn(Player1(_start, new Command() { Training = new Army() { Circle = 1 } }));
         state.PlayerStates["Player01"].Trainings.ShouldNotBeEmpty();
 
         // Act: train on a hexagon without any building.
@@ -58,7 +58,7 @@ public sealed class ValidatePendingWorkTest
     {
         // Arrange: an axis takes two turns, so it is still pending on the next turn.
         var state = new GameState(_gameSettings)
-            .PlayTurn(Player1(_start, new Command() { Construction = new Compound() { Axis = 1 } }));
+            .AfterTurn(Player1(_start, new Command() { Construction = new Compound() { Axis = 1 } }));
         state.PlayerStates["Player01"].Constructions.ShouldNotBeEmpty();
 
         // Act: construct on a hexagon without any own army.
@@ -91,7 +91,7 @@ public sealed class ValidatePendingWorkTest
     {
         // Arrange: a pending construction at home and a single dot on the center.
         var state = new GameState(_gameSettings)
-            .PlayTurn(Player1(_start, new Command()
+            .AfterTurn(Player1(_start, new Command()
             {
                 Construction = new Compound() { Pyramid = 1 },
                 Movements = [new MovementOrder() { Army = new Army() { Dot = 1 }, Destination = _center }]

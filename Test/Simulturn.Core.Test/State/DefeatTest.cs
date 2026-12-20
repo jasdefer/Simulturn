@@ -37,7 +37,7 @@ public sealed class DefeatTest
     /// </summary>
     private static GameState SquaresInTheCenter()
     {
-        return new GameState(_gameSettings).PlayTurn(DictionaryExtensions.MovementsToDictionary([
+        return new GameState(_gameSettings).AfterTurn(DictionaryExtensions.MovementsToDictionary([
             ("Player01", _player1Start, _outpost, new Army() { Dot = 2 }),
             ("Player02", _player2Start, _center, new Army() { Square = 10 })
         ]));
@@ -143,7 +143,7 @@ public sealed class DefeatTest
         CommandValidator.Validate(result.State, "Player01", orders).ShouldBeEmpty();
 
         // The axis completes in the next turn.
-        GameState next = result.State.PlayEmptyTurn();
+        GameState next = result.State.AfterEmptyTurn();
         next.PlayerStates["Player01"].Compounds[_outpost].ShouldBe(new Compound() { Axis = 1 });
         Standing.Of(next).DefeatedPlayerIds.ShouldBeEmpty();
     }

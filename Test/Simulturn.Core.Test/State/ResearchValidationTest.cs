@@ -69,9 +69,9 @@ public sealed class ResearchValidationTest
     {
         // Arrange: both levels researched one after the other and completed.
         var state = new GameState(_richSettings)
-            .PlayTurn(Research("Player01", _start))
+            .AfterTurn(Research("Player01", _start))
             .PlayUntilResearchesComplete("Player01")
-            .PlayTurn(Research("Player01", _start))
+            .AfterTurn(Research("Player01", _start))
             .PlayUntilResearchesComplete("Player01");
         state.PlayerStates["Player01"].UpgradeLevels[Upgrade.TriangleExponent].ShouldBe((byte)2);
 
@@ -91,8 +91,8 @@ public sealed class ResearchValidationTest
     {
         // Arrange: a dot on the center, the triangle upgrade pending at the start.
         var state = new GameState(_richSettings)
-            .PlayTurn(MoveDotsToCenter(1))
-            .PlayTurn(Research("Player01", _start));
+            .AfterTurn(MoveDotsToCenter(1))
+            .AfterTurn(Research("Player01", _start));
 
         // Act
         var validations = Validate(state, Research("Player01", _center));
@@ -108,7 +108,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: the triangle upgrade pending at the start.
         var state = new GameState(_richSettings)
-            .PlayTurn(Research("Player01", _start));
+            .AfterTurn(Research("Player01", _start));
 
         // Act
         var validations = Validate(state, Research("Player01", _start));
@@ -124,7 +124,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: a dot on the center, so both hexagons could research.
         var state = new GameState(_richSettings)
-            .PlayTurn(MoveDotsToCenter(1));
+            .AfterTurn(MoveDotsToCenter(1));
 
         // Act: the same two commands in both enumeration orders.
         var validationsStartFirst = Validate(state, Research("Player01", _start, _center));
@@ -143,7 +143,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: the triangle upgrade pending at the start.
         var state = new GameState(_richSettings)
-            .PlayTurn(Research("Player01", _start));
+            .AfterTurn(Research("Player01", _start));
 
         // Act
         var validations = Validate(state, Research("Player01", Upgrade.CircleExponent, _start));
@@ -160,8 +160,8 @@ public sealed class ResearchValidationTest
     {
         // Arrange: a dot on the center, the triangle upgrade pending there.
         var state = new GameState(_richSettings)
-            .PlayTurn(MoveDotsToCenter(1))
-            .PlayTurn(Research("Player01", _center));
+            .AfterTurn(MoveDotsToCenter(1))
+            .AfterTurn(Research("Player01", _center));
 
         // Act
         var validations = Validate(state, Research("Player01", Upgrade.CircleExponent, _start));
@@ -212,7 +212,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: level 1 paid (150) and completed, 174 matter left, level 2 costs 175.
         var state = new GameState(TestSettings.Create(_map, startMatter: 324))
-            .PlayTurn(Research("Player01", _start))
+            .AfterTurn(Research("Player01", _start))
             .PlayUntilResearchesComplete("Player01");
         state.PlayerStates["Player01"].Matter.ShouldBe(174);
 
@@ -230,7 +230,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: the triangle upgrade pending at the start, five dots there.
         var state = new GameState(_richSettings)
-            .PlayTurn(Research("Player01", _start));
+            .AfterTurn(Research("Player01", _start));
 
         // Act
         var validations = Validate(state, MoveDotsToCenter(5));
@@ -245,7 +245,7 @@ public sealed class ResearchValidationTest
     public void MovingSomeDotsOffAPendingResearch_IsAccepted()
     {
         var state = new GameState(_richSettings)
-            .PlayTurn(Research("Player01", _start));
+            .AfterTurn(Research("Player01", _start));
 
         Validate(state, MoveDotsToCenter(4)).ShouldBeEmpty();
     }
@@ -272,8 +272,8 @@ public sealed class ResearchValidationTest
     {
         // Arrange: one dot on the center with a pending research, four at the start.
         var state = new GameState(_richSettings)
-            .PlayTurn(MoveDotsToCenter(1))
-            .PlayTurn(Research("Player01", _center));
+            .AfterTurn(MoveDotsToCenter(1))
+            .AfterTurn(Research("Player01", _center));
 
         // Act: the dot leaves the center while another one arrives.
         var swap = DictionaryExtensions.MovementsToDictionary([
@@ -290,7 +290,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: one pending research, then both levels marked completed behind the engine's back.
         var state = new GameState(_richSettings)
-            .PlayTurn(Research("Player01", _start));
+            .AfterTurn(Research("Player01", _start));
         var player = state.PlayerStates["Player01"] with
         {
             UpgradeLevels = ImmutableDictionary<Upgrade, byte>.Empty.Add(Upgrade.TriangleExponent, 2)
@@ -314,7 +314,7 @@ public sealed class ResearchValidationTest
     {
         // Arrange: dots on both research hexagons, the same upgrade pending on both behind the engine's back.
         var state = new GameState(_richSettings)
-            .PlayTurn(MoveDotsToCenter(1));
+            .AfterTurn(MoveDotsToCenter(1));
         var player = state.PlayerStates["Player01"] with
         {
             Researches = ImmutableDictionary<Hexagon, Research>.Empty

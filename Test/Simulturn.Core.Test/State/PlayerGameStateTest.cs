@@ -122,7 +122,7 @@ public sealed class PlayerGameStateTest
     public void VisibleHexagon_ShowsTheRemainingMatterOfTheTurn()
     {
         var gameState = new GameState(_gameSettings);
-        var turn1 = gameState.PlayTurn(_noCommands);
+        var turn1 = gameState.AfterTurn(_noCommands);
         var view = FogOfWar.GetPlayerGameState(turn1, "Player01");
 
         // 5 dots harvested 50 matter on the own hexagon.
@@ -136,10 +136,10 @@ public sealed class PlayerGameStateTest
         var scout = new Army() { Dot = 1 };
 
         // Move a single dot from (-3,0) towards the opponent, one hexagon per turn.
-        var turn1 = gameState.PlayTurn(Move("Player01", new Hexagon(-3, 0), new Hexagon(-2, 0), scout));
-        var turn2 = turn1.PlayTurn(Move("Player01", new Hexagon(-2, 0), new Hexagon(-1, 0), scout));
-        var turn3 = turn2.PlayTurn(Move("Player01", new Hexagon(-1, 0), new Hexagon(0, 0), scout));
-        var turn4 = turn3.PlayTurn(Move("Player01", new Hexagon(0, 0), new Hexagon(1, 0), scout));
+        var turn1 = gameState.AfterTurn(Move("Player01", new Hexagon(-3, 0), new Hexagon(-2, 0), scout));
+        var turn2 = turn1.AfterTurn(Move("Player01", new Hexagon(-2, 0), new Hexagon(-1, 0), scout));
+        var turn3 = turn2.AfterTurn(Move("Player01", new Hexagon(-1, 0), new Hexagon(0, 0), scout));
+        var turn4 = turn3.AfterTurn(Move("Player01", new Hexagon(0, 0), new Hexagon(1, 0), scout));
 
         // From (1,0) the opponent start hexagon is partially visible: buildings and matter, but no units.
         var view = FogOfWar.GetPlayerGameState(turn4, "Player01");
@@ -150,7 +150,7 @@ public sealed class PlayerGameStateTest
         observation.OpponentUnitCounts.ShouldBeEmpty();
 
         // Retreat: the opponent start hexagon is out of sight again, the view shows nothing of it.
-        var turn5 = turn4.PlayTurn(Move("Player01", new Hexagon(1, 0), new Hexagon(0, 0), scout));
+        var turn5 = turn4.AfterTurn(Move("Player01", new Hexagon(1, 0), new Hexagon(0, 0), scout));
         view = FogOfWar.GetPlayerGameState(turn5, "Player01");
         observation = view.Observations[_player2Start];
         observation.Visibility.ShouldBe(Visibility.Mapped);
@@ -159,8 +159,8 @@ public sealed class PlayerGameStateTest
         observation.OpponentUnitCounts.ShouldBeEmpty();
 
         // Scout again and move next to the opponent: full visibility reveals the unit count.
-        var turn6 = turn5.PlayTurn(Move("Player01", new Hexagon(0, 0), new Hexagon(1, 0), scout));
-        var turn7 = turn6.PlayTurn(Move("Player01", new Hexagon(1, 0), new Hexagon(2, 0), scout));
+        var turn6 = turn5.AfterTurn(Move("Player01", new Hexagon(0, 0), new Hexagon(1, 0), scout));
+        var turn7 = turn6.AfterTurn(Move("Player01", new Hexagon(1, 0), new Hexagon(2, 0), scout));
         view = FogOfWar.GetPlayerGameState(turn7, "Player01");
         observation = view.Observations[_player2Start];
         observation.Visibility.ShouldBe(Visibility.Visible);

@@ -37,7 +37,7 @@ public sealed class PendingQueueTest
     {
         var state = new GameState(_gameSettings);
 
-        var turn1 = state.PlayTurn(Player1(new Command() { Training = new Army() { Dot = 1 } }));
+        var turn1 = state.AfterTurn(Player1(new Command() { Training = new Army() { Dot = 1 } }));
 
         turn1.PlayerStates["Player01"].Armies[_start].ShouldBe(new Army() { Dot = 6 });
         turn1.PlayerStates["Player01"].Trainings.ShouldBeEmpty();
@@ -50,8 +50,8 @@ public sealed class PendingQueueTest
         var state = new GameState(_gameSettings);
 
         // Act
-        var turn1 = state.PlayTurn(Player1(new Command() { Training = new Army() { Circle = 1 } }));
-        var turn2 = turn1.PlayEmptyTurn();
+        var turn1 = state.AfterTurn(Player1(new Command() { Training = new Army() { Circle = 1 } }));
+        var turn2 = turn1.AfterEmptyTurn();
 
         // Assert
         turn1.PlayerStates["Player01"].Trainings.ShouldHaveSingleItem().Key.Turn.ShouldBe((ushort)1);
@@ -67,8 +67,8 @@ public sealed class PendingQueueTest
         var state = new GameState(_gameSettings);
 
         // Act
-        var turn1 = state.PlayTurn(Player1(new Command() { Construction = new Compound() { Axis = 1 } }));
-        var turn2 = turn1.PlayEmptyTurn();
+        var turn1 = state.AfterTurn(Player1(new Command() { Construction = new Compound() { Axis = 1 } }));
+        var turn2 = turn1.AfterEmptyTurn();
 
         // Assert
         turn1.PlayerStates["Player01"].Constructions.ShouldHaveSingleItem().Key.Turn.ShouldBe((ushort)1);
@@ -84,9 +84,9 @@ public sealed class PendingQueueTest
         var state = new GameState(_gameSettings);
 
         // Act
-        var turn1 = state.PlayTurn(Player1(new Command() { Research = Upgrade.TriangleExponent }));
-        var turn2 = turn1.PlayEmptyTurn();
-        var turn3 = turn2.PlayEmptyTurn();
+        var turn1 = state.AfterTurn(Player1(new Command() { Research = Upgrade.TriangleExponent }));
+        var turn2 = turn1.AfterEmptyTurn();
+        var turn3 = turn2.AfterEmptyTurn();
 
         // Assert
         turn1.PlayerStates["Player01"].Researches.ShouldHaveSingleItem().Value.CompletionTurn.ShouldBe((ushort)2);
@@ -199,7 +199,7 @@ public sealed class PendingQueueTest
     /// </summary>
     private static GameState WithPlayer1(Func<PlayerState, PlayerState> change)
     {
-        var state = new GameState(_gameSettings).PlayEmptyTurn();
+        var state = new GameState(_gameSettings).AfterEmptyTurn();
         var playerStates = state.PlayerStates.SetItem("Player01", change(state.PlayerStates["Player01"]));
         return GameState.FromParts(state.GameSettings, state.Turn, playerStates, state.RemainingMatter, state.NeutralArmies);
     }

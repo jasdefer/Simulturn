@@ -64,7 +64,7 @@ public sealed class StartUpgradeTest
         var research = DictionaryExtensions.CommandsToDictionary([("Player01", _start, new Command() { Research = Upgrade.StartMatter })]);
 
         // Act
-        var completed = state.PlayTurn(research).PlayUntilResearchesComplete("Player01");
+        var completed = state.AfterTurn(research).PlayUntilResearchesComplete("Player01");
 
         // Assert
         completed.PlayerStates["Player01"].UpgradeLevels[Upgrade.StartMatter].ShouldBe((byte)1);

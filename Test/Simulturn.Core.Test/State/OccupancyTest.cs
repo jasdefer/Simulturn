@@ -116,11 +116,11 @@ public sealed class OccupancyTest
         int forecastAtOrder = Occupancy.FreeSpace(FogOfWar.GetPlayerGameState(state, "Player01"), _axisAndDot, target);
 
         // Act
-        state = state.PlayTurn(new Dictionary<string, Dictionary<Hexagon, Command>>() { { "Player01", _axisAndDot } });
+        state = state.AfterTurn(new Dictionary<string, Dictionary<Hexagon, Command>>() { { "Player01", _axisAndDot } });
         int forecastWhilePending = Occupancy.FreeSpace(FogOfWar.GetPlayerGameState(state, "Player01"), _noOrders, target);
         while (state.Turn < target)
         {
-            state = state.PlayEmptyTurn();
+            state = state.AfterEmptyTurn();
         }
 
         // Assert
@@ -132,7 +132,7 @@ public sealed class OccupancyTest
     [Test]
     public void FreeSpace_OfAnEarlierTurn_Throws()
     {
-        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_spaceSettings).PlayEmptyTurn(), "Player01");
+        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_spaceSettings).AfterEmptyTurn(), "Player01");
 
         Should.Throw<ArgumentOutOfRangeException>(() => Occupancy.FreeSpace(view, _noOrders, (ushort)(view.Turn - 1)));
     }

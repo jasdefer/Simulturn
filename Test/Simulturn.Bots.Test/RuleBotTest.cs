@@ -93,7 +93,7 @@ public sealed class RuleBotTest
     private static PlayerGameState DotWaitingForAPlane(int startMatter)
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 10000, startMatter);
-        GameState state = Game.Start(settings).State.PlayTurn(new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
+        GameState state = Game.Start(settings).State.AfterTurn(new Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>()
         {
             { Player, new CommandsBuilder().Move(_start, _center, Army.FromUnit(Unit.Dot, 1)).ToImmutable() }
         });

@@ -38,7 +38,7 @@ public sealed class MemoryTest
         foreach (short x in path)
         {
             Hexagon to = new(x, 0);
-            state = state.PlayTurn(DictionaryExtensions.MovementsToDictionary([("Player01", from, to, new Army() { Dot = 1 })]));
+            state = state.AfterTurn(DictionaryExtensions.MovementsToDictionary([("Player01", from, to, new Army() { Dot = 1 })]));
             views.Add(FogOfWar.GetPlayerGameState(state, "Player01"));
             from = to;
         }
@@ -109,11 +109,11 @@ public sealed class MemoryTest
         var (views, state) = Scout(new GameState(_gameSettings), _player1Start, -2, -1, 0, 1, 0);
 
         // The opponent constructs an axis while unseen.
-        state = state.PlayTurn(DictionaryExtensions.CommandsToDictionary([
+        state = state.AfterTurn(DictionaryExtensions.CommandsToDictionary([
             ("Player02", _player2Start, new Command() { Construction = new Compound() { Axis = 1 } })
         ]));
         views.Add(FogOfWar.GetPlayerGameState(state, "Player01"));
-        state = state.PlayEmptyTurn();
+        state = state.AfterEmptyTurn();
         views.Add(FogOfWar.GetPlayerGameState(state, "Player01"));
         state.PlayerStates["Player02"].Compounds[_player2Start].ShouldBe(new Compound() { Plane = 1, Axis = 1 });
 
@@ -229,7 +229,7 @@ public sealed class MemoryTest
         List<PlayerGameState> views =
         [
             FogOfWar.GetPlayerGameState(state, "Player01"),
-            FogOfWar.GetPlayerGameState(state.PlayEmptyTurn(), "Player02")
+            FogOfWar.GetPlayerGameState(state.AfterEmptyTurn(), "Player02")
         ];
 
         Should.Throw<ArgumentException>(() => FogOfWar.GetMemories(views));

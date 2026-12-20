@@ -48,7 +48,7 @@ public sealed class ConstructionDotValidationTest
     private static GameState StateWithPendingAxis()
     {
         var state = new GameState(_gameSettings)
-            .PlayTurn(Player1((_start, new Command() { Construction = new Compound() { Axis = 1 } })));
+            .AfterTurn(Player1((_start, new Command() { Construction = new Compound() { Axis = 1 } })));
         state.PlayerStates["Player01"].Constructions.ShouldNotBeEmpty();
         state.PlayerStates["Player01"].Armies[_start].Dot.ShouldBe((short)5);
         return state;
@@ -100,7 +100,7 @@ public sealed class ConstructionDotValidationTest
     {
         // Arrange: a pending axis and three dots at the start, two dots on the center.
         var state = new GameState(_gameSettings)
-            .PlayTurn(Player1((_start, MoveDots(2, _center) with { Construction = new Compound() { Axis = 1 } })));
+            .AfterTurn(Player1((_start, MoveDots(2, _center) with { Construction = new Compound() { Axis = 1 } })));
 
         // Act: all three dots leave the start while the two others come back.
         var validations = Validate(state, Player1((_start, MoveDots(3, _center)), (_center, MoveDots(2, _start))));
@@ -120,7 +120,7 @@ public sealed class ConstructionDotValidationTest
                 .SetItem(_opponentStart, Maps.Start("Player02")),
             startMatter: 5000);
         var state = new GameState(settings)
-            .PlayTurn(Player1((_start, new Command() { Construction = new Compound() { Axis = 1 } })));
+            .AfterTurn(Player1((_start, new Command() { Construction = new Compound() { Axis = 1 } })));
 
         // Act
         var commands = Player1((_start, new Command()

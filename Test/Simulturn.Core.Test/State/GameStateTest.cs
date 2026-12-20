@@ -71,7 +71,7 @@ public sealed class GameStateTest
         gameState.PlayerStates["Player02"].UsedSpace.ShouldBe(5);
         gameState.PlayerStates["Player02"].Matter.ShouldBe(500);
 
-        var newTurn = gameState.PlayTurn(_noCommands);
+        var newTurn = gameState.AfterTurn(_noCommands);
         newTurn.Turn.ShouldBe((ushort)1);
     }
 
@@ -80,7 +80,7 @@ public sealed class GameStateTest
     {
         var gameState = new GameState(_gameSettings);
 
-        var newTurn = gameState.PlayTurn(_noCommands);
+        var newTurn = gameState.AfterTurn(_noCommands);
         newTurn.Turn.ShouldBe((ushort)1);
         newTurn.Hexagons.Count.ShouldBe(7);
         newTurn.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
@@ -122,7 +122,7 @@ public sealed class GameStateTest
                 "Player01", Command.Create([(new Hexagon(-1,0), new Command() { Training = new Army() { Dot = 1 } })])
             },
         };
-        var turn1 = gameState.PlayTurn(dict);
+        var turn1 = gameState.AfterTurn(dict);
         turn1.Turn.ShouldBe((ushort)1);
         turn1.Hexagons.Count.ShouldBe(7);
         turn1.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
@@ -164,7 +164,7 @@ public sealed class GameStateTest
                 "Player01", Command.Create([(new Hexagon(-1,0), new Command() { Construction = new Compound() { Pyramid = 1 } })])
             },
         };
-        var turn1 = gameState.PlayTurn(dict);
+        var turn1 = gameState.AfterTurn(dict);
         turn1.Turn.ShouldBe((ushort)1);
         turn1.Hexagons.Count.ShouldBe(7);
         turn1.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
@@ -196,9 +196,9 @@ public sealed class GameStateTest
         turn1.PlayerStates["Player02"].UsedSpace.ShouldBe(5);
         turn1.PlayerStates["Player02"].Matter.ShouldBe(500 + 50);
 
-        var turn2 = turn1.PlayTurn(_noCommands);
+        var turn2 = turn1.AfterTurn(_noCommands);
         turn2.PlayerStates["Player01"].Compounds[_player1Start].ShouldBe(new Compound() { Plane = 1 });
-        var turn3 = turn2.PlayTurn(_noCommands);
+        var turn3 = turn2.AfterTurn(_noCommands);
         turn3.PlayerStates["Player01"].Compounds[_player1Start].ShouldBe(new Compound() { Plane = 1, Pyramid = 1 });
     }
 
@@ -209,19 +209,19 @@ public sealed class GameStateTest
         var commands = DictionaryExtensions.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Dot = 1 })
         ]);
-        var turn1 = gameState.PlayTurn(commands);
+        var turn1 = gameState.AfterTurn(commands);
         commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", new Hexagon(0,0),new Command(){ Research = Upgrade.TriangleExponent})
         ]);
-        var turn2 = turn1.PlayTurn(commands);
+        var turn2 = turn1.AfterTurn(commands);
         turn2.PlayerStates["Player01"]
             .Researches.ShouldHaveSingleItem().Value.Upgrade.ShouldBe(Upgrade.TriangleExponent);
         turn2.PlayerStates["Player01"].UpgradeLevels.ShouldBeEmpty();
-        var turn3 = turn2.PlayTurn(_noCommands);
+        var turn3 = turn2.AfterTurn(_noCommands);
         turn3.PlayerStates["Player01"]
             .Researches.ShouldHaveSingleItem().Value.Upgrade.ShouldBe(Upgrade.TriangleExponent);
         turn3.PlayerStates["Player01"].UpgradeLevels.ShouldBeEmpty();
-        var turn4 = turn3.PlayTurn(_noCommands);
+        var turn4 = turn3.AfterTurn(_noCommands);
         turn4.PlayerStates["Player01"].Researches.ShouldBeEmpty();
         turn4.PlayerStates["Player01"].UpgradeLevels.ShouldHaveSingleItem().Key.ShouldBe(Upgrade.TriangleExponent);
         turn4.PlayerStates["Player01"].UpgradeLevels.ShouldHaveSingleItem().Value.ShouldBe((byte)1);
@@ -240,14 +240,14 @@ public sealed class GameStateTest
         ]);
 
         // Act
-        var turn1 = gameState.PlayTurn(commands);
+        var turn1 = gameState.AfterTurn(commands);
 
         commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Construction = new Compound() { Plane = 1, Dome = 1} }),
             ("Player02", new Hexagon(0,0), new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 2, Triangle = 1 }, Destination = _player1Start }] }),
         ]);
 
-        var turn2 = turn1.PlayTurn(commands);
+        var turn2 = turn1.AfterTurn(commands);
 
         // Assert
         turn2.PlayerStates["Player01"]
@@ -270,14 +270,14 @@ public sealed class GameStateTest
         ]);
 
         // Act
-        var turn1 = gameState.PlayTurn(commands);
+        var turn1 = gameState.AfterTurn(commands);
 
         commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Training = new Army(){Circle = 1, Square = 1, Triangle = 1} }),
             ("Player02", new Hexagon(0,0), new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 10}, Destination = _player1Start }] }),
         ]);
 
-        var turn2 = turn1.PlayTurn(commands);
+        var turn2 = turn1.AfterTurn(commands);
 
         // Assert
         var player = turn2.PlayerStates["Player01"];
@@ -303,14 +303,14 @@ public sealed class GameStateTest
         ]);
 
         // Act
-        var turn1 = gameState.PlayTurn(commands);
+        var turn1 = gameState.AfterTurn(commands);
 
         commands = DictionaryExtensions.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Training = new Army(){ Circle = 1 } }),
             ("Player02", new Hexagon(0,0), new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 10}, Destination = _player1Start }] }),
         ]);
 
-        var turn2 = turn1.PlayTurn(commands);
+        var turn2 = turn1.AfterTurn(commands);
 
         // Assert
         var player = turn2.PlayerStates["Player01"];

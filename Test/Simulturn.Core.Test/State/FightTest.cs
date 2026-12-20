@@ -90,7 +90,7 @@ public sealed class FightTest
         ]);
 
         // Act
-        var turn1 = gameState.PlayTurn(commands);
+        var turn1 = gameState.AfterTurn(commands);
 
         // Assert: 5^1.5 = 11.18 beats 3^1.5 = 5.20 and loses 0.46 of the 5 circles: 2.32, rounded 2.
         turn1.PlayerStates["Player01"]
@@ -112,7 +112,7 @@ public sealed class FightTest
         ]);
 
         // Act
-        var turn1 = gameState.PlayTurn(commands);
+        var turn1 = gameState.AfterTurn(commands);
 
         // Assert: the circles kill 3 squares, 3^1.5 = 5.20 beats 1 and loses 0.58 circles.
         turn1.PlayerStates["Player01"]

@@ -161,7 +161,7 @@ public sealed class OrdersTest
     {
         // Arrange: a dot on the center, which offers the triangle upgrade too.
         var state = new GameState(Settings(startMatter: 5000))
-            .PlayTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()));
+            .AfterTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()));
         var view = View(state);
         Orders.Possible(view, _noCommands).PerHexagon[_center].Research.ShouldBe([Upgrade.TriangleExponent]);
 
@@ -177,8 +177,8 @@ public sealed class OrdersTest
     {
         // Arrange: one dot on the center with a pending research, four at the start.
         var state = new GameState(Settings(startMatter: 5000))
-            .PlayTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()))
-            .PlayTurn(Player1(new CommandsBuilder().Research(_center, Upgrade.TriangleExponent).ToImmutable()));
+            .AfterTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()))
+            .AfterTurn(Player1(new CommandsBuilder().Research(_center, Upgrade.TriangleExponent).ToImmutable()));
         var view = View(state);
         Orders.Possible(view, _noCommands).PerHexagon[_center].Movable.ShouldBe(Army.Empty);
 

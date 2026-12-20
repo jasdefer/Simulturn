@@ -78,7 +78,7 @@ public sealed class HarvestTest
                 MaxNumberOfUnitsGeneratingMatter = new Army() { Dot = 3 }
             }));
 
-        GameState turn1 = new GameState(gameSettings).PlayTurn(_noCommands);
+        GameState turn1 = new GameState(gameSettings).AfterTurn(_noCommands);
 
         turn1.PlayerStates["Player01"].Matter.ShouldBe(gameSettings.StartMatter + 30);
         turn1.RemainingMatter[_player1Start].ShouldBe(10000 - 30);

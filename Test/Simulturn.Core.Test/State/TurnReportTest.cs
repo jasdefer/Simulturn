@@ -52,7 +52,7 @@ public sealed class TurnReportTest
     /// </summary>
     private static TurnResult Raid()
     {
-        GameState turn1 = new GameState(_raidSettings).PlayTurn(DictionaryExtensions.MovementsToDictionary([
+        GameState turn1 = new GameState(_raidSettings).AfterTurn(DictionaryExtensions.MovementsToDictionary([
             ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
         var commands = DictionaryExtensions.CommandsToDictionary([
