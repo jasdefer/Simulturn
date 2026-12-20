@@ -1,10 +1,11 @@
+using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Commands;
 using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
 using Simulturn.Core.Model.State.Validation;
 
-namespace Simulturn.Core.Engine;
+namespace Simulturn.Core.Play;
 
 /// <summary>
 /// The steps of running a game, for whoever holds the full state: a server, a hot seat client,

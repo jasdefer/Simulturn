@@ -213,7 +213,7 @@ public static class ArenaStudy
 
     private static string EngineVersion()
     {
-        Assembly engine = typeof(Game).Assembly;
+        Assembly engine = typeof(TurnResolution).Assembly;
         return engine.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
             ?? engine.GetName().Version?.ToString()
             ?? "unknown";

@@ -1,9 +1,9 @@
 using Simulturn.Core.Model.State.Validation;
 
-namespace Simulturn.Core.Model.State;
+namespace Simulturn.Core.Play;
 
 /// <summary>
-/// What <see cref="Engine.Game.Submit"/> makes of the commands of a player: the turn to go on
+/// What <see cref="Game.Submit"/> makes of the commands of a player: the turn to go on
 /// with and the answer for the player. A submission that was not taken leaves the turn as it was.
 /// </summary>
 public sealed record SubmissionResult(OpenTurn Turn, SubmissionAnswer Answer);

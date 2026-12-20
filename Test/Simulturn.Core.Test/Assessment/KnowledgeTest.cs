@@ -5,6 +5,7 @@ using Simulturn.Core.Engine;
 using Simulturn.Core.Model;
 using Simulturn.Core.Model.Report;
 using Simulturn.Core.Model.State;
+using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 

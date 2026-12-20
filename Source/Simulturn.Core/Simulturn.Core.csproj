@@ -2,7 +2,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Simulturn.Core.Test" />
-    <InternalsVisibleTo Include="Simulturn.Core.Console" />
     <InternalsVisibleTo Include="Simulturn.Test.Common" />
   </ItemGroup>
 
