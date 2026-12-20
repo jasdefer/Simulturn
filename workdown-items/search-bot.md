@@ -3,7 +3,7 @@ id: search-bot
 title: Jede Strategie eines Bots ist von Hand geschrieben
 status: todo
 created: 2026-12-12
-updated: 2026-12-15
+updated: 2026-12-20
 ---
 ## Problem
 
@@ -58,7 +58,7 @@ Die erste Idee waren Partikel: vollständige Spielzustände, mit den eigenen Bef
 
 Stand 2026-12-13, an den Standardregeln, nichts davon gemessen außer der Rechenzeit unten.
 
-- Funde im Code: Die Sicht enthält den eigenen `PlayerState` vollständig. `GameState.FromParts` baut einen Zustand aus Teilen und ist laut Doku für What-if-Simulationen von Bots gedacht; die Konsistenz liegt beim Aufrufer. `TurnResolution.Resolve` prüft nicht, ob das Spiel vorbei ist, das tut nur `Game.PlayTurn`.
+- Funde im Code: Die Sicht enthält den eigenen `PlayerState` vollständig. `GameState.FromParts` baut einen Zustand aus Teilen und ist laut Doku für What-if-Simulationen von Bots gedacht; die Konsistenz liegt beim Aufrufer. `TurnResolution.Resolve` prüft nicht, ob das Spiel vorbei ist, das tut nur `Game.Submit`.
 - Ein simulierter Zustand könnte aus dem eigenen Teil und einem passiven Gegner bestehen: seine bekannten Gebäude und Armeen aus `Knowledge`, ohne Aufträge und ohne Befehle. Das ist die Annahme „er bleibt stehen“, und Kämpfe und Zerstörungen rechnet die Engine. Offen ist, ob `StateValidator` so einen Gegner annimmt (etwa eine gesehene Armee ohne genug bekannten Space).
 - „Er kommt mit allem“ braucht eine Größe. Weil die Karten symmetrisch sind, kann der Bot mit der Engine ausrechnen, was der Gegner bei reinem Armeeaufbau vom Start an höchstens hat. Sichtungen korrigieren diese Schranke: viele Dots oder eine zweite Plane heißen weniger Armee.
 - Eröffnung auf HomeOnly: Ein Dot (75) erntet 10 je Zug; bei einem Zins von 0,95 je Zug ist seine Ernte etwa 200 wert. Die Bewertung kauft also von selbst Dots bis zur Kapazität des Felds. Ob danach früh angegriffen oder weiter aufgebaut wird, entscheidet fast nur das Gewicht von Armee gegen Wirtschaft.

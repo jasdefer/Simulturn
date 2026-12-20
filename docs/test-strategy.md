@@ -113,7 +113,7 @@ The UI keeps its logic out of the components, so that most of it is tested witho
 
 | Project | What it tests | When |
 |---|---|---|
-| `Simulturn.Games.Test` | everything in `Simulturn.Games` (coordinator, seats), plain TUnit | exists |
+| `Simulturn.Games.Test` | everything in `Simulturn.Games` (seats), plain TUnit | exists |
 | `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
 | `Simulturn.Web.Test` | the server as a whole inside the test process (`WebApplicationFactory`) | with the first endpoint of the server |
 
