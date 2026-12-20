@@ -2,8 +2,8 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Setup;
 
 namespace Simulturn.Web.Client.Measurement;

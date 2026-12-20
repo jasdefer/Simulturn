@@ -1,6 +1,6 @@
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 
 namespace Simulturn.Bots.Catalog.Rules;
 

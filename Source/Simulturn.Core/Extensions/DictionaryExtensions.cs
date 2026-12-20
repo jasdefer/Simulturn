@@ -1,5 +1,5 @@
-﻿using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
+﻿using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using System.Numerics;
 
 namespace Simulturn.Core.Extensions;

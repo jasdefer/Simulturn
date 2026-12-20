@@ -1,8 +1,8 @@
-using Simulturn.Core.Engine;
+using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Extensions;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
 
 namespace Simulturn.Core.Analysis;
 

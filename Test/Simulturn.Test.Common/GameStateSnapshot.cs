@@ -1,5 +1,5 @@
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.State;
 using System.Globalization;
 using System.Text;
 

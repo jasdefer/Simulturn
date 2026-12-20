@@ -1,6 +1,6 @@
 using Simulturn.Core.Extensions;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Upgrades;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Upgrades;
 using System.Collections.Frozen;
 
 namespace Simulturn.Core.Setup;

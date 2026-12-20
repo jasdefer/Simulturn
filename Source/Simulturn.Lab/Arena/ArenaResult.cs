@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using Simulturn.Bots;
 using Simulturn.Core.Analysis;
 using Simulturn.Core.Extensions;
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Lab.Arena;
 

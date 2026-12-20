@@ -1,5 +1,5 @@
 using System.Globalization;
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Web.Client.Map;
 

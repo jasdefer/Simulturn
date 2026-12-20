@@ -1,4 +1,4 @@
-using Simulturn.Core.Model.State.Validation;
+using Simulturn.Core.Rules.Model.State.Validation;
 
 namespace Simulturn.Bots;
 

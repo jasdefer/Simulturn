@@ -1,9 +1,9 @@
 using Simulturn.Core.Analysis;
-using Simulturn.Core.Engine;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.Report;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.Report;
+using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Play;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;

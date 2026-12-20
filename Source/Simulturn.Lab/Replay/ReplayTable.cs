@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Simulturn.Core.Analysis;
 using Simulturn.Core.Extensions;
-using Simulturn.Core.Model;
+using Simulturn.Core.Rules.Model;
 using Simulturn.Lab.Arena;
 
 namespace Simulturn.Lab.Replay;

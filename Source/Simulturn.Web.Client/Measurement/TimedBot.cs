@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Simulturn.Bots;
-using Simulturn.Core.Model;
-using Simulturn.Core.Model.Commands;
-using Simulturn.Core.Model.State;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Core.Rules.Model.State;
 
 namespace Simulturn.Web.Client.Measurement;
 
