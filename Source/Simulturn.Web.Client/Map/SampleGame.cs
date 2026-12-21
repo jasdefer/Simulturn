@@ -13,27 +13,15 @@ namespace Simulturn.Web.Client.Map;
 /// </summary>
 public sealed record SampleGame(ImmutableArray<GameState> States, MatchResult Result)
 {
-    // The seeds only have to differ and stay the same from run to run, on every device.
-    private static readonly int[] _botSeeds = [20261221, 4711, 1789, 31337];
-
     /// <summary>
-    /// Plays the map with one bot of the catalog per seat, named in seat order.
+    /// Plays the map with one bot of the catalog per seat, named in seat order. The seed of the map
+    /// is the seed of the game, so it gives the bots their dice too.
     /// </summary>
+    /// <exception cref="ArgumentException">A name is not in the catalog, or the map has another number of seats.</exception>
     public static SampleGame Play(MapGeneratorOptions map, IReadOnlyList<string> botNames)
     {
         GameSettings settings = DefaultSettings.Create(map);
-        ImmutableArray<string> seats = settings.SeatOrder();
-        if (seats.Length != botNames.Count || seats.Length > _botSeeds.Length)
-        {
-            throw new ArgumentException($"The map has {seats.Length} seats, {botNames.Count} bots are named.", nameof(botNames));
-        }
-
-        Dictionary<string, IBot> bots = [];
-        for (int seat = 0; seat < seats.Length; seat++)
-        {
-            string name = botNames[seat];
-            bots[seats[seat]] = BotCatalog.All.First(entry => entry.Name == name).Create(_botSeeds[seat]);
-        }
+        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings.SeatOrder(), [.. botNames.Select(BotCatalog.Find)], map.Seed);
 
         ImmutableArray<GameState>.Builder states = ImmutableArray.CreateBuilder<GameState>();
         MatchResult result = Match.Play(settings, bots, new MatchLimits(), turn => states.Add(turn.State));

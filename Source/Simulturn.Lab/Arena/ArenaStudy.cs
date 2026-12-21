@@ -119,15 +119,11 @@ public static class ArenaStudy
         ArenaGameKey key = game.Key;
         try
         {
-            // The only place that seats the bots: the first bot of the key takes the player of its
-            // seat, the bots after it the players after that one.
+            // The first bot of the key takes the player of its seat, the bots after it the players
+            // after that one. The seed of a bot follows its place in the pairing, not its seat.
             ImmutableArray<string> seatOrder = game.Settings.SeatOrder();
             PerBot<string> playerIds = [.. key.Bots.Places.Select(bot => seatOrder[(key.Seat - 1 + bot) % seatOrder.Length])];
-            Dictionary<string, IBot> bots = new();
-            foreach (int bot in key.Bots.Places)
-            {
-                bots.Add(playerIds[bot], game.Bots[bot].Create(BotSeed(key.MapSeed, bot)));
-            }
+            ImmutableDictionary<string, IBot> bots = Seating.Seat(playerIds, game.Bots, key.MapSeed);
 
             // The match shows the start first, so the first ledgers are the ones of the start.
             ImmutableDictionary<string, MatterLedger>? ledgers = null;
@@ -179,24 +175,6 @@ public static class ArenaStudy
     private static int PlaceOf(PerBot<string> playerIds, string playerId)
     {
         return playerIds.Places.Single(x => playerIds[x] == playerId);
-    }
-
-    /// <summary>
-    /// The seed of the bot at a place of its pairing in the games of a map seed, the same on both
-    /// seats. The seeds of the bots of a game and of neighbouring map seeds share no pattern:
-    /// <see cref="Random"/> gives seeds that lie a fixed distance apart first rolls that depend on
-    /// each other, so that one bot would always open with the answer to the other.
-    /// </summary>
-    public static int BotSeed(int mapSeed, int bot)
-    {
-        // The finalizer of MurmurHash3: every bit of the input changes every bit of the result.
-        uint hash = unchecked((uint)(mapSeed * _seats.Length + bot));
-        hash ^= hash >> 16;
-        hash *= 0x85EBCA6B;
-        hash ^= hash >> 13;
-        hash *= 0xC2B2AE35;
-        hash ^= hash >> 16;
-        return unchecked((int)hash);
     }
 
     private static T Find<T>(IReadOnlyList<T> items, Func<T, string> name, string wanted, string kind)

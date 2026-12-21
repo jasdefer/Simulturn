@@ -16,4 +16,14 @@ public static class BotCatalog
         new BotEntry("rules-matter", seed => new RuleBot(seed, new RuleBotOptions() { TargetOrder = TargetOrder.Matter })),
         new BotEntry("rules-scout", seed => new RuleBot(seed, new RuleBotOptions() { Scout = true }))
     ];
+
+    /// <summary>
+    /// The bot of the catalog with the name.
+    /// </summary>
+    /// <exception cref="ArgumentException">No bot has the name.</exception>
+    public static BotEntry Find(string name)
+    {
+        return All.FirstOrDefault(entry => entry.Name == name)
+            ?? throw new ArgumentException($"There is no bot named '{name}'. Known: {string.Join(", ", All.Select(entry => entry.Name))}.", nameof(name));
+    }
 }

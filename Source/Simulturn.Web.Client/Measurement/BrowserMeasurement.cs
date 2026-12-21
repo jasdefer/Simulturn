@@ -18,21 +18,16 @@ public static class BrowserMeasurement
     private const string MapName = nameof(MapGeneratorOptions.Guarded);
     private const int MapSeed = 1;
     private const int FightRuns = 2000;
-    private static readonly int[] _botSeeds = [20261215, 4711];
 
     public static MeasurementResult Run()
     {
         MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == MapName).Options with { Seed = MapSeed };
         GameSettings settings = DefaultSettings.Create(map);
-        BotEntry entry = BotCatalog.All.First(x => x.Name == BotName);
+        BotEntry entry = BotCatalog.Find(BotName);
 
-        // The seeds only have to differ and stay the same from run to run, on every device.
         ImmutableArray<string> playerIds = settings.SeatOrder();
-        Dictionary<string, TimedBot> timed = [];
-        for (int seat = 0; seat < playerIds.Length; seat++)
-        {
-            timed[playerIds[seat]] = new TimedBot(entry.Create(_botSeeds[seat]));
-        }
+        ImmutableDictionary<string, IBot> seated = Seating.Seat(playerIds, [.. playerIds.Select(_ => entry)], MapSeed);
+        Dictionary<string, TimedBot> timed = seated.ToDictionary(x => x.Key, x => new TimedBot(x.Value));
         Dictionary<string, IBot> bots = timed.ToDictionary(x => x.Key, IBot (x) => x.Value);
 
         long gameStart = Stopwatch.GetTimestamp();
