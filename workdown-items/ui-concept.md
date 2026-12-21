@@ -46,7 +46,7 @@ Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildsch
 Zeichenfläche „App: the whole screen, cover, states“.
 
 - Ein Heft ist ein Spiel, eine Seite ein Zug. Die App ist eine Stufe weiter außen: der Tisch, auf dem die Hefte liegen (Zeichenfläche „Desk“). Geändert am 2026-12-20, vorher war die ganze App ein Heft mit dem Umschlag als Startbildschirm. Kein Kopfbereich, kein Menü, kein Fuß. „Close“ führt zurück zum Tisch, sonst verlässt nichts ein Spiel.
-- Der Tisch ist der Startbildschirm und die einzige Fläche, die kein Papier ist: ein flacher Ton, kein Holz, kein Schatten, im Dark Mode die Wand um die Tafel. Auf ihm liegt nur, was ein Weg irgendwohin ist. Nichts ist weiter als zwei Schritte vom Tisch entfernt, Untermenüs gibt es nicht: Was eines wäre, ist ein Feld eines Formulars.
+- Der Tisch ist der Startbildschirm und die einzige Fläche, die kein Papier ist: Holz, von oben gesehen, auf dem Papier mit Schatten liegt: ein Foto heller Eichenbohlen, im Dark Mode dunkle Kirsche mit schwarzen Blättern (geändert am 2026-12-21 mit [[ui-table-material]], vorher ein flacher Ton und im Dark Mode die Wand um eine Tafel). Auf dem Holz steht kein Text. Auf ihm liegt nur, was ein Weg irgendwohin ist. Nichts ist weiter als zwei Schritte vom Tisch entfernt, Untermenüs gibt es nicht: Was eines wäre, ist ein Feld eines Formulars.
 
 | Auf dem Tisch | Führt zu | Wann |
 |---|---|---|
@@ -75,7 +75,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 ### Stil und Zeichen
 
-- Der Stil ist Bleistift auf Papier, Lesbarkeit geht vor Charme. Dark Mode als Kreide auf der Tafel; er folgt der Einstellung des Systems, einen Schalter gibt es erst mit dem Profil.
+- Der Stil ist Bleistift auf Papier, Lesbarkeit geht vor Charme. Dark Mode als weiße Schrift auf schwarzem Papier; er folgt der Einstellung des Systems, einen Schalter gibt es erst mit dem Profil.
 - Jede Eigenschaft eines Zeichens bedeutet genau eine Sache (Zeichenfläche „Legend“):
 
 | Eigenschaft | Bedeutet | Werte |

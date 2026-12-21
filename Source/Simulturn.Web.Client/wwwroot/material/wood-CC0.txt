@@ -1,0 +1,5 @@
+wood-light.webp: "Oak Wood Planks", the colour map, scaled to 2048 pixels.
+wood-dark.webp: "Lacquered Cherry Wood", the colour map, scaled to 2048 pixels.
+
+Both from Poly Haven (https://polyhaven.com/textures), licensed CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/

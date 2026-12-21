@@ -31,6 +31,25 @@
     </section>
 
     <section>
+        <h2>Material</h2>
+        <p class="muted">The table is wood, on it lies paper. Neither is drawn, and nothing is written on the wood. One light from the top left: every shadow falls to the bottom right.</p>
+        <div class="table-sample wood">
+            <div class="sheet-sample sheet plain-paper">
+                <p>A sheet that lies</p>
+                <span class="muted">--shadow-lying, plain paper</span>
+            </div>
+            <div class="sheet-sample sheet grid-paper">
+                <p>Grid paper</p>
+                <span class="muted">the page of a turn</span>
+            </div>
+            <div class="sheet-sample sheet lifted plain-paper">
+                <p>A sheet lifted or held</p>
+                <span class="muted">--shadow-lifted</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
         <h2>Type</h2>
         <h1 class="specimen">Caveat for headings</h1>
         <p>Patrick Hand for everything else: the bar, a slip, a number on the map.</p>
@@ -318,7 +337,7 @@
     private static readonly ScreenPoint _pairFrom = new(58, 52);
     private static readonly ScreenPoint _pairTo = new(58 + Math.Sqrt(3) * Radius, 52);
 
-    private static readonly (string Name, string Scheme)[] _schemes = [("As the system", ""), ("Paper", "paper"), ("Board", "board")];
+    private static readonly (string Name, string Scheme)[] _schemes = [("As the system", ""), ("Light", "light"), ("Dark", "dark")];
 
     private static readonly Unit[] _units = [Unit.Triangle, Unit.Circle, Unit.Square, Unit.Dot];
     private static readonly Building[] _buildings = [Building.Pyramid, Building.Dome, Building.Cube, Building.Plane, Building.Axis];
@@ -330,7 +349,7 @@
 
     private static readonly (string Name, string Variable)[] _colours =
     [
-        ("Paper", "--paper"), ("Slip", "--slip"), ("Desk", "--desk"),
+        ("Paper", "--paper"), ("Slip", "--slip"), ("Wood", "--wood"),
         ("Ink", "--ink"), ("Pencil", "--pencil"), ("Muted", "--muted"),
         ("Your pen", "--pen-own"), ("Second pen", "--pen-second"), ("Third pen", "--pen-third"), ("Fourth pen", "--pen-fourth"), ("Neutral", "--pen-neutral"),
         ("Red pen", "--red-pen"), ("Marker: matter", "--marker-matter"), ("Marker: vision", "--marker-vision")

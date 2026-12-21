@@ -2,9 +2,9 @@
     The look of the whole app. Every colour, typeface and size stands here once, as a variable;
     a component names the variable and never the value.
 
-    A colour is written as light-dark(paper, board): pencil on paper is the light scheme,
-    chalk on a board the dark one. The scheme follows the system; the classes "paper" and
-    "board" fix it for a part of the page.
+    A colour is written as light-dark(light, dark): pencil on white paper on a wooden table is
+    the light scheme, white writing on black paper on black wood the dark one. The scheme
+    follows the system; the classes "light" and "dark" fix it for a part of the page.
 */
 
 @font-face {
@@ -37,9 +37,27 @@
     color-scheme: light dark;
 
     /* Surfaces */
-    --paper: light-dark(#fbf9f1, #22302a);
-    --slip: light-dark(#fdfcf7, #26352e);
-    --desk: light-dark(#e6dfcf, #141c18);
+    --paper: light-dark(#fbf9f1, #141414);
+    --slip: light-dark(#fdfcf7, #1b1b1b);
+
+    /*
+        The table. Nothing is written on the wood, so no text has to be readable on it.
+        The wood is a photo, the colour is its mean and stands where the photo does not reach.
+    */
+    --wood: light-dark(#a27553, #2f1c0f);
+    --wood-image: url('material/wood-light.webp');
+    --wood-size: 1600px;
+
+    /* Paper as material: its grain, its cut edge and the shadow it throws */
+    --paper-grain: light-dark(rgba(90, 70, 40, 0.12), rgba(255, 255, 255, 0.07));
+    --paper-grain-size: 256px;
+    --sheet-edge: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.26));
+    --sheet-corners: 2px;
+
+    /* One light from the top left for everything: what lies, and what is lifted or held */
+    --shadow: light-dark(rgba(20, 12, 5, 0.5), rgba(0, 0, 0, 0.75));
+    --shadow-lying: 1px 2px 4px var(--shadow);
+    --shadow-lifted: 10px 16px 28px var(--shadow);
 
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
@@ -95,16 +113,25 @@
     --corners-slip: 7px 11px 8px 10px;
 }
 
-.paper {
-    color-scheme: light;
+/* light-dark() takes colours only: a picture that differs by scheme is set here a second time. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --wood-image: url('material/wood-dark.webp');
+    }
 }
 
-.board {
+.light {
+    color-scheme: light;
+    --wood-image: url('material/wood-light.webp');
+}
+
+.dark {
     color-scheme: dark;
+    --wood-image: url('material/wood-dark.webp');
 }
 
 html {
-    background-color: var(--desk);
+    background-color: var(--wood);
 }
 
 body {
@@ -171,6 +198,43 @@ a {
 
 .plain-paper {
     background-color: var(--slip);
+}
+
+/*
+    Material: the table and what lies on it. Only what is on the paper is drawn; wood and paper
+    are not. The wood is a photo, the grain of the paper a tile used as a mask, so its colour
+    stays a variable.
+*/
+
+.wood {
+    background-color: var(--wood);
+    background-image: var(--wood-image);
+    background-size: var(--wood-size);
+}
+
+/* A sheet lies on the table. Its paper comes from grid-paper or plain-paper. */
+.sheet {
+    position: relative;
+    isolation: isolate;
+    border: 1px solid var(--sheet-edge);
+    border-radius: var(--sheet-corners);
+    box-shadow: var(--shadow-lying);
+}
+
+.sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: var(--paper-grain);
+    mask-image: url('material/paper-grain.svg');
+    mask-size: var(--paper-grain-size);
+}
+
+.lifted {
+    box-shadow: var(--shadow-lifted);
 }
 
 .slip {
@@ -354,6 +418,6 @@ a {
 }
 
 /* Inside a part with a fixed scheme the text takes the ink of that scheme. */
-.paper, .board {
+.light, .dark {
     color: var(--ink);
 }

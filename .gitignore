@@ -419,3 +419,6 @@ FodyWeavers.xsd
 
 # Results of the lab (Source/Simulturn.Lab)
 measurements/
+
+# Downloads to try out, nothing of the project
+/temp/
