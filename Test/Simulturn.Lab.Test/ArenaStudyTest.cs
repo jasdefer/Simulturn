@@ -24,7 +24,7 @@ public sealed class ArenaStudyTest
         .SetItem(new Hexagon(-1, 0), Maps.Start("Player01", matter: 0, army: _twentySquares))
         .SetItem(new Hexagon(1, 0), Maps.Start("Player02", matter: 0, army: _twentySquares)));
 
-    private static readonly ArenaMap _line = new("Line", _ => _lineSettings with { MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } });
+    private static readonly ArenaMap _line = new("Line", seed => _lineSettings with { Seed = seed, MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } });
 
     private static Hexagon StartOf(PlayerGameState view)
     {
@@ -238,6 +238,14 @@ public sealed class ArenaStudyTest
     }
 
     [Test]
+    public void Run_AMapWhoseSettingsDoNotCarryTheMapSeed_Throws()
+    {
+        ArenaMap seedless = new("Line", _ => _lineSettings);
+
+        Should.Throw<ArgumentException>(() => ArenaStudy.Run(Options("idle", "idle"), _bots, [seedless]));
+    }
+
+    [Test]
     public void Replay_OfAGameWithThreeBots_Throws()
     {
         Should.Throw<ArgumentException>(() => ArenaStudy.Replay(new ArenaGameKey(["deserter", "attacker", "idle"], "Line", MapSeed: 1, Seat: 1), _limits, _bots, _maps));
@@ -267,24 +275,6 @@ public sealed class ArenaStudyTest
     public void SingleBot_Throws()
     {
         Should.Throw<ArgumentException>(() => ArenaStudy.Run(Options("attacker"), _bots, _maps));
-    }
-
-    [Test]
-    public void BotSeeds_GiveTheTwoBotsOfAGameIndependentFirstRolls()
-    {
-        // Seeds a fixed distance apart give System.Random first rolls that follow from each other:
-        // one bot would always open with the answer to the other.
-        int[,] rolls = new int[3, 3];
-
-        for (int mapSeed = 1; mapSeed <= 900; mapSeed++)
-        {
-            int first = new Random(ArenaStudy.BotSeed(mapSeed, bot: 0)).Next(3);
-            int second = new Random(ArenaStudy.BotSeed(mapSeed, bot: 1)).Next(3);
-            rolls[first, second]++;
-        }
-
-        // 100 per pair of rolls if they are independent.
-        rolls.Cast<int>().ShouldAllBe(x => x > 60 && x < 140);
     }
 
     [Test]

@@ -24,9 +24,6 @@
     public int Height { get; set; } = 104;
 
     [Parameter]
-    public double Radius { get; set; } = 46;
-
-    [Parameter]
     public int BoxWidth { get; set; } = 132;
 
     /// <summary>Whether the outline of a field is drawn around the center.</summary>
@@ -36,8 +33,5 @@
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
-    private string Outline => Sketch.Outline(
-        HexLayout.CornerPoints(new ScreenPoint(Width / 2.0, Height / 2.0), Radius),
-        SketchRandom.Of("field:" + Caption),
-        Sketch.Wobble * 1.1);
+    private string Outline => FieldDrawing.Outline(new ScreenPoint(Width / 2.0, Height / 2.0), SketchRandom.Of("field:" + Caption));
 }

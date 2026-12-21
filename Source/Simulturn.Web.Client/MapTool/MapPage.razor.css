@@ -1,0 +1,41 @@
+.map-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-height: 100dvh;
+    padding: var(--gap-large);
+}
+
+header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-small);
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-small) var(--gap);
+}
+
+.turn {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gap-small);
+}
+
+.turn input {
+    width: 20rem;
+    max-width: 100%;
+}
+
+.button[aria-pressed="true"] {
+    border-width: 2.5px;
+}
+
+.frame {
+    max-width: 100%;
+}

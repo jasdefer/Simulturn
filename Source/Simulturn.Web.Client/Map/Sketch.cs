@@ -12,7 +12,7 @@ public static class Sketch
     /// <summary>
     /// How far a line strays, in the units of the drawing.
     /// </summary>
-    public const double Wobble = 1.2;
+    public const double Wobble = 2.2;
 
     /// <summary>
     /// A line from one point to another: it starts and ends a little off and bends in the middle.
@@ -59,6 +59,29 @@ public static class Sketch
         IEnumerable<string> points = corners
             .Select(corner => Point(new ScreenPoint(corner.X + random.Around(wobble), corner.Y + random.Around(wobble))));
         return "M" + string.Join('L', points) + "Z";
+    }
+
+    /// <summary>
+    /// One stroke of a highlighter across a word, as a shape to fill: a band around the center, a
+    /// little tilted and bent, its ends cut aslant like the tip of a highlighter.
+    /// </summary>
+    public static string Highlight(ScreenPoint center, double length, double height, SketchRandom random, double wobble = Wobble)
+    {
+        double slant = height * 0.4;
+        double tilt = random.Around(wobble * 2);
+        double left = center.X - length / 2 + random.Around(wobble);
+        double right = center.X + length / 2 + random.Around(wobble);
+        double leftY = center.Y - tilt / 2;
+        double rightY = center.Y + tilt / 2;
+
+        ScreenPoint topLeft = new(left + slant / 2, leftY - height / 2);
+        ScreenPoint topRight = new(right + slant / 2, rightY - height / 2);
+        ScreenPoint bottomRight = new(right - slant / 2, rightY + height / 2);
+        ScreenPoint bottomLeft = new(left - slant / 2, leftY + height / 2);
+        ScreenPoint topBend = new((topLeft.X + topRight.X) / 2, (topLeft.Y + topRight.Y) / 2 + random.Around(wobble));
+        ScreenPoint bottomBend = new((bottomLeft.X + bottomRight.X) / 2, (bottomLeft.Y + bottomRight.Y) / 2 + random.Around(wobble));
+
+        return $"M{Point(topLeft)}Q{Point(topBend)} {Point(topRight)}L{Point(bottomRight)}Q{Point(bottomBend)} {Point(bottomLeft)}Z";
     }
 
     /// <summary>

@@ -1,0 +1,113 @@
+@page "/map"
+@using Simulturn.Bots
+@using Simulturn.Bots.Catalog
+@using Simulturn.Core.Rules.Model.State
+@using Simulturn.Core.Setup
+
+<PageTitle>Map</PageTitle>
+
+@* A tool: the map of any turn of a game between two bots, to see the drawing with a real state. *@
+<div class="map-page grid-paper @_scheme">
+    <header>
+        <a href="">‹ Desk</a>
+        <h1>Map</h1>
+        <p class="muted">The view Overview of a full state: the units of a field in the colour of whoever stands there, or else its matter on the yellow highlighter, the border of whoever built there.</p>
+    </header>
+
+    <div class="row">
+        <label>
+            Map
+            <select @bind="_mapName" @bind:after="Play">
+                @foreach (MapType type in MapGeneratorOptions.Playable)
+                {
+                    <option value="@type.Name">@type.Name</option>
+                }
+            </select>
+        </label>
+        <label>
+            Seed
+            <input class="number" type="number" @bind="_seed" @bind:after="Play" />
+        </label>
+        @for (int seat = 0; seat < _botNames.Length; seat++)
+        {
+            int index = seat;
+            <label>
+                Seat @(index + 1)
+                <select @bind="_botNames[index]" @bind:after="Play">
+                    @foreach (BotEntry entry in BotCatalog.All)
+                    {
+                        <option value="@entry.Name">@entry.Name</option>
+                    }
+                </select>
+            </label>
+        }
+        <label>
+            Width
+            <input class="number" type="number" min="120" step="20" @bind="_width" @bind:event="oninput" /> px
+        </label>
+        <div class="row" role="group" aria-label="Scheme">
+            @foreach ((string name, string scheme) in _schemes)
+            {
+                <button type="button" class="button" aria-pressed="@(scheme == _scheme ? "true" : "false")" @onclick="() => _scheme = scheme">@name</button>
+            }
+        </div>
+    </div>
+
+    @if (_game is null)
+    {
+        <p class="muted">Playing the game …</p>
+    }
+    else
+    {
+        <div class="row">
+            <label class="turn">
+                Turn <span class="number">@_turn</span> of <span class="number">@LastTurn</span>
+                <input type="range" min="0" max="@LastTurn" @bind="_turn" @bind:event="oninput" />
+            </label>
+            <span class="muted">@Ending(_game.Result)</span>
+        </div>
+
+        <div class="frame" style="width: @(_width)px">
+            <MapDrawing Fields="Overview.Of(State, _pens)" />
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly (string Name, string Scheme)[] _schemes = [("System", ""), ("Light", "light"), ("Dark", "dark")];
+
+    private string _scheme = "";
+    private string _mapName = MapGeneratorOptions.Playable[0].Name;
+    private int _seed = 1;
+    private readonly string[] _botNames = ["rules", "random"];
+    private int _width = 640;
+    private int _turn;
+    private SampleGame? _game;
+    private IReadOnlyDictionary<string, Pen> _pens = new Dictionary<string, Pen>();
+
+    private int LastTurn => _game is null ? 0 : _game.States.Length - 1;
+
+    private GameState State => _game!.States[Math.Clamp(_turn, 0, LastTurn)];
+
+    protected override Task OnInitializedAsync() => Play();
+
+    private async Task Play()
+    {
+        _game = null;
+        StateHasChanged();
+        // The game blocks the only thread, so the page is drawn before it starts.
+        await Task.Delay(50);
+
+        MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == _mapName).Options with { Seed = _seed };
+        _game = SampleGame.Play(map, _botNames);
+        _pens = Pens.Watching(_game.States[0].GameSettings);
+        _turn = Math.Min(_turn, LastTurn);
+    }
+
+    private static string Ending(MatchResult result)
+    {
+        return result.WinnerId is null
+            ? $"{result.End} after {result.Turns} turns"
+            : $"{result.WinnerId} wins after {result.Turns} turns";
+    }
+}

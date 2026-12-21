@@ -130,13 +130,12 @@
                 <p class="muted">One pen per player, up to four, and graphite violet for neutral. A colour never says anything about a type, a state or an age.</p>
             </div>
             <div class="row">
-                @foreach ((Pen pen, string caption) in _owners)
+                @for (int owner = 0; owner < _owners.Length; owner++)
                 {
+                    int sample = 10 + owner;
+                    (Pen pen, string caption) = _owners[owner];
                     <SampleField Caption="@caption" Pen="pen">
-                        <g>
-                            <path class="wash" d="@Wash(caption)" />
-                            <text class="map-text" x="@X" y="@Y" font-size="22">8</text>
-                        </g>
+                        <MapField Field="@Field(sample, new FieldNumber("8", pen), area: pen)" />
                     </SampleField>
                 }
             </div>
@@ -150,13 +149,13 @@
             </div>
             <div class="row">
                 <SampleField Caption="solid: it is there" Pen="Pen.Own" BoxWidth="150">
-                    <Stroke Path="@Border("solid")" Kind="LineKind.Solid" Width="2.5" />
+                    <MapField Field="@Field(20, border: new FieldBorder(Pen.Own, LineKind.Solid))" />
                 </SampleField>
                 <SampleField Caption="dashed: on its way (training, construction)" Pen="Pen.Own" BoxWidth="170">
-                    <Stroke Path="@Border("dashed")" Kind="LineKind.Dashed" Width="2.5" />
+                    <MapField Field="@Field(21, border: new FieldBorder(Pen.Own, LineKind.Dashed))" />
                 </SampleField>
                 <SampleField Caption="pencil: ordered this turn" Pen="Pen.Own" BoxWidth="150">
-                    <Stroke Path="@Border("pencil")" Kind="LineKind.Pencil" Width="3.3" />
+                    <MapField Field="@Field(22, border: new FieldBorder(Pen.Own, LineKind.Pencil))" />
                 </SampleField>
             </div>
         </div>
@@ -169,15 +168,12 @@
             </div>
             <div class="row">
                 <SampleField Caption="seen now" Pen="Pen.Second">
-                    <g>
-                        <path class="wash" d="@Wash("seen")" />
-                        <text class="map-text" x="@X" y="@Y" font-size="22">9</text>
-                    </g>
+                    <MapField Field="@Field(30, new FieldNumber("9", Pen.Second), area: Pen.Second)" />
                 </SampleField>
                 <SampleField Caption="remembered, seen 4 turns ago" Pen="Pen.Second" BoxWidth="170">
                     <g>
                         <path class="hatching" d="@Sketch.Hatching(_center, Radius * 0.8, Radius * 0.17, SketchRandom.Of("hatching"))" />
-                        <text class="map-text remembered" x="@X" y="@Sketch.Number(_center.Y - Radius * 0.07)" font-size="22">9</text>
+                        <text class="map-text remembered" x="@X" y="@Sketch.Number(_center.Y - Radius * 0.07)" font-size="@FieldDrawing.TextSize(NumberWeight.Strong)">9</text>
                         <text class="map-text map-text-muted" x="@X" y="@Sketch.Number(_center.Y + Radius * 0.36)" font-size="10">t−4</text>
                     </g>
                 </SampleField>
@@ -191,10 +187,13 @@
                 <p class="muted">Every kind of sign has its place and never moves: research top right, a fight top left, cancelled bottom left, done bottom right. The foot holds a second number, chosen by the view: +n in training, or the matter under your own units.</p>
             </div>
             <div class="row">
-                <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Radius="AnatomyRadius" BoxWidth="700">
+                <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Field="false" BoxWidth="700">
+                    @* The field as the map draws it, enlarged: its lines grow with it. *@
+                    <g transform="@_anatomyTransform">
+                        <path class="field-line" d="@FieldDrawing.Outline(_anatomyField, SketchRandom.Of("anatomy:field"))" />
+                        <MapField Field="@Field(60, _anatomyField, area: Pen.Own, border: new FieldBorder(Pen.Own, LineKind.Solid))" />
+                    </g>
                     <g>
-                        <path class="wash" d="@Sketch.Area(HexLayout.CornerPoints(_anatomy, AnatomyRadius * 0.95), SketchRandom.Of("anatomy:wash"))" />
-                        <Stroke Path="@Sketch.Outline(HexLayout.CornerPoints(_anatomy, AnatomyRadius * 0.8), SketchRandom.Of("anatomy:border"))" Width="6" />
                         <SampleRing Name="anatomy" Center="_anatomy" Radius="AnatomyRadius" />
                         <text class="map-text" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y - AnatomyRadius * 0.05)" font-size="40">12</text>
                         <text class="map-text map-text-muted" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y + AnatomyRadius * 0.2)" font-size="19">+3</text>
@@ -272,11 +271,8 @@
                     <path class="line line-dotted" d="@Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.9), SketchRandom.Of("destination"), Sketch.Wobble * 0.8)" stroke-width="1.6" />
                 </SampleField>
                 <SampleField Caption="the circles are held" Pen="Pen.Own">
-                    <g>
-                        <path class="wash" d="@Wash("held")" />
-                        <SampleRing Name="held" Center="_center" Radius="Radius" Held="Unit.Circle" />
-                        <text class="map-text" x="@X" y="@Y" font-size="18">12</text>
-                    </g>
+                    <MapField Field="@Field(40, new FieldNumber("12", Pen.Own), area: Pen.Own)" />
+                    <SampleRing Name="held" Center="_center" Radius="Radius" Held="Unit.Circle" />
                 </SampleField>
             </div>
         </div>
@@ -285,20 +281,14 @@
             <div class="meaning">
                 <h3>Highlighter</h3>
                 <p>The scale of a view.</p>
-                <p class="muted">Yellow for matter, later green for vision. The stronger, the more. Never used for the interface. There is no threat view: it would be a guess.</p>
+                <p class="muted">Yellow for matter, later green for vision. A stroke across the number, never a whole field: a filled field belongs to a player. Never used for the interface. There is no threat view: it would be a guess.</p>
             </div>
             <div class="row">
                 <SampleField Caption="Matter">
-                    <g>
-                        <path class="marker-matter" d="@Wash("matter")" />
-                        <text class="map-text" x="@X" y="@Y" font-size="18">140</text>
-                    </g>
+                    <MapField Field="@Field(50, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Matter))" />
                 </SampleField>
                 <SampleField Caption="Vision">
-                    <g>
-                        <path class="marker-vision" d="@Wash("vision")" />
-                        <text class="map-text" x="@X" y="@Y" font-size="18">140</text>
-                    </g>
+                    <MapField Field="@Field(51, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Vision))" />
                 </SampleField>
             </div>
         </div>
@@ -328,12 +318,15 @@
 </div>
 
 @code {
-    private const double Radius = 46;
+    private const double Radius = FieldDrawing.Size;
     private const double AnatomyRadius = 112;
+    private const double AnatomyScale = AnatomyRadius / FieldDrawing.Size;
     private const double MarkSize = 25;
 
     private static readonly ScreenPoint _center = new(52, 52);
     private static readonly ScreenPoint _anatomy = new(350, 165);
+    private static readonly ScreenPoint _anatomyField = new(_anatomy.X / AnatomyScale, _anatomy.Y / AnatomyScale);
+    private static readonly string _anatomyTransform = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"scale({AnatomyScale})");
     private static readonly ScreenPoint _pairFrom = new(58, 52);
     private static readonly ScreenPoint _pairTo = new(58 + Math.Sqrt(3) * Radius, 52);
 
@@ -358,7 +351,7 @@
     private static readonly Label[] _labels =
     [
         new("Corner: a fight", SignPaths.Place(CornerMark.Fight, _anatomy, AnatomyRadius), 110, 40),
-        new("Area: owner or scale", _anatomy.Polar(180, AnatomyRadius * 0.3), 105, 125),
+        new("Area: the owner", _anatomy.Polar(180, AnatomyRadius * 0.3), 105, 125),
         new("Border: buildings", _anatomy.Polar(165, AnatomyRadius * 0.8), 110, 205),
         new("Corner: cancelled", SignPaths.Place(CornerMark.Cancelled, _anatomy, AnatomyRadius), 110, 290),
         new("Corner: research", SignPaths.Place(CornerMark.Research, _anatomy, AnatomyRadius), 590, 40),
@@ -374,11 +367,18 @@
 
     private static string Y => Sketch.Number(_center.Y);
 
-    private static string Wash(string name) => Sketch.Area(HexLayout.CornerPoints(_center, Radius * 0.95), SketchRandom.Of("wash:" + name));
+    // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.
+    private static DrawnField Field(int sample, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)
+    {
+        return Field(sample, _center, center, area, border);
+    }
 
-    private static string Border(string name) => Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.8), SketchRandom.Of("border:" + name));
+    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)
+    {
+        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Area = area, Border = border }, place);
+    }
 
-    private static string PairOutline(ScreenPoint center, string name) => Sketch.Outline(HexLayout.CornerPoints(center, Radius), SketchRandom.Of("pair:" + name), Sketch.Wobble * 1.1);
+    private static string PairOutline(ScreenPoint center, string name) => FieldDrawing.Outline(center, SketchRandom.Of("pair:" + name));
 
     private static string PairArrow(string name)
     {
