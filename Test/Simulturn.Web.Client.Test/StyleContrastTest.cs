@@ -5,7 +5,7 @@ using Shouldly;
 namespace Simulturn.Web.Client.Test;
 
 /// <summary>
-/// Text is readable on paper and on the board: at least 4.5 to 1 against the surface it stands on.
+/// Text is readable on paper in the light and in the dark scheme: at least 4.5 to 1 against the surface it stands on.
 /// The test reads the colours from the stylesheet, the only place that holds them.
 /// </summary>
 public sealed partial class StyleContrastTest
@@ -14,7 +14,7 @@ public sealed partial class StyleContrastTest
 
     private static readonly string[] _pens = ["pen-own", "pen-second", "pen-third", "pen-fourth", "pen-neutral", "red-pen"];
 
-    private static readonly Dictionary<string, (string Paper, string Board)> _colours = ReadColours();
+    private static readonly Dictionary<string, (string Light, string Dark)> _colours = ReadColours();
 
     [Test]
     [Arguments("ink")]
@@ -22,10 +22,10 @@ public sealed partial class StyleContrastTest
     [Arguments("muted")]
     public void WhatWrites_IsReadableOnEverySurface(string colour)
     {
-        foreach (string surface in (string[])["paper", "slip", "desk"])
+        foreach (string surface in (string[])["paper", "slip"])
         {
-            Contrast(_colours[colour].Paper, _colours[surface].Paper).ShouldBeGreaterThanOrEqualTo(Required, $"{colour} on {surface}, paper");
-            Contrast(_colours[colour].Board, _colours[surface].Board).ShouldBeGreaterThanOrEqualTo(Required, $"{colour} on {surface}, board");
+            Contrast(_colours[colour].Light, _colours[surface].Light).ShouldBeGreaterThanOrEqualTo(Required, $"{colour} on {surface}, light");
+            Contrast(_colours[colour].Dark, _colours[surface].Dark).ShouldBeGreaterThanOrEqualTo(Required, $"{colour} on {surface}, dark");
         }
     }
 
@@ -36,8 +36,8 @@ public sealed partial class StyleContrastTest
         {
             foreach (string surface in (string[])["paper", "slip"])
             {
-                Contrast(_colours[pen].Paper, _colours[surface].Paper).ShouldBeGreaterThanOrEqualTo(Required, $"{pen} on {surface}, paper");
-                Contrast(_colours[pen].Board, _colours[surface].Board).ShouldBeGreaterThanOrEqualTo(Required, $"{pen} on {surface}, board");
+                Contrast(_colours[pen].Light, _colours[surface].Light).ShouldBeGreaterThanOrEqualTo(Required, $"{pen} on {surface}, light");
+                Contrast(_colours[pen].Dark, _colours[surface].Dark).ShouldBeGreaterThanOrEqualTo(Required, $"{pen} on {surface}, dark");
             }
         }
     }
@@ -45,11 +45,11 @@ public sealed partial class StyleContrastTest
     [Test]
     public void TheMainButton_IsReadable()
     {
-        Contrast(_colours["slip"].Paper, _colours["ink"].Paper).ShouldBeGreaterThanOrEqualTo(Required);
-        Contrast(_colours["slip"].Board, _colours["ink"].Board).ShouldBeGreaterThanOrEqualTo(Required);
+        Contrast(_colours["slip"].Light, _colours["ink"].Light).ShouldBeGreaterThanOrEqualTo(Required);
+        Contrast(_colours["slip"].Dark, _colours["ink"].Dark).ShouldBeGreaterThanOrEqualTo(Required);
     }
 
-    private static Dictionary<string, (string Paper, string Board)> ReadColours()
+    private static Dictionary<string, (string Light, string Dark)> ReadColours()
     {
         string stylesheet = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "style.css"));
         return ColourVariable().Matches(stylesheet)

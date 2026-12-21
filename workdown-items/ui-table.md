@@ -30,7 +30,7 @@ Ein erster Anlauf am Material vom 2026-12-20 ist verworfen und nicht aufgehoben:
 Zum Aussehen des Tischs (2026-12-20):
 
 - Der Bildschirm ist die Tischplatte, von oben gesehen. Der Tisch ist kein Gegenstand mit Kanten in einem Raum. Ob er einen Rand bekommt, zeigt sich am Bild; ein Rand kostet Platz.
-- Der Tisch ist aus schlichtem Holz, nicht mehr ein flacher Ton. Das Holz ist dunkel oder entsättigt und nicht honigfarben: Der Stift des zweiten Spielers ist ein Orangebraun. Die Maserung ist schwach, läuft in eine Richtung und hat keine Fugen, damit sie nicht mit Bleistift und Schraffur konkurriert und nichts aufteilt.
+- Der Tisch ist aus schlichtem Holz, nicht mehr ein flacher Ton. Es ist ein Foto von echtem Holz, eines pro Schema: helle Eichenbohlen, im Dark Mode dunkel lackierte Kirsche (geändert am 2026-12-21 mit [[ui-table-material]]; vorher sollte das Holz dunkel oder entsättigt sein, mit schwacher Maserung und ohne Fugen). Die feinen Fugen der Bohlen stören unter einem Blatt nicht. Ob die Eiche neben dem Orangebraun des zweiten Stifts besteht, zeigt sich mit der ersten Karte auf dem Tisch.
 - Tisch und Papier sind Material, gezeichnet ist nur, was auf dem Papier steht.
 - Im Dark Mode ist der Tisch dunkleres Holz, darauf liegen schwarze Blätter mit weißer Schrift. Die Tafel an der Wand entfällt als Bild: Der Tisch ist in beiden Schemata ein Tisch, die Gesten sind dieselben. Das Blatt muss sich vom Holz abheben, etwa durch eine feine helle Kante.
 - Alles liegt gerade.
@@ -81,7 +81,7 @@ Aus dem Gespräch, nichts davon ist entschieden.
   - Ohne gewähltes Feld ist ein Drittel des Tischs leer.
   - Das Post-it ist im Bild grün, weil Gelb der Textmarker für Matter ist. Auf dem Holz steht kein Text.
 - Wie der Tisch auf dem Handy aussieht, wo nur ein Gegenstand auf einmal passt. Eine Idee: Die Dinge liegen untereinander, der Block oben, und ein Tipper öffnet wie auf dem Desktop die Nahansicht. Offen ist der Zettel eines Feldes, der neben der Karte keinen Platz hat.
-- Wie das Papier zu Material wird (Korn, Seitenkanten), ohne dass es auf dem Handy stört.
+- Wie die Seitenkanten eines Blocks aussehen. Das Korn des Papiers ist mit [[ui-table-material]] gebaut.
 - In welche Richtung gewischt wird und wie lang ein Ortswechsel im Ganzen dauern darf.
 - Welche Bewegung es im Spiel gibt (Zettel auflegen, Seite abgeben) und was ohne bleibt (ein anderes Feld wählen).
 

@@ -1,8 +1,10 @@
 ---
 id: ui-table-material
 title: Tisch und Papier sehen wie Material aus
-status: todo
+status: done
 created: 2026-12-20
+updated: 2026-12-21
+completed: 2026-12-21
 parent: ui
 depends_on:
 - ui-table
@@ -19,12 +21,23 @@ Die leere Tischplatte mit einem Blatt darauf, in beiden Schemata. Noch kein Spie
 
 ## Akzeptanzkriterien
 
-- Der Tisch ist Holz nach den Entscheidungen in [[ui-table]]: dunkel oder entsättigt, schwache Maserung in eine Richtung, keine Fugen.
+- Der Tisch ist Holz, in jedem Schema ein eigenes, und teilt die Fläche nicht sichtbar auf.
 - Ein Blatt hebt sich in beiden Schemata vom Holz ab.
 - Es gibt die zwei Höhen des Schattens (liegt, angehoben), und der Schatten fällt überall in dieselbe Richtung.
 - Farben und Größen stehen als Variablen in `style.css`, `/style` zeigt Holz, Blatt und beide Schatten.
 - Der Kontrast-Test der Stylesheets gilt auch für Schrift auf dem neuen Papier.
 - Auf einem Handy stört das Material nicht: Es kostet keinen Platz und ruckelt nicht beim Scrollen.
+
+## Entschieden
+
+Am 2026-12-21, abweichend von [[ui-table]] und dort nachgetragen:
+
+- Das Holz ist ein Foto und keine gezeichnete Maserung: helle Eichenbohlen und dunkel lackierte Kirsche, beide von Poly Haven (CC0), verkleinert auf 2048 Pixel. Eine erste Maserung aus einer SVG-Kachel wirkte gestreift und künstlich.
+- Das Papier bekommt ein Korn aus einer SVG-Kachel, die als Maske dient: So bleibt seine Farbe eine Variable und jede Papiersorte nutzt dieselbe Kachel. Ein Foto lohnt beim Papier nicht, es hat kaum Zeichnung und liegt unter der Schrift.
+- Auf dem Holz steht kein Text. Der Kontrast-Test prüft Schrift nur auf Papier.
+- Die Schemata heißen `light` und `dark`, die Tafel gibt es nicht mehr.
+- Das Licht kommt von oben links.
+- Das Handy bekommt dasselbe Holz. Geprüft ist das auf einem Gerät noch nicht.
 
 ## Nicht Teil
 

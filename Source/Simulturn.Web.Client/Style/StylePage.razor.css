@@ -123,3 +123,25 @@ section {
 .label-text {
     font-family: var(--hand);
 }
+
+.table-sample {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gap-large);
+    padding: var(--gap-large);
+}
+
+.sheet-sample {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    width: 14rem;
+    min-height: 9rem;
+    padding: var(--gap);
+}
+
+.sheet-sample .muted {
+    font-size: var(--text-small);
+}
