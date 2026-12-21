@@ -43,6 +43,12 @@ public sealed record GameSettings
     public required FrozenDictionary<Hexagon, HexagonSettings> HexagonSettings { get; init; }
     public required FrozenDictionary<string, ImmutableArray<Upgrade>> StartUpgrades { get; init; }
     public required FrozenDictionary<Upgrade, UpgradeDefinition> Upgrades { get; init; }
+
+    /// <summary>
+    /// The seed of the game: whatever rolls dice around it takes them from here (the bots through
+    /// <c>Seating</c>), so a game follows from its settings and who plays it. The rules never read it:
+    /// the engine rolls no dice, and the map is generated before the settings exist.
+    /// </summary>
     public int Seed { get; init; }
 
     /// <summary>

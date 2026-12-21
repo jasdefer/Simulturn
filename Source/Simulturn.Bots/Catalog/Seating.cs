@@ -1,9 +1,11 @@
+using Simulturn.Core.Rules.Model;
+
 namespace Simulturn.Bots.Catalog;
 
 /// <summary>
 /// Puts bots of the catalog on the players of a game and gives them their seeds. Whoever plays a
-/// game between them (the arena, a page of the web app) seats them here, so the same game seed
-/// always gives the same bots the same dice.
+/// game between them (the arena, a page of the web app) seats them here, so the same settings
+/// always give the same bots the same dice.
 /// </summary>
 public static class Seating
 {
@@ -14,11 +16,12 @@ public static class Seating
 
     /// <summary>
     /// The bots of one game, keyed by player id: the bot at a place plays the player at the same
-    /// place and gets the seed of that place (<see cref="BotSeed"/>). Which player a bot plays is
-    /// for the caller to say; the seed follows the place in the lists, not the seat.
+    /// place and gets the seed of that place (<see cref="BotSeed"/>) in the game of the settings
+    /// (<see cref="GameSettings.Seed"/>). Which player a bot plays is for the caller to say; the
+    /// seed follows the place in the lists, not the seat.
     /// </summary>
     /// <exception cref="ArgumentException">There are not as many bots as players, or more than <see cref="MaxPlaces"/>.</exception>
-    public static ImmutableDictionary<string, IBot> Seat(IReadOnlyList<string> playerIds, IReadOnlyList<BotEntry> bots, int gameSeed)
+    public static ImmutableDictionary<string, IBot> Seat(GameSettings settings, IReadOnlyList<string> playerIds, IReadOnlyList<BotEntry> bots)
     {
         if (playerIds.Count != bots.Count)
         {
@@ -27,7 +30,7 @@ public static class Seating
         ImmutableDictionary<string, IBot>.Builder seated = ImmutableDictionary.CreateBuilder<string, IBot>();
         for (int place = 0; place < bots.Count; place++)
         {
-            seated.Add(playerIds[place], bots[place].Create(BotSeed(gameSeed, place)));
+            seated.Add(playerIds[place], bots[place].Create(BotSeed(settings.Seed, place)));
         }
         return seated.ToImmutable();
     }

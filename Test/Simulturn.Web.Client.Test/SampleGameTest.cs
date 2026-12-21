@@ -1,6 +1,6 @@
 using Shouldly;
 using Simulturn.Core.Setup;
-using Simulturn.Web.Client.Map;
+using Simulturn.Web.Client.MapTool;
 
 namespace Simulturn.Web.Client.Test;
 

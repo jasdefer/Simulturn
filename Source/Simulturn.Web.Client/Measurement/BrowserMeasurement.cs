@@ -26,7 +26,7 @@ public static class BrowserMeasurement
         BotEntry entry = BotCatalog.Find(BotName);
 
         ImmutableArray<string> playerIds = settings.SeatOrder();
-        ImmutableDictionary<string, IBot> seated = Seating.Seat(playerIds, [.. playerIds.Select(_ => entry)], MapSeed);
+        ImmutableDictionary<string, IBot> seated = Seating.Seat(settings, playerIds, [.. playerIds.Select(_ => entry)]);
         Dictionary<string, TimedBot> timed = seated.ToDictionary(x => x.Key, x => new TimedBot(x.Value));
         Dictionary<string, IBot> bots = timed.ToDictionary(x => x.Key, IBot (x) => x.Value);
 

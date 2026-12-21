@@ -123,7 +123,7 @@ public static class ArenaStudy
             // after that one. The seed of a bot follows its place in the pairing, not its seat.
             ImmutableArray<string> seatOrder = game.Settings.SeatOrder();
             PerBot<string> playerIds = [.. key.Bots.Places.Select(bot => seatOrder[(key.Seat - 1 + bot) % seatOrder.Length])];
-            ImmutableDictionary<string, IBot> bots = Seating.Seat(playerIds, game.Bots, key.MapSeed);
+            ImmutableDictionary<string, IBot> bots = Seating.Seat(game.Settings, playerIds, game.Bots);
 
             // The match shows the start first, so the first ledgers are the ones of the start.
             ImmutableDictionary<string, MatterLedger>? ledgers = null;
@@ -204,7 +204,8 @@ public static class ArenaStudy
     private sealed record ArenaGame(ArenaGameKey Key, PerBot<BotEntry> Bots, GameSettings Settings);
 
     /// <summary>
-    /// The settings of a map for a seed. The arena plays games of two players only.
+    /// The settings of a map for a seed. The arena plays games of two players only, and the seed of
+    /// the settings is the map seed: the bots get their dice from it.
     /// </summary>
     private static GameSettings CreateMap(ArenaMap map, int mapSeed)
     {
@@ -213,6 +214,10 @@ public static class ArenaStudy
         if (players != _seats.Length)
         {
             throw new ArgumentException($"The arena plays games of two players, the map {map.Name} has {players}.");
+        }
+        if (settings.Seed != mapSeed)
+        {
+            throw new ArgumentException($"The map {map.Name} gives settings with the seed {settings.Seed} for the map seed {mapSeed}.");
         }
         return settings;
     }

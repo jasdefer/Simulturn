@@ -1,4 +1,6 @@
 using Simulturn.Bots.Catalog;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Setup;
 
 namespace Simulturn.Bots.Test;
 
@@ -14,7 +16,7 @@ public sealed class SeatingTest
             return new IdleBot();
         });
 
-        ImmutableDictionary<string, IBot> bots = Seating.Seat(["South", "North"], [Recording("first"), Recording("second")], gameSeed: 7);
+        ImmutableDictionary<string, IBot> bots = Seating.Seat(Settings(seed: 7), ["South", "North"], [Recording("first"), Recording("second")]);
 
         bots.Keys.ShouldBe(["North", "South"], ignoreOrder: true);
         created.ShouldBe([("first", Seating.BotSeed(7, 0)), ("second", Seating.BotSeed(7, 1))]);
@@ -23,7 +25,7 @@ public sealed class SeatingTest
     [Test]
     public void Seat_NotAsManyBotsAsPlayers_Throws()
     {
-        Should.Throw<ArgumentException>(() => Seating.Seat(["North", "South"], [BotCatalog.Find("idle")], gameSeed: 1));
+        Should.Throw<ArgumentException>(() => Seating.Seat(Settings(seed: 1), ["North", "South"], [BotCatalog.Find("idle")]));
     }
 
     [Test]
@@ -59,6 +61,11 @@ public sealed class SeatingTest
     public void BotSeed_APlaceOutsideTheGame_Throws(int place)
     {
         Should.Throw<ArgumentOutOfRangeException>(() => Seating.BotSeed(1, place));
+    }
+
+    private static GameSettings Settings(int seed)
+    {
+        return DefaultSettings.Create(Maps.Line(0, 1), seed: seed);
     }
 
     [Test]

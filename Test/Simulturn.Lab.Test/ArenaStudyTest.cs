@@ -24,7 +24,7 @@ public sealed class ArenaStudyTest
         .SetItem(new Hexagon(-1, 0), Maps.Start("Player01", matter: 0, army: _twentySquares))
         .SetItem(new Hexagon(1, 0), Maps.Start("Player02", matter: 0, army: _twentySquares)));
 
-    private static readonly ArenaMap _line = new("Line", _ => _lineSettings with { MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } });
+    private static readonly ArenaMap _line = new("Line", seed => _lineSettings with { Seed = seed, MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } });
 
     private static Hexagon StartOf(PlayerGameState view)
     {
@@ -235,6 +235,14 @@ public sealed class ArenaStudyTest
             int expected = index == 0 ? 0 : replay.Turns[index].Ledgers[place].Harvested - replay.Turns[index - 1].Ledgers[place].Harvested;
             int.Parse(values[income], System.Globalization.CultureInfo.InvariantCulture).ShouldBe(expected);
         }
+    }
+
+    [Test]
+    public void Run_AMapWhoseSettingsDoNotCarryTheMapSeed_Throws()
+    {
+        ArenaMap seedless = new("Line", _ => _lineSettings);
+
+        Should.Throw<ArgumentException>(() => ArenaStudy.Run(Options("idle", "idle"), _bots, [seedless]));
     }
 
     [Test]
