@@ -13,35 +13,43 @@ public sealed record FieldChannels(Hexagon Hexagon)
     /// <summary>The one number of the field.</summary>
     public FieldNumber? Center { get; init; }
 
-    /// <summary>What fills the field: the colour of a player or a highlighter.</summary>
-    public FieldArea? Area { get; init; }
+    /// <summary>The colour of a player washed over the field.</summary>
+    public Pen? Area { get; init; }
 
     /// <summary>The outline drawn inside the field.</summary>
     public FieldBorder? Border { get; init; }
 }
 
 /// <summary>
-/// A number as it is written on the field, in the pen of its owner. Ink belongs to nobody.
+/// A number as it is written on the field, in the pen of its owner. Ink belongs to nobody. The
+/// view says how strong it stands and whether a highlighter marks it.
 /// </summary>
-public readonly record struct FieldNumber(string Text, Pen Pen);
+public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Weight = NumberWeight.Strong, Marker? Marker = null);
 
 /// <summary>
-/// The fill of a field: a field holds one area, so a view decides which of them it shows.
+/// How strong a number stands on its field.
 /// </summary>
-public union FieldArea(Wash, MatterMarker)
+public enum NumberWeight
 {
-    public override string ToString() => Value?.ToString() ?? nameof(FieldArea);
+    /// <summary>What the field is about, units for example.</summary>
+    Strong,
+
+    /// <summary>What stands back behind the numbers of the players, the matter for example.</summary>
+    Quiet
 }
 
 /// <summary>
-/// The colour of a player washed over the field.
+/// A highlighter across the number, as a highlighter marks a word: the scale of a view. It is never
+/// an area, a filled field belongs to a player.
 /// </summary>
-public sealed record Wash(Pen Pen);
+public enum Marker
+{
+    /// <summary>Yellow: the field still has matter to harvest.</summary>
+    Matter,
 
-/// <summary>
-/// The yellow highlighter of matter: the field still has matter to harvest.
-/// </summary>
-public sealed record MatterMarker;
+    /// <summary>Green: what the player sees there.</summary>
+    Vision
+}
 
 /// <summary>
 /// The border of a field: whose it is and how far it is.

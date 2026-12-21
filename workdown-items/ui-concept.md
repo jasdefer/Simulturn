@@ -101,7 +101,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder ein Zeichen. Deshalb legt eine Ansicht pro Kanal fest, welche Quelle ihn füllt. So gibt es keine Konflikte und keine Mischfarben.
 
-**Kanäle eines Feldes:** Mitte (eine Zahl oder ein Wort), Fußnote (eine zweite, kleine Zahl darunter), Ring (eine Aufteilung), Fläche (Füllung oder Textmarker), Rand (der eingerückte Umriss), Marke (ein Zeichen in einer Ecke). Dazu Pfeile zwischen den Feldern. Das Raster ist eine dünne gemeinsame Linie, jedes Feld zeichnet seinen Rand nach innen versetzt.
+**Kanäle eines Feldes:** Mitte (eine Zahl oder ein Wort, angestrichen mit einem Textmarker, wo eine Ansicht eine Skala zeigt), Fußnote (eine zweite, kleine Zahl darunter), Ring (eine Aufteilung), Fläche (die Füllung in Besitzerfarbe), Rand (der eingerückte Umriss), Marke (ein Zeichen in einer Ecke). Dazu Pfeile zwischen den Feldern. Das Raster ist eine dünne gemeinsame Linie, jedes Feld zeichnet seinen Rand nach innen versetzt.
 
 **Quellen** sind die Sachen des Spiels:
 
@@ -111,22 +111,22 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Trainings | `+n` in Ausbildung | Mix, gestrichelt | – | – | – |
 | Buildings | Anzahl | Mix nach Typ | – | Besitzerfarbe, durchgezogen | – |
 | Constructions | `+n` im Bau | Mix, gestrichelt | – | gestrichelt | – |
-| Matter | Restvorrat, darunter der Anteil vom Start | – | Textmarker nach Reichtum | – | – |
+| Matter | Restvorrat, darunter der Anteil vom Start, mit Textmarker nach Reichtum | – | – | – | – |
 | Research | – | – | – | – | Form mit ↑ |
-| Vision (später) | full, partial, `t−6`, undiscovered | – | Textmarker | – | – |
+| Vision (später) | full, partial, `t−6`, undiscovered, mit Textmarker | – | – | – | – |
 
 **Ansichten.** Die erste UI hat Overview, Matter, Units und Orders; Buildings und Vision kommen später. Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
 
 | Kanal | Overview | Matter | Units | Buildings | Orders |
 |---|---|---|---|---|---|
-| Mitte | Units, sonst Matter | Matter | Units | Buildings | Trainings, sonst Constructions |
+| Mitte | Units, sonst Matter mit Textmarker | Matter mit Textmarker | Units | Buildings | Trainings, sonst Constructions |
 | Fußnote | Matter unter eigenen Einheiten | – | Trainings (`+n`) | Constructions (`+n`) | – |
 | Ring | – | – | Units + Trainings | Buildings + Constructions | Trainings, Constructions |
-| Fläche | Units, sonst Matter | Matter | Units | – | – |
+| Fläche | Units | – | Units | – | – |
 | Rand | Buildings, sonst Constructions | Buildings | – | – | Constructions |
 | Marke | Research | – | – | – | Research |
 
-- Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, sieht aus wie in der Ansicht Matter, die Gebäude liegen als Rand obenauf. Der Textmarker ist ein Strich hinter der Zahl, wie ein angestrichenes Wort, nie eine Fläche: Eine gefüllte Fläche gehört einem Spieler. In der Overview hat er vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
+- Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, sieht aus wie in der Ansicht Matter, die Gebäude liegen als Rand obenauf. Der Textmarker gehört zur Zahl der Mitte: ein Strich hinter ihr, wie ein angestrichenes Wort, nie eine Fläche, denn eine gefüllte Fläche gehört einem Spieler. Die Matter steht leiser als die Einheiten. In der Overview hat der Marker vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
 - Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie.
 - Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.

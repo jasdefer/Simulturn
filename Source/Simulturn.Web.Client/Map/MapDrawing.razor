@@ -19,6 +19,10 @@
                     <Stroke Path="@field.Border" Kind="field.BorderKind" Width="BorderWidth" />
                 </g>
             }
+            @if (field.Marker is not null)
+            {
+                <path class="@field.MarkerClass" d="@field.Marker" />
+            }
             @if (field.Text is not null)
             {
                 <g><text class="map-text @field.TextPen" x="@Sketch.Number(field.Center.X)" y="@Sketch.Number(field.Center.Y)" font-size="@field.TextSize">@field.Text</text></g>
@@ -42,9 +46,11 @@
     private const double HighlightOverhang = 0.8;
     private const double HighlightHeight = 1.05;
 
-    // The dice of a field, one layer per thing drawn: the six edges take the layers 0 to 5.
+    // The dice of a field, one layer per thing drawn: the six edges take the layers 0 to 5. The highlighter
+    // has a layer of its own, so a field marked and washed keeps both lines where they were.
     private const int AreaLayer = 6;
     private const int BorderLayer = 7;
+    private const int MarkerLayer = 8;
 
     private string _viewBox = "0 0 0 0";
     private List<string> _grid = [];
@@ -79,12 +85,15 @@
     private static DrawnField Draw(FieldChannels field)
     {
         ScreenPoint center = HexLayout.Center(field.Hexagon, Size);
-        // Ink is the matter of the field: it stands back behind the units of a player.
-        int textSize = field.Center?.Pen == Pen.Ink ? MatterTextSize : UnitsTextSize;
+        int textSize = field.Center?.Weight == NumberWeight.Quiet ? MatterTextSize : UnitsTextSize;
         return new DrawnField(center)
         {
-            Area = field.Area is { } area ? AreaPath(field, area, center, textSize) : null,
-            AreaClass = field.Area is { } kind ? AreaClass(kind) : null,
+            Area = field.Area is null
+                ? null
+                : Sketch.Area(HexLayout.CornerPoints(center, Size * AreaSize), SketchRandom.Of(field.Hexagon, AreaLayer)),
+            AreaClass = field.Area is { } pen ? $"wash {pen.CssClass}" : null,
+            Marker = field.Center is { Marker: not null } number ? MarkerPath(field.Hexagon, number.Text, center, textSize) : null,
+            MarkerClass = field.Center?.Marker is { } kind ? MarkerClass(kind) : null,
             Border = field.Border is null
                 ? null
                 : Sketch.Outline(HexLayout.CornerPoints(center, Size * BorderSize), SketchRandom.Of(field.Hexagon, BorderLayer)),
@@ -96,21 +105,18 @@
         };
     }
 
-    // A wash fills the field, a highlighter only marks the number on it, as a highlighter marks a word.
-    private static string AreaPath(FieldChannels field, FieldArea area, ScreenPoint center, int textSize) => area switch
-    {
-        Wash => Sketch.Area(HexLayout.CornerPoints(center, Size * AreaSize), SketchRandom.Of(field.Hexagon, AreaLayer)),
-        MatterMarker => Sketch.Highlight(
-            center,
-            (field.Center?.Text.Length ?? 1) * textSize * DigitWidth + textSize * HighlightOverhang,
-            textSize * HighlightHeight,
-            SketchRandom.Of(field.Hexagon, AreaLayer))
-    };
+    // A highlighter marks the number, as a highlighter marks a word.
+    private static string MarkerPath(Hexagon hexagon, string text, ScreenPoint center, int textSize) => Sketch.Highlight(
+        center,
+        text.Length * textSize * DigitWidth + textSize * HighlightOverhang,
+        textSize * HighlightHeight,
+        SketchRandom.Of(hexagon, MarkerLayer));
 
-    private static string AreaClass(FieldArea area) => area switch
+    private static string MarkerClass(Marker marker) => marker switch
     {
-        Wash wash => $"wash {wash.Pen.CssClass}",
-        MatterMarker => "marker-matter"
+        Marker.Matter => "marker-matter",
+        Marker.Vision => "marker-vision",
+        _ => throw new ArgumentOutOfRangeException(nameof(marker), marker, "Unknown marker.")
     };
 
     private static string ViewBox(HashSet<Hexagon> hexagons)
@@ -132,6 +138,8 @@
     {
         public string? Area { get; init; }
         public string? AreaClass { get; init; }
+        public string? Marker { get; init; }
+        public string? MarkerClass { get; init; }
         public string? Border { get; init; }
         public string? BorderPen { get; init; }
         public LineKind BorderKind { get; init; }
