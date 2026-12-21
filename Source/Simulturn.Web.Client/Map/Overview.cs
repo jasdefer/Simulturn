@@ -24,25 +24,6 @@ public static class Overview
         return [.. state.Hexagons.Order().Select(hexagon => Field(state, seats, pens, hexagon))];
     }
 
-    /// <summary>
-    /// An amount of matter short enough for a field: whole below a thousand, then in thousands,
-    /// with one decimal below ten thousand. It is cut and never rounded up, so a field never
-    /// shows more than it has.
-    /// </summary>
-    public static string MatterText(int matter)
-    {
-        if (matter < 1000)
-        {
-            return matter.ToString(CultureInfo.InvariantCulture);
-        }
-        if (matter < 10000)
-        {
-            int tenths = matter / 100;
-            return string.Create(CultureInfo.InvariantCulture, $"{tenths / 10}{(tenths % 10 == 0 ? "" : "." + tenths % 10)}k");
-        }
-        return string.Create(CultureInfo.InvariantCulture, $"{matter / 1000}k");
-    }
-
     private static FieldChannels Field(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, Pen> pens, Hexagon hexagon)
     {
         (string Owner, int Units) army = seats
@@ -60,7 +41,7 @@ public static class Overview
         }
         else if (matter > 0)
         {
-            center = new FieldNumber(MatterText(matter), Pen.Ink, NumberWeight.Quiet, Marker.Matter);
+            center = new FieldNumber(FieldNumber.MatterText(matter), Pen.Ink, NumberWeight.Quiet, Marker.Matter);
         }
 
         return new FieldChannels(hexagon)

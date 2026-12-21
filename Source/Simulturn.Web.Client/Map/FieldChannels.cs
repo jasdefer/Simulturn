@@ -1,3 +1,4 @@
+using System.Globalization;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Web.Client.Signs;
 
@@ -24,7 +25,27 @@ public sealed record FieldChannels(Hexagon Hexagon)
 /// A number as it is written on the field, in the pen of its owner. Ink belongs to nobody. The
 /// view says how strong it stands and whether a highlighter marks it.
 /// </summary>
-public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Weight = NumberWeight.Strong, Marker? Marker = null);
+public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Weight = NumberWeight.Strong, Marker? Marker = null)
+{
+    /// <summary>
+    /// An amount of matter short enough for a field: whole below a thousand, then in thousands,
+    /// with one decimal below ten thousand. It is cut and never rounded up, so a field never
+    /// shows more than it has.
+    /// </summary>
+    public static string MatterText(int matter)
+    {
+        if (matter < 1000)
+        {
+            return matter.ToString(CultureInfo.InvariantCulture);
+        }
+        if (matter < 10000)
+        {
+            int tenths = matter / 100;
+            return string.Create(CultureInfo.InvariantCulture, $"{tenths / 10}{(tenths % 10 == 0 ? "" : "." + tenths % 10)}k");
+        }
+        return string.Create(CultureInfo.InvariantCulture, $"{matter / 1000}k");
+    }
+}
 
 /// <summary>
 /// How strong a number stands on its field.

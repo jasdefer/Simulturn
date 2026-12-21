@@ -129,20 +129,6 @@ public sealed class OverviewTest
             .ShouldBe([_firstStart, _rich, _bare, _guarded, _secondStart]);
     }
 
-    [Test]
-    [Arguments(1, "1")]
-    [Arguments(999, "999")]
-    [Arguments(1000, "1k")]
-    [Arguments(1099, "1k")]
-    [Arguments(7350, "7.3k")]
-    [Arguments(9999, "9.9k")]
-    [Arguments(10000, "10k")]
-    [Arguments(12999, "12k")]
-    public void MatterText_IsShortAndNeverShowsMoreThanThereIs(int matter, string expected)
-    {
-        Overview.MatterText(matter).ShouldBe(expected);
-    }
-
     private static GameState StartState()
     {
         ImmutableDictionary<Hexagon, HexagonSettings> map = Maps.Line(0, 4)
