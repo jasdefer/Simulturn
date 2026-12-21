@@ -1,0 +1,58 @@
+/*
+    The pad takes the height, and of the width what the two sides leave. Left of it lies what
+    you do, right of it what you look at; both sides are still nearly bare table.
+*/
+.game-table {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) 17rem;
+    align-items: start;
+    gap: var(--gap);
+    height: 100dvh;
+    padding: var(--gap) var(--gap) var(--gap-large);
+}
+
+.pad-place {
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+}
+
+.way-back {
+    justify-self: start;
+    padding: 0 var(--gap);
+}
+
+.way-back a {
+    display: inline-block;
+    padding: 0.625rem 0;
+}
+
+@media (max-width: 1100px) {
+    .game-table {
+        grid-template-columns: 12rem minmax(0, 1fr);
+    }
+}
+
+/* On a phone the pad takes the whole width, without wood beside it; the rest lies below. */
+@media (max-width: 720px) {
+    .game-table {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--gap-large);
+        height: auto;
+        min-height: 100dvh;
+        padding: 0 0 var(--gap-large);
+    }
+
+    .pad-place {
+        order: -1;
+        aspect-ratio: 1;
+    }
+
+    .way-back {
+        align-self: flex-start;
+        margin: 0 var(--gap);
+    }
+}

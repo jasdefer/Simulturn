@@ -142,6 +142,16 @@ section {
     padding: var(--gap);
 }
 
+.pad-sample {
+    width: 22rem;
+    max-width: 100%;
+    height: 16rem;
+}
+
+.pad-sample .muted {
+    font-size: var(--text-small);
+}
+
 .sheet-sample .muted {
     font-size: var(--text-small);
 }

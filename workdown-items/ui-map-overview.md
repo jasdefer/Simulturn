@@ -4,6 +4,7 @@ title: Die Karte zeigt keinen Spielzustand
 status: done
 created: 2026-12-21
 updated: 2026-12-21
+completed: 2026-12-21
 parent: ui
 depends_on:
 - ui-style-base

@@ -1,0 +1,43 @@
+@* The pad on the table. Its top sheet shows what it is given, the sheets beneath are what came before; it knows nothing of a game. It fills the place it is given. *@
+<div class="frame sheet pad grid-paper">
+    <div class="pad-glue"></div>
+    <div class="top-sheet">
+        <div class="content">
+            @ChildContent
+        </div>
+        @if (BackLabel is not null)
+        {
+            <button type="button" class="pad-leaf leaf-back" @onclick="OnBack">
+                <span class="pad-corner pad-corner-back" aria-hidden="true"></span>
+                <span>‹ @BackLabel</span>
+            </button>
+        }
+        @if (ForwardLabel is not null)
+        {
+            <button type="button" class="pad-leaf leaf-forward" @onclick="OnForward">
+                <span>@ForwardLabel ›</span>
+                <span class="pad-corner pad-corner-forward" aria-hidden="true"></span>
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>What the top sheet shows.</summary>
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The name of the sheet beneath, written at the corner that leafs back. Without one the corner lies flat.</summary>
+    [Parameter]
+    public string? BackLabel { get; set; }
+
+    /// <summary>The name of the sheet above, written at the corner that leafs forward. Without one the corner lies flat.</summary>
+    [Parameter]
+    public string? ForwardLabel { get; set; }
+
+    [Parameter]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter]
+    public EventCallback OnForward { get; set; }
+}

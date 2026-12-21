@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!-- The grain of the paper as a mask: only the alpha counts, the colour comes from style.css. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!--
+    The grain of the paper as a mask: only the alpha counts, the colour comes from style.css.
+    Two noises, each made grey first: a fine tooth and soft clouds a few centimetres wide.
+    Their mean becomes the alpha, kept low and without hard specks.
+  -->
   <filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="3" stitchTiles="stitch" />
-    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.6 0 0 0 -0.9" />
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="3" stitchTiles="stitch" />
+    <feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="tooth" />
+    <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="11" stitchTiles="stitch" />
+    <feColorMatrix type="matrix" values="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1" result="clouds" />
+    <feComposite in="tooth" in2="clouds" operator="arithmetic" k1="0" k2="0.65" k3="0.35" k4="0" />
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2 0 0 0 -0.75" />
   </filter>
-  <rect width="256" height="256" filter="url(#grain)" />
+  <rect width="512" height="512" filter="url(#grain)" />
 </svg>

@@ -34,9 +34,17 @@ flowchart TD
         games-coordinator["Ein Spieler kann seine Befehle nicht allein abgeben"]
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
+        ui-map-overview["Die Karte zeigt keinen Spielzustand"]
         ui-scaffold["Gerüst der Web-App mit Aspire und WebAssembly"]
         ui-style-base["Stil-Grundlage und Rahmen der App"]
         ui-table["Den Tisch als Oberfläche des Spiels entwerfen"]
+        ui-table-block["Auf dem Tisch liegt kein Block für die Karte"]
+        ui-table-chess-clock["Niemand sieht, wer schon abgegeben hat"]
+        ui-table-closeup["Ein Ding auf dem Tisch lässt sich nicht genauer ansehen"]
+        ui-table-field-slip["Was auf einem Feld steht, zeigt sein Zettel"]
+        ui-table-logbook["Was in den Zügen geschah, steht im Logbuch"]
+        ui-table-material["Tisch und Papier sehen wie Material aus"]
+        ui-table-turn-note["Zug und Matter stehen neben dem Block"]
         ui-watch["Einem Spiel zwischen zwei Bots zuschauen"]
     end
     upgrade-concept["Upgrade-Konzept erarbeiten"]
@@ -60,10 +68,28 @@ flowchart TD
     turn-report --> turn-result
     ui --> engine-rules-for-clients
     ui --> upgrade-concept
+    ui-first-game --> ui-table-chess-clock
+    ui-first-game --> ui-table-field-slip
+    ui-first-game --> ui-table-logbook
+    ui-first-game --> ui-table-turn-note
     ui-first-game --> ui-watch
+    ui-map-overview --> ui-style-base
     ui-style-base --> ui-scaffold
     ui-table --> ui-style-base
+    ui-table-block --> ui-map-overview
+    ui-table-block --> ui-table
+    ui-table-block --> ui-table-material
+    ui-table-chess-clock --> ui-table-block
+    ui-table-closeup --> ui-table-block
+    ui-table-field-slip --> ui-watch
+    ui-table-logbook --> ui-table-closeup
+    ui-table-logbook --> ui-table-turn-note
+    ui-table-material --> ui-table
+    ui-table-turn-note --> ui-watch
     ui-watch --> games-coordinator
+    ui-watch --> ui-map-overview
     ui-watch --> ui-style-base
     ui-watch --> ui-table
+    ui-watch --> ui-table-block
+    ui-watch --> ui-table-material
 ```
