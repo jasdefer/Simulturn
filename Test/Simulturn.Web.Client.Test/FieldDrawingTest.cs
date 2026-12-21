@@ -18,8 +18,7 @@ public sealed partial class FieldDrawingTest
 
         field.Area.ShouldBeNull();
         field.Border.ShouldBeNull();
-        field.Marker.ShouldBeNull();
-        field.Text.ShouldBeNull();
+        field.Number.ShouldBeNull();
     }
 
     [Test]
@@ -48,8 +47,7 @@ public sealed partial class FieldDrawingTest
     {
         DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Area = Pen.Second });
 
-        field.Area.ShouldNotBeNull();
-        field.AreaClass.ShouldBe("wash pen-second");
+        field.Area.ShouldNotBeNull().Pen.ShouldBe(Pen.Second);
     }
 
     [Test]
@@ -58,7 +56,7 @@ public sealed partial class FieldDrawingTest
         DrawnField quiet = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink, NumberWeight.Quiet) });
         DrawnField strong = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Own) });
 
-        quiet.TextSize.ShouldBeLessThan(strong.TextSize);
+        quiet.Number.ShouldNotBeNull().Size.ShouldBeLessThan(strong.Number.ShouldNotBeNull().Size);
     }
 
     [Test]
@@ -66,8 +64,7 @@ public sealed partial class FieldDrawingTest
     {
         DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink) });
 
-        field.Marker.ShouldBeNull();
-        field.MarkerClass.ShouldBeNull();
+        field.Number.ShouldNotBeNull().Marker.ShouldBeNull();
     }
 
     [Test]
@@ -77,15 +74,15 @@ public sealed partial class FieldDrawingTest
     {
         DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink, Marker: marker) });
 
-        field.Marker.ShouldNotBeNull();
-        field.MarkerClass.ShouldBe(expected);
+        field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Kind.ShouldBe(marker);
+        marker.CssClass.ShouldBe(expected);
     }
 
     [Test]
     public void Of_TheHighlighter_IsAsLongAsItsNumber()
     {
-        double shortStroke = Width(FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("7", Pen.Ink, Marker: Marker.Matter) }).Marker!);
-        double longStroke = Width(FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("7350", Pen.Ink, Marker: Marker.Matter) }).Marker!);
+        double shortStroke = Width(MarkerOf(FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("7", Pen.Ink, Marker: Marker.Matter) })));
+        double longStroke = Width(MarkerOf(FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("7350", Pen.Ink, Marker: Marker.Matter) })));
 
         // Every digit of --numbers is at least half as wide as it is high.
         longStroke.ShouldBeGreaterThan(shortStroke + 3 * FieldDrawing.TextSize(NumberWeight.Strong) * 0.5);
@@ -97,9 +94,10 @@ public sealed partial class FieldDrawingTest
         DrawnField pencil = FieldDrawing.Of(new FieldChannels(_hexagon) { Border = new FieldBorder(Pen.Own, LineKind.Pencil) });
         DrawnField solid = FieldDrawing.Of(new FieldChannels(_hexagon) { Border = new FieldBorder(Pen.Own, LineKind.Solid) });
 
-        pencil.BorderWidth.ShouldBeGreaterThan(solid.BorderWidth);
-        pencil.BorderPen.ShouldBe("pen-own");
-        pencil.BorderKind.ShouldBe(LineKind.Pencil);
+        DrawnBorder pencilBorder = pencil.Border.ShouldNotBeNull();
+        pencilBorder.Width.ShouldBeGreaterThan(solid.Border.ShouldNotBeNull().Width);
+        pencilBorder.Pen.ShouldBe(Pen.Own);
+        pencilBorder.Kind.ShouldBe(LineKind.Pencil);
     }
 
     [Test]
@@ -119,6 +117,16 @@ public sealed partial class FieldDrawingTest
     {
         FieldDrawing.ViewBox([]).ShouldBe("0 0 0 0");
     }
+
+    [Test]
+    public void Outline_TheSameDice_DrawTheSameLineAroundTheCenter()
+    {
+        ScreenPoint center = new(52, 52);
+
+        FieldDrawing.Outline(center, SketchRandom.Of("field")).ShouldBe(FieldDrawing.Outline(center, SketchRandom.Of("field")));
+    }
+
+    private static string MarkerOf(DrawnField field) => field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Path;
 
     // The width of a path: from the leftmost to the rightmost of its points.
     private static double Width(string path)

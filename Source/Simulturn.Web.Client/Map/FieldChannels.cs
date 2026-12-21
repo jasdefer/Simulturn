@@ -72,6 +72,22 @@ public enum Marker
     Vision
 }
 
+public static class MarkerExtensions
+{
+    extension(Marker marker)
+    {
+        /// <summary>
+        /// The class of the stylesheet that fills the stroke of the highlighter.
+        /// </summary>
+        public string CssClass => marker switch
+        {
+            Marker.Matter => "marker-matter",
+            Marker.Vision => "marker-vision",
+            _ => throw new ArgumentOutOfRangeException(nameof(marker), marker, "Unknown marker.")
+        };
+    }
+}
+
 /// <summary>
 /// The border of a field: whose it is and how far it is.
 /// </summary>

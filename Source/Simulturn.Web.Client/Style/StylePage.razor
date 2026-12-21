@@ -187,10 +187,13 @@
                 <p class="muted">Every kind of sign has its place and never moves: research top right, a fight top left, cancelled bottom left, done bottom right. The foot holds a second number, chosen by the view: +n in training, or the matter under your own units.</p>
             </div>
             <div class="row">
-                <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Radius="AnatomyRadius" BoxWidth="700">
+                <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Field="false" BoxWidth="700">
+                    @* The field as the map draws it, enlarged: its lines grow with it. *@
+                    <g transform="@_anatomyTransform">
+                        <path class="field-line" d="@FieldDrawing.Outline(_anatomyField, SketchRandom.Of("anatomy:field"))" />
+                        <MapField Field="@Field(60, _anatomyField, area: Pen.Own, border: new FieldBorder(Pen.Own, LineKind.Solid))" />
+                    </g>
                     <g>
-                        <path class="wash" d="@Sketch.Area(HexLayout.CornerPoints(_anatomy, AnatomyRadius * FieldDrawing.AreaShare), SketchRandom.Of("anatomy:wash"))" />
-                        <Stroke Path="@Sketch.Outline(HexLayout.CornerPoints(_anatomy, AnatomyRadius * FieldDrawing.BorderShare), SketchRandom.Of("anatomy:border"))" Width="6" />
                         <SampleRing Name="anatomy" Center="_anatomy" Radius="AnatomyRadius" />
                         <text class="map-text" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y - AnatomyRadius * 0.05)" font-size="40">12</text>
                         <text class="map-text map-text-muted" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y + AnatomyRadius * 0.2)" font-size="19">+3</text>
@@ -317,10 +320,13 @@
 @code {
     private const double Radius = FieldDrawing.Size;
     private const double AnatomyRadius = 112;
+    private const double AnatomyScale = AnatomyRadius / FieldDrawing.Size;
     private const double MarkSize = 25;
 
     private static readonly ScreenPoint _center = new(52, 52);
     private static readonly ScreenPoint _anatomy = new(350, 165);
+    private static readonly ScreenPoint _anatomyField = new(_anatomy.X / AnatomyScale, _anatomy.Y / AnatomyScale);
+    private static readonly string _anatomyTransform = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"scale({AnatomyScale})");
     private static readonly ScreenPoint _pairFrom = new(58, 52);
     private static readonly ScreenPoint _pairTo = new(58 + Math.Sqrt(3) * Radius, 52);
 
@@ -364,10 +370,15 @@
     // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.
     private static DrawnField Field(int sample, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)
     {
-        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Area = area, Border = border }, _center);
+        return Field(sample, _center, center, area, border);
     }
 
-    private static string PairOutline(ScreenPoint center, string name) => Sketch.Outline(HexLayout.CornerPoints(center, Radius), SketchRandom.Of("pair:" + name), Sketch.Wobble * 1.1);
+    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)
+    {
+        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Area = area, Border = border }, place);
+    }
+
+    private static string PairOutline(ScreenPoint center, string name) => FieldDrawing.Outline(center, SketchRandom.Of("pair:" + name));
 
     private static string PairArrow(string name)
     {

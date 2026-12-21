@@ -1,22 +1,22 @@
 @* One field as FieldDrawing draws it: wash, border, highlighter and number, in this order from the bottom. *@
 <g>
-    @if (Field.Area is not null)
+    @if (Field.Area is { } area)
     {
-        <path class="@Field.AreaClass" d="@Field.Area" />
+        <path class="wash @area.Pen.CssClass" d="@area.Path" />
     }
-    @if (Field.Border is not null)
+    @if (Field.Border is { } border)
     {
-        <g class="@Field.BorderPen">
-            <Stroke Path="@Field.Border" Kind="Field.BorderKind" Width="Field.BorderWidth" />
+        <g class="@border.Pen.CssClass">
+            <Stroke Path="@border.Path" Kind="border.Kind" Width="border.Width" />
         </g>
     }
-    @if (Field.Marker is not null)
+    @if (Field.Number is { } number)
     {
-        <path class="@Field.MarkerClass" d="@Field.Marker" />
-    }
-    @if (Field.Text is not null)
-    {
-        <g><text class="map-text @Field.TextPen" x="@Sketch.Number(Field.Center.X)" y="@Sketch.Number(Field.Center.Y)" font-size="@Field.TextSize">@Field.Text</text></g>
+        @if (number.Marker is { } marker)
+        {
+            <path class="@marker.Kind.CssClass" d="@marker.Path" />
+        }
+        <g><text class="map-text @number.Pen.CssClass" x="@Sketch.Number(Field.Center.X)" y="@Sketch.Number(Field.Center.Y)" font-size="@number.Size">@number.Text</text></g>
     }
 </g>
 

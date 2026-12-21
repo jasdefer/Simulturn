@@ -5,9 +5,9 @@ using Simulturn.Web.Client.Signs;
 namespace Simulturn.Web.Client.Map;
 
 /// <summary>
-/// How the channels of a field are drawn: the paths, classes and sizes of every channel, in the
-/// units of the drawing. The map and the samples of /style both draw a field through it, so a
-/// sample looks like the field on the map.
+/// How the channels of a field are drawn: the paths and sizes of every channel, in the units of
+/// the drawing. The map and the samples of /style both draw a field through it, so a sample looks
+/// like the field on the map.
 /// </summary>
 public static class FieldDrawing
 {
@@ -16,15 +16,9 @@ public static class FieldDrawing
     /// </summary>
     public const double Size = 46;
 
-    /// <summary>
-    /// The wash of a field, in parts of its size: it stays inside the grid.
-    /// </summary>
-    public const double AreaShare = 0.93;
-
-    /// <summary>
-    /// The border of a field, in parts of its size: it is drawn inward of the grid.
-    /// </summary>
-    public const double BorderShare = 0.8;
+    // The wash stays inside the grid, the border is drawn inward of it: both in parts of the size.
+    private const double AreaShare = 0.93;
+    private const double BorderShare = 0.8;
 
     private const double Margin = 4;
 
@@ -67,24 +61,19 @@ public static class FieldDrawing
     /// </summary>
     public static DrawnField Of(FieldChannels field, ScreenPoint center)
     {
-        int textSize = TextSize(field.Center?.Weight ?? NumberWeight.Strong);
         return new DrawnField(center)
         {
-            Area = field.Area is null
-                ? null
-                : Sketch.Area(HexLayout.CornerPoints(center, Size * AreaShare), SketchRandom.Of(field.Hexagon, AreaLayer)),
-            AreaClass = field.Area is { } pen ? $"wash {pen.CssClass}" : null,
-            Marker = field.Center is { Marker: not null } number ? Highlight(field.Hexagon, number.Text, center, textSize) : null,
-            MarkerClass = field.Center?.Marker is { } marker ? MarkerClass(marker) : null,
-            Border = field.Border is null
-                ? null
-                : Sketch.Outline(HexLayout.CornerPoints(center, Size * BorderShare), SketchRandom.Of(field.Hexagon, BorderLayer)),
-            BorderPen = field.Border?.Pen.CssClass,
-            BorderKind = field.Border?.Kind ?? LineKind.Solid,
-            BorderWidth = BorderWidth(field.Border?.Kind ?? LineKind.Solid),
-            Text = field.Center?.Text,
-            TextPen = field.Center?.Pen.CssClass,
-            TextSize = textSize
+            Area = field.Area is { } pen
+                ? new DrawnArea(Sketch.Area(HexLayout.CornerPoints(center, Size * AreaShare), SketchRandom.Of(field.Hexagon, AreaLayer)), pen)
+                : null,
+            Border = field.Border is { } border
+                ? new DrawnBorder(
+                    Sketch.Outline(HexLayout.CornerPoints(center, Size * BorderShare), SketchRandom.Of(field.Hexagon, BorderLayer)),
+                    border.Pen,
+                    border.Kind,
+                    BorderWidth(border.Kind))
+                : null,
+            Number = field.Center is { } number ? Number(field.Hexagon, number, center) : null
         };
     }
 
@@ -94,6 +83,14 @@ public static class FieldDrawing
     public static ImmutableArray<string> Grid(IReadOnlySet<Hexagon> hexagons)
     {
         return [.. hexagons.Order().SelectMany(hexagon => Edges(hexagon, hexagons))];
+    }
+
+    /// <summary>
+    /// The grid line around one field that is drawn on no map.
+    /// </summary>
+    public static string Outline(ScreenPoint center, SketchRandom random)
+    {
+        return Sketch.Outline(HexLayout.CornerPoints(center, Size), random);
     }
 
     /// <summary>
@@ -128,36 +125,50 @@ public static class FieldDrawing
         }
     }
 
+    private static DrawnNumber Number(Hexagon hexagon, FieldNumber number, ScreenPoint center)
+    {
+        int size = TextSize(number.Weight);
+        return new DrawnNumber(
+            number.Text,
+            number.Pen,
+            size,
+            number.Marker is { } marker ? new DrawnMarker(Highlight(hexagon, number.Text, center, size), marker) : null);
+    }
+
     // A highlighter marks the number, as a highlighter marks a word.
     private static string Highlight(Hexagon hexagon, string text, ScreenPoint center, int textSize) => Sketch.Highlight(
         center,
         text.Length * textSize * DigitWidth + textSize * HighlightOverhang,
         textSize * HighlightHeight,
         SketchRandom.Of(hexagon, MarkerLayer));
-
-    private static string MarkerClass(Marker marker) => marker switch
-    {
-        Marker.Matter => "marker-matter",
-        Marker.Vision => "marker-vision",
-        _ => throw new ArgumentOutOfRangeException(nameof(marker), marker, "Unknown marker.")
-    };
 }
 
 /// <summary>
-/// One field as it is drawn: the <c>d</c> of every path with its class, the number with its pen and
-/// size. What the field does not show is null.
+/// One field as it is drawn, channel by channel. A channel the field does not show is null.
 /// </summary>
 public sealed record DrawnField(ScreenPoint Center)
 {
-    public string? Area { get; init; }
-    public string? AreaClass { get; init; }
-    public string? Marker { get; init; }
-    public string? MarkerClass { get; init; }
-    public string? Border { get; init; }
-    public string? BorderPen { get; init; }
-    public LineKind BorderKind { get; init; }
-    public double BorderWidth { get; init; }
-    public string? Text { get; init; }
-    public string? TextPen { get; init; }
-    public int TextSize { get; init; }
+    public DrawnArea? Area { get; init; }
+    public DrawnBorder? Border { get; init; }
+    public DrawnNumber? Number { get; init; }
 }
+
+/// <summary>
+/// The wash of a field: the <c>d</c> of its shape and the pen that fills it.
+/// </summary>
+public readonly record struct DrawnArea(string Path, Pen Pen);
+
+/// <summary>
+/// The border of a field: the <c>d</c> of its line, its pen, its kind and its width.
+/// </summary>
+public readonly record struct DrawnBorder(string Path, Pen Pen, LineKind Kind, double Width);
+
+/// <summary>
+/// The number of a field with its pen and size, and the highlighter behind it if it has one.
+/// </summary>
+public readonly record struct DrawnNumber(string Text, Pen Pen, int Size, DrawnMarker? Marker);
+
+/// <summary>
+/// The stroke of a highlighter: the <c>d</c> of its shape and which highlighter it is.
+/// </summary>
+public readonly record struct DrawnMarker(string Path, Marker Kind);
