@@ -74,7 +74,7 @@ public static class Overview
     private static FieldBorder? Border(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, Pen> pens, Hexagon hexagon)
     {
         (string Owner, int Buildings) built = seats
-            .Select(seat => (seat, Count(state.PlayerStates[seat].Compounds.GetValueOrDefault(hexagon, Compound.Empty))))
+            .Select(seat => (seat, state.PlayerStates[seat].Compounds.GetValueOrDefault(hexagon, Compound.Empty).Sum()))
             .MaxBy(x => x.Item2);
         if (built.Buildings > 0)
         {
@@ -82,10 +82,8 @@ public static class Overview
         }
 
         (string Owner, int Buildings) started = seats
-            .Select(seat => (seat, Count(state.PlayerStates[seat].Constructions.On(hexagon))))
+            .Select(seat => (seat, state.PlayerStates[seat].Constructions.On(hexagon).Sum()))
             .MaxBy(x => x.Item2);
         return started.Buildings > 0 ? new FieldBorder(pens[started.Owner], LineKind.Dashed) : null;
     }
-
-    private static int Count(Compound compound) => Enum.GetValues<Building>().Sum(building => compound[building]);
 }
