@@ -8,6 +8,7 @@ parent: ui
 depends_on:
 - ui-watch
 - ui-table-turn-note
+- ui-table-chess-clock
 - ui-table-logbook
 - ui-table-field-slip
 ---

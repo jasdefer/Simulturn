@@ -3,9 +3,11 @@ id: ui-table-logbook
 title: Was in den Zügen geschah, steht im Logbuch
 status: todo
 created: 2026-12-20
+updated: 2026-12-21
 parent: ui
 depends_on:
 - ui-table-turn-note
+- ui-table-closeup
 ---
 ## Problem
 
@@ -13,7 +15,7 @@ Am Block blättert man nur einen Zug vor oder zurück, und was in einem Zug gesc
 
 ## Ziel
 
-Das Logbuch liegt auf dem Tisch. Es ist auch der erste Gegenstand mit Nahansicht und prüft damit die Geste „hochheben“.
+Das Logbuch liegt auf dem Tisch. Es ist der erste Gegenstand, der die Nahansicht aus [[ui-table-closeup]] benutzt.
 
 ## Akzeptanzkriterien
 
