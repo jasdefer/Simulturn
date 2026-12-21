@@ -1,3 +1,4 @@
+@using System.Collections.Immutable
 @* The map of a game as one drawing. It draws the channels of its fields and fills the place it is given. *@
 <svg class="map-drawing" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg">
     <g>
@@ -8,53 +9,14 @@
     </g>
     @foreach (DrawnField field in _fields)
     {
-        <g>
-            @if (field.Area is not null)
-            {
-                <path class="@field.AreaClass" d="@field.Area" />
-            }
-            @if (field.Border is not null)
-            {
-                <g class="@field.BorderPen">
-                    <Stroke Path="@field.Border" Kind="field.BorderKind" Width="BorderWidth" />
-                </g>
-            }
-            @if (field.Marker is not null)
-            {
-                <path class="@field.MarkerClass" d="@field.Marker" />
-            }
-            @if (field.Text is not null)
-            {
-                <g><text class="map-text @field.TextPen" x="@Sketch.Number(field.Center.X)" y="@Sketch.Number(field.Center.Y)" font-size="@field.TextSize">@field.Text</text></g>
-            }
-        </g>
+        <MapField Field="field" />
     }
 </svg>
 
 @code {
-    // The size of the samples on /style, so a line is as wide and shakes as much as it does there.
-    private const double Size = 46;
-    private const double Margin = 4;
-    private const double AreaSize = 0.93;
-    private const double BorderSize = 0.8;
-    private const double BorderWidth = 2.5;
-    private const int UnitsTextSize = 22;
-    private const int MatterTextSize = 18;
-
-    // The highlighter of a number, in parts of its text size: the digits of --numbers have one width.
-    private const double DigitWidth = 0.6;
-    private const double HighlightOverhang = 0.8;
-    private const double HighlightHeight = 1.05;
-
-    // The dice of a field, one layer per thing drawn: the six edges take the layers 0 to 5. The highlighter
-    // has a layer of its own, so a field marked and washed keeps both lines where they were.
-    private const int AreaLayer = 6;
-    private const int BorderLayer = 7;
-    private const int MarkerLayer = 8;
-
     private string _viewBox = "0 0 0 0";
-    private List<string> _grid = [];
-    private List<DrawnField> _fields = [];
+    private ImmutableArray<string> _grid = [];
+    private ImmutableArray<DrawnField> _fields = [];
 
     [Parameter, EditorRequired]
     public IReadOnlyList<FieldChannels> Fields { get; set; } = [];
@@ -62,89 +24,8 @@
     protected override void OnParametersSet()
     {
         HashSet<Hexagon> hexagons = [.. Fields.Select(field => field.Hexagon)];
-        _grid = [.. hexagons.Order().SelectMany(hexagon => Edges(hexagon, hexagons))];
-        _fields = [.. Fields.Select(Draw)];
-        _viewBox = ViewBox(hexagons);
-    }
-
-    // The grid is one shared line: an edge between two fields is drawn by the smaller one.
-    private static IEnumerable<string> Edges(Hexagon hexagon, HashSet<Hexagon> hexagons)
-    {
-        for (int direction = 0; direction < Hexagon.Directions.Length; direction++)
-        {
-            Hexagon neighbor = hexagon + Hexagon.Directions[direction];
-            if (hexagons.Contains(neighbor) && neighbor.CompareTo(hexagon) < 0)
-            {
-                continue;
-            }
-            (ScreenPoint from, ScreenPoint to) = HexLayout.Edge(hexagon, neighbor, Size);
-            yield return Sketch.Line(from, to, SketchRandom.Of(hexagon, direction));
-        }
-    }
-
-    private static DrawnField Draw(FieldChannels field)
-    {
-        ScreenPoint center = HexLayout.Center(field.Hexagon, Size);
-        int textSize = field.Center?.Weight == NumberWeight.Quiet ? MatterTextSize : UnitsTextSize;
-        return new DrawnField(center)
-        {
-            Area = field.Area is null
-                ? null
-                : Sketch.Area(HexLayout.CornerPoints(center, Size * AreaSize), SketchRandom.Of(field.Hexagon, AreaLayer)),
-            AreaClass = field.Area is { } pen ? $"wash {pen.CssClass}" : null,
-            Marker = field.Center is { Marker: not null } number ? MarkerPath(field.Hexagon, number.Text, center, textSize) : null,
-            MarkerClass = field.Center?.Marker is { } kind ? MarkerClass(kind) : null,
-            Border = field.Border is null
-                ? null
-                : Sketch.Outline(HexLayout.CornerPoints(center, Size * BorderSize), SketchRandom.Of(field.Hexagon, BorderLayer)),
-            BorderPen = field.Border?.Pen.CssClass,
-            BorderKind = field.Border?.Kind ?? LineKind.Solid,
-            Text = field.Center?.Text,
-            TextPen = field.Center?.Pen.CssClass,
-            TextSize = textSize
-        };
-    }
-
-    // A highlighter marks the number, as a highlighter marks a word.
-    private static string MarkerPath(Hexagon hexagon, string text, ScreenPoint center, int textSize) => Sketch.Highlight(
-        center,
-        text.Length * textSize * DigitWidth + textSize * HighlightOverhang,
-        textSize * HighlightHeight,
-        SketchRandom.Of(hexagon, MarkerLayer));
-
-    private static string MarkerClass(Marker marker) => marker switch
-    {
-        Marker.Matter => "marker-matter",
-        Marker.Vision => "marker-vision",
-        _ => throw new ArgumentOutOfRangeException(nameof(marker), marker, "Unknown marker.")
-    };
-
-    private static string ViewBox(HashSet<Hexagon> hexagons)
-    {
-        if (hexagons.Count == 0)
-        {
-            return "0 0 0 0";
-        }
-        List<ScreenPoint> centers = [.. hexagons.Select(hexagon => HexLayout.Center(hexagon, Size))];
-        double reach = Size + Margin;
-        double left = centers.Min(center => center.X) - reach;
-        double top = centers.Min(center => center.Y) - reach;
-        double width = centers.Max(center => center.X) + reach - left;
-        double height = centers.Max(center => center.Y) + reach - top;
-        return $"{Sketch.Number(left)} {Sketch.Number(top)} {Sketch.Number(width)} {Sketch.Number(height)}";
-    }
-
-    private sealed record DrawnField(ScreenPoint Center)
-    {
-        public string? Area { get; init; }
-        public string? AreaClass { get; init; }
-        public string? Marker { get; init; }
-        public string? MarkerClass { get; init; }
-        public string? Border { get; init; }
-        public string? BorderPen { get; init; }
-        public LineKind BorderKind { get; init; }
-        public string? Text { get; init; }
-        public string? TextPen { get; init; }
-        public int TextSize { get; init; }
+        _grid = FieldDrawing.Grid(hexagons);
+        _fields = [.. Fields.Select(FieldDrawing.Of)];
+        _viewBox = FieldDrawing.ViewBox(hexagons);
     }
 }

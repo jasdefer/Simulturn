@@ -1,0 +1,26 @@
+@* One field as FieldDrawing draws it: wash, border, highlighter and number, in this order from the bottom. *@
+<g>
+    @if (Field.Area is not null)
+    {
+        <path class="@Field.AreaClass" d="@Field.Area" />
+    }
+    @if (Field.Border is not null)
+    {
+        <g class="@Field.BorderPen">
+            <Stroke Path="@Field.Border" Kind="Field.BorderKind" Width="Field.BorderWidth" />
+        </g>
+    }
+    @if (Field.Marker is not null)
+    {
+        <path class="@Field.MarkerClass" d="@Field.Marker" />
+    }
+    @if (Field.Text is not null)
+    {
+        <g><text class="map-text @Field.TextPen" x="@Sketch.Number(Field.Center.X)" y="@Sketch.Number(Field.Center.Y)" font-size="@Field.TextSize">@Field.Text</text></g>
+    }
+</g>
+
+@code {
+    [Parameter, EditorRequired]
+    public DrawnField Field { get; set; } = null!;
+}
