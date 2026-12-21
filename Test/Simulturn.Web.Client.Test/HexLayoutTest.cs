@@ -84,12 +84,6 @@ public sealed class HexLayoutTest
     }
 
     [Test]
-    public void Corners_AreTheCornerPointsAsPointsOfAPolygon()
-    {
-        HexLayout.Corners(Hexagon.Origin, 10).ShouldBe("8.66,-5 8.66,5 0,10 -8.66,5 -8.66,-5 0,-10");
-    }
-
-    [Test]
     public void Edge_ToEveryNeighbor_IsSharedByBothHexagons()
     {
         Hexagon hexagon = new(1, 1);

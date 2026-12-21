@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Globalization;
 using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Web.Client.Map;
@@ -32,19 +31,6 @@ public static class HexLayout
     {
         return [.. Enumerable.Range(0, 6).Select(corner => center.Polar(60 * corner - 30, size))];
     }
-
-    /// <summary>
-    /// The six corners of a hexagon as the <c>points</c> of an SVG polygon.
-    /// </summary>
-    public static string Corners(Hexagon hexagon, double size)
-    {
-        IEnumerable<string> corners = CornerPoints(hexagon, size)
-            .Select(corner => string.Create(CultureInfo.InvariantCulture, $"{Rounded(corner.X):0.##},{Rounded(corner.Y):0.##}"));
-        return string.Join(' ', corners);
-    }
-
-    // Adding zero turns a negative zero into zero, which would be written as "-0".
-    private static double Rounded(double value) => Math.Round(value, 2) + 0.0;
 
     /// <summary>
     /// The edge a hexagon shares with a neighbor: its two corners, in the order of <see cref="CornerPoints(Hexagon, double)"/>.
