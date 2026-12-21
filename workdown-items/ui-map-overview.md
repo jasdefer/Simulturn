@@ -1,7 +1,7 @@
 ---
 id: ui-map-overview
 title: Die Karte zeigt keinen Spielzustand
-status: in_progress
+status: done
 created: 2026-12-21
 updated: 2026-12-21
 parent: ui
@@ -36,12 +36,13 @@ Geschnitten am 2026-12-21 aus [[ui-watch]], das Karte, Block und laufendes Spiel
 - Gezeichnet wird nur der volle Zustand. Die Sicht eines Sitzes braucht eigene Zeichnung (nie Gesehenes, Erinnertes) und kommt mit dem ersten eigenen Spiel.
 - Beim Zuschauen gibt es kein „meins“: Die Sitze bekommen die Stifte in ihrer Reihenfolge, der erste Sitz den eigenen.
 - Die Karte füllt den Platz, den sie bekommt. Größe und Lage bestimmt, wer sie einbaut. Zoom und Verschieben gibt es nicht.
+- Nach dem ersten Blick auf `/map`: Eine Zahl in Tinte war nicht als Matter zu erkennen. Die Overview ist die Ansicht Matter mit den Einheiten darüber, ein Feld ohne Einheiten mit Matter trägt den gelben Textmarker, in einer Stärke. Er ist ein Strich hinter der Zahl, keine Fläche: Als Fläche sah er aus wie ein gelber Spieler. Das Wackeln der Linien ist fast doppelt so stark (`Sketch.Wobble` 2.2 statt 1.2).
 
 ## Stand (2026-12-21)
 
 Die Karte ist ein eigenes Teil, das die Kanäle seiner Felder zeichnet und vom Spiel nichts weiß. `/map` zeigt sie mit jedem Zug eines Bot-Spiels, in wählbarer Breite, hell und dunkel.
 
-Angesehen wurde sie bisher nur als Bild aus einem Wegwerf-Programm (drei Spiele, hell und dunkel, 600, 420 und 300 px breit), nicht auf `/map` im Browser und nicht auf einem Handy.
+Angesehen wurde sie zuerst als Bild aus einem Wegwerf-Programm (drei Spiele, hell und dunkel, 600, 420 und 300 px breit), danach auf `/map` im Browser am Desktop. Auf einem Handy noch nicht.
 
 Was dabei auffiel:
 
@@ -49,7 +50,7 @@ Was dabei auffiel:
 - Die Karten sind über weite Teile eines Spiels fast leer. Auf den meisten Feldern steht nichts, auf `Guarded` und `Expansions` haben nur wenige Felder Matter.
 - Die Matter eines Feldes verschwindet, sobald Einheiten darauf stehen. Das Konzept sieht dafür die Fußnote vor, die hier fehlt.
 - Im Dark Mode ist die Fläche ohne Rand schwach: Ein Feld mit Einheiten, aber ohne Gebäude hebt sich wenig ab.
-- Das Wackeln der Linien fällt bei dieser Größe kaum auf, das Raster wirkt wie mit dem Lineal gezogen.
+- Das Wackeln der Linien fällt bei dieser Größe kaum auf, das Raster wirkt wie mit dem Lineal gezogen. Seitdem verstärkt, siehe oben.
 - Stehen oder bauen mehrere Spieler auf einem Feld, zeigt es den mit den meisten. Vorgekommen ist das in den angesehenen Spielen nicht.
 
 ## Nicht Teil

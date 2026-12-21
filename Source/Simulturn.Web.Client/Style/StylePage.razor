@@ -285,18 +285,18 @@
             <div class="meaning">
                 <h3>Highlighter</h3>
                 <p>The scale of a view.</p>
-                <p class="muted">Yellow for matter, later green for vision. The stronger, the more. Never used for the interface. There is no threat view: it would be a guess.</p>
+                <p class="muted">Yellow for matter, later green for vision. A stroke across the number, never a whole field: a filled field belongs to a player. Never used for the interface. There is no threat view: it would be a guess.</p>
             </div>
             <div class="row">
                 <SampleField Caption="Matter">
                     <g>
-                        <path class="marker-matter" d="@Wash("matter")" />
+                        <path class="marker-matter" d="@Highlight("matter")" />
                         <text class="map-text" x="@X" y="@Y" font-size="18">140</text>
                     </g>
                 </SampleField>
                 <SampleField Caption="Vision">
                     <g>
-                        <path class="marker-vision" d="@Wash("vision")" />
+                        <path class="marker-vision" d="@Highlight("vision")" />
                         <text class="map-text" x="@X" y="@Y" font-size="18">140</text>
                     </g>
                 </SampleField>
@@ -375,6 +375,8 @@
     private static string Y => Sketch.Number(_center.Y);
 
     private static string Wash(string name) => Sketch.Area(HexLayout.CornerPoints(_center, Radius * 0.95), SketchRandom.Of("wash:" + name));
+
+    private static string Highlight(string name) => Sketch.Highlight(_center, 47, 19, SketchRandom.Of("highlight:" + name));
 
     private static string Border(string name) => Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.8), SketchRandom.Of("border:" + name));
 

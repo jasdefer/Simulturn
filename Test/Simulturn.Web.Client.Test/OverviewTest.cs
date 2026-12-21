@@ -25,7 +25,7 @@ public sealed class OverviewTest
         FieldChannels field = FieldOf(StartState(), _firstStart);
 
         field.Center.ShouldBe(new FieldNumber("5", Pen.Own));
-        field.Area.ShouldBe(Pen.Own);
+        field.Area.ShouldNotBeNull().Value.ShouldBe(new Wash(Pen.Own));
         field.Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
     }
 
@@ -35,17 +35,17 @@ public sealed class OverviewTest
         FieldChannels field = FieldOf(StartState(), _secondStart);
 
         field.Center.ShouldBe(new FieldNumber("5", Pen.Second));
-        field.Area.ShouldBe(Pen.Second);
+        field.Area.ShouldNotBeNull().Value.ShouldBe(new Wash(Pen.Second));
         field.Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
     }
 
     [Test]
-    public void Of_AFieldWithoutUnits_ShowsItsMatterInInkAndNothingElse()
+    public void Of_AFieldWithoutUnits_ShowsItsMatterInInkOnTheHighlighterOfMatter()
     {
         FieldChannels field = FieldOf(StartState(), _rich);
 
         field.Center.ShouldBe(new FieldNumber("7.3k", Pen.Ink));
-        field.Area.ShouldBeNull();
+        field.Area.ShouldNotBeNull().Value.ShouldBe(new MatterMarker());
         field.Border.ShouldBeNull();
     }
 
@@ -63,7 +63,7 @@ public sealed class OverviewTest
         FieldChannels field = FieldOf(StartState(), _guarded);
 
         field.Center.ShouldBe(new FieldNumber("7", Pen.Neutral));
-        field.Area.ShouldBe(Pen.Neutral);
+        field.Area.ShouldNotBeNull().Value.ShouldBe(new Wash(Pen.Neutral));
         field.Border.ShouldBeNull();
     }
 
@@ -101,7 +101,7 @@ public sealed class OverviewTest
         FieldChannels field = FieldOf(state, _firstStart);
 
         field.Center.ShouldBe(new FieldNumber("3", Pen.Second));
-        field.Area.ShouldBe(Pen.Second);
+        field.Area.ShouldNotBeNull().Value.ShouldBe(new Wash(Pen.Second));
         field.Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
     }
 
@@ -116,7 +116,7 @@ public sealed class OverviewTest
         FieldChannels field = FieldOf(state, _firstStart);
 
         field.Center.ShouldBe(new FieldNumber("9", Pen.Second));
-        field.Area.ShouldBe(Pen.Second);
+        field.Area.ShouldNotBeNull().Value.ShouldBe(new Wash(Pen.Second));
     }
 
     [Test]

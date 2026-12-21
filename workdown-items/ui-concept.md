@@ -122,10 +122,11 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Mitte | Units, sonst Matter | Matter | Units | Buildings | Trainings, sonst Constructions |
 | Fußnote | Matter unter eigenen Einheiten | – | Trainings (`+n`) | Constructions (`+n`) | – |
 | Ring | – | – | Units + Trainings | Buildings + Constructions | Trainings, Constructions |
-| Fläche | Units | Matter | Units | – | – |
+| Fläche | Units, sonst Matter | Matter | Units | – | – |
 | Rand | Buildings, sonst Constructions | Buildings | – | – | Constructions |
 | Marke | Research | – | – | – | Research |
 
+- Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, sieht aus wie in der Ansicht Matter, die Gebäude liegen als Rand obenauf. Der Textmarker ist ein Strich hinter der Zahl, wie ein angestrichenes Wort, nie eine Fläche: Eine gefüllte Fläche gehört einem Spieler. In der Overview hat er vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
 - Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie.
 - Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.

@@ -11,7 +11,7 @@
         <g>
             @if (field.Area is not null)
             {
-                <path class="wash @field.AreaPen" d="@field.Area" />
+                <path class="@field.AreaClass" d="@field.Area" />
             }
             @if (field.Border is not null)
             {
@@ -36,6 +36,11 @@
     private const double BorderWidth = 2.5;
     private const int UnitsTextSize = 22;
     private const int MatterTextSize = 18;
+
+    // The highlighter of a number, in parts of its text size: the digits of --numbers have one width.
+    private const double DigitWidth = 0.6;
+    private const double HighlightOverhang = 0.8;
+    private const double HighlightHeight = 1.05;
 
     // The dice of a field, one layer per thing drawn: the six edges take the layers 0 to 5.
     private const int AreaLayer = 6;
@@ -74,12 +79,12 @@
     private static DrawnField Draw(FieldChannels field)
     {
         ScreenPoint center = HexLayout.Center(field.Hexagon, Size);
+        // Ink is the matter of the field: it stands back behind the units of a player.
+        int textSize = field.Center?.Pen == Pen.Ink ? MatterTextSize : UnitsTextSize;
         return new DrawnField(center)
         {
-            Area = field.Area is null
-                ? null
-                : Sketch.Area(HexLayout.CornerPoints(center, Size * AreaSize), SketchRandom.Of(field.Hexagon, AreaLayer)),
-            AreaPen = field.Area?.CssClass,
+            Area = field.Area is { } area ? AreaPath(field, area, center, textSize) : null,
+            AreaClass = field.Area is { } kind ? AreaClass(kind) : null,
             Border = field.Border is null
                 ? null
                 : Sketch.Outline(HexLayout.CornerPoints(center, Size * BorderSize), SketchRandom.Of(field.Hexagon, BorderLayer)),
@@ -87,10 +92,26 @@
             BorderKind = field.Border?.Kind ?? LineKind.Solid,
             Text = field.Center?.Text,
             TextPen = field.Center?.Pen.CssClass,
-            // Ink is the matter of the field: it stands back behind the units of a player.
-            TextSize = field.Center?.Pen == Pen.Ink ? MatterTextSize : UnitsTextSize
+            TextSize = textSize
         };
     }
+
+    // A wash fills the field, a highlighter only marks the number on it, as a highlighter marks a word.
+    private static string AreaPath(FieldChannels field, FieldArea area, ScreenPoint center, int textSize) => area switch
+    {
+        Wash => Sketch.Area(HexLayout.CornerPoints(center, Size * AreaSize), SketchRandom.Of(field.Hexagon, AreaLayer)),
+        MatterMarker => Sketch.Highlight(
+            center,
+            (field.Center?.Text.Length ?? 1) * textSize * DigitWidth + textSize * HighlightOverhang,
+            textSize * HighlightHeight,
+            SketchRandom.Of(field.Hexagon, AreaLayer))
+    };
+
+    private static string AreaClass(FieldArea area) => area switch
+    {
+        Wash wash => $"wash {wash.Pen.CssClass}",
+        MatterMarker => "marker-matter"
+    };
 
     private static string ViewBox(HashSet<Hexagon> hexagons)
     {
@@ -110,7 +131,7 @@
     private sealed record DrawnField(ScreenPoint Center)
     {
         public string? Area { get; init; }
-        public string? AreaPen { get; init; }
+        public string? AreaClass { get; init; }
         public string? Border { get; init; }
         public string? BorderPen { get; init; }
         public LineKind BorderKind { get; init; }

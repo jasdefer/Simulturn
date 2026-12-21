@@ -27,6 +27,7 @@ Die Karte und der Block sind seit dem 2026-12-21 eigene Items und liegen davor: 
 - Am Block blättert man an den Ecken einen Zug vor oder zurück. Dazu: zum letzten Zug, laufen lassen und anhalten. Wo die Griffe dafür liegen, ist hier zu klären; [[ui-table]] kennt sie noch nicht.
 - Das Ende des Spiels als Stempel mit Sieger und Zugzahl.
 - Der Zustand der UI als MVU: ein `record`, ein `union` der Nachrichten, eine reine Funktion `Update`, mit Tests.
+- Danach prüfen, ob das Werkzeug `/map` weg kann: Es zeigt eine Karte in jeder Breite und hell wie dunkel, ohne Tisch. Zeigt der Block das genauso gut, braucht es `/map` nicht mehr.
 
 ## Akzeptanzkriterien
 

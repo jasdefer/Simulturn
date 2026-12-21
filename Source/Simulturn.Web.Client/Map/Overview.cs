@@ -8,9 +8,9 @@ using Simulturn.Web.Client.Signs;
 namespace Simulturn.Web.Client.Map;
 
 /// <summary>
-/// The view Overview of the legend: the center holds the units of a field, else its matter, the
-/// area is the colour of whoever stands there and the border of whoever built there, dashed while
-/// nothing is finished.
+/// The view Overview of the legend: the view Matter with the units on top. The center holds the
+/// units of a field, else its matter, the area is the colour of whoever stands there, else the
+/// highlighter of matter, and the border of whoever built there, dashed while nothing is finished.
 /// </summary>
 public static class Overview
 {
@@ -52,19 +52,22 @@ public static class Overview
         int matter = state.RemainingMatter.GetValueOrDefault(hexagon);
 
         FieldNumber? center = null;
+        FieldArea? area = null;
         if (army.Units > 0)
         {
             center = new FieldNumber(army.Units.ToString(CultureInfo.InvariantCulture), pens[army.Owner]);
+            area = new Wash(pens[army.Owner]);
         }
         else if (matter > 0)
         {
             center = new FieldNumber(MatterText(matter), Pen.Ink);
+            area = new MatterMarker();
         }
 
         return new FieldChannels(hexagon)
         {
             Center = center,
-            Area = army.Units > 0 ? pens[army.Owner] : null,
+            Area = area,
             Border = Border(state, seats, pens, hexagon)
         };
     }

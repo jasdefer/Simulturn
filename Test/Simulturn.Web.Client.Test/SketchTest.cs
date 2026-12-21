@@ -91,6 +91,14 @@ public sealed class SketchTest
     }
 
     [Test]
+    public void Highlight_WithoutWobble_IsABandAroundTheCenterWithSlantedEnds()
+    {
+        string highlight = Sketch.Highlight(new ScreenPoint(0, 0), 20, 10, new SketchRandom(1), wobble: 0);
+
+        highlight.ShouldBe("M-8 -5Q2 -5 12 -5L8 5Q-2 5 -12 5Z");
+    }
+
+    [Test]
     public void Line_StaysWithinItsWobble()
     {
         SketchRandom random = new(5);
