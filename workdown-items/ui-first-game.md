@@ -3,9 +3,13 @@ id: ui-first-game
 title: Ein ganzes Spiel gegen den Regelbot
 status: todo
 created: 2026-12-15
+updated: 2026-12-20
 parent: ui
 depends_on:
 - ui-watch
+- ui-table-turn-note
+- ui-table-logbook
+- ui-table-field-slip
 ---
 ## Ziel
 
