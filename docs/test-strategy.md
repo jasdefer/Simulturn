@@ -18,7 +18,7 @@ The engine (`Simulturn.Core`) is deterministic and pure: `TurnResolution.Resolve
 | 2 Scenario | Several scripted turns whose interplay has rules (a fight while a training is pending, a research completing and then a fight) | Exact values | `Simulturn.Core.Test` |
 | 3 Invariants | Random games over many seeds, maps and option presets | Invariants after every turn, no exact values | `Simulturn.Core.Test` |
 | 4 Bots | `Match`, the arena of the lab, the bots themselves (`RandomBotTest`) | Exact outcome of scripted bots (winner, turn count, rows of a run) | `Simulturn.Bots.Test` (`Match`), `Simulturn.Lab.Test` (arena) |
-| 5 UI | The pure functions of the web client: where a hexagon lies (`HexLayout`), the hand-drawn lines and their dice (`Sketch`, `SketchRandom`), the shapes of the legend (`SignPaths`), the contrast of the colours of `style.css` | Exact values; the same input draws the same line | `Simulturn.Web.Client.Test` |
+| 5 UI | The pure functions of the web client: where a hexagon lies (`HexLayout`), the hand-drawn lines and their dice (`Sketch`, `SketchRandom`), the views of the map (`Overview`: the channels from a state) and the drawing of a field (`FieldDrawing`), the pens of a watcher (`Pens`), the sample game of `/map` (`SampleGame`), the shapes of the legend (`SignPaths`), the contrast of the colours of `style.css` | Exact values; the same input draws the same line | `Simulturn.Web.Client.Test` |
 
 Not planned: integration tests across process or system boundaries. There is no API and no database, and no test renders a component or opens a browser: what a page looks like is checked at `/style` and on the page itself. When they arrive, they get their own tests there.
 
@@ -115,7 +115,7 @@ The UI keeps its logic out of the components, so that most of it is tested witho
 | Project | What it tests | When |
 |---|---|---|
 | the test project of the seats | the seats of a game and what connects them to it, plain TUnit | with the first type of the seats |
-| `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
+| `Simulturn.Web.Client.Test` | the pure functions of the UI (`Update`, views, the drawing of a field, hexagon geometry) and the few component tests with bUnit, where a component holds logic itself | with the first UI logic |
 | `Simulturn.Web.Test` | the server as a whole inside the test process (`WebApplicationFactory`) | with the first endpoint of the server |
 
 Not planned: end-to-end tests in a real browser and tests of the Aspire AppHost. The UI still changes too much for the first, and the second would only prove that the app starts.
