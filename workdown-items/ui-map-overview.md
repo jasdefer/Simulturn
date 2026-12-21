@@ -1,8 +1,9 @@
 ---
 id: ui-map-overview
 title: Die Karte zeigt keinen Spielzustand
-status: todo
+status: in_progress
 created: 2026-12-21
+updated: 2026-12-21
 parent: ui
 depends_on:
 - ui-style-base
@@ -25,6 +26,31 @@ Geschnitten am 2026-12-21 aus [[ui-watch]], das Karte, Block und laufendes Spiel
 - Woher die Zustände zum Ansehen kommen: der Start einer erzeugten Karte zeigt kaum etwas, ein Zug aus der Mitte eines Spiels zwischen zwei Bots mehr.
 - Ob die Karte hier schon den vollen Zustand und die Sicht eines Sitzes zeichnen kann oder zuerst nur den vollen.
 - Wie sie sich dem Platz anpasst, den sie bekommt.
+
+
+
+## Entschieden (2026-12-21)
+
+- Der erste Stand zeigt Mitte, Fläche und Rand. Fußnote, Ring, Marken und Pfeile fehlen.
+- Die Zustände kommen aus einem Spiel zwischen zwei Bots, das `/map` im Browser spielt. Man wählt Karte, Seed, die Bots und den Zug.
+- Gezeichnet wird nur der volle Zustand. Die Sicht eines Sitzes braucht eigene Zeichnung (nie Gesehenes, Erinnertes) und kommt mit dem ersten eigenen Spiel.
+- Beim Zuschauen gibt es kein „meins“: Die Sitze bekommen die Stifte in ihrer Reihenfolge, der erste Sitz den eigenen.
+- Die Karte füllt den Platz, den sie bekommt. Größe und Lage bestimmt, wer sie einbaut. Zoom und Verschieben gibt es nicht.
+
+## Stand (2026-12-21)
+
+Die Karte ist ein eigenes Teil, das die Kanäle seiner Felder zeichnet und vom Spiel nichts weiß. `/map` zeigt sie mit jedem Zug eines Bot-Spiels, in wählbarer Breite, hell und dunkel.
+
+Angesehen wurde sie bisher nur als Bild aus einem Wegwerf-Programm (drei Spiele, hell und dunkel, 600, 420 und 300 px breit), nicht auf `/map` im Browser und nicht auf einem Handy.
+
+Was dabei auffiel:
+
+- Die Zahl der Einheiten bleibt bei einer Karte mit Radius 3 bis etwa 300 px Breite lesbar (rund 11 px Schrift). Als Faustregel: Ein Feld braucht etwa 40 px Breite.
+- Die Karten sind über weite Teile eines Spiels fast leer. Auf den meisten Feldern steht nichts, auf `Guarded` und `Expansions` haben nur wenige Felder Matter.
+- Die Matter eines Feldes verschwindet, sobald Einheiten darauf stehen. Das Konzept sieht dafür die Fußnote vor, die hier fehlt.
+- Im Dark Mode ist die Fläche ohne Rand schwach: Ein Feld mit Einheiten, aber ohne Gebäude hebt sich wenig ab.
+- Das Wackeln der Linien fällt bei dieser Größe kaum auf, das Raster wirkt wie mit dem Lineal gezogen.
+- Stehen oder bauen mehrere Spieler auf einem Feld, zeigt es den mit den meisten. Vorgekommen ist das in den angesehenen Spielen nicht.
 
 ## Nicht Teil
 

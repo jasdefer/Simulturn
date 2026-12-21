@@ -1,0 +1,121 @@
+@* The map of a game as one drawing. It draws the channels of its fields and fills the place it is given. *@
+<svg class="map-drawing" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg">
+    <g>
+        @foreach (string edge in _grid)
+        {
+            <path class="field-line" d="@edge" />
+        }
+    </g>
+    @foreach (DrawnField field in _fields)
+    {
+        <g>
+            @if (field.Area is not null)
+            {
+                <path class="wash @field.AreaPen" d="@field.Area" />
+            }
+            @if (field.Border is not null)
+            {
+                <g class="@field.BorderPen">
+                    <Stroke Path="@field.Border" Kind="field.BorderKind" Width="BorderWidth" />
+                </g>
+            }
+            @if (field.Text is not null)
+            {
+                <g><text class="map-text @field.TextPen" x="@Sketch.Number(field.Center.X)" y="@Sketch.Number(field.Center.Y)" font-size="@field.TextSize">@field.Text</text></g>
+            }
+        </g>
+    }
+</svg>
+
+@code {
+    // The size of the samples on /style, so a line is as wide and shakes as much as it does there.
+    private const double Size = 46;
+    private const double Margin = 4;
+    private const double AreaSize = 0.93;
+    private const double BorderSize = 0.8;
+    private const double BorderWidth = 2.5;
+    private const int UnitsTextSize = 22;
+    private const int MatterTextSize = 18;
+
+    // The dice of a field, one layer per thing drawn: the six edges take the layers 0 to 5.
+    private const int AreaLayer = 6;
+    private const int BorderLayer = 7;
+
+    private string _viewBox = "0 0 0 0";
+    private List<string> _grid = [];
+    private List<DrawnField> _fields = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FieldChannels> Fields { get; set; } = [];
+
+    protected override void OnParametersSet()
+    {
+        HashSet<Hexagon> hexagons = [.. Fields.Select(field => field.Hexagon)];
+        _grid = [.. hexagons.Order().SelectMany(hexagon => Edges(hexagon, hexagons))];
+        _fields = [.. Fields.Select(Draw)];
+        _viewBox = ViewBox(hexagons);
+    }
+
+    // The grid is one shared line: an edge between two fields is drawn by the smaller one.
+    private static IEnumerable<string> Edges(Hexagon hexagon, HashSet<Hexagon> hexagons)
+    {
+        for (int direction = 0; direction < Hexagon.Directions.Length; direction++)
+        {
+            Hexagon neighbor = hexagon + Hexagon.Directions[direction];
+            if (hexagons.Contains(neighbor) && neighbor.CompareTo(hexagon) < 0)
+            {
+                continue;
+            }
+            (ScreenPoint from, ScreenPoint to) = HexLayout.Edge(hexagon, neighbor, Size);
+            yield return Sketch.Line(from, to, SketchRandom.Of(hexagon, direction));
+        }
+    }
+
+    private static DrawnField Draw(FieldChannels field)
+    {
+        ScreenPoint center = HexLayout.Center(field.Hexagon, Size);
+        return new DrawnField(center)
+        {
+            Area = field.Area is null
+                ? null
+                : Sketch.Area(HexLayout.CornerPoints(center, Size * AreaSize), SketchRandom.Of(field.Hexagon, AreaLayer)),
+            AreaPen = field.Area?.CssClass,
+            Border = field.Border is null
+                ? null
+                : Sketch.Outline(HexLayout.CornerPoints(center, Size * BorderSize), SketchRandom.Of(field.Hexagon, BorderLayer)),
+            BorderPen = field.Border?.Pen.CssClass,
+            BorderKind = field.Border?.Kind ?? LineKind.Solid,
+            Text = field.Center?.Text,
+            TextPen = field.Center?.Pen.CssClass,
+            // Ink is the matter of the field: it stands back behind the units of a player.
+            TextSize = field.Center?.Pen == Pen.Ink ? MatterTextSize : UnitsTextSize
+        };
+    }
+
+    private static string ViewBox(HashSet<Hexagon> hexagons)
+    {
+        if (hexagons.Count == 0)
+        {
+            return "0 0 0 0";
+        }
+        List<ScreenPoint> centers = [.. hexagons.Select(hexagon => HexLayout.Center(hexagon, Size))];
+        double reach = Size + Margin;
+        double left = centers.Min(center => center.X) - reach;
+        double top = centers.Min(center => center.Y) - reach;
+        double width = centers.Max(center => center.X) + reach - left;
+        double height = centers.Max(center => center.Y) + reach - top;
+        return $"{Sketch.Number(left)} {Sketch.Number(top)} {Sketch.Number(width)} {Sketch.Number(height)}";
+    }
+
+    private sealed record DrawnField(ScreenPoint Center)
+    {
+        public string? Area { get; init; }
+        public string? AreaPen { get; init; }
+        public string? Border { get; init; }
+        public string? BorderPen { get; init; }
+        public LineKind BorderKind { get; init; }
+        public string? Text { get; init; }
+        public string? TextPen { get; init; }
+        public int TextSize { get; init; }
+    }
+}
