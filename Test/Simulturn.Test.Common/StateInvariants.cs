@@ -240,6 +240,47 @@ public static class StateInvariants
             }
         }
 
+        // Every destruction can be computed again: an army left after the fights destroys with the
+        // upgrade levels its player had at the start of the turn, like it fights, and it finds what
+        // the destructions reported before it left standing.
+        Dictionary<(string OwnerId, Hexagon Hexagon), Compound> standing = [];
+        HashSet<(string AttackerId, string OwnerId, Hexagon Hexagon)> reportedDestructions = [];
+        foreach (DestructionReport destruction in report.Destructions)
+        {
+            (string OwnerId, Hexagon Hexagon) key = (destruction.OwnerId, destruction.Hexagon);
+            if (!standing.TryGetValue(key, out Compound compound))
+            {
+                compound = before.PlayerStates[destruction.OwnerId].Compounds.GetValueOrDefault(destruction.Hexagon)
+                    + report.Activities[destruction.OwnerId].CompletedConstructions.GetValueOrDefault(destruction.Hexagon);
+            }
+            Army army = after.PlayerStates[destruction.AttackerId].Armies.GetValueOrDefault(destruction.Hexagon);
+            Compound expected = Destruction.Of(settings, before.PlayerStates[destruction.AttackerId].UpgradeLevels, army, compound);
+            if (destruction.Buildings != expected)
+            {
+                violations.Add($"Report: {destruction.AttackerId} destroyed {destruction.Buildings} of {destruction.OwnerId} on {destruction.Hexagon}, Destruction.Of gives {expected} for the army {army} on {compound}.");
+            }
+            standing[key] = compound - destruction.Buildings;
+            reportedDestructions.Add((destruction.AttackerId, destruction.OwnerId, destruction.Hexagon));
+        }
+        foreach ((string ownerId, PlayerState owner) in after.PlayerStates)
+        {
+            foreach ((Hexagon hexagon, Compound compound) in owner.Compounds)
+            {
+                foreach ((string attackerId, PlayerState attacker) in after.PlayerStates)
+                {
+                    if (attackerId == ownerId || reportedDestructions.Contains((attackerId, ownerId, hexagon)))
+                    {
+                        continue;
+                    }
+                    Compound missed = Destruction.Of(settings, before.PlayerStates[attackerId].UpgradeLevels, attacker.Armies.GetValueOrDefault(hexagon), compound);
+                    if (!missed.IsEmpty)
+                    {
+                        violations.Add($"Report: the army of {attackerId} on {hexagon} destroys {missed} of {ownerId}, but no destruction is reported.");
+                    }
+                }
+            }
+        }
+
         // A neutral army never moves and never grows: it only shrinks by its losses in a fight.
         foreach (Hexagon hexagon in before.Hexagons)
         {

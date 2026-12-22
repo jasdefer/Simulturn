@@ -1,5 +1,6 @@
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
@@ -139,11 +140,42 @@ public sealed class DestructionTest
     }
 
     [Test]
-    public void StructureDamageUpgrade_ChangesNoFightAndStaysOutOfIt()
+    public void StructureDamageUpgrade_CompletedInATurn_CountsFromTheNextTurn()
     {
+        // Arrange: three squares deal 15 damage, 21 with level 1. The cube has 20 armor, the plane 30.
+        // Player02 researches level 1 at home; the squares arrive in the turn the research completes.
+        GameSettings settings = TestSettings.Create(Maps.Line(-1, 1)
+            .SetItem(_player1Start, Maps.Start("Player01", army: Army.Empty, compound: new Compound() { Plane = 1, Cube = 1 }))
+            .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 3, Dot = 1 }).WithResearch(Upgrade.SquareStructureDamage))) with
+        {
+            MovementRange = _gameSettings.MovementRange
+        };
+        GameState state = new(settings);
+        ushort completion = Schedule.ResearchCompletion(state.Turn, settings.NextUpgradeLevel(Upgrade.SquareStructureDamage, 0)!);
+        state = state.AfterTurn(TestCommands.CommandsToDictionary([("Player02", _player2Start, new Command() { Research = Upgrade.SquareStructureDamage })]));
+        while (state.Turn < completion)
+        {
+            state = state.AfterEmptyTurn();
+        }
+
+        // Act
+        TurnResult arrival = state.ResolveTurn(TestCommands.MovementsToDictionary([("Player02", _player2Start, _player1Start, new Army() { Square = 3 })]));
+        GameState turnAfter = arrival.State.AfterEmptyTurn();
+
+        // Assert: like a fight, the destruction of a turn counts the levels from its start.
+        arrival.State.PlayerStates["Player02"].UpgradeLevels[Upgrade.SquareStructureDamage].ShouldBe((byte)1);
+        arrival.Report.Destructions.ShouldBeEmpty();
+        turnAfter.PlayerStates["Player01"].Compounds[_player1Start].ShouldBe(new Compound() { Plane = 1 });
+    }
+
+    [Test]
+    public void StructureDamageUpgrade_ChangesNoFightButShowsInAFightOfItsUnit()
+    {
+        // Whoever fights squares learns every upgrade that is about squares, whatever it does.
         var levels = Levels(Upgrade.SquareStructureDamage, 2);
 
-        UpgradeRules.ActingOn(_gameSettings, levels, new Army() { Square = 3 }).ShouldBeEmpty();
+        UpgradeRules.ActingOn(_gameSettings, levels, new Army() { Square = 3 }).ShouldBe(levels);
+        UpgradeRules.ActingOn(_gameSettings, levels, new Army() { Triangle = 3, Circle = 3, Dot = 3 }).ShouldBeEmpty();
         Combat.GetExponent(_gameSettings, levels).ShouldBe(_gameSettings.FightExponent);
     }
 }

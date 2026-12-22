@@ -7,7 +7,8 @@ namespace Simulturn.Core.Rules.Model.Upgrades;
 /// <see cref="Engine.Occupancy.ProvidedSpace"/>, the damage to buildings in <see cref="Engine.Destruction.StructureDamage"/>.
 /// A case holds its bonus in the shape of the setting it is added to, so it names what it acts on
 /// and by how much at once: a value per unit type is an <see cref="Army"/>, a value per building
-/// type a <see cref="Compound"/>.
+/// type a <see cref="Compound"/>. An opponent who fights an army learns every upgrade about one of
+/// its unit types, see <see cref="Engine.UpgradeRules.ActingOn"/>.
 /// </summary>
 public union UpgradeEffect(FightExponentBonus, StartMatterBonus, ProvidedSpaceBonus, StructureDamageBonus)
 {
@@ -16,8 +17,7 @@ public union UpgradeEffect(FightExponentBonus, StartMatterBonus, ProvidedSpaceBo
 
 /// <summary>
 /// Raises the fight exponent per unit type, on top of <see cref="GameSettings.FightExponent"/>
-/// and divided by 100 like it, so 10 means 0.1. An opponent who fights an army with one of
-/// these unit types learns the level of the upgrade, see <see cref="Engine.UpgradeRules.ActingOn"/>.
+/// and divided by 100 like it, so 10 means 0.1.
 /// </summary>
 public sealed record FightExponentBonus(Army Bonus);
 

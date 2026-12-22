@@ -59,21 +59,38 @@ public static class UpgradeRules
     }
 
     /// <summary>
-    /// The upgrades of a player that act on a fight of an army: every upgrade whose level raises
-    /// the fight exponent (<see cref="FightExponentBonus"/>) of a unit type in the army, with its
-    /// level. This is all a fight of the army depends on, and what somebody learns who fights it.
-    /// An upgrade that changes nothing in a fight stays hidden.
+    /// The upgrades of a player that act on an army: every upgrade whose level is about a unit type
+    /// in the army (<see cref="UnitBonus"/>), with its level, whatever it does to that unit. This is
+    /// what somebody learns who fights the army, and it holds all a fight of the army depends on.
+    /// An upgrade that is about no unit of the army stays hidden.
     /// </summary>
     public static ImmutableDictionary<Upgrade, byte> ActingOn(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Army army)
     {
         var acting = ImmutableDictionary.CreateBuilder<Upgrade, byte>();
         foreach ((Upgrade upgrade, UpgradeEffect effect) in Effects(settings, upgradeLevels))
         {
-            if (effect.Value is FightExponentBonus bonus && EnumValues.Units.Any(unit => bonus.Bonus[unit] != 0 && army[unit] > 0))
+            Army bonus = UnitBonus(effect);
+            if (EnumValues.Units.Any(unit => bonus[unit] != 0 && army[unit] > 0))
             {
                 acting.Add(upgrade, upgradeLevels[upgrade]);
             }
         }
         return acting.ToImmutable();
+    }
+
+    /// <summary>
+    /// What an effect gives per unit type, empty for an effect that is about no unit. It decides
+    /// whether an army shows the upgrade (<see cref="ActingOn"/>), so a new kind of effect says here
+    /// whether a fight lays it open.
+    /// </summary>
+    public static Army UnitBonus(UpgradeEffect effect)
+    {
+        return effect switch
+        {
+            FightExponentBonus bonus => bonus.Bonus,
+            StructureDamageBonus bonus => bonus.Damage,
+            ProvidedSpaceBonus => Army.Empty,
+            StartMatterBonus => Army.Empty
+        };
     }
 }

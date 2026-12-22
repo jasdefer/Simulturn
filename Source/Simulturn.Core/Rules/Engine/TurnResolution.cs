@@ -287,13 +287,18 @@ public sealed class TurnResolution
         }
     }
 
+    /// <summary>
+    /// Every army left after the fights destroys by the rule of <see cref="Destruction"/>, with the
+    /// upgrade levels its player had at the start of the turn, like it fights: a research that
+    /// completes in this turn counts from the next one.
+    /// </summary>
     private void DestroyBuildings()
     {
         foreach (Hexagon hexagon in _state.Hexagons)
         {
-            foreach (string attackerId in _state.PlayerIds)
+            foreach (string attackerId in _state.PlayerIds.Order())
             {
-                foreach (string defenderId in _state.PlayerIds)
+                foreach (string defenderId in _state.PlayerIds.Order())
                 {
                     if (attackerId == defenderId)
                     {
@@ -305,7 +310,7 @@ public sealed class TurnResolution
                     {
                         continue;
                     }
-                    Compound destroyedCompound = Destruction.Of(_settings, _players[attackerId].UpgradeLevels, army, compound);
+                    Compound destroyedCompound = Destruction.Of(_settings, _state.PlayerStates[attackerId].UpgradeLevels, army, compound);
                     if (destroyedCompound.IsEmpty)
                     {
                         continue;
@@ -319,7 +324,7 @@ public sealed class TurnResolution
     }
 
     /// <summary>
-    /// Every destroyed building cancels one training that needs it and refunds the space,
+    /// Every destroyed building cancels one training that needs it,
     /// the earliest completion turn first.
     /// </summary>
     private void CancelTrainings(PlayerStateBuilder player, Hexagon hexagon, Compound destroyedCompound)
