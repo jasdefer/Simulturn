@@ -14,7 +14,7 @@ Use it as the default workflow and style baseline.
 - Test strategy: `docs/test-strategy.md` (read before adding tests)
 - Console project: `Test/Simulturn.Core.Console/Simulturn.Core.Console.csproj`
 - Test stack: TUnit + Shouldly
-- Shared project settings (`TargetFramework`, `Nullable`, `ImplicitUsings`, `EnforceCodeStyleInBuild`) live in `Directory.Build.props`; package versions in `Directory.Packages.props` (central package management)
+- Shared project settings (`TargetFramework`, `Nullable`, `ImplicitUsings`, `EnforceCodeStyleInBuild`) live in `Directory.Build.props`, how the runtime of the test projects is set (garbage collection, PGO) in `Test/Directory.Build.props`; package versions in `Directory.Packages.props` (central package management)
 - Work items: `workdown-items/` (ideas and their recorded decisions, one file each), `views/` (overviews rendered from them)
 
 ## Build / Lint / Test Commands
@@ -194,6 +194,7 @@ Follow local conventions in touched files first. The formatting is what `.editor
 - Assert exact outcomes and validation types when behavior is strict
 - For new game mechanics, add both happy-path and invalid-command tests
 - Test names are explicit scenario descriptions
+- A test that plays whole games on several maps gets the map as a parameter (`MapNames` in `EngineInvariantsTest`, `MatchCases` in the bot tests), it does not loop over them: the cases run side by side and a failure names its map
 
 ### Comments and docs
 - Add comments only for non-obvious invariants/algorithms, XML docs for subtle public behavior

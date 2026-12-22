@@ -245,23 +245,20 @@ public sealed class RuleBotTest
     }
 
     [Test]
-    public void MatchesAgainstEveryBot_IssueOnlyValidCommandsOnEveryMapType()
+    [MatrixDataSource]
+    public void MatchesAgainstEveryBot_IssueOnlyValidCommandsOnEveryMapType(
+        [MatrixMethod<MatchCases>(nameof(MatchCases.MapNames))] string map,
+        [MatrixMethod<MatchCases>(nameof(MatchCases.BotNames))] string opponent)
     {
         MatchLimits limits = new() { MaxTurns = 300 };
 
-        foreach (MapType map in MapGeneratorOptions.Playable)
+        for (int seed = 1; seed <= 2; seed++)
         {
-            for (int seed = 1; seed <= 2; seed++)
-            {
-                GameSettings settings = DefaultSettings.Create(map.Options with { Seed = seed });
-                foreach (BotEntry opponent in BotCatalog.All)
-                {
-                    Dictionary<string, IBot> bots = new() { { Player, new RuleBot(seed) }, { Opponent, opponent.Create(-seed) } };
+            GameSettings settings = MatchCases.SettingsOf(map, seed);
+            Dictionary<string, IBot> bots = new() { { Player, new RuleBot(seed) }, { Opponent, BotCatalog.Find(opponent).Create(-seed) } };
 
-                    // Invalid commands of a bot throw.
-                    Should.NotThrow(() => Match.Play(settings, bots, limits), $"map {map.Name}, seed {seed}, against {opponent.Name}");
-                }
-            }
+            // Invalid commands of a bot throw.
+            Should.NotThrow(() => Match.Play(settings, bots, limits), $"map {map}, seed {seed}, against {opponent}");
         }
     }
 }

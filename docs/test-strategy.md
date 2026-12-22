@@ -76,7 +76,7 @@ Determinism (own tests):
 
 The invariants are test code, not part of `StateValidator.Validate`. `StateValidator.Validate` checks what a client must be able to check on a single state. The invariants may know the previous state and the commands, and they may be expensive.
 
-Scale: the number of seeds and turns is a constant in the test. The whole suite runs in a few seconds. If a test ever takes more than a few seconds, it gets a TUnit category so it can be excluded from the default run. Whoever wants more raises the constant locally.
+Scale: the number of seeds and turns is a constant in the test. The whole suite runs in a few seconds. Every map is a test case of its own (`MapNames`), so the maps play side by side; the runtime settings for that are in `Test/Directory.Build.props`. If a test ever takes more than a few seconds, it gets a TUnit category so it can be excluded from the default run. Whoever wants more raises the constant locally.
 
 ### Layer 4: Bots
 
