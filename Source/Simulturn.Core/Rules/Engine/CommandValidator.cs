@@ -72,8 +72,9 @@ public sealed class CommandValidator
     {
         CommandValidator validator = new(view.GameSettings, view.PlayerId, view.PlayerState, commands);
         Command command = commands[hexagon];
-        return !validator.ValidateResearch(hexagon, command)
-            .Concat(validator.ValidateResearchKeepsDot(hexagon, command))
+        HexagonOccupancy occupancy = validator.OccupancyOn(hexagon);
+        return !validator.ValidateResearch(hexagon, command, occupancy)
+            .Concat(validator.ValidateResearchKeepsDot(hexagon, command, occupancy))
             .Concat(validator.ValidateMatter())
             .Any();
     }
@@ -95,12 +96,22 @@ public sealed class CommandValidator
 
     private IEnumerable<CommandValidation> ValidateCommand(Hexagon hexagon, Command command)
     {
-        return ValidateTraining(hexagon, command)
-            .Concat(ValidateConstruction(hexagon, command))
-            .Concat(ValidateMovement(hexagon, command))
-            .Concat(ValidateConstructionKeepsDots(hexagon, command))
-            .Concat(ValidateResearch(hexagon, command))
-            .Concat(ValidateResearchKeepsDot(hexagon, command));
+        HexagonOccupancy occupancy = OccupancyOn(hexagon);
+        return ValidateTraining(hexagon, command, occupancy)
+            .Concat(ValidateConstruction(hexagon, command, occupancy))
+            .Concat(ValidateMovement(hexagon, command, occupancy))
+            .Concat(ValidateConstructionKeepsDots(hexagon, occupancy))
+            .Concat(ValidateResearch(hexagon, command, occupancy))
+            .Concat(ValidateResearchKeepsDot(hexagon, command, occupancy));
+    }
+
+    /// <summary>
+    /// What the player has on the hexagon with all commands of the turn. Every rule of a hexagon
+    /// reads its values from here.
+    /// </summary>
+    private HexagonOccupancy OccupancyOn(Hexagon hexagon)
+    {
+        return Occupancy.On(_playerState, _commands, hexagon, _arrivingDots);
     }
 
     /// <summary>
@@ -118,30 +129,29 @@ public sealed class CommandValidator
     /// <summary>
     /// Every unit in training, pending ones included, needs its own building.
     /// </summary>
-    private IEnumerable<CommandValidation> ValidateTraining(Hexagon hexagon, Command command)
+    private IEnumerable<CommandValidation> ValidateTraining(Hexagon hexagon, Command command, HexagonOccupancy occupancy)
     {
         if (command.Training.IsEmpty)
         {
             yield break;
         }
-        Compound compound = _playerState.Compounds.GetValueOrDefault(hexagon, Compound.Empty);
-        Army trainings = _playerState.Trainings.On(hexagon) + command.Training;
-        Army slots = Occupancy.TrainingSlots(compound);
-        Army freeSlots = Occupancy.FreeTrainingSlots(compound, trainings);
+        Army slots = Occupancy.TrainingSlots(occupancy.Compound);
+        Army freeSlots = Occupancy.FreeTrainingSlots(occupancy);
         foreach (var unit in EnumValues.Units)
         {
             if (freeSlots[unit] < 0)
             {
-                yield return new MissingBuildingForTraining(_playerId, hexagon, unit, trainings[unit], slots[unit]);
+                yield return new MissingBuildingForTraining(_playerId, hexagon, unit, occupancy.Trainings[unit], slots[unit]);
             }
         }
     }
 
     /// <summary>
     /// Every building under construction, pending ones included, needs its own dot (worker),
-    /// and the hexagon must be buildable.
+    /// and the hexagon must be buildable. Counted with the whole army of the hexagon: a dot that
+    /// leaves although it builds is reported by <see cref="ValidateConstructionKeepsDots"/>.
     /// </summary>
-    private IEnumerable<CommandValidation> ValidateConstruction(Hexagon hexagon, Command command)
+    private IEnumerable<CommandValidation> ValidateConstruction(Hexagon hexagon, Command command, HexagonOccupancy occupancy)
     {
         if (command.Construction.IsEmpty)
         {
@@ -151,18 +161,16 @@ public sealed class CommandValidator
         {
             yield return new HexagonNotBuildable(_playerId, hexagon);
         }
-        Compound constructions = _playerState.Constructions.On(hexagon) + command.Construction;
-        Army army = _playerState.Armies.GetValueOrDefault(hexagon);
-        if (Occupancy.FreeDots(army, constructions) < 0)
+        if (Occupancy.FreeDots(occupancy.Army, occupancy.Constructions) < 0)
         {
-            yield return new MissingDotsForConstruction(_playerId, hexagon, constructions, army.Dot);
+            yield return new MissingDotsForConstruction(_playerId, hexagon, occupancy.Constructions, occupancy.Army.Dot);
         }
     }
 
-    private IEnumerable<CommandValidation> ValidateMovement(Hexagon hexagon, Command command)
+    private IEnumerable<CommandValidation> ValidateMovement(Hexagon hexagon, Command command, HexagonOccupancy occupancy)
     {
-        Army departingArmy = command.Movements.Select(x => x.Army).Sum();
-        Army availableArmy = _playerState.Armies.GetValueOrDefault(hexagon);
+        Army departingArmy = occupancy.Departing;
+        Army availableArmy = occupancy.Army;
         foreach (var unit in EnumValues.Units)
         {
             if (departingArmy[unit] > availableArmy[unit])
@@ -197,29 +205,22 @@ public sealed class CommandValidator
     /// Movements leave one dot per pending or requested construction on the hexagon. A dot arriving
     /// this turn does not stand in for a dot that builds.
     /// </summary>
-    private IEnumerable<CommandValidation> ValidateConstructionKeepsDots(Hexagon hexagon, Command command)
+    private IEnumerable<CommandValidation> ValidateConstructionKeepsDots(Hexagon hexagon, HexagonOccupancy occupancy)
     {
-        Army departingArmy = command.Movements.Select(x => x.Army).Sum();
-        if (departingArmy.Dot <= 0)
+        if (occupancy.Departing.Dot <= 0 || occupancy.Constructions.IsEmpty)
         {
             yield break;
         }
-        Compound constructions = _playerState.Constructions.On(hexagon) + command.Construction;
-        if (constructions.IsEmpty)
+        if (Occupancy.FreeDots(occupancy) < 0)
         {
-            yield break;
-        }
-        Army remainingArmy = _playerState.Armies.GetValueOrDefault(hexagon) - departingArmy;
-        if (Occupancy.FreeDots(remainingArmy, constructions) < 0)
-        {
-            yield return new MovementLeavesConstructionWithoutDot(_playerId, hexagon, constructions, (short)Math.Max(0, (int)remainingArmy.Dot));
+            yield return new MovementLeavesConstructionWithoutDot(_playerId, hexagon, occupancy.Constructions, (short)Math.Max(0, (int)occupancy.Staying.Dot));
         }
     }
 
     /// <summary>
     /// One pending research per upgrade and per hexagon (work item research-cost-and-duration).
     /// </summary>
-    private IEnumerable<CommandValidation> ValidateResearch(Hexagon hexagon, Command command)
+    private IEnumerable<CommandValidation> ValidateResearch(Hexagon hexagon, Command command, HexagonOccupancy occupancy)
     {
         if (command.Research is not Upgrade upgrade)
         {
@@ -249,7 +250,7 @@ public sealed class CommandValidator
         {
             yield return new HexagonAlreadyResearching(_playerId, hexagon, upgrade, pendingResearch.Upgrade);
         }
-        if (!Occupancy.HoldsResearch(_playerState.Armies.GetValueOrDefault(hexagon)))
+        if (!Occupancy.HoldsResearch(occupancy.Army))
         {
             yield return new ResearchRequiresDot(_playerId, hexagon, upgrade);
         }
@@ -259,14 +260,11 @@ public sealed class CommandValidator
     /// Movements leave a dot on a hexagon with a pending or requested research.
     /// A dot arriving this turn keeps a research alive, so the dots moving in count.
     /// </summary>
-    private IEnumerable<CommandValidation> ValidateResearchKeepsDot(Hexagon hexagon, Command command)
+    private IEnumerable<CommandValidation> ValidateResearchKeepsDot(Hexagon hexagon, Command command, HexagonOccupancy occupancy)
     {
-        Army departingArmy = command.Movements.Select(x => x.Army).Sum();
-        Army availableArmy = _playerState.Armies.GetValueOrDefault(hexagon);
-        Army remainingArmy = availableArmy - departingArmy + new Army() { Dot = (short)_arrivingDots.GetValueOrDefault(hexagon) };
-        if (Occupancy.HoldsResearch(availableArmy) &&
-            !Occupancy.HoldsResearch(remainingArmy) &&
-            (command.Research is not null || _playerState.Researches.ContainsKey(hexagon)))
+        if (occupancy.Research &&
+            Occupancy.HoldsResearch(occupancy.Army) &&
+            !Occupancy.HoldsResearch(occupancy))
         {
             Upgrade researched = command.Research ?? _playerState.Researches[hexagon].Upgrade;
             yield return new MovementLeavesResearchWithoutDot(_playerId, hexagon, researched);

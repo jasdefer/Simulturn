@@ -1,5 +1,6 @@
 using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Rules.Model.State.Validation;
 
@@ -10,6 +11,8 @@ namespace Simulturn.Core.Rules.Engine;
 /// </summary>
 public static class StateValidator
 {
+    private static readonly IReadOnlyDictionary<Hexagon, Command> _noCommands = ImmutableDictionary<Hexagon, Command>.Empty;
+
     /// <summary>
     /// Returns every inconsistency of the state; empty when the state is valid.
     /// </summary>
@@ -132,15 +135,14 @@ public static class StateValidator
         // Every unit in training needs its own building, whatever its completion turn.
         foreach (Hexagon hexagon in playerState.Trainings.Keys.Select(x => x.Hexagon).Distinct())
         {
-            Army trainings = playerState.Trainings.On(hexagon);
-            Compound compound = playerState.Compounds.GetValueOrDefault(hexagon, Compound.Empty);
-            Army slots = Occupancy.TrainingSlots(compound);
-            Army freeSlots = Occupancy.FreeTrainingSlots(compound, trainings);
+            HexagonOccupancy occupancy = Occupancy.On(playerState, _noCommands, hexagon);
+            Army slots = Occupancy.TrainingSlots(occupancy.Compound);
+            Army freeSlots = Occupancy.FreeTrainingSlots(occupancy);
             foreach (var unit in EnumValues.Units)
             {
                 if (freeSlots[unit] < 0)
                 {
-                    yield return new MissingBuildingForTraining(playerId, hexagon, unit, trainings[unit], slots[unit]);
+                    yield return new MissingBuildingForTraining(playerId, hexagon, unit, occupancy.Trainings[unit], slots[unit]);
                 }
             }
         }
@@ -169,11 +171,10 @@ public static class StateValidator
         // Every building under construction needs its own dot, whatever its completion turn.
         foreach (Hexagon hexagon in playerState.Constructions.Keys.Select(x => x.Hexagon).Distinct())
         {
-            Compound constructions = playerState.Constructions.On(hexagon);
-            Army army = playerState.Armies.GetValueOrDefault(hexagon, Army.Empty);
-            if (Occupancy.FreeDots(army, constructions) < 0)
+            HexagonOccupancy occupancy = Occupancy.On(playerState, _noCommands, hexagon);
+            if (Occupancy.FreeDots(occupancy) < 0)
             {
-                yield return new MissingDotsForConstruction(playerId, hexagon, constructions, army.Dot);
+                yield return new MissingDotsForConstruction(playerId, hexagon, occupancy.Constructions, occupancy.Army.Dot);
             }
         }
     }
@@ -194,7 +195,7 @@ public static class StateValidator
             {
                 yield return new UpgradeNotResearchableOnHexagon(playerId, hexagon, research.Upgrade);
             }
-            if (!Occupancy.HoldsResearch(playerState.Armies.GetValueOrDefault(hexagon)))
+            if (!Occupancy.HoldsResearch(Occupancy.On(playerState, _noCommands, hexagon)))
             {
                 yield return new ResearchRequiresDot(playerId, hexagon, research.Upgrade);
             }

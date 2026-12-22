@@ -9,11 +9,15 @@ namespace Simulturn.Core.Rules.Engine;
 /// <summary>
 /// The occupancy rules: what a pending order keeps busy until it completes. A function gets the
 /// values of one hexagon and says what is free; a negative value means the rule is broken.
-/// <see cref="StateValidator"/> asks with the state, <see cref="CommandValidator"/> with the state
-/// plus the commands, a client with what it wants to order next. None of them compares on its own.
+/// <see cref="On(PlayerState, IReadOnlyDictionary{Hexagon, Command}, Hexagon)"/> puts the values of
+/// a hexagon together as a <see cref="HexagonOccupancy"/>: <see cref="StateValidator"/> asks with
+/// the state, <see cref="CommandValidator"/> and <see cref="Orders"/> with the state plus the
+/// commands. None of them compares on its own.
 /// </summary>
 public static class Occupancy
 {
+    private static readonly Command _noCommand = new();
+
     /// <summary>
     /// The number of units of every type the buildings train at the same time: one unit per
     /// building of the type that trains it (<see cref="GameSettings.TrainingBuilding"/>).
@@ -68,6 +72,76 @@ public static class Occupancy
             arrivingDots[movement.Destination] = arrivingDots.GetValueOrDefault(movement.Destination) + movement.Army.Dot;
         }
         return arrivingDots;
+    }
+
+    /// <summary>
+    /// What the player has on the hexagon and what the orders keep busy there, with the commands
+    /// of the turn. This is the only place that puts the state and the commands of a hexagon
+    /// together: <see cref="StateValidator"/> asks without commands, <see cref="CommandValidator"/>
+    /// and <see cref="Orders"/> with the commands entered so far.
+    /// </summary>
+    public static HexagonOccupancy On(PlayerState player, IReadOnlyDictionary<Hexagon, Command> commands, Hexagon hexagon)
+    {
+        return On(player, commands, hexagon, ArrivingDots(commands));
+    }
+
+    /// <summary>
+    /// The same for whoever asks many hexagons with the same commands and has counted the
+    /// <see cref="ArrivingDots"/> once.
+    /// </summary>
+    internal static HexagonOccupancy On(PlayerState player, IReadOnlyDictionary<Hexagon, Command> commands, Hexagon hexagon, IReadOnlyDictionary<Hexagon, int> arrivingDots)
+    {
+        Command command = commands.GetValueOrDefault(hexagon) ?? _noCommand;
+        return new HexagonOccupancy(
+            Army: player.Armies.GetValueOrDefault(hexagon),
+            Departing: command.Movements.Select(x => x.Army).Sum(),
+            ArrivingDots: arrivingDots.GetValueOrDefault(hexagon),
+            Compound: player.Compounds.GetValueOrDefault(hexagon),
+            Trainings: player.Trainings.On(hexagon) + command.Training,
+            Constructions: player.Constructions.On(hexagon) + command.Construction,
+            Research: command.Research is not null || player.Researches.ContainsKey(hexagon));
+    }
+
+    /// <summary>
+    /// The number of units of every type that can still be put into training on the hexagon.
+    /// </summary>
+    public static Army FreeTrainingSlots(HexagonOccupancy occupancy)
+    {
+        return FreeTrainingSlots(occupancy.Compound, occupancy.Trainings);
+    }
+
+    /// <summary>
+    /// The number of dots that stay on the hexagon and that no construction keeps busy. A dot
+    /// that arrives does not count: the dot that builds stays.
+    /// </summary>
+    public static int FreeDots(HexagonOccupancy occupancy)
+    {
+        return FreeDots(occupancy.Staying, occupancy.Constructions);
+    }
+
+    /// <summary>
+    /// Whether a research on the hexagon stays alive after the movements: a dot that stays or
+    /// one that arrives holds it.
+    /// </summary>
+    public static bool HoldsResearch(HexagonOccupancy occupancy)
+    {
+        return HoldsResearch(occupancy.Staying + new Army() { Dot = (short)occupancy.ArrivingDots });
+    }
+
+    /// <summary>
+    /// The number of dots that can still leave the hexagon: every dot that stays so far, except
+    /// the dots that build (<see cref="FreeDots(HexagonOccupancy)"/>) and the last dot of a
+    /// research. That last dot can leave once another dot is on its way to the hexagon.
+    /// </summary>
+    public static int MovableDots(HexagonOccupancy occupancy)
+    {
+        int movableDots = Math.Min(occupancy.Staying.Dot, FreeDots(occupancy));
+        while (movableDots > 0 && occupancy.Research &&
+            !HoldsResearch(occupancy with { Departing = occupancy.Departing + new Army() { Dot = (short)movableDots } }))
+        {
+            movableDots--;
+        }
+        return Math.Max(0, movableDots);
     }
 
     /// <summary>

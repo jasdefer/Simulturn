@@ -37,16 +37,13 @@ public static class Orders
         foreach (Hexagon hexagon in player.Armies.Keys.Union(player.Compounds.Keys))
         {
             Command command = commands.GetValueOrDefault(hexagon) ?? _noCommand;
-            Army army = player.Armies.GetValueOrDefault(hexagon);
-            Army remainingArmy = army - command.Movements.Select(x => x.Army).Sum();
-            Compound constructions = player.Constructions.On(hexagon) + command.Construction;
-            bool researches = command.Research is not null || player.Researches.ContainsKey(hexagon);
+            HexagonOccupancy occupancy = Occupancy.On(player, commands, hexagon, arrivingDots);
 
             PossibleHexagonOrders possible = new(
-                PossibleTraining(settings, player, hexagon, command, budget),
-                PossibleConstruction(settings, hexagon, remainingArmy, constructions, budget),
-                PossibleResearch(view, commands, hexagon, command, army),
-                Movable(remainingArmy, constructions, researches, arrivingDots.GetValueOrDefault(hexagon)));
+                PossibleTraining(settings, occupancy, budget),
+                PossibleConstruction(settings, hexagon, occupancy, budget),
+                PossibleResearch(view, commands, hexagon, command, occupancy.Army),
+                Movable(occupancy));
             if (!possible.IsEmpty)
             {
                 hexagons.Add(hexagon, possible);
@@ -58,10 +55,9 @@ public static class Orders
     /// <summary>
     /// A unit needs a free building of its type, its matter and its space.
     /// </summary>
-    private static Army PossibleTraining(GameSettings settings, PlayerState player, Hexagon hexagon, Command command, OrderCost budget)
+    private static Army PossibleTraining(GameSettings settings, HexagonOccupancy occupancy, OrderCost budget)
     {
-        Compound compound = player.Compounds.GetValueOrDefault(hexagon);
-        Army freeSlots = Occupancy.FreeTrainingSlots(compound, player.Trainings.On(hexagon) + command.Training);
+        Army freeSlots = Occupancy.FreeTrainingSlots(occupancy);
         return Army.PerUnit(unit =>
             Math.Clamp(Affordable(budget, Costs.Training(settings, unit), takesSpace: true), 0, Math.Max(0, (int)freeSlots[unit])));
     }
@@ -69,13 +65,13 @@ public static class Orders
     /// <summary>
     /// A building needs a buildable hexagon, a free dot that stays and its matter.
     /// </summary>
-    private static Compound PossibleConstruction(GameSettings settings, Hexagon hexagon, Army remainingArmy, Compound constructions, OrderCost budget)
+    private static Compound PossibleConstruction(GameSettings settings, Hexagon hexagon, HexagonOccupancy occupancy, OrderCost budget)
     {
         if (!settings.HexagonSettings.TryGetValue(hexagon, out HexagonSettings? hexagonSettings) || !hexagonSettings.IsBuildable)
         {
             return Compound.Empty;
         }
-        int freeDots = Math.Max(0, Occupancy.FreeDots(remainingArmy, constructions));
+        int freeDots = Math.Max(0, Occupancy.FreeDots(occupancy));
         return Compound.PerBuilding(building =>
             Math.Clamp(Affordable(budget, Costs.Construction(settings, building), takesSpace: false), 0, freeDots));
     }
@@ -104,18 +100,12 @@ public static class Orders
     }
 
     /// <summary>
-    /// Every unit not yet moving can leave, except the dots that build and the last dot of a
-    /// research. That last dot can leave once another dot is on its way to the hexagon.
+    /// Every unit not yet moving can leave; of the dots as many as <see cref="Occupancy.MovableDots"/> lets go.
     /// </summary>
-    private static Army Movable(Army remainingArmy, Compound constructions, bool researches, int arrivingDots)
+    private static Army Movable(HexagonOccupancy occupancy)
     {
-        int movableDots = Math.Min(remainingArmy.Dot, Occupancy.FreeDots(remainingArmy, constructions));
-        while (movableDots > 0 && researches &&
-            !Occupancy.HoldsResearch(remainingArmy with { Dot = (short)(remainingArmy.Dot - movableDots + arrivingDots) }))
-        {
-            movableDots--;
-        }
-        return Army.PerUnit(unit => Math.Max(0, unit == Unit.Dot ? movableDots : remainingArmy[unit]));
+        int movableDots = Occupancy.MovableDots(occupancy);
+        return Army.PerUnit(unit => Math.Max(0, unit == Unit.Dot ? movableDots : occupancy.Staying[unit]));
     }
 
     /// <summary>

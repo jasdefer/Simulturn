@@ -75,4 +75,134 @@ public sealed class OccupancyTest
 
         Occupancy.ProvidedSpace(settings, ImmutableDictionary<Upgrade, byte>.Empty, compound).ShouldBe(settings.ProvidedSpace.Plane + 2 * settings.ProvidedSpace.Axis + 3 * settings.ProvidedSpace.Dome);
     }
+
+    private static readonly Hexagon _hexagon = new(0, 0);
+    private static readonly Hexagon _neighbor = new(1, 0);
+
+    [Test]
+    public void On_PutsTheStateAndTheCommandsOfTheHexagonTogether()
+    {
+        PlayerState player = Player() with
+        {
+            Trainings = ImmutableDictionary<TurnHexagon, Army>.Empty.Add(new TurnHexagon(3, _hexagon), new Army() { Circle = 1 }),
+            Constructions = ImmutableDictionary<TurnHexagon, Compound>.Empty.Add(new TurnHexagon(4, _hexagon), new Compound() { Axis = 1 }),
+            Researches = ImmutableDictionary<Hexagon, Research>.Empty.Add(_hexagon, new Research(Upgrade.AxisSpace, 5))
+        };
+        var commands = new CommandsBuilder()
+            .Train(_hexagon, new Army() { Dot = 1 })
+            .Construct(_hexagon, new Compound() { Cube = 1 })
+            .Move(_hexagon, _neighbor, new Army() { Dot = 2, Square = 1 })
+            .Move(_neighbor, _hexagon, new Army() { Dot = 1, Triangle = 4 });
+
+        HexagonOccupancy occupancy = Occupancy.On(player, commands.Commands, _hexagon);
+
+        occupancy.ShouldBe(new HexagonOccupancy(
+            Army: new Army() { Dot = 5, Square = 2 },
+            Departing: new Army() { Dot = 2, Square = 1 },
+            ArrivingDots: 1,
+            Compound: new Compound() { Plane = 1, Dome = 1 },
+            Trainings: new Army() { Circle = 1, Dot = 1 },
+            Constructions: new Compound() { Axis = 1, Cube = 1 },
+            Research: true));
+        occupancy.Staying.ShouldBe(new Army() { Dot = 3, Square = 1 });
+    }
+
+    [Test]
+    public void On_WithoutCommandsIsTheStateAlone()
+    {
+        HexagonOccupancy occupancy = Occupancy.On(Player(), ImmutableDictionary<Hexagon, Command>.Empty, _hexagon);
+
+        occupancy.ShouldBe(new HexagonOccupancy(
+            Army: new Army() { Dot = 5, Square = 2 },
+            Departing: Army.Empty,
+            ArrivingDots: 0,
+            Compound: new Compound() { Plane = 1, Dome = 1 },
+            Trainings: Army.Empty,
+            Constructions: Compound.Empty,
+            Research: false));
+    }
+
+    [Test]
+    public void On_AHexagonThePlayerHasNothingOnIsEmpty()
+    {
+        HexagonOccupancy occupancy = Occupancy.On(Player(), ImmutableDictionary<Hexagon, Command>.Empty, new Hexagon(5, 5));
+
+        occupancy.ShouldBe(new HexagonOccupancy(Army.Empty, Army.Empty, 0, Compound.Empty, Army.Empty, Compound.Empty, false));
+    }
+
+    [Test]
+    public void FreeDots_OfAHexagonCountTheDotsThatStayAndNoArrivingOne()
+    {
+        HexagonOccupancy occupancy = Hexagon(dots: 5, departingDots: 2, arrivingDots: 4, constructions: 2);
+
+        Occupancy.FreeDots(occupancy).ShouldBe(1);
+    }
+
+    [Test]
+    public void HoldsResearch_OfAHexagonCountsADotThatStaysOrArrives()
+    {
+        Occupancy.HoldsResearch(Hexagon(dots: 2, departingDots: 1)).ShouldBeTrue();
+        Occupancy.HoldsResearch(Hexagon(dots: 2, departingDots: 2, arrivingDots: 1)).ShouldBeTrue();
+        Occupancy.HoldsResearch(Hexagon(dots: 2, departingDots: 2)).ShouldBeFalse();
+    }
+
+    [Test]
+    public void MovableDots_AreAllDotsThatStayWhenNothingKeepsThemBusy()
+    {
+        Occupancy.MovableDots(Hexagon(dots: 5, departingDots: 2)).ShouldBe(3);
+    }
+
+    [Test]
+    public void MovableDots_LeaveOneDotPerConstruction()
+    {
+        Occupancy.MovableDots(Hexagon(dots: 5, departingDots: 1, constructions: 3)).ShouldBe(1);
+    }
+
+    [Test]
+    public void MovableDots_AnArrivingDotDoesNotStandInForADotThatBuilds()
+    {
+        Occupancy.MovableDots(Hexagon(dots: 2, arrivingDots: 3, constructions: 2)).ShouldBe(0);
+    }
+
+    [Test]
+    public void MovableDots_LeaveTheLastDotOfAResearch()
+    {
+        Occupancy.MovableDots(Hexagon(dots: 3, research: true)).ShouldBe(2);
+    }
+
+    [Test]
+    public void MovableDots_TheLastDotOfAResearchLeavesWhenAnotherArrives()
+    {
+        Occupancy.MovableDots(Hexagon(dots: 3, arrivingDots: 1, research: true)).ShouldBe(3);
+    }
+
+    [Test]
+    public void MovableDots_AreNeverNegative()
+    {
+        Occupancy.MovableDots(Hexagon(dots: 1, constructions: 3)).ShouldBe(0);
+    }
+
+    private static PlayerState Player()
+    {
+        return new PlayerState()
+        {
+            Armies = ImmutableDictionary<Hexagon, Army>.Empty.Add(_hexagon, new Army() { Dot = 5, Square = 2 }),
+            Compounds = ImmutableDictionary<Hexagon, Compound>.Empty.Add(_hexagon, new Compound() { Plane = 1, Dome = 1 }),
+            Trainings = ImmutableDictionary<TurnHexagon, Army>.Empty,
+            Constructions = ImmutableDictionary<TurnHexagon, Compound>.Empty,
+            Researches = ImmutableDictionary<Hexagon, Research>.Empty
+        };
+    }
+
+    private static HexagonOccupancy Hexagon(short dots, short departingDots = 0, int arrivingDots = 0, short constructions = 0, bool research = false)
+    {
+        return new HexagonOccupancy(
+            Army: new Army() { Dot = dots },
+            Departing: new Army() { Dot = departingDots },
+            ArrivingDots: arrivingDots,
+            Compound: Compound.Empty,
+            Trainings: Army.Empty,
+            Constructions: new Compound() { Axis = constructions },
+            Research: research);
+    }
 }
