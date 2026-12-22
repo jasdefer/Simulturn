@@ -39,6 +39,11 @@ public sealed class SpaceUpgradeTest
         };
     }
 
+    private static int FreeSpace(PlayerState player)
+    {
+        return player.AvailableSpace - player.UsedSpace;
+    }
+
     [Test]
     public void AxisSpaceUpgrade_AsStartUpgrade_RaisesTheSpaceOfEveryAxisOfThatPlayerOnly()
     {
@@ -68,7 +73,7 @@ public sealed class SpaceUpgradeTest
     }
 
     [Test]
-    public void FreeSpace_CountsAResearchFromTheTurnAfterItCompletes()
+    public void Outlook_CountsAResearchFromTheTurnAfterItCompletes()
     {
         // Arrange: the research of level 1 gives each of the two axes one more space.
         var state = new GameState(_gameSettings);
@@ -79,10 +84,10 @@ public sealed class SpaceUpgradeTest
         ushort target = (ushort)(completion + 1);
 
         // Act: the forecast with the research as an order, and with the research pending.
-        int forecastAtCompletion = Occupancy.FreeSpace(view, research, completion);
-        int forecastAtOrder = Occupancy.FreeSpace(view, research, target);
+        int forecastAtCompletion = FreeSpace(Outlook.At(view, research, completion));
+        int forecastAtOrder = FreeSpace(Outlook.At(view, research, target));
         state = state.AfterTurn(new Dictionary<string, Dictionary<Hexagon, Command>>() { { "Player01", research } });
-        int forecastWhilePending = Occupancy.FreeSpace(FogOfWar.GetPlayerGameState(state, "Player01"), new Dictionary<Hexagon, Command>(), target);
+        int forecastWhilePending = FreeSpace(Outlook.At(FogOfWar.GetPlayerGameState(state, "Player01"), new Dictionary<Hexagon, Command>(), target));
         while (state.Turn < target)
         {
             state = state.AfterEmptyTurn();
@@ -92,8 +97,8 @@ public sealed class SpaceUpgradeTest
         PlayerState player = state.PlayerStates["Player01"];
         forecastAtCompletion.ShouldBe(free);
         forecastAtOrder.ShouldBe(free + 2);
-        forecastAtOrder.ShouldBe(player.AvailableSpace - player.UsedSpace);
-        forecastWhilePending.ShouldBe(player.AvailableSpace - player.UsedSpace);
+        forecastAtOrder.ShouldBe(FreeSpace(player));
+        forecastWhilePending.ShouldBe(FreeSpace(player));
     }
 
     [Test]

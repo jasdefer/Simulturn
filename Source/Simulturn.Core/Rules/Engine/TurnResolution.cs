@@ -44,160 +44,13 @@ public sealed class TurnResolution
         TurnResolution resolution = new(state);
         foreach (string playerId in state.PlayerIds)
         {
-            resolution.ResolveOrders(resolution._players[playerId], commands.GetOrDefault(playerId));
+            PlayerTurn.Resolve(state.GameSettings, state.Turn, resolution._players[playerId], commands.GetOrDefault(playerId), resolution._remainingMatter, resolution._potentialFightHexagons);
         }
         resolution.ResolveFights();
         resolution.DestroyBuildings();
         resolution.CancelResearchesWithoutDot();
         resolution.DefeatPlayers();
         return new TurnResult(resolution.BuildNextState(), resolution.BuildReport());
-    }
-
-    private void ResolveOrders(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        CollectIncome(player, commands);
-        PayOrders(player, commands);
-        ResolveTrainings(player, commands);
-        ResolveConstructions(player, commands);
-        ResolveResearches(player, commands);
-        MoveArmies(player, commands);
-    }
-
-    /// <summary>
-    /// Every army harvests on its hexagon by the rule of <see cref="Harvest"/>.
-    /// </summary>
-    private void CollectIncome(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        foreach ((Hexagon hexagon, Army army) in player.Armies)
-        {
-            Compound startedConstructions = commands.TryGetValue(hexagon, out Command? command) ? command.Construction : Compound.Empty;
-            IncomeReport income = Harvest.Of(_settings, hexagon, army, player.Compounds.GetValueOrDefault(hexagon), startedConstructions, _remainingMatter[hexagon]);
-            if (income.Matter <= 0)
-            {
-                continue;
-            }
-            _remainingMatter[hexagon] -= income.Matter;
-            player.Matter += income.Matter;
-            player.Report.Incomes.Add(hexagon, income);
-        }
-    }
-
-    /// <summary>
-    /// Pays all orders of the turn at once: the price the command validation checked, by the same call.
-    /// The prices of the turn are reported here, the orders where they are queued.
-    /// </summary>
-    private void PayOrders(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        OrderCost cost = Costs.Of(_settings, player.UpgradeLevels, commands);
-        player.Matter -= cost.Matter;
-        player.Report.TrainingPrices = Costs.TrainingPrices(_settings);
-        player.Report.ConstructionPrices = Costs.ConstructionPrices(_settings);
-    }
-
-    /// <summary>
-    /// Queues the new trainings, then completes the ones due this turn.
-    /// </summary>
-    private void ResolveTrainings(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        foreach ((Hexagon hexagon, Command command) in commands)
-        {
-            if (!command.Training.IsEmpty)
-            {
-                player.Report.TrainingOrders.Add(hexagon, command.Training);
-            }
-            foreach (Unit unit in EnumValues.Units)
-            {
-                if (command.Training[unit] <= 0)
-                {
-                    continue;
-                }
-                Army training = Army.FromUnit(unit, command.Training[unit]);
-                ushort completionTurn = Schedule.TrainingCompletion(_settings, _state.Turn, unit);
-                player.Trainings.Merge(new TurnHexagon(completionTurn, hexagon), training);
-            }
-        }
-        foreach ((TurnHexagon key, Army training) in player.Trainings.Where(x => x.Key.Turn == _state.Turn).ToList())
-        {
-            player.Trainings.Remove(key);
-            player.Armies.Merge(key.Hexagon, training);
-            player.Report.CompletedTrainings.Add(key.Hexagon, training);
-            _potentialFightHexagons.Add(key.Hexagon); // The army might be trained on a hexagon with an enemy army
-        }
-    }
-
-    /// <summary>
-    /// Queues the new constructions, then completes the ones due this turn.
-    /// </summary>
-    private void ResolveConstructions(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        foreach ((Hexagon hexagon, Command command) in commands)
-        {
-            if (!command.Construction.IsEmpty)
-            {
-                player.Report.ConstructionOrders.Add(hexagon, command.Construction);
-            }
-            foreach (Building building in EnumValues.Buildings)
-            {
-                if (command.Construction[building] <= 0)
-                {
-                    continue;
-                }
-                Compound construction = Compound.FromBuilding(building, command.Construction[building]);
-                ushort completionTurn = Schedule.ConstructionCompletion(_settings, _state.Turn, building);
-                player.Constructions.Merge(new TurnHexagon(completionTurn, hexagon), construction);
-            }
-        }
-        foreach ((TurnHexagon key, Compound construction) in player.Constructions.Where(x => x.Key.Turn == _state.Turn).ToList())
-        {
-            player.Constructions.Remove(key);
-            player.Compounds.Merge(key.Hexagon, construction);
-            player.Report.CompletedConstructions.Add(key.Hexagon, construction);
-        }
-    }
-
-    /// <summary>
-    /// Queues the new researches, then completes the ones due this turn.
-    /// Nothing stacks (one pending research per upgrade), so the next level is the one after the completed ones.
-    /// </summary>
-    private void ResolveResearches(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        foreach ((Hexagon hexagon, Command command) in commands)
-        {
-            if (command.Research is not Upgrade upgrade)
-            {
-                continue;
-            }
-            byte completedLevels = player.UpgradeLevels.GetValueOrDefault(upgrade);
-            UpgradeLevel level = _settings.NextUpgradeLevel(upgrade, completedLevels)
-                ?? throw new InvalidOperationException($"{upgrade} has no level after {completedLevels}; the research command was not validated.");
-            player.Researches.Add(hexagon, new Research(upgrade, Schedule.ResearchCompletion(_state.Turn, level)));
-            player.Report.ResearchOrders.Add(hexagon, new ResearchOrderReport(upgrade, (byte)(completedLevels + 1), level.Cost));
-        }
-        foreach ((Hexagon hexagon, Research research) in player.Researches.Where(x => x.Value.CompletionTurn == _state.Turn).ToList())
-        {
-            byte level = (byte)(player.UpgradeLevels.GetValueOrDefault(research.Upgrade) + 1);
-            player.UpgradeLevels[research.Upgrade] = level;
-            player.Researches.Remove(hexagon);
-            player.Report.CompletedResearches.Add(hexagon, new ResearchReport(research.Upgrade, level));
-        }
-    }
-
-    private void MoveArmies(PlayerStateBuilder player, IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        foreach ((Hexagon hexagon, Command command) in commands)
-        {
-            foreach (MovementOrder movement in command.Movements)
-            {
-                if (movement.Army.IsEmpty)
-                {
-                    continue;
-                }
-                player.Armies.Merge(hexagon, -movement.Army);
-                player.Armies.Merge(movement.Destination, movement.Army);
-                player.Report.Movements.Add(new MovementReport(hexagon, movement.Destination, movement.Army));
-                _potentialFightHexagons.Add(movement.Destination);
-            }
-        }
     }
 
     private void ResolveFights()
@@ -294,11 +147,12 @@ public sealed class TurnResolution
     /// </summary>
     private void DestroyBuildings()
     {
+        ImmutableArray<string> playerIds = _settings.SeatOrder();
         foreach (Hexagon hexagon in _state.Hexagons)
         {
-            foreach (string attackerId in _state.PlayerIds.Order())
+            foreach (string attackerId in playerIds)
             {
-                foreach (string defenderId in _state.PlayerIds.Order())
+                foreach (string defenderId in playerIds)
                 {
                     if (attackerId == defenderId)
                     {

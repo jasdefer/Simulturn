@@ -18,7 +18,15 @@ internal sealed class PlayerStateBuilder
     /// <summary>
     /// What happens to the player in this turn. Not part of the state: it goes into the report.
     /// </summary>
-    public PlayerReportBuilder Report { get; } = new();
+    public PlayerReportBuilder Report { get; private set; } = new();
+
+    /// <summary>
+    /// Forgets the report of the turn, for a builder that goes on into the next turn.
+    /// </summary>
+    public void StartNextTurn()
+    {
+        Report = new();
+    }
 
     /// <summary>
     /// The state of the player after the turn. The space is not carried on through the turn: it

@@ -292,7 +292,8 @@ internal static class Economy
         {
             return 0;
         }
-        int free = Occupancy.FreeSpace(situation.View, commands.Commands, (ushort)(situation.View.Turn + duration));
+        PlayerState then = Outlook.At(situation.View, commands.Commands, (ushort)(situation.View.Turn + duration));
+        int free = then.AvailableSpace - then.UsedSpace;
         double left = free - consumption * duration;
         return left >= consumption ? 0 : (int)Math.Ceiling((consumption - left) / axisSpace);
     }

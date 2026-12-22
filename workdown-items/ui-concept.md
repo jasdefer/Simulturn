@@ -179,7 +179,7 @@ Daraus:
 - Kopfzeile: wessen Feld, Sichtbarkeit, Alter des Wissens. Auf dem Handy ist das die Zeile, die das halb offene Panel zeigt.
 - Was nur die Detailansicht zeigt: bei Matter Abbau, Reichweite in Zügen und Auslastung (`Harvest.Of`, `Harvest.Capacity`); bei Buildings freie Plätze (`Occupancy`); den letzten Kampf auf dem Feld aus dem `FightReport`.
 - Auf einem Feld eines Gegners gibt es nichts zu bestellen, nur Wissen mit seinem Alter und die Wegdauer der eigenen Armee (`Movement.Turns`). Auf einer neutralen Wache steht das Ergebnis der Bewegung dieses Zugs (`Combat.Fight`).
-- Die Leiste zeigt die Wirkung der Befehle dieses Zugs, nicht nur den Stand: Matter jetzt, nach den Befehlen und das Einkommen, etwa `760 → 160 (+38)` (`Costs.Budget`, `Harvest.Forecast`); den Platz (`Occupancy.FreeSpace`); die laufende Forschung; den Zug und das Abgeben.
+- Die Leiste zeigt die Wirkung der Befehle dieses Zugs, nicht nur den Stand: Matter jetzt, nach den Befehlen und das Einkommen, etwa `760 → 160 (+38)` (`Costs.Budget`, `Harvest.Forecast`); den Platz (`Costs.Budget`, für einen späteren Zug `Outlook.At`); die laufende Forschung; den Zug und das Abgeben.
 - „To do“ in der Leiste zählt die Felder, auf denen noch etwas offen ist (freier Ausbildungsplatz, unbewegte Armee, freier Dot). Eine Taste springt zum nächsten.
 
 ### Ablauf eines Zugs
