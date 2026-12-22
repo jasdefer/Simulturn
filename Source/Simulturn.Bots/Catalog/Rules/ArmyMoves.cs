@@ -179,7 +179,7 @@ internal static class ArmyMoves
         return target.Kind switch
         {
             TargetKind.Defense => survivors.Total > 0,
-            TargetKind.Buildings => clearly && !Destruction.Of(forces.Situation.Settings, survivors, forces.Knowledge.OpponentBuildings(target.Hexagon)).IsEmpty,
+            TargetKind.Buildings => clearly && !Destruction.Of(forces.Situation.Settings, forces.Situation.Player.UpgradeLevels, survivors, forces.Knowledge.OpponentBuildings(target.Hexagon)).IsEmpty,
             _ => clearly
         };
     }
@@ -211,7 +211,7 @@ internal static class ArmyMoves
             fallen = (int)Math.Round(fights.Sum(x => x.Weight * x.Fight.Losses.Where(y => y.Key != player).Sum(y => Costs.Training(settings, y.Value).Matter)) / fights.Sum(x => x.Weight));
         }
         Army survivors = army - lost;
-        int gained = fallen + Costs.Construction(settings, Destruction.Of(settings, survivors, forces.Knowledge.OpponentBuildings(hexagon))).Matter;
+        int gained = fallen + Costs.Construction(settings, Destruction.Of(settings, situation.Player.UpgradeLevels, survivors, forces.Knowledge.OpponentBuildings(hexagon))).Matter;
         if (!survivors.IsEmpty && target.Kind == TargetKind.Defense)
         {
             Army dots = Army.FromUnit(Unit.Dot, situation.Player.Armies.GetValueOrDefault(hexagon).Dot);

@@ -2,6 +2,7 @@ using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
+using Simulturn.Core.Rules.Model.Upgrades;
 
 namespace Simulturn.Core.Rules.Engine;
 
@@ -71,11 +72,25 @@ public static class Occupancy
 
     /// <summary>
     /// The space the buildings give a player for units. Units take it from the moment they are
-    /// ordered (<see cref="Costs.Training(GameSettings, Army)"/>).
+    /// ordered (<see cref="Costs.Training(GameSettings, Army)"/>). Every <see cref="ProvidedSpaceBonus"/>
+    /// of the player adds its space per building of the types its upgrade acts on.
     /// </summary>
-    public static int ProvidedSpace(GameSettings settings, Compound compound)
+    /// <param name="upgradeLevels">The upgrade levels of the owner of the buildings.</param>
+    public static int ProvidedSpace(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Compound compound)
     {
-        return compound * settings.ProvidedSpace;
+        int space = compound * settings.ProvidedSpace;
+        foreach ((UpgradeDefinition definition, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        {
+            if (effect.Value is not ProvidedSpaceBonus bonus)
+            {
+                continue;
+            }
+            foreach (Building building in definition.AffectedBuildings)
+            {
+                space += compound[building] * bonus.Space;
+            }
+        }
+        return space;
     }
 
     /// <summary>
@@ -83,7 +98,8 @@ public static class Occupancy
     /// else changes it: the space of the budget after the commands, plus the space of every
     /// pending construction and every construction of the commands that completes before that
     /// turn. A building gives its space from the turn after it completes (<see cref="Schedule"/>).
-    /// Neither later orders nor destructions are foreseen. For the current turn it is the space of
+    /// Neither later orders nor destructions are foreseen, and the buildings count with the upgrade
+    /// levels the player has now, not with a research still pending. For the current turn it is the space of
     /// <see cref="Costs.Budget"/>.
     /// </summary>
     /// <param name="turn">The turn to order in, the current one or later.</param>
@@ -100,6 +116,6 @@ public static class Occupancy
             completed += Compound.PerBuilding(building =>
                 Schedule.ConstructionCompletion(settings, view.Turn, building) < turn ? command.Construction[building] : 0);
         }
-        return Costs.Budget(settings, view.PlayerState, commands).Space + ProvidedSpace(settings, completed);
+        return Costs.Budget(settings, view.PlayerState, commands).Space + ProvidedSpace(settings, view.PlayerState.UpgradeLevels, completed);
     }
 }

@@ -12,10 +12,10 @@ Upgrades sollen dem Spiel Vielfalt und Asymmetrie geben. Mit [[upgrade-concept]]
 
 Stand 2026-11-15, vor der Umsetzung neu zu prüfen.
 
-- Die Union `UpgradeEffect` hat zwei Fälle: `FightExponentBonus` und `StartMatterBonus`. Der zweite zählt nur als Start-Upgrade (siehe [[upgrade-draft]]).
-- Für die meisten denkbaren Wirkungen fehlt noch die Stelle, die den wirksamen Wert eines Spielers liefert. Kosten, Trainingsdauer, Einkommen und Schaden an Gebäuden werden an vielen Stellen direkt aus den Settings gelesen, auch in der AI. Das überschneidet sich mit [[engine-rules-for-clients]].
+- Die Union `UpgradeEffect` hat seit 2026-12-22 vier Fälle: `FightExponentBonus`, `StartMatterBonus`, `ProvidedSpaceBonus` (mehr Space pro Axis, Upgrade `AxisSpace`) und `StructureDamageBonus` (mehr Schaden an Gebäuden, je ein Upgrade pro Kampfeinheit). Die neuen sind auf den generierten Karten erforschbar; ihre Zahlen hat noch niemand gespielt. `StartMatterBonus` zählt nur als Start-Upgrade (siehe [[upgrade-draft]]).
+- Für die meisten denkbaren Wirkungen fehlt noch die Stelle, die den wirksamen Wert eines Spielers liefert. Kosten, Trainingsdauer und Einkommen werden an vielen Stellen direkt aus den Settings gelesen, auch in der AI. Das überschneidet sich mit [[engine-rules-for-clients]].
 - Eine Bedingung, die nur an den beiden Armeen eines Kampfes hängt, braucht keinen weiteren Kontext. Der Exponent wird aber einmal pro Spieler gerechnet, nicht pro Paarung.
-- `UpgradeDefinition.AffectedUnits` nennt nur Einheitentypen. Ein Upgrade auf Gebäude hat noch keine Angabe „wirkt auf".
+- `UpgradeDefinition.AffectedBuildings` nennt seit 2026-12-22 die Gebäudetypen, auf die ein Upgrade wirkt, neben `AffectedUnits`.
 - `Movement.Range` ist die Stelle für die wirksame Reichweite, bekommt aber die Upgrades eines Spielers noch nicht.
 - Für die Sicht gibt es keine solche Stelle (siehe [[reconnaissance]]).
 - `Combat.Fight` kennt nur Armeen und Upgrade-Stufen. Ein Upgrade, dessen Wirkung vom Ort abhängt, hat dort keinen Kontext.

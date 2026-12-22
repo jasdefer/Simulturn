@@ -153,7 +153,7 @@ public sealed class TurnResolution
             player.Constructions.Remove(key);
             player.Compounds.Merge(key.Hexagon, construction);
             player.Report.CompletedConstructions.Add(key.Hexagon, construction);
-            player.AvailableSpace += Occupancy.ProvidedSpace(_settings, construction);
+            player.AvailableSpace += Occupancy.ProvidedSpace(_settings, player.UpgradeLevels, construction);
         }
     }
 
@@ -178,7 +178,11 @@ public sealed class TurnResolution
         foreach ((Hexagon hexagon, Research research) in player.Researches.Where(x => x.Value.CompletionTurn == _state.Turn).ToList())
         {
             byte level = (byte)(player.UpgradeLevels.GetValueOrDefault(research.Upgrade) + 1);
+            // The buildings the player already has give the space of the new level from now on.
+            Compound compounds = player.Compounds.Values.Sum();
+            int spaceBefore = Occupancy.ProvidedSpace(_settings, player.UpgradeLevels, compounds);
             player.UpgradeLevels[research.Upgrade] = level;
+            player.AvailableSpace += Occupancy.ProvidedSpace(_settings, player.UpgradeLevels, compounds) - spaceBefore;
             player.Researches.Remove(hexagon);
             player.Report.CompletedResearches.Add(hexagon, new ResearchReport(research.Upgrade, level));
         }
@@ -308,13 +312,13 @@ public sealed class TurnResolution
                     {
                         continue;
                     }
-                    Compound destroyedCompound = Destruction.Of(_settings, army, compound);
+                    Compound destroyedCompound = Destruction.Of(_settings, _players[attackerId].UpgradeLevels, army, compound);
                     if (destroyedCompound.IsEmpty)
                     {
                         continue;
                     }
                     defender.Compounds.Merge(hexagon, -destroyedCompound);
-                    defender.AvailableSpace -= Occupancy.ProvidedSpace(_settings, destroyedCompound);
+                    defender.AvailableSpace -= Occupancy.ProvidedSpace(_settings, defender.UpgradeLevels, destroyedCompound);
                     _destructions.Add(new DestructionReport(hexagon, attackerId, defenderId, destroyedCompound));
                     CancelTrainings(defender, hexagon, destroyedCompound);
                 }

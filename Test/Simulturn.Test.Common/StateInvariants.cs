@@ -54,7 +54,7 @@ public static class StateInvariants
                 violations.Add($"{playerId}: used space is {player.UsedSpace}, but armies ({armySpace}) and pending trainings ({trainingSpace}) require {armySpace + trainingSpace}.");
             }
 
-            int providedSpace = player.Compounds.Values.Sum(compound => compound * settings.ProvidedSpace);
+            int providedSpace = player.Compounds.Values.Sum(compound => Occupancy.ProvidedSpace(settings, player.UpgradeLevels, compound));
             if (player.AvailableSpace != providedSpace)
             {
                 violations.Add($"{playerId}: available space is {player.AvailableSpace}, but the compounds provide {providedSpace}.");
@@ -396,7 +396,8 @@ public static class StateInvariants
             {
                 violations.Add($"Report: the used space of {playerId} is {playerAfter.UsedSpace}, the report explains {expectedUsedSpace}.");
             }
-            int expectedAvailableSpace = playerBefore.AvailableSpace + (built - destroyed) * settings.ProvidedSpace;
+            // A completed research changes what the buildings give, so the space follows from the buildings and the levels after the turn.
+            int expectedAvailableSpace = Occupancy.ProvidedSpace(settings, playerAfter.UpgradeLevels, playerBefore.Compounds.Values.Sum() + built - destroyed);
             if (playerAfter.AvailableSpace != expectedAvailableSpace)
             {
                 violations.Add($"Report: the available space of {playerId} is {playerAfter.AvailableSpace}, the report explains {expectedAvailableSpace}.");

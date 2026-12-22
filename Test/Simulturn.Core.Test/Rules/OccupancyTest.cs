@@ -4,6 +4,8 @@ using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
+using System.Collections.Frozen;
+using System.Collections.Immutable;
 
 namespace Simulturn.Core.Test.Rules;
 
@@ -71,7 +73,7 @@ public sealed class OccupancyTest
         GameSettings settings = TestSettings.Create(Maps.Line(-1, 1));
         var compound = new Compound() { Plane = 1, Axis = 2, Dome = 3 };
 
-        Occupancy.ProvidedSpace(settings, compound).ShouldBe(settings.ProvidedSpace.Plane + 2 * settings.ProvidedSpace.Axis + 3 * settings.ProvidedSpace.Dome);
+        Occupancy.ProvidedSpace(settings, ImmutableDictionary<Upgrade, byte>.Empty, compound).ShouldBe(settings.ProvidedSpace.Plane + 2 * settings.ProvidedSpace.Axis + 3 * settings.ProvidedSpace.Dome);
     }
 
     private static readonly Hexagon _home = new(-1, 0);

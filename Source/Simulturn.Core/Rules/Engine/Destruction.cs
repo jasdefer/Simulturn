@@ -1,4 +1,5 @@
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Upgrades;
 
 namespace Simulturn.Core.Rules.Engine;
 
@@ -14,9 +15,10 @@ public static class Destruction
     /// damage. The damage is spent on the buildings with the lowest armor first, a building falls
     /// only when its whole armor is paid, and what is left over is lost.
     /// </summary>
-    public static Compound Of(GameSettings settings, Army army, Compound compound)
+    /// <param name="upgradeLevels">The upgrade levels of the owner of the army.</param>
+    public static Compound Of(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Army army, Compound compound)
     {
-        double damage = settings.StructureDamage * army;
+        double damage = StructureDamage(settings, upgradeLevels) * army;
         Compound destroyed = Compound.Empty;
         foreach (Building building in EnumValues.Buildings.OrderBy(x => settings.Armor[x]))
         {
@@ -29,5 +31,27 @@ public static class Destruction
             destroyed += Compound.FromBuilding(building, count);
         }
         return destroyed;
+    }
+
+    /// <summary>
+    /// The damage one unit of every type deals to buildings for a player with the given upgrade
+    /// levels: the damage of the settings plus every <see cref="StructureDamageBonus"/> on the unit
+    /// types its upgrade acts on.
+    /// </summary>
+    public static Army StructureDamage(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
+    {
+        Army damage = settings.StructureDamage;
+        foreach ((UpgradeDefinition definition, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        {
+            if (effect.Value is not StructureDamageBonus bonus)
+            {
+                continue;
+            }
+            foreach (Unit unit in definition.AffectedUnits)
+            {
+                damage = damage.AddUnit(unit, bonus.Damage);
+            }
+        }
+        return damage;
     }
 }

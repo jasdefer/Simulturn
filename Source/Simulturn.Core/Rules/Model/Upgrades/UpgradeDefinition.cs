@@ -14,6 +14,12 @@ public sealed record UpgradeDefinition
     public required ImmutableArray<Unit> AffectedUnits { get; init; }
 
     /// <summary>
+    /// The building types the upgrade acts on, read by an effect on buildings as
+    /// <see cref="AffectedUnits"/> is by an effect on units. Empty for an upgrade of units.
+    /// </summary>
+    public ImmutableArray<Building> AffectedBuildings { get; init; } = [];
+
+    /// <summary>
     /// The levels in the order they are researched. A level of 1 is the first entry, at index 0.
     /// </summary>
     public required ImmutableArray<UpgradeLevel> Levels { get; init; }

@@ -47,7 +47,21 @@ public static class DefaultSettings
                     // Only a start upgrade (StartUpgrades) has an effect. No standard map offers it for research.
                     AffectedUnits = [],
                     Levels = [new UpgradeLevel(Cost: 100, Duration: 2, new StartMatterBonus(250))]
-                }
+                },
+                [Upgrade.AxisSpace] = new UpgradeDefinition()
+                {
+                    // An axis gives 11 and 12 space instead of 10.
+                    AffectedUnits = [],
+                    AffectedBuildings = [Building.Axis],
+                    Levels =
+                    [
+                        new UpgradeLevel(Cost: 100, Duration: 2, new ProvidedSpaceBonus(1)),
+                        new UpgradeLevel(Cost: 150, Duration: 3, new ProvidedSpaceBonus(2))
+                    ]
+                },
+                [Upgrade.TriangleStructureDamage] = StructureDamageUpgrade(Unit.Triangle),
+                [Upgrade.CircleStructureDamage] = StructureDamageUpgrade(Unit.Circle),
+                [Upgrade.SquareStructureDamage] = StructureDamageUpgrade(Unit.Square)
             }.ToFrozenDictionary(),
             HexagonSettings = hexagonSettings.ToFrozenDictionary()
         };
@@ -66,6 +80,23 @@ public static class DefaultSettings
             [
                 new UpgradeLevel(Cost: 150, Duration: 3, new FightExponentBonus(10)),
                 new UpgradeLevel(Cost: 175, Duration: 4, new FightExponentBonus(20))
+            ]
+        };
+    }
+
+    /// <summary>
+    /// Two levels that raise the damage of one fighting unit to buildings from 5 to 7 and 10. At
+    /// 10 a single unit destroys an axis.
+    /// </summary>
+    private static UpgradeDefinition StructureDamageUpgrade(Unit unit)
+    {
+        return new UpgradeDefinition()
+        {
+            AffectedUnits = [unit],
+            Levels =
+            [
+                new UpgradeLevel(Cost: 150, Duration: 3, new StructureDamageBonus(2)),
+                new UpgradeLevel(Cost: 175, Duration: 4, new StructureDamageBonus(5))
             ]
         };
     }
