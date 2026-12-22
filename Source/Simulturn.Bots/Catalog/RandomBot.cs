@@ -105,8 +105,12 @@ public sealed class RandomBot : IBot
         PlayerState player = view.PlayerState;
         foreach (Hexagon hexagon in view.GameSettings.HexagonSettings.Keys.Order())
         {
+            if (!IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)) || IsForeign(view, hexagon))
+            {
+                continue;
+            }
             Compound planes = player.Compounds.GetValueOrDefault(hexagon) + player.Constructions.On(hexagon) + commands.On(hexagon).Construction;
-            if (planes.Plane <= 0 && !IsForeign(view, hexagon) && IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)))
+            if (planes.Plane <= 0)
             {
                 yield return hexagon;
             }
