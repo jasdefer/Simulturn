@@ -123,7 +123,7 @@ Vorschlag für den sauberen Zustand, ohne Rücksicht auf den Aufwand:
 
 - Die Preisliste ist die Grundlage: `Costs.TrainingPrices(settings, upgradeLevels)` und `Costs.ConstructionPrices(settings, upgradeLevels)` lesen als Einzige die Preise der Settings und wenden ein Preis-Upgrade an. Alles andere in `Costs` rechnet damit.
 - Jeder Aufrufer sagt, wessen Preis er meint, und übergibt die Upgrades eines Spielers.
-- Space ist kein Preis. Er wird beim Tod einer Einheit und beim Abbruch zum Wert der Settings zurückgegeben und darf von keinem Upgrade abhängen, sonst läuft `UsedSpace` auseinander. `OrderCost` bündelt heute beides.
+- Space ist kein Preis. `OrderCost` bündelt heute beides. Seit 2026-12-22 wird `UsedSpace` am Ende jedes Zugs aus Armeen und Trainings neu berechnet und nicht mehr beim Tod oder Abbruch zurückgegeben; ein Upgrade auf den Space einer Einheit liefe also nicht mehr auseinander.
 - Die Bilanz liest das Ausgegebene aus den Preisen des Berichts und bewertet Bestand zum Grundpreis. Die Differenz ist ein eigener Posten, „durch Upgrades gespart". So geht sie auf und zeigt, ob sich eine Preis-Forschung gelohnt hat.
 
 Offen:

@@ -25,6 +25,8 @@ Am 2026-11-14 und 2026-11-15 festgelegt:
 
 ## Konzept
 
+**Nachtrag 2026-12-22.** `AffectedUnits` gibt es nicht mehr ([[upgrade-variety]]). Worauf ein Upgrade wirkt, steht im Effekt selbst: Der Bonus ist ein Wert pro Einheiten- oder Gebäudetyp (`Army`, `Compound`). Welche Upgrades eine Armee im Kampf zeigt, sagt `UpgradeRules.UnitBonus`. Der Text unten beschreibt den Stand davor.
+
 **Die Definition eines Upgrades.** `GameSettings.Upgrades` hält pro `Upgrade` eine `UpgradeDefinition`:
 
 - `AffectedUnits`: die Einheitentypen, auf die das Upgrade wirkt („wirkt auf").
