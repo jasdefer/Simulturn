@@ -4,9 +4,9 @@ using Simulturn.Core.Rules.Model.Upgrades;
 namespace Simulturn.Core.Rules.Engine;
 
 /// <summary>
-/// The rule of destroying buildings. Knows only an army and the buildings it stands on. The turn
-/// resolution calls it for the armies left after the fights, a client that forecasts a raid
-/// passes the army it expects to arrive.
+/// The rule of destroying buildings. Knows only an army, the upgrade levels of its owner and the
+/// buildings it stands on. The turn resolution calls it for the armies left after the fights, a
+/// client that forecasts a raid passes the army it expects to arrive.
 /// </summary>
 public static class Destruction
 {
