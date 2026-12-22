@@ -35,7 +35,12 @@ flowchart TD
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-map-overview["Die Karte zeigt keinen Spielzustand"]
+        ui-map-views["Die Karte hat nur eine Ansicht"]
+        ui-movement["Einheiten lassen sich nicht bewegen"]
+        ui-orders["Auf dem Zettel eines Feldes lässt sich nichts bestellen"]
+        ui-orders-overview["Vor dem Abgeben sieht man nicht, was bestellt und was offen ist"]
         ui-scaffold["Gerüst der Web-App mit Aspire und WebAssembly"]
+        ui-seat-view["Der Tisch zeigt immer den vollen Zustand"]
         ui-style-base["Stil-Grundlage und Rahmen der App"]
         ui-table["Den Tisch als Oberfläche des Spiels entwerfen"]
         ui-table-block["Auf dem Tisch liegt kein Block für die Karte"]
@@ -44,6 +49,8 @@ flowchart TD
         ui-table-field-slip["Was auf einem Feld steht, zeigt sein Zettel"]
         ui-table-logbook["Was in den Zügen geschah, steht im Logbuch"]
         ui-table-material["Tisch und Papier sehen wie Material aus"]
+        ui-table-player-cards["Von einem Spieler sieht man nur seine Stiftfarbe"]
+        ui-table-sample-game["Der Block zeigt nur den Start einer Karte"]
         ui-table-turn-note["Zug und Matter stehen neben dem Block"]
         ui-watch["Einem Spiel zwischen zwei Bots zuschauen"]
     end
@@ -68,28 +75,45 @@ flowchart TD
     turn-report --> turn-result
     ui --> engine-rules-for-clients
     ui --> upgrade-concept
+    ui-first-game --> ui-movement
+    ui-first-game --> ui-orders
+    ui-first-game --> ui-seat-view
     ui-first-game --> ui-table-chess-clock
-    ui-first-game --> ui-table-field-slip
-    ui-first-game --> ui-table-logbook
     ui-first-game --> ui-table-turn-note
-    ui-first-game --> ui-watch
     ui-map-overview --> ui-style-base
+    ui-map-views --> ui-table-sample-game
+    ui-movement --> ui-orders
+    ui-orders --> ui-seat-view
+    ui-orders --> ui-table-field-slip
+    ui-orders --> ui-table-turn-note
+    ui-orders-overview --> ui-map-views
+    ui-orders-overview --> ui-movement
+    ui-orders-overview --> ui-orders
+    ui-orders-overview --> ui-table-chess-clock
+    ui-orders-overview --> ui-table-closeup
+    ui-seat-view --> ui-table-field-slip
+    ui-seat-view --> ui-table-sample-game
     ui-style-base --> ui-scaffold
     ui-table --> ui-style-base
     ui-table-block --> ui-map-overview
     ui-table-block --> ui-table
     ui-table-block --> ui-table-material
     ui-table-chess-clock --> ui-table-block
+    ui-table-chess-clock --> ui-table-sample-game
     ui-table-closeup --> ui-table-block
-    ui-table-field-slip --> ui-watch
+    ui-table-field-slip --> ui-table-sample-game
     ui-table-logbook --> ui-table-closeup
-    ui-table-logbook --> ui-table-turn-note
+    ui-table-logbook --> ui-table-sample-game
     ui-table-material --> ui-table
-    ui-table-turn-note --> ui-watch
+    ui-table-player-cards --> ui-table-sample-game
+    ui-table-sample-game --> ui-map-overview
+    ui-table-sample-game --> ui-table-block
+    ui-table-turn-note --> ui-table-sample-game
     ui-watch --> games-coordinator
     ui-watch --> ui-map-overview
     ui-watch --> ui-style-base
     ui-watch --> ui-table
     ui-watch --> ui-table-block
     ui-watch --> ui-table-material
+    ui-watch --> ui-table-sample-game
 ```

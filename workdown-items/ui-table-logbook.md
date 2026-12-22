@@ -3,10 +3,10 @@ id: ui-table-logbook
 title: Was in den Zügen geschah, steht im Logbuch
 status: todo
 created: 2026-12-20
-updated: 2026-12-21
+updated: 2026-12-22
 parent: ui
 depends_on:
-- ui-table-turn-note
+- ui-table-sample-game
 - ui-table-closeup
 ---
 ## Problem
@@ -27,4 +27,4 @@ Das Logbuch liegt auf dem Tisch. Es ist der erste Gegenstand, der die Nahansicht
 
 ## Nicht Teil
 
-Das Kampf-Panel, der Report eines Sitzes mit Fog of War ([[ui-first-game]]), die Bewegung beim Hochheben.
+Das Kampf-Panel, der Report eines Sitzes mit Fog of War ([[ui-seat-view]]), die Bewegung beim Hochheben.

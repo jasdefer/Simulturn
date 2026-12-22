@@ -3,9 +3,11 @@ id: ui-table-chess-clock
 title: Niemand sieht, wer schon abgegeben hat
 status: todo
 created: 2026-12-21
+updated: 2026-12-22
 parent: ui
 depends_on:
 - ui-table-block
+- ui-table-sample-game
 ---
 ## Idee
 
@@ -19,7 +21,7 @@ Es gibt keine Abgabe in der UI. `Game.Awaited()` sagt, wer noch abgeben muss.
 
 ## Offen
 
-- Was die Uhr beim Zuschauen zweier Bots zeigt, wo ein Zug sofort aufgelöst ist.
+- Was die Uhr am Beispielspiel zeigt ([[ui-table-sample-game]]), wo jeder Zug schon aufgelöst ist. Sie bekommt gereicht, wer abgegeben hat; am Platzhalter lässt sich das von Hand stellen.
 - Wo sie liegt. [[ui-table]] nennt den Weg vom Bestellen (rechts) zum Abgeben (unten links) den längsten auf dem Tisch; sie könnte mit dem Logbuch die Seite tauschen.
 - Wie sie mit drei oder vier Spielern aussieht.
 

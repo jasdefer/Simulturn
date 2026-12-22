@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: in_progress
 created: 2026-10-14
-updated: 2026-12-21
+updated: 2026-12-22
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -22,14 +22,41 @@ Angelegt, in dieser Reihenfolge:
 2. [[games-coordinator]]: Ein Zug wird durch Abgaben gespielt, `Game` im Core hält das Spiel; `Match.Play` baut darauf auf. Einen Koordinator gibt es nicht, Sitze und Sitz-Verbindung entstehen in [[ui-first-game]]. Erledigt am 2026-12-20 (Pull Request #35).
 3. [[ui-style-base]]: Stile, Zeichen der Legende, Zeichenmittel der Karte, der Rahmen der App. Erledigt am 2026-12-20 (Pull Request #36). Der Rahmen ist der Tisch, nicht mehr der Umschlag; Zahlen stehen in Shantell Sans. Der Spielbildschirm und das leere Heft sind nicht Teil davon, beides entwirft [[ui-table]].
 4. [[ui-table]]: den Tisch als Oberfläche des Spiels entwerfen, statt der vier Zonen des Spielbildschirms. Angelegt am 2026-12-20, nachdem der gebaute Spielbildschirm nicht nach einem Heft aussah. Der Bau folgt in Items, die der Entwurf schneidet.
-5. [[ui-watch]]: einem Spiel zwischen zwei Bots zuschauen. Am 2026-12-21 geteilt: davor [[ui-map-overview]] (die Karte eines Zustands) und [[ui-table-block]] (der Block auf dem Tisch), damit jedes Teil einzeln zu sehen ist.
-6. [[ui-first-game]]: ein ganzes Spiel gegen den Regelbot mit schlichter Eingabe.
+5. Die Gegenstände des Tischs, einer nach dem anderen (siehe unten). Erledigt am 2026-12-21: [[ui-table-material]] (Holz, Papier, Schatten), [[ui-map-overview]] (die Karte eines Zustands), [[ui-table-block]] (der Block auf dem Tisch).
+6. [[ui-first-game]]: ein ganzes Spiel gegen den Regelbot.
+7. [[ui-watch]]: ein Spiel zwischen zwei Bots, das läuft, während man zusieht.
 
-Noch nicht angelegt. Jedes ersetzt ein schlichtes Teil durch das aus den Mock-ups, das Spiel bleibt spielbar; was die ersten Items zeigen, darf diese ändern:
+### Erst die Gegenstände, dann das Spiel
 
-- Die Ansichten der Karte: Kanäle, Quellen, Overview, Matter, Units, Orders.
-- Bewegen: der Ring als Griff, das Etikett am Pfeil, drei Tipper auf dem Handy.
-- Detailansicht und Leiste: Ausbilden und Bauen wie im Mock-up, „To do“.
-- Die Seite eines Zugs: Report, Kampf-Panel, Spuren des letzten Zugs.
-- Spiel anlegen als Formular.
-- Später: der Speicher mit Reload und der Liste der Spiele ([[game-persistence]]), Forschen, der Replay-Viewer mit Wahl der Perspektive, Feinschliff auf dem Handy.
+Stand 2026-12-22. Bis dahin sollte nach spielbaren Scheiben geschnitten werden: erst zuschauen ([[ui-watch]]), dann ein ganzes Spiel ([[ui-first-game]]), danach jedes schlichte Teil durch das aus den Mock-ups ersetzen. Das ist geändert. [[ui-watch]] hätte ein laufendes Spiel gebraucht, bevor die Karte genug zeigt, um ihm zu folgen, und [[ui-first-game]] war größer als alles davor zusammen.
+
+Jetzt entstehen zuerst alle Gegenstände des Tischs, jeder in einem kleinen Item. Ein Spiel läuft dabei nicht: Auf dem Tisch liegt ein fertig gespieltes Spiel zwischen zwei Bots als Platzhalter ([[ui-table-sample-game]]). Es liefert für jeden Zug den vollen Zustand, die Sicht jedes Sitzes und den Report, also echte Daten für jeden Gegenstand. Auch Bestellen geht so: Die Sicht eines Zugs und die eingegebenen Befehle genügen, um die Engine zu fragen. Erst Abgeben braucht ein Spiel.
+
+Zwei Dinge gelten dabei:
+
+- Ein Gegenstand weiß nichts vom Spiel und bekommt seinen Inhalt gereicht, wie der Block und die Karte. Gefüllt wird er von einer Funktion aus dem vollen Zustand und einer aus der Sicht eines Sitzes. So sind Zuschauen, Replay und Spiel derselbe Tisch, und kein Gegenstand wird zweimal gebaut. Nur die Schachuhr und das Bestellen gibt es allein im Spiel.
+- Ob ein Zettel gut aussieht, zeigt der Platzhalter. Ob sich ein Zug gut eingibt, merkt man erst beim Spielen. [[ui-first-game]] kann deshalb vorgezogen werden, sobald Bestellen und Bewegen stehen.
+
+Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge frei, soweit `depends_on` nichts anderes sagt:
+
+1. [[ui-table-sample-game]]: das Beispielspiel auf dem Tisch, die Ecken des Blocks blättern.
+2. [[ui-table-field-slip]]: der Zettel eines Feldes, zum Lesen.
+3. [[ui-table-turn-note]]: das Post-it mit Zug, Matter, Einkommen und Platz.
+4. [[ui-table-player-cards]]: die Spielerkarten.
+5. [[ui-table-closeup]]: die Nahansicht.
+6. [[ui-table-logbook]]: das Logbuch.
+7. [[ui-table-chess-clock]]: die Schachuhr.
+8. [[ui-map-views]]: die Ansichten Matter und Units mit den fehlenden Kanälen der Karte.
+9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen.
+10. [[ui-orders]]: bestellen auf dem Zettel.
+11. [[ui-movement]]: bewegen.
+12. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
+
+Noch nicht angelegt, was danach kommt:
+
+- Die Teile aus den Mock-ups, wo das schlichte stört: der Ring als Griff, das Etikett am Pfeil, drei Tipper auf dem Handy.
+- Die Seite eines Zugs: Kampf-Panel, Spuren des letzten Zugs.
+- Der Stapel der anderen Spiele in der Ecke, das Hauptmenü, Spiel anlegen.
+- Der Tisch auf dem Handy. Er braucht vor dem Bau seinen Entwurf ([[ui-table]]).
+- Die Animationen und der Ortswechsel, zuletzt.
+- Später: der Speicher mit Reload und der Liste der Spiele ([[game-persistence]]), Forschen, der Replay-Viewer mit Wahl der Perspektive, die Ansichten Buildings und Vision.

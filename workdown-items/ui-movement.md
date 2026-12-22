@@ -1,0 +1,34 @@
+---
+id: ui-movement
+title: Einheiten lassen sich nicht bewegen
+status: todo
+created: 2026-12-22
+parent: ui
+depends_on:
+- ui-orders
+---
+## Problem
+
+Bestellt wird auf dem Zettel eines Feldes. Eine Bewegung hat aber zwei Felder, und sie gehört auf die Karte.
+
+## Idee
+
+Schlicht zuerst, wie in [[ui-first-game]] vorgesehen: Feld wählen, greifen, Ziel wählen. Bewegt werden alle beweglichen Kämpfer, auf einem Feld mit nur Dots ein Dot; die Menge lässt sich im Zettel ändern. Die Ziele kommen aus `Movement.Destinations`. Die Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.
+
+Das Teil aus den Mock-ups (der Ring als Griff, das Etikett am Pfeil, drei Tipper auf dem Handy) kann dieses ersetzen, wenn das schlichte beim Spielen stört.
+
+Geschnitten am 2026-12-22 aus [[ui-first-game]].
+
+## Was heute ist
+
+`Sketch.Arrow` zeichnet einen Pfeil, die Karte zeichnet noch keinen. `MapDrawing` kennt kein gewähltes Feld und keine Ziele.
+
+## Offen
+
+- Ob „kein Modus“ ([[ui-table]]) mit Greifen und Ziel wählen zusammengeht: Zwischen den beiden Klicks ist die Karte in einem anderen Zustand.
+- Wie die Ziele auf der Karte markiert sind.
+- Mehrere Bewegungen von einem Feld und eine Bewegung zurücknehmen.
+
+## Nicht Teil
+
+Die Prognose eines Kampfs am Ziel, Abgeben ([[ui-first-game]]).
