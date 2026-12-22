@@ -15,8 +15,6 @@ public sealed class CommandValidator
     private readonly string _playerId;
     private readonly PlayerState _playerState;
     private readonly IReadOnlyDictionary<Hexagon, Command> _commands;
-    private readonly ImmutableHashSet<Upgrade> _upgradesInResearch;
-    private readonly Dictionary<Upgrade, byte> _requestedUpgradeCounts;
     private readonly Dictionary<Hexagon, int> _arrivingDots;
     private readonly OrderCost _cost;
     private readonly OrderCost _budget;
@@ -27,11 +25,9 @@ public sealed class CommandValidator
         _playerId = playerId;
         _playerState = playerState;
         _commands = commands;
-        _upgradesInResearch = _playerState.UpgradesInResearch();
-        _requestedUpgradeCounts = GetRequestedUpgradeCounts(commands);
         _arrivingDots = Occupancy.ArrivingDots(commands);
         _cost = Costs.Of(settings, playerState.UpgradeLevels, commands);
-        _budget = Costs.Budget(settings, playerState, commands);
+        _budget = Costs.Budget(playerState, _cost);
     }
 
     /// <summary>
@@ -238,13 +234,15 @@ public sealed class CommandValidator
         {
             yield return new UpgradeExceedsAvailableLevel(_playerId, hexagon, upgrade, completedLevels, maxLevel);
         }
-        if (_upgradesInResearch.Contains(upgrade))
+        if (_playerState.UpgradesInResearch().Contains(upgrade))
         {
             yield return new UpgradeAlreadyInResearch(_playerId, hexagon, upgrade);
         }
-        if (_requestedUpgradeCounts[upgrade] > 1)
+        // Counting the requests of the upgrade keeps the result independent of the command order.
+        int requests = _commands.Values.Count(x => x.Research == upgrade);
+        if (requests > 1)
         {
-            yield return new UpgradeRequestedOnMultipleHexagons(_playerId, hexagon, upgrade, _requestedUpgradeCounts[upgrade]);
+            yield return new UpgradeRequestedOnMultipleHexagons(_playerId, hexagon, upgrade, (byte)requests);
         }
         if (_playerState.Researches.TryGetValue(hexagon, out Research pendingResearch))
         {
@@ -277,16 +275,5 @@ public sealed class CommandValidator
         {
             yield return new InsufficientMatter(_playerId, _cost.Matter, _playerState.Matter);
         }
-    }
-
-    /// <summary>
-    /// Counting the requests per upgrade keeps the result independent of the command order.
-    /// </summary>
-    private static Dictionary<Upgrade, byte> GetRequestedUpgradeCounts(IReadOnlyDictionary<Hexagon, Command> commands)
-    {
-        return commands.Values
-            .Where(command => command.Research is not null)
-            .GroupBy(command => command.Research!.Value)
-            .ToDictionary(group => group.Key, group => (byte)group.Count());
     }
 }

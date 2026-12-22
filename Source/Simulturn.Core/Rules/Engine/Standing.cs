@@ -24,7 +24,8 @@ public static class Standing
     /// </summary>
     public static bool IsDefeated(IReadOnlyDictionary<Hexagon, Compound> compounds, IReadOnlyDictionary<TurnHexagon, Compound> constructions)
     {
-        return constructions.Values.All(x => x.IsEmpty) && compounds.Values.All(x => x.IsEmpty);
+        // The buildings first: nearly every player has one, and the first one found settles it.
+        return compounds.Values.All(x => x.IsEmpty) && constructions.Values.All(x => x.IsEmpty);
     }
 
     /// <summary>

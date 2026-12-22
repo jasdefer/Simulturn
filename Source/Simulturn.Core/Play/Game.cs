@@ -19,9 +19,12 @@ public sealed class Game
 {
     private ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> _submissions = ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>>.Empty;
 
+    private GameStanding _standing;
+
     private Game(TurnResult start)
     {
         Last = start;
+        _standing = Standing.Of(start.State);
     }
 
     /// <summary>
@@ -44,7 +47,7 @@ public sealed class Game
     /// </summary>
     public ImmutableArray<string> Awaited()
     {
-        return Awaited(Last.State, Standing.Of(Last.State), _submissions);
+        return Awaited(Last.State, _standing, _submissions);
     }
 
     /// <summary>
@@ -68,8 +71,7 @@ public sealed class Game
     public SubmissionAnswer Submit(string playerId, ushort turn, IReadOnlyDictionary<Hexagon, Command> commands)
     {
         GameState state = Last.State;
-        GameStanding standing = Standing.Of(state);
-        if (standing.IsGameOver)
+        if (_standing.IsGameOver)
         {
             return new GameOver();
         }
@@ -88,9 +90,11 @@ public sealed class Game
         }
 
         var submissions = _submissions.Add(playerId, commands.ToImmutableDictionary());
-        if (Awaited(state, standing, submissions).IsEmpty)
+        if (Awaited(state, _standing, submissions).IsEmpty)
         {
-            Last = TurnResolution.Resolve(state, submissions);
+            TurnResult next = TurnResolution.Resolve(state, submissions);
+            _standing = Standing.Of(next.State);
+            Last = next;
             submissions = submissions.Clear();
         }
         _submissions = submissions;

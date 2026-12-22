@@ -28,25 +28,33 @@ public static class FogOfWar
     public static ImmutableDictionary<Hexagon, Visibility> GetVisibility(IReadOnlyDictionary<Hexagon, Army> armies,
         GameSettings gameSettings)
     {
-        ImmutableDictionary<Hexagon, Visibility>.Builder visibilities = ImmutableDictionary.CreateBuilder<Hexagon, Visibility>();
-        foreach (Hexagon hexagon in gameSettings.HexagonSettings.Keys)
+        ImmutableArray<Hexagon> positions = Positions(armies);
+        return gameSettings.HexagonSettings.Keys.ToImmutableDictionary(x => x, x => GetVisibility(gameSettings, positions, x));
+    }
+
+    /// <summary>
+    /// The best any army at the positions sees of the hexagon.
+    /// </summary>
+    private static Visibility GetVisibility(GameSettings gameSettings, ImmutableArray<Hexagon> positions, Hexagon hexagon)
+    {
+        Visibility visibility = Visibility.Mapped;
+        foreach (Hexagon position in positions)
         {
-            Visibility visibility = Visibility.Mapped;
-            foreach ((Hexagon armyHexagon, Army army) in armies)
+            Visibility seen = VisibilityAt(gameSettings, hexagon.DistanceTo(position));
+            if (seen > visibility)
             {
-                if (army.IsEmpty)
-                {
-                    continue;
-                }
-                Visibility seen = VisibilityAt(gameSettings, hexagon.DistanceTo(armyHexagon));
-                if (seen > visibility)
-                {
-                    visibility = seen;
-                }
+                visibility = seen;
             }
-            visibilities[hexagon] = visibility;
         }
-        return visibilities.ToImmutableDictionary();
+        return visibility;
+    }
+
+    /// <summary>
+    /// The hexagons a player looks from: every one with a unit on it.
+    /// </summary>
+    private static ImmutableArray<Hexagon> Positions(IReadOnlyDictionary<Hexagon, Army> armies)
+    {
+        return [.. armies.Where(x => !x.Value.IsEmpty).Select(x => x.Key)];
     }
 
     /// <summary>
@@ -185,30 +193,35 @@ public static class FogOfWar
         {
             throw new ArgumentException($"Unknown player id '{playerId}'.", nameof(playerId));
         }
-        var visibilities = GetVisibility(playerState.Armies, gameState.GameSettings);
+        ImmutableArray<Hexagon> positions = Positions(playerState.Armies);
+        ImmutableArray<KeyValuePair<string, PlayerState>> opponents = [.. gameState.PlayerStates.Where(x => x.Key != playerId)];
         var observations = ImmutableDictionary.CreateBuilder<Hexagon, HexagonObservation>();
         foreach (Hexagon hexagon in gameState.Hexagons)
         {
-            Visibility visibility = visibilities[hexagon];
+            Visibility visibility = GetVisibility(gameState.GameSettings, positions, hexagon);
             int? remainingMatter = null;
             var opponentCompounds = ImmutableDictionary<string, Compound>.Empty;
             if (visibility >= StaticObservationThreshold)
             {
                 remainingMatter = gameState.RemainingMatter.GetValueOrDefault(hexagon);
-                opponentCompounds = gameState.PlayerStates
-                    .Where(x => x.Key != playerId &&
-                        x.Value.Compounds.TryGetValue(hexagon, out var compound) &&
-                        !compound.IsEmpty)
-                    .ToImmutableDictionary(x => x.Key, x => x.Value.Compounds[hexagon]);
+                foreach ((string opponentId, PlayerState opponent) in opponents)
+                {
+                    if (opponent.Compounds.TryGetValue(hexagon, out Compound compound) && !compound.IsEmpty)
+                    {
+                        opponentCompounds = opponentCompounds.Add(opponentId, compound);
+                    }
+                }
             }
             var opponentUnitCounts = ImmutableDictionary<string, int>.Empty;
             if (visibility >= UnitObservationThreshold)
             {
-                opponentUnitCounts = gameState.PlayerStates
-                    .Where(x => x.Key != playerId &&
-                        x.Value.Armies.TryGetValue(hexagon, out var army) &&
-                        !army.IsEmpty)
-                    .ToImmutableDictionary(x => x.Key, x => x.Value.Armies[hexagon].Total);
+                foreach ((string opponentId, PlayerState opponent) in opponents)
+                {
+                    if (opponent.Armies.TryGetValue(hexagon, out Army army) && !army.IsEmpty)
+                    {
+                        opponentUnitCounts = opponentUnitCounts.Add(opponentId, army.Total);
+                    }
+                }
                 if (gameState.NeutralArmies.TryGetValue(hexagon, out var neutralArmy))
                 {
                     opponentUnitCounts = opponentUnitCounts.Add(Neutral.Id, neutralArmy.Total);

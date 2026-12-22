@@ -19,8 +19,12 @@ public readonly struct Hexagon : IEquatable<Hexagon>, IComparable<Hexagon>
     public override bool Equals(object? obj) =>
         obj is Hexagon other && Equals(other);
 
+    /// <summary>
+    /// Both coordinates side by side, so two hexagons never share a hash code. Almost everything the
+    /// engine keeps is keyed by hexagon, so this runs more often than any rule.
+    /// </summary>
     public override int GetHashCode() =>
-        HashCode.Combine(X, Y);
+        (X << 16) | (ushort)Y;
 
     public static bool operator ==(Hexagon left, Hexagon right) =>
         left.Equals(right);
