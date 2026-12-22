@@ -23,6 +23,10 @@ public enum Upgrade
     CircleExponent,
     SquareExponent,
     StartMatter,
+    AxisSpace,
+    TriangleStructureDamage,
+    CircleStructureDamage,
+    SquareStructureDamage,
 }
 
 public enum Visibility

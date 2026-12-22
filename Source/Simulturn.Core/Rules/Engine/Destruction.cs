@@ -1,11 +1,12 @@
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Upgrades;
 
 namespace Simulturn.Core.Rules.Engine;
 
 /// <summary>
-/// The rule of destroying buildings. Knows only an army and the buildings it stands on. The turn
-/// resolution calls it for the armies left after the fights, a client that forecasts a raid
-/// passes the army it expects to arrive.
+/// The rule of destroying buildings. Knows only an army, the upgrade levels of its owner and the
+/// buildings it stands on. The turn resolution calls it for the armies left after the fights, a
+/// client that forecasts a raid passes the army it expects to arrive.
 /// </summary>
 public static class Destruction
 {
@@ -14,9 +15,10 @@ public static class Destruction
     /// damage. The damage is spent on the buildings with the lowest armor first, a building falls
     /// only when its whole armor is paid, and what is left over is lost.
     /// </summary>
-    public static Compound Of(GameSettings settings, Army army, Compound compound)
+    /// <param name="upgradeLevels">The upgrade levels of the owner of the army.</param>
+    public static Compound Of(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Army army, Compound compound)
     {
-        double damage = settings.StructureDamage * army;
+        double damage = StructureDamage(settings, upgradeLevels) * army;
         Compound destroyed = Compound.Empty;
         foreach (Building building in EnumValues.Buildings.OrderBy(x => settings.Armor[x]))
         {
@@ -29,5 +31,22 @@ public static class Destruction
             destroyed += Compound.FromBuilding(building, count);
         }
         return destroyed;
+    }
+
+    /// <summary>
+    /// The damage one unit of every type deals to buildings for a player with the given upgrade
+    /// levels: the damage of the settings plus every <see cref="StructureDamageBonus"/>.
+    /// </summary>
+    public static Army StructureDamage(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
+    {
+        Army damage = settings.StructureDamage;
+        foreach ((_, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        {
+            if (effect.Value is StructureDamageBonus bonus)
+            {
+                damage += bonus.Damage;
+            }
+        }
+        return damage;
     }
 }

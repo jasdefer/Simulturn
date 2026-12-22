@@ -42,7 +42,7 @@ Goal: find what nobody scripted. `RandomCommands` gives the commands of both pla
 State invariants (`StateInvariants.CheckState`, hold for a single state):
 
 - `StateValidator.Validate` yields nothing.
-- Space: `UsedSpace` equals armies plus pending trainings times `RequiredSpace`. `AvailableSpace` equals compounds times `ProvidedSpace`.
+- Space: `UsedSpace` equals armies plus pending trainings times `RequiredSpace`. `AvailableSpace` equals compounds times `ProvidedSpace` plus every `ProvidedSpaceBonus` of the player. Both are worked out in the invariant itself, not asked from `Occupancy`: the engine writes them with its functions.
 - Matter, used space and available space are never negative.
 - A defeated player has no pending trainings and no pending researches.
 - No neutral army is empty, and none stands on the buildings of a player.
@@ -52,8 +52,9 @@ Transition invariants (`StateInvariants.CheckTransition`, need the previous stat
 
 - The turn counter advances by one. Players and hexagons do not change.
 - Matter conservation: the matter all players gained equals the matter harvested from the map minus the cost of all training, construction and research commands.
-- The report explains the transition: previous state plus commands plus `TurnReport` gives the armies, compounds, matter, space, pending orders and upgrade levels of the next state, per player and hexagon. The comparison only checks the report; the engine never derives the report from it.
+- The report explains the transition: previous state plus commands plus `TurnReport` gives the armies, compounds, matter, used space, pending orders and upgrade levels of the next state, per player and hexagon. The comparison only checks the report; the engine never derives the report from it.
 - Every fight can be computed again from its report: `Combat.Fight` with the armies and the upgrade levels of a reported fight gives the reported losses, and no army loses more than it has. The reported upgrade levels are the ones from the start of the turn that act on the army (`UpgradeRules.ActingOn`).
+- Every destruction can be computed again: `Destruction.Of` with the upgrade levels of the attacker from the start of the turn, its army after the fights and the buildings left standing gives the reported buildings, and no army that destroys something goes unreported.
 - A neutral army only changes by its losses in a reported fight.
 - The reported defeats are the players that are defeated after the turn and were not before.
 - Every reported movement stays within the range: `Movement.ReachableArmy` with the distance of the movement gives the whole moved army.

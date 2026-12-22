@@ -2,6 +2,7 @@ using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
+using Simulturn.Core.Rules.Model.Upgrades;
 
 namespace Simulturn.Core.Rules.Engine;
 
@@ -71,35 +72,43 @@ public static class Occupancy
 
     /// <summary>
     /// The space the buildings give a player for units. Units take it from the moment they are
-    /// ordered (<see cref="Costs.Training(GameSettings, Army)"/>).
+    /// ordered (<see cref="Costs.Training(GameSettings, Army)"/>). Every <see cref="ProvidedSpaceBonus"/>
+    /// of the player adds its space per building.
     /// </summary>
-    public static int ProvidedSpace(GameSettings settings, Compound compound)
+    /// <param name="upgradeLevels">The upgrade levels of the owner of the buildings.</param>
+    public static int ProvidedSpace(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Compound compound)
     {
-        return compound * settings.ProvidedSpace;
+        int space = compound * settings.ProvidedSpace;
+        foreach ((_, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        {
+            if (effect.Value is ProvidedSpaceBonus bonus)
+            {
+                space += compound * bonus.Space;
+            }
+        }
+        return space;
     }
 
     /// <summary>
-    /// The space the player of the view has left for the orders of the given turn, if nothing
-    /// else changes it: the space of the budget after the commands, plus the space of every
-    /// pending construction and every construction of the commands that completes before that
-    /// turn. A building gives its space from the turn after it completes (<see cref="Schedule"/>).
-    /// Neither later orders nor destructions are foreseen. For the current turn it is the space of
-    /// <see cref="Costs.Budget"/>.
+    /// The space all buildings of a player give (<see cref="PlayerState.AvailableSpace"/>). The
+    /// state keeps it, but it is never carried on from turn to turn: the start state and every
+    /// turn resolution ask here with the buildings and the upgrade levels the player then has.
     /// </summary>
-    /// <param name="turn">The turn to order in, the current one or later.</param>
-    public static int FreeSpace(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands, ushort turn)
+    /// <param name="compounds">The buildings of the player, one entry per hexagon.</param>
+    public static int AvailableSpace(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, IEnumerable<Compound> compounds)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(turn, view.Turn);
-        GameSettings settings = view.GameSettings;
-        Compound completed = view.PlayerState.Constructions
-            .Where(x => x.Key.Turn < turn)
-            .Select(x => x.Value)
-            .Sum();
-        foreach (Command command in commands.Values)
-        {
-            completed += Compound.PerBuilding(building =>
-                Schedule.ConstructionCompletion(settings, view.Turn, building) < turn ? command.Construction[building] : 0);
-        }
-        return Costs.Budget(settings, view.PlayerState, commands).Space + ProvidedSpace(settings, completed);
+        return compounds.Sum(compound => ProvidedSpace(settings, upgradeLevels, compound));
+    }
+
+    /// <summary>
+    /// The space the units of a player take (<see cref="PlayerState.UsedSpace"/>): every unit
+    /// that stands and every unit in training. Like <see cref="AvailableSpace"/> it is worked out
+    /// anew for every state.
+    /// </summary>
+    /// <param name="armies">The armies of the player, one entry per hexagon.</param>
+    /// <param name="trainings">The pending trainings of the player.</param>
+    public static int UsedSpace(GameSettings settings, IEnumerable<Army> armies, IEnumerable<Army> trainings)
+    {
+        return armies.Concat(trainings).Sum(army => Costs.Training(settings, army).Space);
     }
 }

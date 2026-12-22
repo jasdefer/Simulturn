@@ -8,8 +8,6 @@ internal sealed class PlayerStateBuilder
     private PlayerStateBuilder() { }
 
     public int Matter { get; set; }
-    public int UsedSpace { get; set; }
-    public int AvailableSpace { get; set; }
     public required ImmutableDictionary<Hexagon, Army>.Builder Armies { get; init; }
     public required ImmutableDictionary<Hexagon, Compound>.Builder Compounds { get; init; }
     public required ImmutableDictionary<TurnHexagon, Army>.Builder Trainings { get; init; }
@@ -20,15 +18,28 @@ internal sealed class PlayerStateBuilder
     /// <summary>
     /// What happens to the player in this turn. Not part of the state: it goes into the report.
     /// </summary>
-    public PlayerReportBuilder Report { get; } = new();
+    public PlayerReportBuilder Report { get; private set; } = new();
 
-    public PlayerState ToPlayerState()
+    /// <summary>
+    /// Forgets the report of the turn, for a builder that goes on into the next turn.
+    /// </summary>
+    public void StartNextTurn()
+    {
+        Report = new();
+    }
+
+    /// <summary>
+    /// The state of the player after the turn. The space is not carried on through the turn: it
+    /// follows from what the player holds at its end (<see cref="Occupancy.AvailableSpace"/>,
+    /// <see cref="Occupancy.UsedSpace"/>).
+    /// </summary>
+    public PlayerState ToPlayerState(GameSettings settings)
     {
         return new PlayerState()
         {
             Matter = Matter,
-            UsedSpace = UsedSpace,
-            AvailableSpace = AvailableSpace,
+            UsedSpace = Occupancy.UsedSpace(settings, Armies.Values, Trainings.Values),
+            AvailableSpace = Occupancy.AvailableSpace(settings, UpgradeLevels, Compounds.Values),
             Armies = Armies.ToImmutableDictionary(),
             Compounds = Compounds.ToImmutableDictionary(),
             Trainings = Trainings.ToImmutableDictionary(),
@@ -43,8 +54,6 @@ internal sealed class PlayerStateBuilder
         return new PlayerStateBuilder
         {
             Matter = playerState.Matter,
-            UsedSpace = playerState.UsedSpace,
-            AvailableSpace = playerState.AvailableSpace,
             Armies = playerState.Armies.ToBuilder(),
             Compounds = playerState.Compounds.ToBuilder(),
             Trainings = playerState.Trainings.ToBuilder(),

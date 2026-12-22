@@ -52,18 +52,9 @@ public static class Harvest
     /// </summary>
     public static ImmutableDictionary<Hexagon, IncomeReport> Forecast(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands)
     {
-        var incomes = ImmutableDictionary.CreateBuilder<Hexagon, IncomeReport>();
-        foreach ((Hexagon hexagon, Army army) in view.PlayerState.Armies)
-        {
-            // A hexagon with an own army on it is in sight, so its remaining matter is known.
-            int remainingMatter = view.Observations[hexagon].RemainingMatter ?? 0;
-            Compound startedConstructions = commands.TryGetValue(hexagon, out Command? command) ? command.Construction : Compound.Empty;
-            IncomeReport income = Of(view.GameSettings, hexagon, army, view.PlayerState.Compounds.GetValueOrDefault(hexagon), startedConstructions, remainingMatter);
-            if (income.Matter > 0)
-            {
-                incomes.Add(hexagon, income);
-            }
-        }
-        return incomes.ToImmutable();
+        // The income phase of the turn resolution, for this player alone and on a copy of the state.
+        PlayerStateBuilder player = PlayerStateBuilder.FromPlayerState(view.PlayerState);
+        PlayerTurn.CollectIncome(view.GameSettings, player, commands, Outlook.KnownMatter(view));
+        return player.Report.Incomes.ToImmutable();
     }
 }

@@ -88,15 +88,11 @@ public static class Combat
     public static Army GetExponent(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
     {
         Army exponent = settings.FightExponent;
-        foreach ((UpgradeDefinition definition, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        foreach ((_, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
         {
-            if (effect.Value is not FightExponentBonus bonus)
+            if (effect.Value is FightExponentBonus bonus)
             {
-                continue;
-            }
-            foreach (Unit unit in definition.AffectedUnits)
-            {
-                exponent = exponent.AddUnit(unit, bonus.Bonus);
+                exponent += bonus.Bonus;
             }
         }
         return exponent;

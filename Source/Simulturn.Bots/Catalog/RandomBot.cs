@@ -155,7 +155,7 @@ public sealed class RandomBot : IBot
     {
         Compound buildings = KnownBuildings(view, hexagon);
         return IsSafeFor(view, hexagon, army, daring) &&
-            (buildings.IsEmpty || !Destruction.Of(view.GameSettings, army, buildings).IsEmpty);
+            (buildings.IsEmpty || !Destruction.Of(view.GameSettings, view.PlayerState.UpgradeLevels, army, buildings).IsEmpty);
     }
 
     private static bool TrainsFighters(Compound compound)
@@ -261,7 +261,7 @@ public sealed class RandomBot : IBot
         GameSettings settings = view.GameSettings;
         Compound pending = view.PlayerState.Constructions.Values.Sum() + OrderedConstructions(commands);
         int demand = Costs.Training(settings, Occupancy.TrainingSlots(view.PlayerState.Compounds.Values.Sum() + pending)).Space;
-        int supply = possible.Budget.Space + Occupancy.ProvidedSpace(settings, pending);
+        int supply = possible.Budget.Space + Occupancy.ProvidedSpace(settings, view.PlayerState.UpgradeLevels, pending);
         return supply < demand && TryBuildOnABase(view, commands, possible, matter, [Building.Axis], together: false);
     }
 

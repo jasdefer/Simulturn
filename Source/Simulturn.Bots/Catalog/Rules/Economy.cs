@@ -286,13 +286,14 @@ internal static class Economy
     {
         GameSettings settings = situation.Settings;
         int duration = settings.ConstructionDuration.Axis;
-        int axisSpace = Occupancy.ProvidedSpace(settings, Compound.FromBuilding(Building.Axis, 1));
+        int axisSpace = Occupancy.ProvidedSpace(settings, situation.Player.UpgradeLevels, Compound.FromBuilding(Building.Axis, 1));
         double consumption = Consumption(situation, knowledge, commands, duration);
         if (axisSpace <= 0 || consumption <= 0)
         {
             return 0;
         }
-        int free = Occupancy.FreeSpace(situation.View, commands.Commands, (ushort)(situation.View.Turn + duration));
+        PlayerState then = Outlook.At(situation.View, commands.Commands, (ushort)(situation.View.Turn + duration));
+        int free = then.AvailableSpace - then.UsedSpace;
         double left = free - consumption * duration;
         return left >= consumption ? 0 : (int)Math.Ceiling((consumption - left) / axisSpace);
     }

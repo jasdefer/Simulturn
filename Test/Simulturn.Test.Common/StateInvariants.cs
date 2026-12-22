@@ -54,7 +54,16 @@ public static class StateInvariants
                 violations.Add($"{playerId}: used space is {player.UsedSpace}, but armies ({armySpace}) and pending trainings ({trainingSpace}) require {armySpace + trainingSpace}.");
             }
 
-            int providedSpace = player.Compounds.Values.Sum(compound => compound * settings.ProvidedSpace);
+            // Worked out here and not asked from Occupancy: the engine writes the space with that function.
+            Compound spacePerBuilding = settings.ProvidedSpace;
+            foreach ((Upgrade upgrade, byte level) in player.UpgradeLevels)
+            {
+                if (level > 0 && settings.Upgrades[upgrade].Levels[level - 1].Effect.Value is ProvidedSpaceBonus bonus)
+                {
+                    spacePerBuilding += bonus.Space;
+                }
+            }
+            int providedSpace = player.Compounds.Values.Sum(compound => compound * spacePerBuilding);
             if (player.AvailableSpace != providedSpace)
             {
                 violations.Add($"{playerId}: available space is {player.AvailableSpace}, but the compounds provide {providedSpace}.");
@@ -231,6 +240,47 @@ public static class StateInvariants
             }
         }
 
+        // Every destruction can be computed again: an army left after the fights destroys with the
+        // upgrade levels its player had at the start of the turn, like it fights, and it finds what
+        // the destructions reported before it left standing.
+        Dictionary<(string OwnerId, Hexagon Hexagon), Compound> standing = [];
+        HashSet<(string AttackerId, string OwnerId, Hexagon Hexagon)> reportedDestructions = [];
+        foreach (DestructionReport destruction in report.Destructions)
+        {
+            (string OwnerId, Hexagon Hexagon) key = (destruction.OwnerId, destruction.Hexagon);
+            if (!standing.TryGetValue(key, out Compound compound))
+            {
+                compound = before.PlayerStates[destruction.OwnerId].Compounds.GetValueOrDefault(destruction.Hexagon)
+                    + report.Activities[destruction.OwnerId].CompletedConstructions.GetValueOrDefault(destruction.Hexagon);
+            }
+            Army army = after.PlayerStates[destruction.AttackerId].Armies.GetValueOrDefault(destruction.Hexagon);
+            Compound expected = Destruction.Of(settings, before.PlayerStates[destruction.AttackerId].UpgradeLevels, army, compound);
+            if (destruction.Buildings != expected)
+            {
+                violations.Add($"Report: {destruction.AttackerId} destroyed {destruction.Buildings} of {destruction.OwnerId} on {destruction.Hexagon}, Destruction.Of gives {expected} for the army {army} on {compound}.");
+            }
+            standing[key] = compound - destruction.Buildings;
+            reportedDestructions.Add((destruction.AttackerId, destruction.OwnerId, destruction.Hexagon));
+        }
+        foreach ((string ownerId, PlayerState owner) in after.PlayerStates)
+        {
+            foreach ((Hexagon hexagon, Compound compound) in owner.Compounds)
+            {
+                foreach ((string attackerId, PlayerState attacker) in after.PlayerStates)
+                {
+                    if (attackerId == ownerId || reportedDestructions.Contains((attackerId, ownerId, hexagon)))
+                    {
+                        continue;
+                    }
+                    Compound missed = Destruction.Of(settings, before.PlayerStates[attackerId].UpgradeLevels, attacker.Armies.GetValueOrDefault(hexagon), compound);
+                    if (!missed.IsEmpty)
+                    {
+                        violations.Add($"Report: the army of {attackerId} on {hexagon} destroys {missed} of {ownerId}, but no destruction is reported.");
+                    }
+                }
+            }
+        }
+
         // A neutral army never moves and never grows: it only shrinks by its losses in a fight.
         foreach (Hexagon hexagon in before.Hexagons)
         {
@@ -329,8 +379,6 @@ public static class StateInvariants
             Army ordered = Army.Empty;
             Army lost = Army.Empty;
             Army canceledTrainings = Army.Empty;
-            Compound built = Compound.Empty;
-            Compound destroyed = Compound.Empty;
             foreach (Hexagon hexagon in before.Hexagons)
             {
                 Command? command = playerCommands?.GetValueOrDefault(hexagon);
@@ -352,8 +400,6 @@ public static class StateInvariants
                 ordered += hexagonOrdered;
                 lost += hexagonLost;
                 canceledTrainings += hexagonCanceledTrainings;
-                built += hexagonBuilt;
-                destroyed += hexagonDestroyed;
 
                 Army expectedArmy = playerBefore.Armies.GetValueOrDefault(hexagon) + hexagonTrained + moved.GetValueOrDefault(hexagon) - hexagonLost;
                 if (playerAfter.Armies.GetValueOrDefault(hexagon) != expectedArmy)
@@ -395,11 +441,6 @@ public static class StateInvariants
             if (playerAfter.UsedSpace != expectedUsedSpace)
             {
                 violations.Add($"Report: the used space of {playerId} is {playerAfter.UsedSpace}, the report explains {expectedUsedSpace}.");
-            }
-            int expectedAvailableSpace = playerBefore.AvailableSpace + (built - destroyed) * settings.ProvidedSpace;
-            if (playerAfter.AvailableSpace != expectedAvailableSpace)
-            {
-                violations.Add($"Report: the available space of {playerId} is {playerAfter.AvailableSpace}, the report explains {expectedAvailableSpace}.");
             }
 
             foreach (Upgrade upgrade in playerBefore.UpgradeLevels.Keys.Union(playerAfter.UpgradeLevels.Keys))

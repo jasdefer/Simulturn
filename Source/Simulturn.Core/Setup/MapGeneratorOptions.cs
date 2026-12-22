@@ -119,7 +119,12 @@ public sealed record MapGeneratorOptions
     /// </summary>
     public int MaxExpansionDistance { get; init; } = 2;
 
-    public ImmutableHashSet<Upgrade> ResearchableUpgrades { get; init; } = [Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent];
+    public ImmutableHashSet<Upgrade> ResearchableUpgrades { get; init; } =
+    [
+        Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent,
+        Upgrade.AxisSpace,
+        Upgrade.TriangleStructureDamage, Upgrade.CircleStructureDamage, Upgrade.SquareStructureDamage
+    ];
 
     public ResearchLocation ResearchLocation { get; init; } = ResearchLocation.Center;
 
