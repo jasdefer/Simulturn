@@ -50,7 +50,7 @@
 
     /* Paper as material: its grain, its cut edge and the shadow it throws */
     --paper-grain: light-dark(rgba(90, 70, 40, 0.12), rgba(255, 255, 255, 0.07));
-    --paper-grain-size: 256px;
+    --paper-grain-size: 512px;
     --sheet-edge: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.26));
     --sheet-corners: 2px;
 
@@ -58,6 +58,22 @@
     --shadow: light-dark(rgba(20, 12, 5, 0.5), rgba(0, 0, 0, 0.75));
     --shadow-lying: 1px 2px 4px var(--shadow);
     --shadow-lifted: 10px 16px 28px var(--shadow);
+
+    /*
+        A pad: the cloth tape that binds it at the top (its weave, its light and its shade), and
+        the sheets beneath its top sheet, which show under its lower edge. Its shadow starts
+        below them.
+    */
+    --pad-glue: light-dark(#8c8374, #36332f);
+    --pad-glue-weave: light-dark(rgba(40, 30, 20, 0.16), rgba(255, 255, 255, 0.07));
+    --pad-glue-light: light-dark(rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+    --pad-glue-shade: light-dark(rgba(40, 30, 20, 0.25), rgba(0, 0, 0, 0.45));
+    --pad-glue-height: 1rem;
+    --pad-sheet: light-dark(#ece8dc, #242428);
+    --pad-sheet-again: light-dark(#ddd8ca, #1c1c1f);
+    --pad-sheet-edge: light-dark(#b9b2a2, #55555b);
+    --pad-corner: 2rem;
+    --shadow-pad: 3px 12px 6px var(--shadow);
 
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
@@ -235,6 +251,60 @@ a {
 
 .lifted {
     box-shadow: var(--shadow-lifted);
+}
+
+/*
+    A pad is a sheet with more sheets beneath. Each of them is the top sheet again, moved down,
+    so its corners are right by themselves; every second shadow is the line between two sheets.
+*/
+.pad {
+    box-shadow:
+        0 2px 0 var(--pad-sheet), 0 3px 0 var(--pad-sheet-edge),
+        0 5px 0 var(--pad-sheet-again), 0 6px 0 var(--pad-sheet-edge),
+        0 8px 0 var(--pad-sheet), 0 9px 0 var(--pad-sheet-edge),
+        var(--shadow-pad);
+}
+
+.pad-glue {
+    flex: none;
+    height: var(--pad-glue-height);
+    background-color: var(--pad-glue);
+    background-image:
+        linear-gradient(var(--pad-glue-light), transparent 40%, transparent 65%, var(--pad-glue-shade)),
+        repeating-linear-gradient(90deg, var(--pad-glue-weave) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(var(--pad-glue-weave) 0 1px, transparent 1px 3px);
+    box-shadow: 0 1px 2px var(--pad-glue-shade);
+    border-radius: var(--sheet-corners) var(--sheet-corners) 0 0;
+}
+
+/* A corner of the top sheet that leafs to another sheet: it is turned up and names the sheet. */
+.pad-leaf {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: var(--gap-small);
+    min-width: var(--touch);
+    min-height: var(--touch);
+    padding: 0;
+    background: none;
+    border: none;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--hand);
+    font-size: var(--text);
+    line-height: var(--pad-corner);
+}
+
+.pad-corner {
+    width: var(--pad-corner);
+    height: var(--pad-corner);
+}
+
+.pad-corner-back {
+    background-image: linear-gradient(to top right, var(--pad-sheet-again) 48%, var(--muted) 48%, var(--muted) 50%, transparent 50%);
+}
+
+.pad-corner-forward {
+    background-image: linear-gradient(to top left, var(--pad-sheet-again) 48%, var(--muted) 48%, var(--muted) 50%, transparent 50%);
 }
 
 .slip {

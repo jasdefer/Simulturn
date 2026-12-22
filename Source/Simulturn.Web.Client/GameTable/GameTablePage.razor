@@ -1,0 +1,24 @@
+@page "/game"
+@using Simulturn.Core.Rules.Model.State
+@using Simulturn.Core.Setup
+
+<PageTitle>Game</PageTitle>
+
+@* The table of a game (work item ui-table). No game runs yet: the pad shows the start of a map. *@
+<main class="game-table wood">
+    <nav class="way-back sheet plain-paper" aria-label="Leave">
+        <a href="">‹ Desk</a>
+    </nav>
+
+    <div class="pad-place">
+        <Pad>
+            <MapDrawing Fields="_fields" />
+        </Pad>
+    </div>
+</main>
+
+@code {
+    private static readonly GameState _state = new(DefaultSettings.Create(MapGeneratorOptions.Guarded));
+
+    private static readonly IReadOnlyList<FieldChannels> _fields = Overview.Of(_state, Pens.Watching(_state.GameSettings));
+}

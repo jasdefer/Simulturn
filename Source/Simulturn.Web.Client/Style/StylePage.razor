@@ -46,6 +46,12 @@
                 <p>A sheet lifted or held</p>
                 <span class="muted">--shadow-lifted</span>
             </div>
+            <div class="pad-sample">
+                <Pad BackLabel="turn 13">
+                    <p>A pad: the top sheet is this turn, the turns before lie beneath.</p>
+                    <span class="muted">--pad-glue, --pad-sheet, --shadow-pad. A corner is turned up where a sheet lies beneath.</span>
+                </Pad>
+            </div>
         </div>
     </section>
 
@@ -343,6 +349,7 @@
     private static readonly (string Name, string Variable)[] _colours =
     [
         ("Paper", "--paper"), ("Slip", "--slip"), ("Wood", "--wood"),
+        ("Pad: glue", "--pad-glue"), ("Pad: a sheet beneath", "--pad-sheet"), ("Pad: the next one", "--pad-sheet-again"), ("Pad: between sheets", "--pad-sheet-edge"),
         ("Ink", "--ink"), ("Pencil", "--pencil"), ("Muted", "--muted"),
         ("Your pen", "--pen-own"), ("Second pen", "--pen-second"), ("Third pen", "--pen-third"), ("Fourth pen", "--pen-fourth"), ("Neutral", "--pen-neutral"),
         ("Red pen", "--red-pen"), ("Marker: matter", "--marker-matter"), ("Marker: vision", "--marker-vision")

@@ -40,7 +40,7 @@ Zum Aussehen des Tischs (2026-12-20):
 
 Zum Tisch im laufenden Spiel (2026-12-20):
 
-- In der Mitte liegt ein Malblock, etwa A3. Sein oberstes Blatt ist der aktuelle Zug mit der Karte und den eigenen Befehlen. Es ist kein Heft und kein loses Blatt: Die übrigen Blätter sind der Block darunter.
+- In der Mitte liegt ein Malblock, ohne festes Format (geändert am 2026-12-21 mit [[ui-table-block]]; vorher etwa A3). Sein oberstes Blatt ist der aktuelle Zug mit der Karte und den eigenen Befehlen. Es ist kein Heft und kein loses Blatt: Die übrigen Blätter sind der Block darunter.
 - Zug, Matter (jetzt, nach den Befehlen, Einkommen) und Platz stehen auf einem Post-it neben dem Block, nicht in einer Kopfzeile: Die Höhe ist knapp, die Seiten sind frei. Das Post-it gehört zum Blatt, bei einem alten Zug zeigt es dessen Zahlen. Es muss nicht gelb sein.
 - Abgegeben wird an einer Schachuhr ohne Zifferblätter: ein Knopf pro Spieler in dessen Stiftfarbe, gedrückt heißt abgegeben. Sie zeigt so auch das Warten. Der Stempel bleibt das Spielende.
 - Die Ansichten sind Klebezettel am Rand des Blocks, wie die Register in einem Gesetzbuch.
@@ -81,7 +81,6 @@ Aus dem Gespräch, nichts davon ist entschieden.
   - Ohne gewähltes Feld ist ein Drittel des Tischs leer.
   - Das Post-it ist im Bild grün, weil Gelb der Textmarker für Matter ist. Auf dem Holz steht kein Text.
 - Wie der Tisch auf dem Handy aussieht, wo nur ein Gegenstand auf einmal passt. Eine Idee: Die Dinge liegen untereinander, der Block oben, und ein Tipper öffnet wie auf dem Desktop die Nahansicht. Offen ist der Zettel eines Feldes, der neben der Karte keinen Platz hat.
-- Wie die Seitenkanten eines Blocks aussehen. Das Korn des Papiers ist mit [[ui-table-material]] gebaut.
 - In welche Richtung gewischt wird und wie lang ein Ortswechsel im Ganzen dauern darf.
 - Welche Bewegung es im Spiel gibt (Zettel auflegen, Seite abgeben) und was ohne bleibt (ein anderes Feld wählen).
 

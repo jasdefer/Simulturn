@@ -1,0 +1,30 @@
+.frame {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+}
+
+.top-sheet {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.content {
+    position: absolute;
+    inset: var(--gap);
+}
+
+.leaf-back {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+}
+
+.leaf-forward {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+}
