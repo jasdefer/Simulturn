@@ -117,9 +117,10 @@ public static class Occupancy
     /// else changes it: the space of the budget after the commands, plus the space of every
     /// pending construction and every construction of the commands that completes before that
     /// turn. A building gives its space from the turn after it completes (<see cref="Schedule"/>).
-    /// Neither later orders nor destructions are foreseen, and the buildings count with the upgrade
-    /// levels the player has now, not with a research still pending. For the current turn it is the space of
-    /// <see cref="Costs.Budget"/>.
+    /// The buildings count with the upgrade levels the player has by then: a pending research and a
+    /// research of the commands that completes before that turn raises the space of the buildings
+    /// that stand, too. Neither later orders nor destructions nor a canceled research are foreseen.
+    /// For the current turn it is the space of <see cref="Costs.Budget"/>.
     /// </summary>
     /// <param name="turn">The turn to order in, the current one or later.</param>
     public static int FreeSpace(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands, ushort turn)
@@ -135,6 +136,33 @@ public static class Occupancy
             completed += Compound.PerBuilding(building =>
                 Schedule.ConstructionCompletion(settings, view.Turn, building) < turn ? command.Construction[building] : 0);
         }
-        return Costs.Budget(settings, view.PlayerState, commands).Space + ProvidedSpace(settings, view.PlayerState.UpgradeLevels, completed);
+        Compound standing = view.PlayerState.Compounds.Values.Sum();
+        int gained = ProvidedSpace(settings, UpgradeLevelsBefore(view, commands, turn), standing + completed)
+            - ProvidedSpace(settings, view.PlayerState.UpgradeLevels, standing);
+        return Costs.Budget(settings, view.PlayerState, commands).Space + gained;
+    }
+
+    /// <summary>
+    /// The upgrade levels the player of the view has at the start of the given turn, if no research
+    /// is canceled: the levels of now plus every pending research and every research of the
+    /// commands that completes before that turn.
+    /// </summary>
+    private static Dictionary<Upgrade, byte> UpgradeLevelsBefore(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands, ushort turn)
+    {
+        PlayerState player = view.PlayerState;
+        Dictionary<Upgrade, byte> levels = new(player.UpgradeLevels);
+        foreach (Research research in player.Researches.Values.Where(x => x.CompletionTurn < turn))
+        {
+            levels[research.Upgrade] = (byte)(levels.GetValueOrDefault(research.Upgrade) + 1);
+        }
+        foreach (Upgrade upgrade in commands.Values.Select(x => x.Research).OfType<Upgrade>())
+        {
+            byte completed = player.UpgradeLevels.GetValueOrDefault(upgrade);
+            if (view.GameSettings.NextUpgradeLevel(upgrade, completed) is { } level && Schedule.ResearchCompletion(view.Turn, level) < turn)
+            {
+                levels[upgrade] = (byte)(completed + 1);
+            }
+        }
+        return levels;
     }
 }

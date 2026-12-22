@@ -68,6 +68,35 @@ public sealed class SpaceUpgradeTest
     }
 
     [Test]
+    public void FreeSpace_CountsAResearchFromTheTurnAfterItCompletes()
+    {
+        // Arrange: the research of level 1 gives each of the two axes one more space.
+        var state = new GameState(_gameSettings);
+        Dictionary<Hexagon, Command> research = Command.Create((_start, new Command() { Research = Upgrade.AxisSpace }));
+        PlayerGameState view = FogOfWar.GetPlayerGameState(state, "Player01");
+        int free = Costs.Budget(_gameSettings, view.PlayerState, research).Space;
+        ushort completion = Schedule.ResearchCompletion(view.Turn, _gameSettings.NextUpgradeLevel(Upgrade.AxisSpace, 0)!);
+        ushort target = (ushort)(completion + 1);
+
+        // Act: the forecast with the research as an order, and with the research pending.
+        int forecastAtCompletion = Occupancy.FreeSpace(view, research, completion);
+        int forecastAtOrder = Occupancy.FreeSpace(view, research, target);
+        state = state.AfterTurn(new Dictionary<string, Dictionary<Hexagon, Command>>() { { "Player01", research } });
+        int forecastWhilePending = Occupancy.FreeSpace(FogOfWar.GetPlayerGameState(state, "Player01"), new Dictionary<Hexagon, Command>(), target);
+        while (state.Turn < target)
+        {
+            state = state.AfterEmptyTurn();
+        }
+
+        // Assert: the forecast is the space the turn resolution leaves.
+        PlayerState player = state.PlayerStates["Player01"];
+        forecastAtCompletion.ShouldBe(free);
+        forecastAtOrder.ShouldBe(free + 2);
+        forecastAtOrder.ShouldBe(player.AvailableSpace - player.UsedSpace);
+        forecastWhilePending.ShouldBe(player.AvailableSpace - player.UsedSpace);
+    }
+
+    [Test]
     public void AxisBuiltWithTheUpgrade_GivesTheRaisedSpace()
     {
         // Arrange
