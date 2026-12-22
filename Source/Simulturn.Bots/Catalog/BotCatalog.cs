@@ -1,4 +1,5 @@
 using Simulturn.Bots.Catalog.Rules;
+using Simulturn.Bots.Catalog.Search;
 
 namespace Simulturn.Bots.Catalog;
 
@@ -14,7 +15,8 @@ public static class BotCatalog
         new BotEntry("random", seed => new RandomBot(seed)),
         new BotEntry("rules", seed => new RuleBot(seed)),
         new BotEntry("rules-matter", seed => new RuleBot(seed, new RuleBotOptions() { TargetOrder = TargetOrder.Matter })),
-        new BotEntry("rules-scout", seed => new RuleBot(seed, new RuleBotOptions() { Scout = true }))
+        new BotEntry("rules-scout", seed => new RuleBot(seed, new RuleBotOptions() { Scout = true })),
+        new BotEntry("search", _ => new SearchBot())
     ];
 
     /// <summary>
