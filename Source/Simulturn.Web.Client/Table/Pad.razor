@@ -1,5 +1,12 @@
-@* The pad on the table. Its top sheet shows what it is given, the sheets beneath are what came before; it knows nothing of a game. It fills the place it is given. *@
-<div class="frame sheet pad grid-paper">
+@implements IDisposable
+@inject IJSRuntime Js
+
+@*
+    The pad on the table. Its top sheet shows what it is given, the sheets beneath are what came before; it knows nothing of a game. It fills the place it is given.
+    A corner leafs one sheet when it is clicked and sheet after sheet while it is held.
+    When another sheet comes to lie on top, the old one lifts off or the new one falls onto it, with the sound of paper (Pad.razor.js).
+*@
+<div class="frame sheet pad grid-paper" @ref="_pad">
     <div class="pad-glue"></div>
     <div class="top-sheet">
         <div class="content">
@@ -7,14 +14,14 @@
         </div>
         @if (BackLabel is not null)
         {
-            <button type="button" class="pad-leaf leaf-back" @onclick="OnBack">
+            <button type="button" class="pad-leaf leaf-back" @onclick="() => Click(Corner.Back)" @onpointerdown="() => Hold(Corner.Back)" @onpointerup="LetGo" @onpointercancel="LetGo" @onpointerleave="LetGo">
                 <span class="pad-corner pad-corner-back" aria-hidden="true"></span>
                 <span>‹ @BackLabel</span>
             </button>
         }
         @if (ForwardLabel is not null)
         {
-            <button type="button" class="pad-leaf leaf-forward" @onclick="OnForward">
+            <button type="button" class="pad-leaf leaf-forward" @onclick="() => Click(Corner.Forward)" @onpointerdown="() => Hold(Corner.Forward)" @onpointerup="LetGo" @onpointercancel="LetGo" @onpointerleave="LetGo">
                 <span>@ForwardLabel ›</span>
                 <span class="pad-corner pad-corner-forward" aria-hidden="true"></span>
             </button>
@@ -23,9 +30,32 @@
 </div>
 
 @code {
+    private static readonly TimeSpan _holdDelay = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan _leafInterval = TimeSpan.FromMilliseconds(70);
+
+    private ElementReference _pad;
+    private IJSInProcessObjectReference? _leafing;
+    private int _sheet;
+    private (bool Forward, int Sheets)? _leafed;
+    private CancellationTokenSource? _hold;
+    private bool _leafedWhileHeld;
+
+    private enum Corner
+    {
+        Back,
+        Forward
+    }
+
     /// <summary>What the top sheet shows.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>
+    /// Which sheet lies on top, counted from the first one. When it changes the pad is leafed: back
+    /// to a lower number, forward to a higher one, and by more sheets the further apart they are.
+    /// </summary>
+    [Parameter]
+    public int Sheet { get; set; }
 
     /// <summary>The name of the sheet beneath, written at the corner that leafs back. Without one the corner lies flat.</summary>
     [Parameter]
@@ -40,4 +70,98 @@
 
     [Parameter]
     public EventCallback OnForward { get; set; }
+
+    public void Dispose()
+    {
+        LetGo();
+        _leafing?.Dispose();
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (Sheet != _sheet)
+        {
+            _leafed = (Sheet > _sheet, Math.Abs(Sheet - _sheet));
+            _sheet = Sheet;
+            // The old sheet is still drawn here and gone after the rendering: the browser keeps it.
+            Call("capture", _pad);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _leafing = await Js.InvokeAsync<IJSInProcessObjectReference>("import", "./Table/Pad.razor.js");
+            }
+            catch (JSException)
+            {
+                // Without its script the pad leafs as before, cut hard and silent.
+            }
+        }
+
+        if (_leafed is (bool forward, int sheets))
+        {
+            _leafed = null;
+            Call("leaf", _pad, forward, sheets);
+        }
+    }
+
+    private void Call(string function, params object?[] arguments)
+    {
+        try
+        {
+            _leafing?.InvokeVoid(function, arguments);
+        }
+        catch (JSException)
+        {
+            // The sheet in the air is decoration: the pad has leafed either way.
+        }
+    }
+
+    private Task Leaf(Corner corner) => corner == Corner.Back ? OnBack.InvokeAsync() : OnForward.InvokeAsync();
+
+    private bool IsTurnedUp(Corner corner) => (corner == Corner.Back ? BackLabel : ForwardLabel) is not null;
+
+    private async Task Click(Corner corner)
+    {
+        // The click that ends a hold has leafed already.
+        if (_leafedWhileHeld)
+        {
+            _leafedWhileHeld = false;
+            return;
+        }
+
+        await Leaf(corner);
+    }
+
+    private async Task Hold(Corner corner)
+    {
+        LetGo();
+        _leafedWhileHeld = false;
+        CancellationTokenSource hold = new();
+        _hold = hold;
+        try
+        {
+            await Task.Delay(_holdDelay, hold.Token);
+            // A corner that lies flat is gone and is never let go: the last sheet ends the hold.
+            while (IsTurnedUp(corner))
+            {
+                _leafedWhileHeld = true;
+                await Leaf(corner);
+                await Task.Delay(_leafInterval, hold.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private void LetGo()
+    {
+        _hold?.Cancel();
+        _hold = null;
+    }
 }

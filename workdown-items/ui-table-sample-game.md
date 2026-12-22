@@ -1,8 +1,10 @@
 ---
 id: ui-table-sample-game
 title: Der Block zeigt nur den Start einer Karte
-status: todo
+status: done
 created: 2026-12-22
+updated: 2026-12-22
+completed: 2026-12-22
 parent: ui
 depends_on:
 - ui-table-block
@@ -18,22 +20,30 @@ Auf dem Tisch liegt ein fertig gespieltes Spiel zwischen zwei Bots, als Platzhal
 
 Geschnitten am 2026-12-22 aus [[ui-watch]]: Das Blättern kommt hierher, das Spiel, das läuft, während man zusieht, bleibt dort.
 
-## Was heute ist
+## Was vorher war
 
-`/map` spielt so ein Spiel schon (`SampleGame`) und zeigt die Karte jedes Zugs, aber ohne Tisch. `SampleGame` hält nur die Zustände. Die Ecken des Blocks liegen flach und tun nichts (`Pad`, `BackLabel`, `ForwardLabel`).
+`/map` spielte so ein Spiel schon (`SampleGame`) und zeigte die Karte jedes Zugs, aber ohne Tisch. `SampleGame` hielt nur die Zustände. Die Ecken des Blocks lagen flach und taten nichts.
 
-## Ideen zum Bau
+## Entschieden und gebaut (2026-12-22)
 
-- `SampleGame` gehört zu `/map`, und ein Feature nutzt kein anderes: Es wird ein Baustein.
-- Das Beispielspiel hält für jeden Zug alles, was ein Gegenstand später braucht: den vollen Zustand, den `TurnReport` und daraus die Sicht jedes Sitzes (`FogOfWar`). So muss kein späteres Item das Spiel erweitern, und es gibt keine erfundenen Daten.
-- Die Seite hält, welcher Zug oben liegt. Mehr Zustand braucht es hier nicht.
-- Danach prüfen, ob `/map` weg kann: Es zeigt die Karte in jeder Breite und hell wie dunkel. Zeigt der Tisch das genauso gut, braucht es das Werkzeug nicht mehr.
+- `SampleGame` ist ein Baustein (`Sample`), den `/game` und `/map` nutzen. Es hält pro Zug den `TurnResult`, also den vollen Zustand und den Report. Die Sicht eines Sitzes wird nicht mitgespeichert: `View(turn, playerId)` schneidet sie mit `FogOfWar` aus dem Zug. So muss kein späteres Item das Spiel erweitern, und es gibt keine erfundenen Daten.
+- Temporär ist nur, dass beim Laden zwei Bots ein Spiel spielen. Die Form „ein Spiel als Liste seiner Züge“ brauchen das Replay und das Zurückblättern im laufenden Spiel auch.
+- Welches Spiel der Platzhalter ist, steht in der Adresse: `/game` spielt „Guarded“ mit Seed 1, `rules` gegen `random`; `/game?map=Expansions&seed=7&bots=rules,rules-scout` ein anderes. Auf dem Tisch liegt dafür keine Auswahl. Ein unbekannter Wert behält den Standard.
+- Die Seite hält, welcher Zug oben liegt, und sonst nichts vom Spiel.
+- Blättern: Ein Klick auf eine Ecke blättert einen Zug, eine gehaltene Ecke Zug um Zug weiter wie ein Daumenkino. Die Pfeiltasten blättern einen Zug, Pos1 und Ende zum ersten und zum letzten. An den Ecken steht der Nachbarzug („Turn 11“); welcher Zug oben liegt, steht erst auf dem Post-it ([[ui-table-turn-note]]).
+- Umblättern ist zu sehen und zu hören: Der Block ist oben geleimt, also klappt das Blatt über die Leimkante. Zurück hebt sich das alte Blatt ab, vor fällt das neue herunter, in 0,18 Sekunden. Es ist dieselbe Bewegung, egal wie viele Blätter es sind; mehrere auf einmal (Pos1, Ende, später das Logbuch) sind ein dickerer Stapel. Beim Halten einer Ecke wird hart geschnitten und nur das erste Blatt ist zu hören. Der Ton ist ein Papierreißen von Freesound (CC0, `wwwroot/sound`). Wer im System weniger Bewegung eingestellt hat, sieht keine.
+- Bis das Spiel gespielt ist, zeigt der Block seinen Start mit flachen Ecken. Einen Text dazu gibt es nicht.
+- Kein Zeitstrahl im Spiel: Einen bestimmten Zug findet man über das Logbuch ([[ui-table-logbook]]), das sagt, was passiert ist. Ein Zeitstrahl dient dem Durchfahren und gehört zum Replay; die Idee dazu (ein Lineal) steht in [[ui-table]].
 
 ## Offen
 
-- Wie man mehr als einen Zug weit kommt (zum ersten, zum letzten Zug). Das Logbuch springt später zu einem Zug ([[ui-table-logbook]]); bis dahin genügt vielleicht ein schlichter Griff.
-- Welches Spiel der Platzhalter ist: fest (zwei Bots, eine Karte, ein Seed) oder wählbar wie auf `/map`.
-- Ein Spiel zu spielen dauert im Browser einen Moment. Was der Tisch solange zeigt.
+Nichts davon hält dieses Item auf; jeder Punkt zeigt sich an den nächsten Gegenständen.
+
+- Ob `/map` weg kann: Es zeigt die Karte in jeder Breite und hell wie dunkel. Zeigt der Tisch das genauso gut, braucht es das Werkzeug nicht mehr. Dem Tisch fehlen dafür die Breite und der Wechsel des Schemas.
+- Das Tempo beim Halten einer Ecke, am Bildschirm zu prüfen.
+- Ob die Bewegung beim Vergleichen zweier Züge stört: Der harte Schnitt zeigt am besten, was sich geändert hat.
+- Der Ton lässt sich nicht abstellen. Das kommt mit den Einstellungen, die es noch nicht gibt.
+- Auf dem Handy bleibt bis zum Logbuch nur das Blättern an den Ecken.
 
 ## Nicht Teil
 

@@ -12,6 +12,11 @@
     padding: var(--gap) var(--gap) var(--gap-large);
 }
 
+/* The table holds the focus for its keys and shows no ring for it. */
+.game-table:focus {
+    outline: none;
+}
+
 .pad-place {
     align-self: stretch;
     min-width: 0;

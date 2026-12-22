@@ -64,6 +64,7 @@ Aus dem Gespräch, nichts davon ist entschieden.
 - Werkzeuge als Ansichten: der gelbe Marker ist Matter, der Bleistift Orders, kein Werkzeug die Übersicht. Die Legende sagt schon „Textmarker = Skala einer Ansicht“. Für Aktionen eher nicht: Wer erst zum Stift greifen muss, tippt bei jedem Befehl einmal mehr.
 - Die Ansichten als Registerlaschen, die aus dem Heft ragen, oder als Folien über der Karte.
 - Blättern an den Ecken der Seite, ein Lesebändchen springt zum aktuellen Zug, Abgeben schlägt die Seite um.
+- Für das Replay ein Lineal unter dem Block als Zeitstrahl (2026-12-22, gefiel): Die Striche sind die Züge, eine Marke zeigt den Zug, der oben liegt, Kämpfe sind kleine Stiftmarken an der Kante. Ein Klick springt, Ziehen fährt durch das Spiel. Im laufenden Spiel liegt es nicht: Dort findet man einen Zug über das Logbuch, und der Tisch ist voll. Die andere Form wäre die Kante des Blocks selbst, in die man greift; sie ist schwer zu treffen. Vor dem Bau als Mock-up zu zeichnen.
 - Vorder- und Rückseite eines Zettels für zwei Seiten derselben Sache (ein Kampf: vorn das Ergebnis, hinten die Rechnung). Was hinten steht, findet niemand von allein.
 - Animationen: vom Tisch wischen, einzelne Dinge herunternehmen. Häufiges kurz, die große Geste für Seltenes, nichts hängt davon ab.
 - Das Menü als Raum, in dem der Tisch steht (Regal, Wand), wenn der Tisch einmal voll wird.

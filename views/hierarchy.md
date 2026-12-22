@@ -48,7 +48,7 @@ Hierarchical outline following `parent` upward to roots.
   - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
   - [Tisch und Papier sehen wie Material aus](../workdown-items/ui-table-material.md) — status: done · created: 2026-12-20 · updated: 2026-12-21 · completed: 2026-12-21
   - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md) — status: todo · created: 2026-12-22
-  - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md) — status: todo · created: 2026-12-22
+  - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md) — status: done · created: 2026-12-22 · updated: 2026-12-22 · completed: 2026-12-22
   - [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
   - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md) — status: todo · created: 2026-12-15 · updated: 2026-12-22
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md) — status: done · created: 2026-11-13 · updated: 2026-11-15 · completed: 2026-11-15

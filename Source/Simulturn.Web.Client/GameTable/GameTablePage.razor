@@ -1,24 +1,86 @@
 @page "/game"
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
+@using Simulturn.Web.Client.Sample
 
 <PageTitle>Game</PageTitle>
 
-@* The table of a game (work item ui-table). No game runs yet: the pad shows the start of a map. *@
-<main class="game-table wood">
+@*
+    The table of a game (work item ui-table). No game runs yet: on the pad lies a game between
+    bots that was played to its end, one sheet per turn. The address says which one
+    (SampleGameChoice). Until it is played the pad shows its start.
+*@
+<main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
     <nav class="way-back sheet plain-paper" aria-label="Leave">
         <a href="">‹ Desk</a>
     </nav>
 
     <div class="pad-place">
-        <Pad>
-            <MapDrawing Fields="_fields" />
+        <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
+            @if (_start is not null)
+            {
+                <MapDrawing Fields="Overview.Of(State, _pens)" />
+            }
         </Pad>
     </div>
 </main>
 
 @code {
-    private static readonly GameState _state = new(DefaultSettings.Create(MapGeneratorOptions.Guarded));
+    private ElementReference _table;
+    private (string? Map, string? Seed, string? Bots)? _asked;
+    private GameState? _start;
+    private IReadOnlyDictionary<string, Pen> _pens = new Dictionary<string, Pen>();
+    private SampleGame? _game;
+    private int _turn;
+    private bool _focus = true;
 
-    private static readonly IReadOnlyList<FieldChannels> _fields = Overview.Of(_state, Pens.Watching(_state.GameSettings));
+    [SupplyParameterFromQuery(Name = "map")]
+    public string? MapName { get; set; }
+
+    [SupplyParameterFromQuery(Name = "seed")]
+    public string? Seed { get; set; }
+
+    [SupplyParameterFromQuery(Name = "bots")]
+    public string? BotNames { get; set; }
+
+    private int LastTurn => _game?.LastTurn ?? 0;
+
+    private GameState State => _game?.Turns[_turn].State ?? _start!;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_asked == (MapName, Seed, BotNames))
+        {
+            return;
+        }
+
+        _asked = (MapName, Seed, BotNames);
+        SampleGameChoice choice = SampleGameChoice.Of(MapName, Seed, BotNames);
+        GameSettings settings = DefaultSettings.Create(choice.Map);
+        _game = null;
+        _turn = 0;
+        _start = new GameState(settings);
+        _pens = Pens.Watching(settings);
+
+        _game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // The keys reach the table only while the focus is inside it.
+        if (_focus)
+        {
+            _focus = false;
+            await _table.FocusAsync(preventScroll: true);
+        }
+    }
+
+    private void OnKey(KeyboardEventArgs key) => LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
+
+    private void LeafTo(int turn)
+    {
+        _turn = turn;
+        // A corner that held the focus is gone on the first and on the last turn.
+        _focus = turn == 0 || turn == LastTurn;
+    }
 }
