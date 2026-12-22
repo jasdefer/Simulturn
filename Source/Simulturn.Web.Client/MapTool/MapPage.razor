@@ -3,6 +3,7 @@
 @using Simulturn.Bots.Catalog
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
+@using Simulturn.Web.Client.Sample
 
 <PageTitle>Map</PageTitle>
 
@@ -85,9 +86,9 @@
     private SampleGame? _game;
     private IReadOnlyDictionary<string, Pen> _pens = new Dictionary<string, Pen>();
 
-    private int LastTurn => _game is null ? 0 : _game.States.Length - 1;
+    private int LastTurn => _game?.LastTurn ?? 0;
 
-    private GameState State => _game!.States[Math.Clamp(_turn, 0, LastTurn)];
+    private GameState State => _game!.Turns[Math.Clamp(_turn, 0, LastTurn)].State;
 
     protected override Task OnInitializedAsync() => Play();
 
@@ -95,12 +96,10 @@
     {
         _game = null;
         StateHasChanged();
-        // The game blocks the only thread, so the page is drawn before it starts.
-        await Task.Delay(50);
 
         MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == _mapName).Options with { Seed = _seed };
-        _game = SampleGame.Play(map, _botNames);
-        _pens = Pens.Watching(_game.States[0].GameSettings);
+        _game = await SampleGame.PlayAfterDrawing(map, _botNames);
+        _pens = Pens.Watching(_game.Turns[0].State.GameSettings);
         _turn = Math.Min(_turn, LastTurn);
     }
 

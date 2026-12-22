@@ -3,9 +3,10 @@ id: ui-table-field-slip
 title: Was auf einem Feld steht, zeigt sein Zettel
 status: todo
 created: 2026-12-20
+updated: 2026-12-22
 parent: ui
 depends_on:
-- ui-watch
+- ui-table-sample-game
 ---
 ## Problem
 
@@ -13,7 +14,7 @@ Die Karte zeigt von einem Feld nur das Wichtigste: eine Zahl, einen Rand. Welche
 
 ## Ziel
 
-Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, zum Lesen. Bestellt wird dort erst in [[ui-first-game]].
+Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, zum Lesen. Bestellt wird dort erst in [[ui-orders]].
 
 ## Akzeptanzkriterien
 
@@ -24,4 +25,4 @@ Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, zum Lesen. Bestell
 
 ## Nicht Teil
 
-Eingabe, Fog of War und Erinnerungen, die Bewegung beim Auflegen, der Zettel auf dem Handy (offen in [[ui-table]]).
+Eingabe ([[ui-orders]]), Fog of War und Erinnerungen ([[ui-seat-view]]), die Bewegung beim Auflegen, der Zettel auf dem Handy (offen in [[ui-table]]).

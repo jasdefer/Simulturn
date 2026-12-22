@@ -3,6 +3,7 @@ id: ui-table
 title: Den Tisch als Oberfläche des Spiels entwerfen
 status: todo
 created: 2026-12-20
+updated: 2026-12-22
 parent: ui
 depends_on:
 - ui-style-base
@@ -63,6 +64,7 @@ Aus dem Gespräch, nichts davon ist entschieden.
 - Werkzeuge als Ansichten: der gelbe Marker ist Matter, der Bleistift Orders, kein Werkzeug die Übersicht. Die Legende sagt schon „Textmarker = Skala einer Ansicht“. Für Aktionen eher nicht: Wer erst zum Stift greifen muss, tippt bei jedem Befehl einmal mehr.
 - Die Ansichten als Registerlaschen, die aus dem Heft ragen, oder als Folien über der Karte.
 - Blättern an den Ecken der Seite, ein Lesebändchen springt zum aktuellen Zug, Abgeben schlägt die Seite um.
+- Für das Replay ein Lineal unter dem Block als Zeitstrahl (2026-12-22, gefiel): Die Striche sind die Züge, eine Marke zeigt den Zug, der oben liegt, Kämpfe sind kleine Stiftmarken an der Kante. Ein Klick springt, Ziehen fährt durch das Spiel. Im laufenden Spiel liegt es nicht: Dort findet man einen Zug über das Logbuch, und der Tisch ist voll. Die andere Form wäre die Kante des Blocks selbst, in die man greift; sie ist schwer zu treffen. Vor dem Bau als Mock-up zu zeichnen.
 - Vorder- und Rückseite eines Zettels für zwei Seiten derselben Sache (ein Kampf: vorn das Ergebnis, hinten die Rechnung). Was hinten steht, findet niemand von allein.
 - Animationen: vom Tisch wischen, einzelne Dinge herunternehmen. Häufiges kurz, die große Geste für Seltenes, nichts hängt davon ab.
 - Das Menü als Raum, in dem der Tisch steht (Regal, Wand), wenn der Tisch einmal voll wird.
@@ -92,14 +94,10 @@ Der Bau folgt in eigenen Items, Stück für Stück und jedes für sich zu sehen 
 2. [[ui-map-overview]]: die Karte eines Zustands, für sich.
 3. [[ui-table-block]]: der Block mit der Karte eines festen Zustands.
 4. [[ui-watch]]: ein Spiel zwischen zwei Bots auf dem Block. Am 2026-12-21 in diese drei geteilt, damit jedes Teil einzeln fertig wird.
-5. [[ui-table-turn-note]]: das Post-it.
-6. [[ui-table-chess-clock]]: die Schachuhr. Danach zeigt sich am echten Bildschirm, ob der Tisch trägt.
-7. [[ui-table-closeup]]: die Nahansicht, ein Ding hochheben.
-8. [[ui-table-logbook]]: das Logbuch, der erste Gegenstand mit Nahansicht.
-9. [[ui-table-field-slip]]: der Zettel eines Feldes, zum Lesen.
-10. [[ui-first-game]]: bestellen und abgeben.
 
-Noch ohne Item, in der Reihenfolge, in der sie beim Spielen fehlen: die Spielerkarten, der Zettel unter der Schachuhr, die Klebezettel für die Ansichten, der Stapel in der Ecke. Zuletzt die Animationen und der Ortswechsel. Was oben offen ist (Hauptmenü, Replay, Statistik, Handy), braucht vor dem Bau noch seinen Entwurf.
+Ab hier geändert am 2026-12-22. Vorher folgten Post-it, Schachuhr, Nahansicht, Logbuch und der Zettel eines Feldes auf [[ui-watch]], und [[ui-first-game]] brachte Bestellen und Abgeben. Jetzt entstehen alle Gegenstände an einem fertig gespielten Spiel als Platzhalter, und ein laufendes Spiel kommt danach. Die Kette und ihr Grund stehen in [[ui]], Abschnitt „Erst die Gegenstände, dann das Spiel“. Sie beginnt mit [[ui-table-sample-game]].
+
+Mit Item, seit dem 2026-12-22: die Spielerkarten ([[ui-table-player-cards]]), die Klebezettel für die Ansichten ([[ui-map-views]]), der Zettel unter der Schachuhr ([[ui-orders-overview]]). Noch ohne Item: der Stapel in der Ecke. Zuletzt die Animationen und der Ortswechsel. Was oben offen ist (Hauptmenü, Replay, Statistik, Handy), braucht vor dem Bau noch seinen Entwurf.
 
 ## Nicht Teil
 

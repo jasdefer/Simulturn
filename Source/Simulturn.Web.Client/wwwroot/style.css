@@ -75,6 +75,10 @@
     --pad-corner: 2rem;
     --shadow-pad: 3px 12px 6px var(--shadow);
 
+    /* Leafing the pad: how long a sheet is in the air, and from how far above the table it is seen */
+    --leaf-time: 0.18s;
+    --leaf-distance: 2400px;
+
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
     --pencil: light-dark(#3d3a35, #d9d8cf);
@@ -292,6 +296,10 @@ a {
     font-family: var(--hand);
     font-size: var(--text);
     line-height: var(--pad-corner);
+    /* A corner is held to leaf on: holding it selects no text and opens no menu. */
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
 }
 
 .pad-corner {
@@ -305,6 +313,44 @@ a {
 
 .pad-corner-forward {
     background-image: linear-gradient(to top left, var(--pad-sheet-again) 48%, var(--muted) 48%, var(--muted) 50%, transparent 50%);
+}
+
+/*
+    A sheet of the pad in the air: a copy of the top sheet, bound at the tape. Leafing back the
+    old sheet lifts off, leafing forward the new one falls. Several sheets at once are a thicker
+    stack (--leaf-sheets).
+*/
+.pad-ghost {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform-origin: top center;
+    --leaf-thickness: calc((var(--leaf-sheets, 1) - 1) * 2px);
+}
+
+.pad-lifts,
+.pad-falls {
+    box-shadow: 0 var(--leaf-thickness) 0 var(--pad-sheet-again), 0 calc(var(--leaf-thickness) + 1px) 0 var(--pad-sheet-edge), var(--shadow-lifted);
+}
+
+.pad-lifts {
+    animation: pad-leaf var(--leaf-time) ease-in forwards;
+}
+
+.pad-falls {
+    animation: pad-leaf var(--leaf-time) ease-in reverse backwards;
+}
+
+@keyframes pad-leaf {
+    from {
+        transform: perspective(var(--leaf-distance)) rotateX(0deg);
+        opacity: 1;
+    }
+
+    to {
+        transform: perspective(var(--leaf-distance)) rotateX(86deg);
+        opacity: 0.3;
+    }
 }
 
 .slip {
