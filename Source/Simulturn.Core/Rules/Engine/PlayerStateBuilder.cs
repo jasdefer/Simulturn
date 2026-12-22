@@ -8,8 +8,6 @@ internal sealed class PlayerStateBuilder
     private PlayerStateBuilder() { }
 
     public int Matter { get; set; }
-    public int UsedSpace { get; set; }
-    public int AvailableSpace { get; set; }
     public required ImmutableDictionary<Hexagon, Army>.Builder Armies { get; init; }
     public required ImmutableDictionary<Hexagon, Compound>.Builder Compounds { get; init; }
     public required ImmutableDictionary<TurnHexagon, Army>.Builder Trainings { get; init; }
@@ -22,13 +20,18 @@ internal sealed class PlayerStateBuilder
     /// </summary>
     public PlayerReportBuilder Report { get; } = new();
 
-    public PlayerState ToPlayerState()
+    /// <summary>
+    /// The state of the player after the turn. The space is not carried on through the turn: it
+    /// follows from what the player holds at its end (<see cref="Occupancy.AvailableSpace"/>,
+    /// <see cref="Occupancy.UsedSpace"/>).
+    /// </summary>
+    public PlayerState ToPlayerState(GameSettings settings)
     {
         return new PlayerState()
         {
             Matter = Matter,
-            UsedSpace = UsedSpace,
-            AvailableSpace = AvailableSpace,
+            UsedSpace = Occupancy.UsedSpace(settings, Armies.Values, Trainings.Values),
+            AvailableSpace = Occupancy.AvailableSpace(settings, UpgradeLevels, Compounds.Values),
             Armies = Armies.ToImmutableDictionary(),
             Compounds = Compounds.ToImmutableDictionary(),
             Trainings = Trainings.ToImmutableDictionary(),
@@ -43,8 +46,6 @@ internal sealed class PlayerStateBuilder
         return new PlayerStateBuilder
         {
             Matter = playerState.Matter,
-            UsedSpace = playerState.UsedSpace,
-            AvailableSpace = playerState.AvailableSpace,
             Armies = playerState.Armies.ToBuilder(),
             Compounds = playerState.Compounds.ToBuilder(),
             Trainings = playerState.Trainings.ToBuilder(),

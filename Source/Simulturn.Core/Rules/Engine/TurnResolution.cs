@@ -90,7 +90,6 @@ public sealed class TurnResolution
     {
         OrderCost cost = Costs.Of(_settings, player.UpgradeLevels, commands);
         player.Matter -= cost.Matter;
-        player.UsedSpace += cost.Space;
         player.Report.TrainingPrices = Costs.TrainingPrices(_settings);
         player.Report.ConstructionPrices = Costs.ConstructionPrices(_settings);
     }
@@ -153,7 +152,6 @@ public sealed class TurnResolution
             player.Constructions.Remove(key);
             player.Compounds.Merge(key.Hexagon, construction);
             player.Report.CompletedConstructions.Add(key.Hexagon, construction);
-            player.AvailableSpace += Occupancy.ProvidedSpace(_settings, player.UpgradeLevels, construction);
         }
     }
 
@@ -178,11 +176,7 @@ public sealed class TurnResolution
         foreach ((Hexagon hexagon, Research research) in player.Researches.Where(x => x.Value.CompletionTurn == _state.Turn).ToList())
         {
             byte level = (byte)(player.UpgradeLevels.GetValueOrDefault(research.Upgrade) + 1);
-            // The buildings the player already has give the space of the new level from now on.
-            Compound compounds = player.Compounds.Values.Sum();
-            int spaceBefore = Occupancy.ProvidedSpace(_settings, player.UpgradeLevels, compounds);
             player.UpgradeLevels[research.Upgrade] = level;
-            player.AvailableSpace += Occupancy.ProvidedSpace(_settings, player.UpgradeLevels, compounds) - spaceBefore;
             player.Researches.Remove(hexagon);
             player.Report.CompletedResearches.Add(hexagon, new ResearchReport(research.Upgrade, level));
         }
@@ -258,7 +252,6 @@ public sealed class TurnResolution
     private void ApplyLosses(PlayerStateBuilder player, Hexagon hexagon, Army loss)
     {
         player.Armies.Merge(hexagon, -loss);
-        player.UsedSpace -= Costs.Training(_settings, loss).Space;
         if (loss.Dot > 0)
         {
             CancelConstructions(player, hexagon, loss.Dot);
@@ -318,7 +311,6 @@ public sealed class TurnResolution
                         continue;
                     }
                     defender.Compounds.Merge(hexagon, -destroyedCompound);
-                    defender.AvailableSpace -= Occupancy.ProvidedSpace(_settings, defender.UpgradeLevels, destroyedCompound);
                     _destructions.Add(new DestructionReport(hexagon, attackerId, defenderId, destroyedCompound));
                     CancelTrainings(defender, hexagon, destroyedCompound);
                 }
@@ -352,7 +344,6 @@ public sealed class TurnResolution
                     short canceledCount = (short)Math.Min(training[unit], destroyedCount);
                     destroyedCount -= canceledCount;
                     Army canceled = Army.FromUnit(unit, canceledCount);
-                    player.UsedSpace -= Costs.Training(_settings, canceled).Space;
                     player.Trainings.Merge(key, -canceled);
                     player.Report.CanceledTrainings.Merge(hexagon, canceled);
                 }
@@ -411,7 +402,7 @@ public sealed class TurnResolution
         }
         ushort nextTurn = (ushort)(1 + _state.Turn);
         var remainingMatter = _remainingMatter.ToImmutableDictionary();
-        var playerStates = _players.ToImmutableDictionary(x => x.Key, x => x.Value.ToPlayerState());
+        var playerStates = _players.ToImmutableDictionary(x => x.Key, x => x.Value.ToPlayerState(_settings));
         return GameState.FromParts(_settings, nextTurn, playerStates, remainingMatter, _neutralArmies.ToImmutable());
     }
 

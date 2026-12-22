@@ -42,7 +42,7 @@ Goal: find what nobody scripted. `RandomCommands` gives the commands of both pla
 State invariants (`StateInvariants.CheckState`, hold for a single state):
 
 - `StateValidator.Validate` yields nothing.
-- Space: `UsedSpace` equals armies plus pending trainings times `RequiredSpace`. `AvailableSpace` equals compounds times `ProvidedSpace`.
+- Space: `UsedSpace` equals armies plus pending trainings times `RequiredSpace`. `AvailableSpace` equals compounds times `ProvidedSpace` plus every `ProvidedSpaceBonus` of the player. Both are worked out in the invariant itself, not asked from `Occupancy`: the engine writes them with its functions.
 - Matter, used space and available space are never negative.
 - A defeated player has no pending trainings and no pending researches.
 - No neutral army is empty, and none stands on the buildings of a player.

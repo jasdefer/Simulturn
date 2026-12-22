@@ -34,8 +34,8 @@ public sealed record GameState
                 {
                     Armies = x.ToImmutableDictionary(y => y.Key, y => y.Value.PlayerInitialization!.Value.InitialArmy),
                     Compounds = x.ToImmutableDictionary(y => y.Key, y => y.Value.PlayerInitialization!.Value.InitialCompound),
-                    AvailableSpace = x.Sum(y => Occupancy.ProvidedSpace(GameSettings, upgradeLevels, y.Value.PlayerInitialization!.Value.InitialCompound)),
-                    UsedSpace = x.Sum(y => Costs.Training(GameSettings, y.Value.PlayerInitialization!.Value.InitialArmy).Space),
+                    AvailableSpace = Occupancy.AvailableSpace(GameSettings, upgradeLevels, x.Select(y => y.Value.PlayerInitialization!.Value.InitialCompound)),
+                    UsedSpace = Occupancy.UsedSpace(GameSettings, x.Select(y => y.Value.PlayerInitialization!.Value.InitialArmy), []),
                     Constructions = ImmutableDictionary<TurnHexagon, Compound>.Empty,
                     Trainings = ImmutableDictionary<TurnHexagon, Army>.Empty,
                     Matter = UpgradeRules.StartMatter(GameSettings, upgradeLevels),

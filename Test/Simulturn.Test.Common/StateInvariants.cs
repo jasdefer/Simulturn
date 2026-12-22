@@ -54,7 +54,16 @@ public static class StateInvariants
                 violations.Add($"{playerId}: used space is {player.UsedSpace}, but armies ({armySpace}) and pending trainings ({trainingSpace}) require {armySpace + trainingSpace}.");
             }
 
-            int providedSpace = player.Compounds.Values.Sum(compound => Occupancy.ProvidedSpace(settings, player.UpgradeLevels, compound));
+            // Worked out here and not asked from Occupancy: the engine writes the space with that function.
+            Compound spacePerBuilding = settings.ProvidedSpace;
+            foreach ((Upgrade upgrade, byte level) in player.UpgradeLevels)
+            {
+                if (level > 0 && settings.Upgrades[upgrade].Levels[level - 1].Effect.Value is ProvidedSpaceBonus bonus)
+                {
+                    spacePerBuilding += bonus.Space;
+                }
+            }
+            int providedSpace = player.Compounds.Values.Sum(compound => compound * spacePerBuilding);
             if (player.AvailableSpace != providedSpace)
             {
                 violations.Add($"{playerId}: available space is {player.AvailableSpace}, but the compounds provide {providedSpace}.");
@@ -329,8 +338,6 @@ public static class StateInvariants
             Army ordered = Army.Empty;
             Army lost = Army.Empty;
             Army canceledTrainings = Army.Empty;
-            Compound built = Compound.Empty;
-            Compound destroyed = Compound.Empty;
             foreach (Hexagon hexagon in before.Hexagons)
             {
                 Command? command = playerCommands?.GetValueOrDefault(hexagon);
@@ -352,8 +359,6 @@ public static class StateInvariants
                 ordered += hexagonOrdered;
                 lost += hexagonLost;
                 canceledTrainings += hexagonCanceledTrainings;
-                built += hexagonBuilt;
-                destroyed += hexagonDestroyed;
 
                 Army expectedArmy = playerBefore.Armies.GetValueOrDefault(hexagon) + hexagonTrained + moved.GetValueOrDefault(hexagon) - hexagonLost;
                 if (playerAfter.Armies.GetValueOrDefault(hexagon) != expectedArmy)
@@ -395,12 +400,6 @@ public static class StateInvariants
             if (playerAfter.UsedSpace != expectedUsedSpace)
             {
                 violations.Add($"Report: the used space of {playerId} is {playerAfter.UsedSpace}, the report explains {expectedUsedSpace}.");
-            }
-            // A completed research changes what the buildings give, so the space follows from the buildings and the levels after the turn.
-            int expectedAvailableSpace = Occupancy.ProvidedSpace(settings, playerAfter.UpgradeLevels, playerBefore.Compounds.Values.Sum() + built - destroyed);
-            if (playerAfter.AvailableSpace != expectedAvailableSpace)
-            {
-                violations.Add($"Report: the available space of {playerId} is {playerAfter.AvailableSpace}, the report explains {expectedAvailableSpace}.");
             }
 
             foreach (Upgrade upgrade in playerBefore.UpgradeLevels.Keys.Union(playerAfter.UpgradeLevels.Keys))

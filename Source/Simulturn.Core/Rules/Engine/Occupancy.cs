@@ -90,6 +90,29 @@ public static class Occupancy
     }
 
     /// <summary>
+    /// The space all buildings of a player give (<see cref="PlayerState.AvailableSpace"/>). The
+    /// state keeps it, but it is never carried on from turn to turn: the start state and every
+    /// turn resolution ask here with the buildings and the upgrade levels the player then has.
+    /// </summary>
+    /// <param name="compounds">The buildings of the player, one entry per hexagon.</param>
+    public static int AvailableSpace(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, IEnumerable<Compound> compounds)
+    {
+        return compounds.Sum(compound => ProvidedSpace(settings, upgradeLevels, compound));
+    }
+
+    /// <summary>
+    /// The space the units of a player take (<see cref="PlayerState.UsedSpace"/>): every unit
+    /// that stands and every unit in training. Like <see cref="AvailableSpace"/> it is worked out
+    /// anew for every state.
+    /// </summary>
+    /// <param name="armies">The armies of the player, one entry per hexagon.</param>
+    /// <param name="trainings">The pending trainings of the player.</param>
+    public static int UsedSpace(GameSettings settings, IEnumerable<Army> armies, IEnumerable<Army> trainings)
+    {
+        return armies.Concat(trainings).Sum(army => Costs.Training(settings, army).Space);
+    }
+
+    /// <summary>
     /// The space the player of the view has left for the orders of the given turn, if nothing
     /// else changes it: the space of the budget after the commands, plus the space of every
     /// pending construction and every construction of the commands that completes before that
