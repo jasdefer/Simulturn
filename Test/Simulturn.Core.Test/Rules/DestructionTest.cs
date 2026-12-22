@@ -76,7 +76,7 @@ public sealed class DestructionTest
     public void TurnResolution_DestroysWhatTheRuleForecasts()
     {
         // Arrange
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         Army squares = new() { Square = 10 };
         Compound forecast = Destruction.Of(_gameSettings, _noUpgrades, squares, state.PlayerStates["Player01"].Compounds[_player1Start]);
 
@@ -131,8 +131,8 @@ public sealed class DestructionTest
         var attack = TestCommands.MovementsToDictionary([("Player02", _player2Start, _player1Start, new Army() { Square = 5 })]);
 
         // Act
-        TurnResult plain = new GameState(_gameSettings).ResolveTurn(attack);
-        TurnResult upgraded = new GameState(settings).ResolveTurn(attack);
+        TurnResult plain = StartState.Of(_gameSettings).ResolveTurn(attack);
+        TurnResult upgraded = StartState.Of(settings).ResolveTurn(attack);
 
         // Assert
         plain.Report.Destructions.ShouldHaveSingleItem().Buildings.ShouldBe(new Compound() { Cube = 1 });
@@ -150,7 +150,7 @@ public sealed class DestructionTest
         {
             MovementRange = _gameSettings.MovementRange
         };
-        GameState state = new(settings);
+        GameState state = StartState.Of(settings);
         ushort completion = Schedule.ResearchCompletion(state.Turn, settings.NextUpgradeLevel(Upgrade.SquareStructureDamage, 0)!);
         state = state.AfterTurn(TestCommands.CommandsToDictionary([("Player02", _player2Start, new Command() { Research = Upgrade.SquareStructureDamage })]));
         while (state.Turn < completion)

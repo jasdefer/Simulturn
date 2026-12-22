@@ -140,10 +140,10 @@ public sealed class MapGeneratorTest
             {
                 MapGeneratorOptions options = preset with { PlayerIds = Maps.PlayerIds(playerCount) };
 
-                GameState gameState = new(DefaultSettings.Create(options));
+                GameState gameState = StartState.Of(DefaultSettings.Create(options));
 
                 StateValidator.Validate(gameState).ShouldBeEmpty($"Map {name}, {playerCount} players.");
-                gameState.PlayerIds.ShouldBe(options.PlayerIds, ignoreOrder: true);
+                gameState.PlayerStates.Keys.ShouldBe(options.PlayerIds, ignoreOrder: true);
             }
         }
     }

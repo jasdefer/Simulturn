@@ -126,7 +126,7 @@ public sealed class MovementTest
     [Test]
     public void MovementWithinTheRangeOfEveryUnitType_IsValid()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         CommandValidator.Validate(state, "Player01", Move(_start, new Hexagon(1, 0), _army)).ShouldBeEmpty();
         CommandValidator.Validate(state, "Player01", Move(_start, new Hexagon(2, 0), new Army() { Circle = 2, Square = 4 })).ShouldBeEmpty();
@@ -136,7 +136,7 @@ public sealed class MovementTest
     [Test]
     public void MovementBeyondTheRange_YieldsMovementExceedsRangeForEveryUnitTypeThatIsTooSlow()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         Hexagon destination = new(0, 3);
 
         var validations = CommandValidator.Validate(state, "Player01", Move(_start, destination, new Army() { Dot = 1, Circle = 1, Square = 1 })).ToList();
@@ -150,7 +150,7 @@ public sealed class MovementTest
     [Test]
     public void MovementToAHexagonOutsideTheMap_YieldsMovementDestinationOffMap()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         Hexagon outside = new(4, 0);
 
         var validations = CommandValidator.Validate(state, "Player02", Move(_opponentStart, outside, new Army() { Dot = 1 })).ToList();
@@ -162,7 +162,7 @@ public sealed class MovementTest
     [Test]
     public void MovementOfTheWholeArmy_IsValidExactlyOnTheHexagonsDestinationsGivesTheWholeArmy()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         Army army = new() { Circle = 2, Square = 4 };
         var destinations = Movement.Destinations(_gameSettings, _start, army);
 

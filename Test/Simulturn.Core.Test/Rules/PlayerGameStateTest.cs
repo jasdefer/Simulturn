@@ -47,7 +47,7 @@ public sealed class PlayerGameStateTest
     [Test]
     public void InitialView_ContainsOwnSurroundingsAndHidesDistantHexagons()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var view = FogOfWar.GetPlayerGameState(gameState, "Player01");
 
         view.PlayerId.ShouldBe("Player01");
@@ -92,7 +92,7 @@ public sealed class PlayerGameStateTest
     public void PartialVisibility_RevealsBuildingsAndMatterButNoUnits()
     {
         var gameSettings = WithPlayer2At(new Hexagon(-1, 0));
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
         var view = FogOfWar.GetPlayerGameState(gameState, "Player01");
 
         var observation = view.Observations[new Hexagon(-1, 0)];
@@ -107,7 +107,7 @@ public sealed class PlayerGameStateTest
     public void FullVisibility_RevealsUnitCount()
     {
         var gameSettings = WithPlayer2At(new Hexagon(-2, 0));
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
         var view = FogOfWar.GetPlayerGameState(gameState, "Player01");
 
         var observation = view.Observations[new Hexagon(-2, 0)];
@@ -120,7 +120,7 @@ public sealed class PlayerGameStateTest
     [Test]
     public void VisibleHexagon_ShowsTheRemainingMatterOfTheTurn()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var turn1 = gameState.AfterTurn(_noCommands);
         var view = FogOfWar.GetPlayerGameState(turn1, "Player01");
 
@@ -131,7 +131,7 @@ public sealed class PlayerGameStateTest
     [Test]
     public void Scouting_ViewShowsOnlyWhatIsInSightThisTurn()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var scout = new Army() { Dot = 1 };
 
         // Move a single dot from (-3,0) towards the opponent, one hexagon per turn.
@@ -169,7 +169,7 @@ public sealed class PlayerGameStateTest
     [Test]
     public void GetPlayerGameState_ThrowsForUnknownPlayer()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
 
         Should.Throw<ArgumentException>(() => FogOfWar.GetPlayerGameState(gameState, "UnknownPlayer"));
     }
@@ -177,7 +177,7 @@ public sealed class PlayerGameStateTest
     [Test]
     public void ValidateWithView_AcceptsValidCommands()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var view = FogOfWar.GetPlayerGameState(gameState, "Player01");
         var commands = Move("Player01", _player1Start, new Hexagon(-2, 0), new Army() { Dot = 2 });
 
@@ -187,7 +187,7 @@ public sealed class PlayerGameStateTest
     [Test]
     public void ValidateWithView_ReportsTheSameViolationsAsWithTheGameState()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var view = FogOfWar.GetPlayerGameState(gameState, "Player01");
         var commands = Move("Player01", _player1Start, new Hexagon(-2, 0), new Army() { Dot = 10 });
 

@@ -37,7 +37,7 @@ public sealed class StartUpgradeTest
     [Test]
     public void StartUpgrades_GiveThePlayerOneLevelPerEntry()
     {
-        var state = new GameState(WithStartUpgrades("Player01", Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.TriangleExponent));
+        var state = StartState.Of(WithStartUpgrades("Player01", Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.TriangleExponent));
 
         state.PlayerStates["Player01"].UpgradeLevels.ShouldBe(
             new Dictionary<Upgrade, byte>() { [Upgrade.TriangleExponent] = 2, [Upgrade.CircleExponent] = 1 }, ignoreOrder: true);
@@ -48,7 +48,7 @@ public sealed class StartUpgradeTest
     [Test]
     public void StartMatterUpgrade_AsStartUpgrade_RaisesTheStartMatterOfThatPlayerOnly()
     {
-        var state = new GameState(WithStartUpgrades("Player01", Upgrade.StartMatter));
+        var state = StartState.Of(WithStartUpgrades("Player01", Upgrade.StartMatter));
 
         state.PlayerStates["Player01"].Matter.ShouldBe(TestSettings.DefaultStartMatter + 250);
         state.PlayerStates["Player02"].Matter.ShouldBe(TestSettings.DefaultStartMatter);
@@ -59,7 +59,7 @@ public sealed class StartUpgradeTest
     public void StartMatterUpgrade_ResearchedDuringTheGame_CostsItsLevelAndGivesNoMatter()
     {
         // Arrange
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         var research = TestCommands.CommandsToDictionary([("Player01", _start, new Command() { Research = Upgrade.StartMatter })]);
 
         // Act

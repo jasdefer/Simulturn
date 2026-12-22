@@ -47,7 +47,7 @@ public sealed class OrdersTest
     public void AtTheStart_EveryOrderIsLimitedByItsOwnRule()
     {
         // Arrange: 500 matter, five dots, one plane with space for ten units.
-        var view = View(new GameState(Settings()));
+        var view = View(StartState.Of(Settings()));
 
         // Act
         PossibleOrders possible = Orders.Possible(view, _noCommands);
@@ -65,7 +65,7 @@ public sealed class OrdersTest
     public void AnOrderEntered_ShrinksWhatIsLeft()
     {
         // Arrange
-        var view = View(new GameState(Settings()));
+        var view = View(StartState.Of(Settings()));
 
         // Act: the plane takes 350 of the 500 matter and one of the five dots.
         var commands = new CommandsBuilder().Construct(_start, new Compound() { Plane = 1 }).ToImmutable();
@@ -83,7 +83,7 @@ public sealed class OrdersTest
     [Test]
     public void Training_IsLimitedByTheFreeBuildings()
     {
-        var view = View(new GameState(Settings(new Compound() { Plane = 3 }, startMatter: 5000)));
+        var view = View(StartState.Of(Settings(new Compound() { Plane = 3 }, startMatter: 5000)));
 
         Orders.Possible(view, _noCommands).PerHexagon[_start].Training.ShouldBe(new Army() { Dot = 3 });
 
@@ -95,7 +95,7 @@ public sealed class OrdersTest
     public void Training_IsLimitedByTheSpace()
     {
         // Arrange: one plane gives space for ten units, the five dots take five, a triangle takes three.
-        var view = View(new GameState(Settings(new Compound() { Plane = 1, Pyramid = 5 }, startMatter: 5000)));
+        var view = View(StartState.Of(Settings(new Compound() { Plane = 1, Pyramid = 5 }, startMatter: 5000)));
 
         // Act
         Army training = Orders.Possible(view, _noCommands).PerHexagon[_start].Training;
@@ -108,7 +108,7 @@ public sealed class OrdersTest
     public void Training_IsLimitedByTheMatter()
     {
         // Arrange: space for 25 more units and five pyramids, but matter for two triangles.
-        var view = View(new GameState(Settings(new Compound() { Plane = 1, Axis = 2, Pyramid = 5 })));
+        var view = View(StartState.Of(Settings(new Compound() { Plane = 1, Axis = 2, Pyramid = 5 })));
 
         // Act
         Army training = Orders.Possible(view, _noCommands).PerHexagon[_start].Training;
@@ -120,7 +120,7 @@ public sealed class OrdersTest
     [Test]
     public void Construction_IsNotPossibleOnAHexagonThatIsNotBuildable()
     {
-        var view = View(new GameState(Settings(buildable: false)));
+        var view = View(StartState.Of(Settings(buildable: false)));
 
         Orders.Possible(view, _noCommands).PerHexagon[_start].Construction.ShouldBe(Compound.Empty);
     }
@@ -129,7 +129,7 @@ public sealed class OrdersTest
     public void Construction_IsLimitedByTheDotsThatStay()
     {
         // Arrange
-        var view = View(new GameState(Settings(startMatter: 5000)));
+        var view = View(StartState.Of(Settings(startMatter: 5000)));
 
         // Act: three of the five dots leave.
         var commands = new CommandsBuilder().Move(_start, _center, new Army() { Dot = 3 }).ToImmutable();
@@ -144,7 +144,7 @@ public sealed class OrdersTest
     public void ARequestedResearch_KeepsOneDotAndLeavesNoSecondResearch()
     {
         // Arrange
-        var view = View(new GameState(Settings(startMatter: 5000)));
+        var view = View(StartState.Of(Settings(startMatter: 5000)));
 
         // Act
         var commands = new CommandsBuilder().Research(_start, Upgrade.TriangleExponent).ToImmutable();
@@ -159,7 +159,7 @@ public sealed class OrdersTest
     public void AnUpgradeRequestedOnOneHexagon_IsNotOfferedOnAnother()
     {
         // Arrange: a dot on the center, which offers the triangle upgrade too.
-        var state = new GameState(Settings(startMatter: 5000))
+        var state = StartState.Of(Settings(startMatter: 5000))
             .AfterTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()));
         var view = View(state);
         Orders.Possible(view, _noCommands).PerHexagon[_center].Research.ShouldBe([Upgrade.TriangleExponent]);
@@ -175,7 +175,7 @@ public sealed class OrdersTest
     public void TheLastDotOfAResearch_CanLeaveOnceAnotherDotIsOnItsWay()
     {
         // Arrange: one dot on the center with a pending research, four at the start.
-        var state = new GameState(Settings(startMatter: 5000))
+        var state = StartState.Of(Settings(startMatter: 5000))
             .AfterTurn(Player1(new CommandsBuilder().Move(_start, _center, new Army() { Dot = 1 }).ToImmutable()))
             .AfterTurn(Player1(new CommandsBuilder().Research(_center, Upgrade.TriangleExponent).ToImmutable()));
         var view = View(state);
@@ -192,7 +192,7 @@ public sealed class OrdersTest
     public void ADefeatedPlayer_CanOrderNothing()
     {
         // Arrange: no building and no construction left.
-        PlayerGameState view = View(new GameState(Settings()));
+        PlayerGameState view = View(StartState.Of(Settings()));
         view = view with
         {
             PlayerState = view.PlayerState with { Compounds = ImmutableDictionary<Hexagon, Compound>.Empty, AvailableSpace = 0 }

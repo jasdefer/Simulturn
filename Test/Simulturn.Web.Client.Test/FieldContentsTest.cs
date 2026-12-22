@@ -131,7 +131,7 @@ public sealed class FieldContentsTest
             .SetItem(_firstStart, Maps.Start(First))
             .SetItem(_guarded, Maps.Hexagon(5000).WithGuard(new Army() { Triangle = 4 }))
             .SetItem(_secondStart, Maps.Start(Second));
-        return new GameState(DefaultSettings.Create(map));
+        return Core.Rules.Engine.StartState.Of(DefaultSettings.Create(map));
     }
 
     private static FieldContents ContentsOf(GameState state, Hexagon hexagon)

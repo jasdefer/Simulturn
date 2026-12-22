@@ -160,13 +160,13 @@ public static class StateInvariants
         {
             violations.Add($"The turn advanced from {before.Turn} to {after.Turn}.");
         }
-        if (!after.PlayerIds.SetEquals(before.PlayerIds))
+        if (!after.PlayerStates.Keys.ToHashSet().SetEquals(before.PlayerStates.Keys))
         {
             violations.Add("The set of players changed.");
         }
-        if (!after.Hexagons.SetEquals(before.Hexagons))
+        if (!after.RemainingMatter.Keys.ToHashSet().SetEquals(before.RemainingMatter.Keys))
         {
-            violations.Add("The set of hexagons changed.");
+            violations.Add("The set of hexagons with remaining matter changed.");
         }
         if (!ReferenceEquals(after.GameSettings, before.GameSettings))
         {
@@ -176,7 +176,7 @@ public static class StateInvariants
         int harvested = before.RemainingMatter.Values.Sum() - after.RemainingMatter.Values.Sum();
         int totalCost = 0;
         int totalGain = 0;
-        foreach (string playerId in before.PlayerIds)
+        foreach (string playerId in before.PlayerStates.Keys)
         {
             int cost = commands.TryGetValue(playerId, out var playerCommands)
                 ? CostOf(before, playerId, playerCommands)
@@ -282,7 +282,7 @@ public static class StateInvariants
         }
 
         // A neutral army never moves and never grows: it only shrinks by its losses in a fight.
-        foreach (Hexagon hexagon in before.Hexagons)
+        foreach (Hexagon hexagon in before.GameSettings.HexagonSettings.Keys)
         {
             Army neutralLoss = report.Fights.TryGetValue(hexagon, out FightReport? fight)
                 ? fight.Losses.GetValueOrDefault(Neutral.Id)
@@ -301,7 +301,7 @@ public static class StateInvariants
             violations.Add($"Report: [{string.Join(", ", defeated.Order())}] were defeated in this turn, reported are [{string.Join(", ", report.Defeats.Order())}].");
         }
 
-        foreach (Hexagon hexagon in before.Hexagons)
+        foreach (Hexagon hexagon in before.GameSettings.HexagonSettings.Keys)
         {
             int reported = report.Activities.Values.Sum(x => x.Incomes.TryGetValue(hexagon, out var income) ? income.Matter : 0);
             int harvested = before.RemainingMatter[hexagon] - after.RemainingMatter[hexagon];
@@ -311,7 +311,7 @@ public static class StateInvariants
             }
         }
 
-        foreach (string playerId in before.PlayerIds)
+        foreach (string playerId in before.PlayerStates.Keys)
         {
             if (!report.Activities.TryGetValue(playerId, out PlayerActivityReport? activity))
             {
@@ -345,7 +345,7 @@ public static class StateInvariants
             {
                 violations.Add($"Report: the orders of {playerId} are reported with {paid} matter, the commands cost {cost}.");
             }
-            foreach (Hexagon hexagon in before.Hexagons)
+            foreach (Hexagon hexagon in before.GameSettings.HexagonSettings.Keys)
             {
                 Command? command = playerCommands?.GetValueOrDefault(hexagon);
                 Army reportedTraining = activity.TrainingOrders.GetValueOrDefault(hexagon);
@@ -379,7 +379,7 @@ public static class StateInvariants
             Army ordered = Army.Empty;
             Army lost = Army.Empty;
             Army canceledTrainings = Army.Empty;
-            foreach (Hexagon hexagon in before.Hexagons)
+            foreach (Hexagon hexagon in before.GameSettings.HexagonSettings.Keys)
             {
                 Command? command = playerCommands?.GetValueOrDefault(hexagon);
                 Army hexagonLost = report.Fights.TryGetValue(hexagon, out FightReport? fight)

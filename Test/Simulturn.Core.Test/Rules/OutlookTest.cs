@@ -42,7 +42,7 @@ public sealed class OutlookTest
     public void At_GivesTheStateTheTurnResolutionLeaves_ForEveryTurnUntilAllOrdersCompleted()
     {
         // Arrange
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         PlayerGameState view = FogOfWar.GetPlayerGameState(state, "Player01");
         ushort last = (ushort)(view.Turn + 6);
         Dictionary<ushort, PlayerState> outlooks = [];
@@ -75,7 +75,7 @@ public sealed class OutlookTest
     [Test]
     public void At_CountsAnOrderedBuildingFromTheTurnAfterItCompletes()
     {
-        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_gameSettings), "Player01");
+        PlayerGameState view = FogOfWar.GetPlayerGameState(StartState.Of(_gameSettings), "Player01");
         Dictionary<Hexagon, Command> axisAndDot = Command.Create(
             (_home, new Command() { Construction = new Compound() { Axis = 1 }, Training = new Army() { Dot = 1 } }));
         ushort completion = Schedule.ConstructionCompletion(_gameSettings, view.Turn, Building.Axis);
@@ -91,7 +91,7 @@ public sealed class OutlookTest
     [Test]
     public void At_OfTheCurrentTurnOrAnEarlierOne_Throws()
     {
-        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_gameSettings).AfterEmptyTurn(), "Player01");
+        PlayerGameState view = FogOfWar.GetPlayerGameState(StartState.Of(_gameSettings).AfterEmptyTurn(), "Player01");
 
         Should.Throw<ArgumentOutOfRangeException>(() => Outlook.At(view, _noOrders, view.Turn));
         Should.Throw<ArgumentOutOfRangeException>(() => Outlook.At(view, _noOrders, (ushort)(view.Turn - 1)));

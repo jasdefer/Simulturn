@@ -39,23 +39,23 @@ public sealed class NeutralArmyTest
     [Test]
     public void StartState_HoldsTheNeutralArmiesOfTheMap()
     {
-        GameState state = new(GuardedCenter(new Army() { Dot = 3 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 3 }));
 
         state.NeutralArmies.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<Hexagon, Army>(_center, new Army() { Dot = 3 }));
-        state.PlayerIds.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
+        state.PlayerStates.Keys.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
     }
 
     [Test]
     public void MapWithoutGuards_HasNoNeutralArmies()
     {
-        new GameState(GuardedCenter(Army.Empty)).NeutralArmies.ShouldBeEmpty();
+        StartState.Of(GuardedCenter(Army.Empty)).NeutralArmies.ShouldBeEmpty();
     }
 
     [Test]
     public void ArmyEnteringAGuardedHexagon_FightsTheNeutralArmy()
     {
         // Arrange
-        GameState state = new(GuardedCenter(new Army() { Dot = 3 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 3 }));
 
         // Act: 5 dots against 3 guards.
         TurnResult result = Resolve(state, ("Player01", _player1Start, _center, new Army() { Dot = 5 }));
@@ -74,7 +74,7 @@ public sealed class NeutralArmyTest
     [Test]
     public void NeutralArmyThatWins_KeepsItsSurvivors()
     {
-        GameState state = new(GuardedCenter(new Army() { Dot = 5 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 5 }));
 
         TurnResult result = Resolve(state, ("Player01", _player1Start, _center, new Army() { Dot = 3 }));
 
@@ -88,7 +88,7 @@ public sealed class NeutralArmyTest
     {
         // Arrange: the settings tell every player what the guards consist of.
         GameSettings settings = GuardedCenter(new Army() { Triangle = 2, Circle = 1 });
-        GameState state = new(settings);
+        GameState state = StartState.Of(settings);
         Army attackers = new() { Dot = 5 };
         FightReport forecast = Combat.Fight(settings, new Dictionary<string, Combatant>()
         {
@@ -108,7 +108,7 @@ public sealed class NeutralArmyTest
     [Test]
     public void TwoPlayersEnteringAGuardedHexagon_FightEachOtherAndTheNeutralArmy()
     {
-        GameState state = new(GuardedCenter(new Army() { Dot = 3 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 3 }));
 
         TurnResult result = Resolve(state,
             ("Player01", _player1Start, _center, new Army() { Dot = 5 }),
@@ -126,7 +126,7 @@ public sealed class NeutralArmyTest
     [Test]
     public void NeutralArmy_StaysWhereItIsWhileNobodyEnters()
     {
-        GameState state = new(GuardedCenter(new Army() { Dot = 3 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 3 }));
 
         TurnResult result = state.ResolveTurn(_noCommands);
 
@@ -137,7 +137,7 @@ public sealed class NeutralArmyTest
     [Test]
     public void FightAgainstGuards_IsReportedOnlyToThePlayerWhoFought()
     {
-        GameState state = new(GuardedCenter(new Army() { Dot = 3 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 3 }));
 
         TurnResult result = Resolve(state, ("Player01", _player1Start, _center, new Army() { Dot = 5 }));
 
@@ -149,7 +149,7 @@ public sealed class NeutralArmyTest
     public void VisibleNeutralArmy_ShowsItsUnitCountUnderTheNeutralId()
     {
         // The center is next to both start hexagons and therefore fully visible.
-        GameState state = new(GuardedCenter(new Army() { Dot = 3, Square = 1 }));
+        GameState state = StartState.Of(GuardedCenter(new Army() { Dot = 3, Square = 1 }));
 
         PlayerGameState view = FogOfWar.GetPlayerGameState(state, "Player01");
 
@@ -167,7 +167,7 @@ public sealed class NeutralArmyTest
             .SetItem(guarded, Maps.Hexagon().WithGuard(new Army() { Dot = 3 }))
             .SetItem(new Hexagon(3, 0), Maps.Start("Player02")));
 
-        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(settings), "Player01");
+        PlayerGameState view = FogOfWar.GetPlayerGameState(StartState.Of(settings), "Player01");
 
         view.Observations[guarded].Visibility.ShouldBe(Visibility.PartiallyVisible);
         view.Observations[guarded].OpponentUnitCounts.ShouldBeEmpty();
@@ -176,7 +176,7 @@ public sealed class NeutralArmyTest
     [Test]
     public void NeutralArmy_IsNoPlayerInTheStanding()
     {
-        GameStanding standing = Standing.Of(new GameState(GuardedCenter(new Army() { Dot = 3 })));
+        GameStanding standing = Standing.Of(StartState.Of(GuardedCenter(new Army() { Dot = 3 })));
 
         standing.DefeatedPlayerIds.ShouldBeEmpty();
         standing.Outcome.Value.ShouldBeOfType<GameRunning>();
@@ -189,7 +189,7 @@ public sealed class NeutralArmyTest
             .SetItem(_player1Start, Maps.Start("Player01").WithGuard(new Army() { Dot = 3 }))
             .SetItem(_player2Start, Maps.Start("Player02")));
 
-        Should.Throw<ArgumentException>(() => new GameState(settings));
+        Should.Throw<ArgumentException>(() => StartState.Of(settings));
     }
 
     [Test]
@@ -199,6 +199,6 @@ public sealed class NeutralArmyTest
             .SetItem(_player1Start, Maps.Start(Neutral.Id))
             .SetItem(_player2Start, Maps.Start("Player02")));
 
-        Should.Throw<ArgumentException>(() => new GameState(settings));
+        Should.Throw<ArgumentException>(() => StartState.Of(settings));
     }
 }

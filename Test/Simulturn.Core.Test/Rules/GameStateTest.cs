@@ -38,11 +38,11 @@ public sealed class GameStateTest
     [Test]
     public void Initialize()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         StateValidator.Validate(gameState).ShouldBeEmpty();
         gameState.Turn.ShouldBe((ushort)0);
-        gameState.Hexagons.Count.ShouldBe(7);
-        gameState.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
+        gameState.RemainingMatter.Count.ShouldBe(7);
+        gameState.RemainingMatter.Keys.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
             .ShouldBe(0);
@@ -77,12 +77,12 @@ public sealed class GameStateTest
     [Test]
     public void EmptyTurn()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
 
         var newTurn = gameState.AfterTurn(_noCommands);
         newTurn.Turn.ShouldBe((ushort)1);
-        newTurn.Hexagons.Count.ShouldBe(7);
-        newTurn.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
+        newTurn.RemainingMatter.Count.ShouldBe(7);
+        newTurn.RemainingMatter.Keys.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
             .ShouldBe(0);
@@ -114,7 +114,7 @@ public sealed class GameStateTest
     [Test]
     public void TrainDots()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var dict = new Dictionary<string, Dictionary<Hexagon, Command>>()
         {
             {
@@ -123,8 +123,8 @@ public sealed class GameStateTest
         };
         var turn1 = gameState.AfterTurn(dict);
         turn1.Turn.ShouldBe((ushort)1);
-        turn1.Hexagons.Count.ShouldBe(7);
-        turn1.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
+        turn1.RemainingMatter.Count.ShouldBe(7);
+        turn1.RemainingMatter.Keys.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
             .ShouldBe(0);
@@ -156,7 +156,7 @@ public sealed class GameStateTest
     [Test]
     public void ConstructPyramid()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var dict = new Dictionary<string, Dictionary<Hexagon, Command>>()
         {
             {
@@ -165,8 +165,8 @@ public sealed class GameStateTest
         };
         var turn1 = gameState.AfterTurn(dict);
         turn1.Turn.ShouldBe((ushort)1);
-        turn1.Hexagons.Count.ShouldBe(7);
-        turn1.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
+        turn1.RemainingMatter.Count.ShouldBe(7);
+        turn1.RemainingMatter.Keys.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
             .ShouldBe(0);
@@ -204,7 +204,7 @@ public sealed class GameStateTest
     [Test]
     public void UpgradeTest()
     {
-        var gameState = new GameState(_gameSettings);
+        var gameState = StartState.Of(_gameSettings);
         var commands = TestCommands.MovementsToDictionary([
             ("Player01", new Hexagon(-1,0), new Hexagon(0,0), new Army() { Dot = 1 })
         ]);
@@ -232,7 +232,7 @@ public sealed class GameStateTest
         // Assign: a dot counts like a fighting unit here, so the 15 dots win against 2 squares and
         // a triangle (2^1.5 + 1 = 3.83) and lose 4 of them.
         var gameSettings = WithStarts((new Army() { Dot = 15 }, new Compound() { Plane = 10 }), (new Army() { Square = 2, Triangle = 1 }, new Compound() { Plane = 10 })) with { StartMatter = 2000, DotFightStrength = 100 };
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
         var commands = TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Construction = new Compound() { Plane = 2, Pyramid = 2} }),
             ("Player02", _player2Start, new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 2, Triangle = 1 }, Destination = new Hexagon(0,0) }] }),
@@ -262,7 +262,7 @@ public sealed class GameStateTest
     {
         // Assign
         var gameSettings = WithStarts((new Army() { Dot = 0 }, new Compound() { Pyramid = 2, Cube = 2, Dome = 2, Plane = 2 }), (new Army() { Square = 10 }, new Compound() { Plane = 10 })) with { StartMatter = 20000 };
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
         var commands = TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Training = new Army(){Circle = 1, Square = 1, Triangle = 1} }),
             ("Player02", _player2Start, new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 10}, Destination = new Hexagon(0,0) }] }),
@@ -295,7 +295,7 @@ public sealed class GameStateTest
     {
         // Arrange
         var gameSettings = WithStarts((new Army() { Dot = 0 }, new Compound() { Pyramid = 2, Cube = 2, Dome = 2, Plane = 2 }), (new Army() { Square = 10 }, new Compound() { Plane = 10 })) with { StartMatter = 20000 };
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
         var commands = TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command() { Training = new Army(){ Circle = 1 } }),
             ("Player02", _player2Start, new Command() { Movements = [ new MovementOrder() { Army = new Army() { Square = 10}, Destination = new Hexagon(0,0) }] }),
@@ -325,7 +325,7 @@ public sealed class GameStateTest
         {
             StartMatter = 200
         };
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
 
         Dictionary<string, Dictionary<Hexagon, Command>> commands =
             new Dictionary<string, Dictionary<Hexagon, Command>>()
@@ -354,7 +354,7 @@ public sealed class GameStateTest
     [Test]
     public void NextTurnThrowsWhenTurnLimitIsReached()
     {
-        var gameState = new GameState(_gameSettings) with { Turn = ushort.MaxValue };
+        var gameState = StartState.Of(_gameSettings) with { Turn = ushort.MaxValue };
 
         Should.Throw<InvalidOperationException>(() => TurnResolution.Resolve(gameState, _noCommands));
     }
@@ -364,7 +364,7 @@ public sealed class GameStateTest
     {
         // Assign
         var gameSettings = WithStarts((new Army() { Dot = 9 }, new Compound() { Plane = 1, Cube = 1, Dome = 1, Pyramid = 1 }), (new Army() { Square = 10 }, new Compound() { Plane = 1 })) with { StartMatter = 1000 };
-        var gameState = new GameState(gameSettings);
+        var gameState = StartState.Of(gameSettings);
 
         var commands = new Dictionary<string, Dictionary<Hexagon, Command>>()
         {

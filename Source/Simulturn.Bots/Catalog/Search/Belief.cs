@@ -26,12 +26,12 @@ internal static class Belief
     {
         GameSettings settings = view.GameSettings;
         GameState imagined = previous is null || previous.Turn + 1 != view.Turn
-            ? new GameState(settings)
+            ? StartState.Of(settings)
             : Imagine(previous, view.PlayerId, assumed);
         var players = ImmutableDictionary.CreateBuilder<string, PlayerState>();
         players.Add(view.PlayerId, view.PlayerState);
         var matter = imagined.RemainingMatter.ToBuilder();
-        foreach (string opponent in imagined.PlayerIds.Where(x => x != view.PlayerId).Order(StringComparer.Ordinal))
+        foreach (string opponent in imagined.PlayerStates.Keys.Where(x => x != view.PlayerId).Order(StringComparer.Ordinal))
         {
             players.Add(opponent, new Correction(settings, view, knowledge, opponent, imagined).Apply());
         }
@@ -42,7 +42,14 @@ internal static class Belief
                 matter[hexagon] = remaining;
             }
         }
-        return GameState.FromParts(settings, view.Turn, players.ToImmutable(), matter.ToImmutable(), Guards(settings, knowledge, view, imagined));
+        return new GameState()
+        {
+            GameSettings = settings,
+            Turn = view.Turn,
+            PlayerStates = players.ToImmutable(),
+            RemainingMatter = matter.ToImmutable(),
+            NeutralArmies = Guards(settings, knowledge, view, imagined)
+        };
     }
 
     /// <summary>
@@ -80,7 +87,7 @@ internal static class Belief
                 return cast;
             }
         }
-        return GameState.FromParts(belief.GameSettings, belief.Turn, players, belief.RemainingMatter, belief.NeutralArmies);
+        return belief with { PlayerStates = players };
     }
 
     /// <summary>
@@ -90,7 +97,7 @@ internal static class Belief
     private static GameState Imagine(GameState state, string playerId, Strategy assumed)
     {
         Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-        foreach (string opponent in state.PlayerIds)
+        foreach (string opponent in state.PlayerStates.Keys)
         {
             commands.Add(opponent, opponent == playerId ? ImmutableDictionary<Hexagon, Command>.Empty : Steward.Orders(state, opponent, assumed));
         }
@@ -102,7 +109,7 @@ internal static class Belief
             Constructions = ImmutableDictionary<TurnHexagon, Compound>.Empty,
             Researches = ImmutableDictionary<Hexagon, Research>.Empty
         };
-        GameState alone = GameState.FromParts(state.GameSettings, state.Turn, state.PlayerStates.SetItem(playerId, absent), state.RemainingMatter, state.NeutralArmies);
+        GameState alone = state with { PlayerStates = state.PlayerStates.SetItem(playerId, absent) };
         return TurnResolution.Resolve(alone, commands).State;
     }
 

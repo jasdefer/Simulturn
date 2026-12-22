@@ -28,7 +28,7 @@ public sealed class MemoryTest
     /// </summary>
     private static List<PlayerGameState> Scout(params short[] path)
     {
-        return Scout(new GameState(_gameSettings), _player1Start, path).Views;
+        return Scout(StartState.Of(_gameSettings), _player1Start, path).Views;
     }
 
     private static (List<PlayerGameState> Views, GameState State) Scout(GameState state, Hexagon from, params short[] path)
@@ -105,7 +105,7 @@ public sealed class MemoryTest
     [Test]
     public void Memory_GetsStaleWhileOutOfSightAndIsRenewedBySeeingAgain()
     {
-        var (views, state) = Scout(new GameState(_gameSettings), _player1Start, -2, -1, 0, 1, 0);
+        var (views, state) = Scout(StartState.Of(_gameSettings), _player1Start, -2, -1, 0, 1, 0);
 
         // The opponent constructs an axis while unseen.
         state = state.AfterTurn(TestCommands.CommandsToDictionary([
@@ -224,7 +224,7 @@ public sealed class MemoryTest
     [Test]
     public void GetMemories_ThrowsForViewsOfDifferentPlayers()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         List<PlayerGameState> views =
         [
             FogOfWar.GetPlayerGameState(state, "Player01"),

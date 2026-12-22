@@ -53,7 +53,7 @@ public sealed class SearchBotTest
     [Test]
     public void Belief_AtTheStart_IsTheTrueState()
     {
-        GameState state = new(DefaultSettings.Create(MapGeneratorOptions.Guarded));
+        GameState state = StartState.Of(DefaultSettings.Create(MapGeneratorOptions.Guarded));
         string player = state.GameSettings.SeatOrder()[0];
         string opponent = state.GameSettings.SeatOrder()[1];
         PlayerGameState view = FogOfWar.GetPlayerGameState(state, player);
@@ -77,7 +77,7 @@ public sealed class SearchBotTest
                 .SetItem(_start, Maps.Start(Player))
                 .SetItem(_center, Maps.Start(Opponent, 10000, all)),
             startMatter: 3000);
-        GameState start = new(settings);
+        GameState start = StartState.Of(settings);
         PlayerGameState view = FogOfWar.GetPlayerGameState(start, Player);
         Knowledge knowledge = Knowledge.After(null, view);
         GameState belief = Belief.After(null, view, knowledge, new Strategy());
@@ -93,7 +93,7 @@ public sealed class SearchBotTest
     {
         // The same army razes the undefended base from three, two and one hexagon away.
         GameSettings settings = CreateSettings(new Army() { Square = 12 }, Army.Empty, matter: 0);
-        GameState near = new(settings);
+        GameState near = StartState.Of(settings);
         near = After(near, (Player, _start, _next, new Army() { Square = 12 }));
         GameState nearer = After(near, (Player, _next, _center, new Army() { Square = 12 }));
         GameState nearest = After(nearer, (Player, _center, new Hexagon(1, 0), new Army() { Square = 12 }));
@@ -109,7 +109,7 @@ public sealed class SearchBotTest
     [Test]
     public void Steward_ArmyOnAThreatenedField_StrikesTheWeakerArmyNextToIt()
     {
-        GameState state = new(CreateSettings(new Army() { Square = 12, Dot = 5 }, new Army() { Square = 2, Dot = 5 }));
+        GameState state = StartState.Of(CreateSettings(new Army() { Square = 12, Dot = 5 }, new Army() { Square = 2, Dot = 5 }));
         state = After(state, (Opponent, _opponentStart, new Hexagon(1, 0), new Army() { Square = 2 }));
         state = After(state, (Opponent, new Hexagon(1, 0), _center, new Army() { Square = 2 }));
         state = After(state, (Opponent, _center, _next, new Army() { Square = 2 }));
@@ -122,7 +122,7 @@ public sealed class SearchBotTest
     [Test]
     public void Steward_ArmyOnAThreatenedField_DoesNotLeaveItForAStrongerArmy()
     {
-        GameState state = new(CreateSettings(new Army() { Square = 2, Dot = 5 }, new Army() { Square = 12, Dot = 5 }));
+        GameState state = StartState.Of(CreateSettings(new Army() { Square = 2, Dot = 5 }, new Army() { Square = 12, Dot = 5 }));
         state = After(state, (Opponent, _opponentStart, new Hexagon(1, 0), new Army() { Square = 12 }));
         state = After(state, (Opponent, new Hexagon(1, 0), _center, new Army() { Square = 12 }));
         state = After(state, (Opponent, _center, _next, new Army() { Square = 12 }));
@@ -137,7 +137,7 @@ public sealed class SearchBotTest
     {
         // The matter pays for something else at once, but only a plane brings an income again.
         Army occupiers = new() { Square = 2 };
-        GameState state = new(CreateSettings(new Army() { Dot = 5 }, new Army() { Square = 2, Dot = 5 }, matter: 0, startMatter: 400, centerMatter: 10000));
+        GameState state = StartState.Of(CreateSettings(new Army() { Dot = 5 }, new Army() { Square = 2, Dot = 5 }, matter: 0, startMatter: 400, centerMatter: 10000));
         state = After(state, (Opponent, _opponentStart, new Hexagon(1, 0), occupiers));
         state = After(state, (Opponent, new Hexagon(1, 0), _center, occupiers));
 

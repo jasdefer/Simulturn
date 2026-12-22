@@ -1,4 +1,5 @@
 using Simulturn.Core.Analysis;
+using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
@@ -28,7 +29,7 @@ public sealed class LedgerTest
     [Test]
     public void Start_CountsTheStartMatterAndThePriceOfTheStartStock()
     {
-        var ledgers = Ledger.Start(new GameState(_settings));
+        var ledgers = Ledger.Start(StartState.Of(_settings));
 
         ledgers["Player01"].ShouldBe(new MatterLedger()
         {
@@ -51,7 +52,7 @@ public sealed class LedgerTest
     [Test]
     public void Orders_AreSpentByKindAndStayInTheStockUntilTheyComplete()
     {
-        GameState start = new GameState(_settings);
+        GameState start = StartState.Of(_settings);
         var commands = TestCommands.CommandsToDictionary([
             ("Player01", _player1Start, new Command()
             {
@@ -81,7 +82,7 @@ public sealed class LedgerTest
     [Test]
     public void FightAgainstANeutralArmy_CountsItsLossesApartFromTheOnesOfPlayers()
     {
-        GameState start = new GameState(TestSettings.Create(Maps.Line(-1, 1)
+        GameState start = StartState.Of(TestSettings.Create(Maps.Line(-1, 1)
             .SetItem(_player1Start, Maps.Start("Player01"))
             .SetItem(_center, Maps.Hexagon().WithGuard(new Army() { Dot = 3 }))
             .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 6 }))));
@@ -104,7 +105,7 @@ public sealed class LedgerTest
         // Player02 marches 6 squares into the home of Player01, who in the same turn orders a
         // square, an axis and the triangle upgrade there. The 5 dots die with 1 of the squares,
         // the 5 surviving squares destroy the cube but not the plane, and all three orders are canceled.
-        GameState start = new GameState(_settings);
+        GameState start = StartState.Of(_settings);
         TurnResult turn1 = start.ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));

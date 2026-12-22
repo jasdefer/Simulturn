@@ -65,7 +65,7 @@ public sealed class RandomBotTest
     public void FreeHexagonWithMatter_KeepsThePriceOfAPlaneBack()
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000, centerMatter: 4000);
-        GameState start = new GameState(settings);
+        GameState start = StartState.Of(settings);
 
         var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 
@@ -77,7 +77,7 @@ public sealed class RandomBotTest
     public void NoHexagonLeftToHarvest_SpendsThePriceOfAPlaneToo()
     {
         GameSettings settings = CreateSettings(startHexagonMatter: 10000);
-        GameState start = new GameState(settings);
+        GameState start = StartState.Of(settings);
 
         var (_, commands) = BotGame.Play(settings, new RandomBot(1), turns: 1);
 

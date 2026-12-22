@@ -137,7 +137,7 @@ public sealed class OverviewTest
             .SetItem(_rich, Maps.Hexagon(7350))
             .SetItem(_guarded, Maps.Hexagon(5000).WithGuard(new Army() { Triangle = 4, Circle = 3 }))
             .SetItem(_secondStart, Maps.Start(Second));
-        return new GameState(DefaultSettings.Create(map));
+        return Core.Rules.Engine.StartState.Of(DefaultSettings.Create(map));
     }
 
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)

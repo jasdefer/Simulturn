@@ -54,7 +54,7 @@ internal static class Printer
     public static string PrintState(GameState gameState, Func<GameState, Hexagon, List<string>> getInfo)
     {
         StringBuilder sb = new();
-        (double minX, double minY, double maxX, double maxY) = GetBoundingBox(gameState.Hexagons);
+        (double minX, double minY, double maxX, double maxY) = GetBoundingBox(gameState.GameSettings.HexagonSettings.Keys);
         sb.AppendLine($"<svg xmlns='http://www.w3.org/2000/svg' viewBox='{minX} {minY} {maxX - minX} {maxY - minY}'>");
         sb.AppendLine("<defs>");
         sb.AppendLine("  <style>");
@@ -63,13 +63,13 @@ internal static class Printer
         sb.AppendLine("</defs>");
 
         int playerColorId = 0;
-        ImmutableDictionary<string, string> playerColors = gameState.PlayerIds
+        ImmutableDictionary<string, string> playerColors = gameState.PlayerStates.Keys
             .Order()
             .ToImmutableDictionary(
                 kvp => kvp,
                 kvp => _playerColors[playerColorId++]);
 
-        foreach (var hexagon in gameState.Hexagons)
+        foreach (var hexagon in gameState.GameSettings.HexagonSettings.Keys)
         {
             List<string> info = getInfo(gameState, hexagon);
 
