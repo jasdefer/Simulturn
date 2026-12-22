@@ -45,18 +45,15 @@ public static class DefaultSettings
                 [Upgrade.StartMatter] = new UpgradeDefinition()
                 {
                     // Only a start upgrade (StartUpgrades) has an effect. No standard map offers it for research.
-                    AffectedUnits = [],
                     Levels = [new UpgradeLevel(Cost: 100, Duration: 2, new StartMatterBonus(250))]
                 },
                 [Upgrade.AxisSpace] = new UpgradeDefinition()
                 {
                     // An axis gives 11 and 12 space instead of 10.
-                    AffectedUnits = [],
-                    AffectedBuildings = [Building.Axis],
                     Levels =
                     [
-                        new UpgradeLevel(Cost: 100, Duration: 2, new ProvidedSpaceBonus(1)),
-                        new UpgradeLevel(Cost: 150, Duration: 3, new ProvidedSpaceBonus(2))
+                        new UpgradeLevel(Cost: 100, Duration: 2, new ProvidedSpaceBonus(new Compound() { Axis = 1 })),
+                        new UpgradeLevel(Cost: 150, Duration: 3, new ProvidedSpaceBonus(new Compound() { Axis = 2 }))
                     ]
                 },
                 [Upgrade.TriangleStructureDamage] = StructureDamageUpgrade(Unit.Triangle),
@@ -75,11 +72,10 @@ public static class DefaultSettings
     {
         return new UpgradeDefinition()
         {
-            AffectedUnits = [unit],
             Levels =
             [
-                new UpgradeLevel(Cost: 150, Duration: 3, new FightExponentBonus(10)),
-                new UpgradeLevel(Cost: 175, Duration: 4, new FightExponentBonus(20))
+                new UpgradeLevel(Cost: 150, Duration: 3, new FightExponentBonus(Army.FromUnit(unit, 10))),
+                new UpgradeLevel(Cost: 175, Duration: 4, new FightExponentBonus(Army.FromUnit(unit, 20)))
             ]
         };
     }
@@ -92,11 +88,10 @@ public static class DefaultSettings
     {
         return new UpgradeDefinition()
         {
-            AffectedUnits = [unit],
             Levels =
             [
-                new UpgradeLevel(Cost: 150, Duration: 3, new StructureDamageBonus(2)),
-                new UpgradeLevel(Cost: 175, Duration: 4, new StructureDamageBonus(5))
+                new UpgradeLevel(Cost: 150, Duration: 3, new StructureDamageBonus(Army.FromUnit(unit, 2))),
+                new UpgradeLevel(Cost: 175, Duration: 4, new StructureDamageBonus(Army.FromUnit(unit, 5)))
             ]
         };
     }

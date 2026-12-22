@@ -35,21 +35,16 @@ public static class Destruction
 
     /// <summary>
     /// The damage one unit of every type deals to buildings for a player with the given upgrade
-    /// levels: the damage of the settings plus every <see cref="StructureDamageBonus"/> on the unit
-    /// types its upgrade acts on.
+    /// levels: the damage of the settings plus every <see cref="StructureDamageBonus"/>.
     /// </summary>
     public static Army StructureDamage(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
     {
         Army damage = settings.StructureDamage;
-        foreach ((UpgradeDefinition definition, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        foreach ((_, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
         {
-            if (effect.Value is not StructureDamageBonus bonus)
+            if (effect.Value is StructureDamageBonus bonus)
             {
-                continue;
-            }
-            foreach (Unit unit in definition.AffectedUnits)
-            {
-                damage = damage.AddUnit(unit, bonus.Damage);
+                damage += bonus.Damage;
             }
         }
         return damage;

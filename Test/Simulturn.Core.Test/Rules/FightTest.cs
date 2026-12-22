@@ -3,6 +3,7 @@ using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
+using Simulturn.Core.Rules.Model.Upgrades;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using System.Collections.Frozen;
@@ -587,7 +588,7 @@ public sealed class FightTest
     [Test]
     public void Fight_UpgradeWithoutItsUnitsInTheArmy_ChangesNothing()
     {
-        // Every upgrade of the rules names the unit types it acts on. On an army without these
+        // Every upgrade of the rules names the unit types whose fight it changes. On an army without these
         // types it must not change a fight, whatever its effect is.
         Army[] armies =
         [
@@ -603,11 +604,8 @@ public sealed class FightTest
             {
                 foreach (Army army in armies)
                 {
-                    Army unaffected = army;
-                    foreach (Unit unit in definition.AffectedUnits)
-                    {
-                        unaffected = unaffected.AddUnit(unit, (short)-army[unit]);
-                    }
+                    Army affected = definition.Levels[level - 1].Effect.Value is FightExponentBonus bonus ? bonus.Bonus : Army.Empty;
+                    Army unaffected = Army.PerUnit(unit => affected[unit] == 0 ? army[unit] : 0);
 
                     FightReport without = Combat.Fight(_gameSettings, Combatants(("Player01", unaffected), ("Player02", opponent)));
                     FightReport with = Combat.Fight(_gameSettings, new Dictionary<string, Combatant>()

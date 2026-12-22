@@ -137,4 +137,13 @@ public sealed class DestructionTest
         plain.Report.Destructions.ShouldHaveSingleItem().Buildings.ShouldBe(new Compound() { Cube = 1 });
         upgraded.Report.Destructions.ShouldHaveSingleItem().Buildings.ShouldBe(new Compound() { Plane = 1, Cube = 1 });
     }
+
+    [Test]
+    public void StructureDamageUpgrade_ChangesNoFightAndStaysOutOfIt()
+    {
+        var levels = Levels(Upgrade.SquareStructureDamage, 2);
+
+        UpgradeRules.ActingOn(_gameSettings, levels, new Army() { Square = 3 }).ShouldBeEmpty();
+        Combat.GetExponent(_gameSettings, levels).ShouldBe(_gameSettings.FightExponent);
+    }
 }

@@ -15,7 +15,7 @@ Stand 2026-11-15, vor der Umsetzung neu zu prüfen.
 - Die Union `UpgradeEffect` hat seit 2026-12-22 vier Fälle: `FightExponentBonus`, `StartMatterBonus`, `ProvidedSpaceBonus` (mehr Space pro Axis, Upgrade `AxisSpace`) und `StructureDamageBonus` (mehr Schaden an Gebäuden, je ein Upgrade pro Kampfeinheit). Die neuen sind auf den generierten Karten erforschbar; ihre Zahlen hat noch niemand gespielt. `StartMatterBonus` zählt nur als Start-Upgrade (siehe [[upgrade-draft]]).
 - Für die meisten denkbaren Wirkungen fehlt noch die Stelle, die den wirksamen Wert eines Spielers liefert. Kosten, Trainingsdauer und Einkommen werden an vielen Stellen direkt aus den Settings gelesen, auch in der AI. Das überschneidet sich mit [[engine-rules-for-clients]].
 - Eine Bedingung, die nur an den beiden Armeen eines Kampfes hängt, braucht keinen weiteren Kontext. Der Exponent wird aber einmal pro Spieler gerechnet, nicht pro Paarung.
-- `UpgradeDefinition.AffectedBuildings` nennt seit 2026-12-22 die Gebäudetypen, auf die ein Upgrade wirkt, neben `AffectedUnits`.
+- Worauf ein Upgrade wirkt, steht seit 2026-12-22 im Effekt selbst: Der Bonus ist eine `Army` oder ein `Compound`, ein Wert pro Typ, in der Form des Settings, auf das er aufgeschlagen wird. `UpgradeDefinition` hat nur noch `Levels`. Im `FightReport` steht nur, was am Kampf etwas ändert (`FightExponentBonus`).
 - `Movement.Range` ist die Stelle für die wirksame Reichweite, bekommt aber die Upgrades eines Spielers noch nicht.
 - Für die Sicht gibt es keine solche Stelle (siehe [[reconnaissance]]).
 - `Combat.Fight` kennt nur Armeen und Upgrade-Stufen. Ein Upgrade, dessen Wirkung vom Ort abhängt, hat dort keinen Kontext.

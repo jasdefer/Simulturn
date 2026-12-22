@@ -9,11 +9,11 @@ namespace Simulturn.Core.Rules.Engine;
 public static class UpgradeRules
 {
     /// <summary>
-    /// The effects of the upgrades a player has, each with the definition of its upgrade. Only
+    /// The effects of the upgrades a player has, each with its upgrade. Only
     /// the level a player has counts: the effect of a level is absolute and replaces the levels
     /// before it. A rule picks the kind of effect it applies and ignores the others.
     /// </summary>
-    public static IEnumerable<(UpgradeDefinition Definition, UpgradeEffect Effect)> Effects(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
+    public static IEnumerable<(Upgrade Upgrade, UpgradeEffect Effect)> Effects(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
     {
         foreach ((Upgrade upgrade, byte level) in upgradeLevels)
         {
@@ -21,9 +21,8 @@ public static class UpgradeRules
             {
                 continue;
             }
-            UpgradeDefinition definition = settings.Upgrades[upgrade];
             // A level of 1 means the first level, which is at index 0.
-            yield return (definition, definition.Levels[level - 1].Effect);
+            yield return (upgrade, settings.Upgrades[upgrade].Levels[level - 1].Effect);
         }
     }
 
@@ -60,18 +59,19 @@ public static class UpgradeRules
     }
 
     /// <summary>
-    /// The upgrades of a player that act on an army: every researched upgrade with at least one
-    /// of its unit types in the army, with its level. This is what somebody learns who recognizes
-    /// the composition of the army, and all a fight of the army depends on.
+    /// The upgrades of a player that act on a fight of an army: every upgrade whose level raises
+    /// the fight exponent (<see cref="FightExponentBonus"/>) of a unit type in the army, with its
+    /// level. This is all a fight of the army depends on, and what somebody learns who fights it.
+    /// An upgrade that changes nothing in a fight stays hidden.
     /// </summary>
     public static ImmutableDictionary<Upgrade, byte> ActingOn(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Army army)
     {
         var acting = ImmutableDictionary.CreateBuilder<Upgrade, byte>();
-        foreach ((Upgrade upgrade, byte level) in upgradeLevels)
+        foreach ((Upgrade upgrade, UpgradeEffect effect) in Effects(settings, upgradeLevels))
         {
-            if (level > 0 && settings.Upgrades[upgrade].AffectedUnits.Any(unit => army[unit] > 0))
+            if (effect.Value is FightExponentBonus bonus && EnumValues.Units.Any(unit => bonus.Bonus[unit] != 0 && army[unit] > 0))
             {
-                acting.Add(upgrade, level);
+                acting.Add(upgrade, upgradeLevels[upgrade]);
             }
         }
         return acting.ToImmutable();

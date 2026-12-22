@@ -73,21 +73,17 @@ public static class Occupancy
     /// <summary>
     /// The space the buildings give a player for units. Units take it from the moment they are
     /// ordered (<see cref="Costs.Training(GameSettings, Army)"/>). Every <see cref="ProvidedSpaceBonus"/>
-    /// of the player adds its space per building of the types its upgrade acts on.
+    /// of the player adds its space per building.
     /// </summary>
     /// <param name="upgradeLevels">The upgrade levels of the owner of the buildings.</param>
     public static int ProvidedSpace(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels, Compound compound)
     {
         int space = compound * settings.ProvidedSpace;
-        foreach ((UpgradeDefinition definition, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
+        foreach ((_, UpgradeEffect effect) in UpgradeRules.Effects(settings, upgradeLevels))
         {
-            if (effect.Value is not ProvidedSpaceBonus bonus)
+            if (effect.Value is ProvidedSpaceBonus bonus)
             {
-                continue;
-            }
-            foreach (Building building in definition.AffectedBuildings)
-            {
-                space += compound[building] * bonus.Space;
+                space += compound * bonus.Space;
             }
         }
         return space;
