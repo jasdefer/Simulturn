@@ -14,18 +14,20 @@ namespace Simulturn.Web.Client.GameTable;
 public static class FieldHistory
 {
     /// <summary>
-    /// The last fight on the field that the sheet of the turn can know, with the turn it was fought in.
+    /// The fights on the field that the sheet of the turn can know, the last one first, each with the
+    /// turn it was fought in. A turn has at most one fight per field, however many armies meet.
     /// </summary>
-    public static (int Turn, FightReport Fight)? LastFight(IReadOnlyList<TurnResult> turns, int turn, Hexagon hexagon)
+    public static ImmutableArray<(int Turn, FightReport Fight)> Fights(IReadOnlyList<TurnResult> turns, int turn, Hexagon hexagon)
     {
+        ImmutableArray<(int, FightReport)>.Builder fights = ImmutableArray.CreateBuilder<(int, FightReport)>();
         for (int sheet = turn; sheet > 0; sheet--)
         {
             if (turns[sheet].Report.Fights.TryGetValue(hexagon, out FightReport? fight))
             {
-                return (sheet - 1, fight);
+                fights.Add((sheet - 1, fight));
             }
         }
-        return null;
+        return fights.ToImmutable();
     }
 
     /// <summary>

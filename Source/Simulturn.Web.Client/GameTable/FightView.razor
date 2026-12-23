@@ -1,22 +1,11 @@
 @* A fight on a slip: side by side what each army came with, a sign per unit or stack, the lost ones struck out. *@
-<p class="key muted">
-    <span>Turn <span class="number">@Turn</span></span>
-    @if (Fight.StackSize is int size)
-    {
-        <span class="stack"><UnitSign Unit="Unit.Triangle" Size="16" Stacked="true" /> = <span class="number">@size</span></span>
-    }
-</p>
-@if (Fight.NobodyIsLeft)
-{
-    <p>Nobody left</p>
-}
 <div class="sides @(Fight.Sides.Length > 2 ? "many" : "")">
     @foreach (FightSide side in Fight.Sides)
     {
         <div class="side @side.Pen.CssClass">
             <h4 class="pen-text">
                 @side.Name
-                @if (!side.Left.IsEmpty)
+                @if (side == Fight.Winner)
                 {
                     <span class="stamp">won</span>
                 }
@@ -38,8 +27,4 @@
 @code {
     [Parameter, EditorRequired]
     public FightSummary Fight { get; set; } = null!;
-
-    /// <summary>The turn it was fought in.</summary>
-    [Parameter, EditorRequired]
-    public int Turn { get; set; }
 }

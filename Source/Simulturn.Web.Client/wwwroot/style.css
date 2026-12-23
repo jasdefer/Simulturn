@@ -410,6 +410,35 @@ a {
     cursor: default;
 }
 
+/* A line of a slip that can be clicked: it opens what it tells in short. The open one has nothing more to do. */
+.slip-line {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-small);
+    width: 100%;
+    min-height: 2rem;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.slip-line.muted {
+    color: var(--muted);
+}
+
+.slip-line:hover {
+    background-color: var(--paper-grain);
+}
+
+.slip-line[aria-expanded="true"] {
+    background: none;
+    cursor: auto;
+}
+
 /*
     What is drawn on the map. A pen class sets the colour of everything drawn inside it;
     without one a sign is ink, which is the interface and never a player.

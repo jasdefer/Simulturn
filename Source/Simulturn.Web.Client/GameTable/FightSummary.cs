@@ -20,9 +20,9 @@ public sealed record FightSummary(ImmutableArray<FightSide> Sides)
     public int? StackSize => Sides.Any(side => side.Before.Total > MostSingleSigns) ? UnitsOfAStack : null;
 
     /// <summary>
-    /// At most one army is left after a fight, and it may be none.
+    /// The side that is left, or null. At most one army is left after a fight, and it may be none.
     /// </summary>
-    public bool NobodyIsLeft => Sides.All(side => side.Left.IsEmpty);
+    public FightSide? Winner => Sides.FirstOrDefault(side => !side.Left.IsEmpty);
 
     public static FightSummary Of(FightReport fight, GameSettings settings, IReadOnlyDictionary<string, Pen> pens)
     {

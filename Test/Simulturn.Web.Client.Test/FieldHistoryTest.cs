@@ -19,28 +19,30 @@ public sealed class FieldHistoryTest
         UpgradeLevels = ImmutableDictionary<string, ImmutableDictionary<Upgrade, byte>>.Empty
     };
 
-    // The fight is told on the sheet of turn 2 and was fought in turn 1.
+    private static readonly FightReport _laterFight = _fight with { Losses = _fight.Losses.Add("Player01", new Army() { Dot = 1 }) };
+
+    // A fight is told on the sheet after the turn it was fought in.
     private static readonly ImmutableArray<TurnResult> _turns =
     [
         Turn(matter: 1000),
         Turn(matter: 1000),
         Turn(matter: 500, _fight),
         Turn(matter: 0),
-        Turn(matter: 0)
+        Turn(matter: 0, _laterFight)
     ];
 
     [Test]
-    public void LastFight_IsKnownFromTheSheetThatTellsIt()
+    public void Fights_AreKnownFromTheSheetThatTellsThemTheLastOneFirst()
     {
-        FieldHistory.LastFight(_turns, 1, _field).ShouldBeNull();
-        FieldHistory.LastFight(_turns, 2, _field).ShouldBe((1, _fight));
-        FieldHistory.LastFight(_turns, 4, _field).ShouldBe((1, _fight));
+        FieldHistory.Fights(_turns, 1, _field).ShouldBeEmpty();
+        FieldHistory.Fights(_turns, 2, _field).ShouldBe([(1, _fight)]);
+        FieldHistory.Fights(_turns, 4, _field).ShouldBe([(3, _laterFight), (1, _fight)]);
     }
 
     [Test]
-    public void LastFight_OnAnotherField_IsNotShown()
+    public void Fights_OnAnotherField_AreNotShown()
     {
-        FieldHistory.LastFight(_turns, 4, new Hexagon(0, 0)).ShouldBeNull();
+        FieldHistory.Fights(_turns, 4, new Hexagon(0, 0)).ShouldBeEmpty();
     }
 
     [Test]

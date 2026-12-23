@@ -23,7 +23,7 @@ public sealed class FightSummaryTest
         FightSummary summary = Fight((First, new Army() { Dot = 1 }), (Second, new Army() { Triangle = 9 }));
 
         summary.Sides.Select(side => side.Name).ShouldBe(["Player 2", "Player 1"]);
-        summary.NobodyIsLeft.ShouldBeFalse();
+        summary.Winner.ShouldBe(summary.Sides[0]);
         summary.Sides[0].Left.ShouldBe(summary.Sides[0].Before - summary.Sides[0].Lost);
         summary.Sides[1].Left.ShouldBe(Army.Empty);
     }
@@ -33,7 +33,7 @@ public sealed class FightSummaryTest
     {
         FightSummary summary = Fight((First, new Army() { Square = 3 }), (Second, new Army() { Square = 3 }));
 
-        summary.NobodyIsLeft.ShouldBeTrue();
+        summary.Winner.ShouldBeNull();
     }
 
     [Test]

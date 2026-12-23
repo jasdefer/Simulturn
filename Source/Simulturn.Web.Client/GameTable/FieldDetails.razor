@@ -9,15 +9,8 @@
     <div class="more">
         <FieldSlip Contents="Contents" />
         <section>
-            <h3>Last fight here</h3>
-            @if (FieldHistory.LastFight(Turns, Turn, Hexagon) is (int fought, FightReport fight))
-            {
-                <FightView Fight="FightSummary.Of(fight, Turns[0].State.GameSettings, Pens)" Turn="fought" />
-            }
-            else
-            {
-                <p class="muted">None so far</p>
-            }
+            <h3>Fights here</h3>
+            <FieldFights Fights="Fights" />
         </section>
     </div>
     <div class="more">
@@ -104,6 +97,12 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, Pen> Pens { get; set; } = null!;
+
+    private ImmutableArray<(int Turn, FightSummary Fight)> Fights =>
+    [
+        .. FieldHistory.Fights(Turns, Turn, Hexagon)
+            .Select(fight => (fight.Turn, FightSummary.Of(fight.Fight, Turns[0].State.GameSettings, Pens)))
+    ];
 
     private static bool HasBuildings(FieldOwner owner) => !owner.Buildings.IsEmpty || !owner.Constructions.IsEmpty;
 

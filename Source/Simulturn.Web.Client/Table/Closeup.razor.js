@@ -62,6 +62,8 @@ export function lift(small, table, thing) {
     }, { once: true });
 
     table.showModal();
+    // The sheet as a whole is looked at first; the keyboard goes on from there to what is clicked on it.
+    table.focus();
     playLift();
     table.style.setProperty('--closeup-from', lying(small, table.firstElementChild));
     table.classList.add('closeup-lifts');

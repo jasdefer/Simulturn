@@ -1,0 +1,52 @@
+@using System.Collections.Immutable
+@*
+    The fights of a field, the last one first. One is drawn, the others are a line each; a click
+    on a line draws that fight and makes the one before a line again.
+*@
+@if (Fights.IsEmpty)
+{
+    <p class="muted">None so far</p>
+}
+@foreach ((int turn, FightSummary fight) in Fights.Take(_all ? Fights.Length : ShownAtFirst))
+{
+    bool open = turn == (_open ?? Fights[0].Turn);
+    <div class="fight" @key="turn">
+        <button type="button" class="slip-line" aria-expanded="@(open ? "true" : "false")" @onclick="() => _open = turn">
+            <span class="muted">Turn <span class="number">@turn</span></span>
+            @if (fight.Winner is null)
+            {
+                <span>Nobody left</span>
+            }
+            else if (!open)
+            {
+                <span class="@fight.Winner.Pen.CssClass pen-text">@fight.Winner.Name won</span>
+                <span class="end muted"><span class="number">@fight.Winner.Left.Total</span> of <span class="number">@fight.Winner.Before.Total</span> left</span>
+            }
+            @if (open && fight.StackSize is int size)
+            {
+                <span class="end muted"><UnitSign Unit="Unit.Triangle" Size="16" Stacked="true" /> = <span class="number">@size</span></span>
+            }
+        </button>
+        @if (open)
+        {
+            <FightView Fight="fight" />
+        }
+    </div>
+}
+@if (!_all && Fights.Length > ShownAtFirst)
+{
+    <button type="button" class="slip-line fight muted" @onclick="() => _all = true"><span><span class="number">@(Fights.Length - ShownAtFirst)</span> more</span></button>
+}
+
+@code {
+    private const int ShownAtFirst = 4;
+
+    /// <summary>The turn of the fight that is drawn; without a choice it is the last one.</summary>
+    private int? _open;
+
+    private bool _all;
+
+    /// <summary>Every fight with the turn it was fought in, the last one first.</summary>
+    [Parameter, EditorRequired]
+    public ImmutableArray<(int Turn, FightSummary Fight)> Fights { get; set; }
+}
