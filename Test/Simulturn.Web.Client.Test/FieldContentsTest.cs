@@ -119,6 +119,16 @@ public sealed class FieldContentsTest
     }
 
     [Test]
+    public void OwnerName_CountsThePlayersInSeatOrderAndNamesTheGuard()
+    {
+        GameSettings settings = StartState().GameSettings;
+
+        OwnerName.Of(settings, First).ShouldBe("Player 1");
+        OwnerName.Of(settings, Second).ShouldBe("Player 2");
+        OwnerName.Of(settings, Neutral.Id).ShouldBe("Guard");
+    }
+
+    [Test]
     public void UpgradeName_IsWrittenInWords()
     {
         UpgradeName.Of(Upgrade.TriangleStructureDamage).ShouldBe("Triangle structure damage");

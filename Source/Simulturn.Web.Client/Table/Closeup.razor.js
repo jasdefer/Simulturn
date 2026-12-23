@@ -2,6 +2,11 @@
 // lies and as large as it is, and ends there again; how long that takes and how it looks is in
 // style.css (closeup-lifts, closeup-lies).
 
+import { paperSound } from '../paper-sound.js';
+
+const playLift = paperSound('lift.wav', 0.16);
+const playLay = paperSound('lay.wav', 0.14);
+
 // The large sheet laid over the small one, as a transform from its upper left corner.
 function lying(small, large) {
     const from = small.getBoundingClientRect();
@@ -29,6 +34,7 @@ export function lift(small, table, thing) {
         table.style.setProperty('--closeup-from', lying(small, large));
         table.classList.add('closeup-lies');
         await finished(table);
+        playLay();
         // Closing gives the focus back, and what is hidden takes none.
         small.style.visibility = '';
         table.close();
@@ -56,6 +62,7 @@ export function lift(small, table, thing) {
     }, { once: true });
 
     table.showModal();
+    playLift();
     table.style.setProperty('--closeup-from', lying(small, table.firstElementChild));
     table.classList.add('closeup-lifts');
     // Its place on the table is empty while it is lifted.

@@ -1,11 +1,13 @@
 // Leafing the pad: the sheet in the air and its sound. A ghost is a copy of the top sheet as it
 // was drawn; how it looks and moves is in style.css (pad-ghost, pad-lifts, pad-falls).
 
+import { paperSound } from '../paper-sound.js';
+
 // A sheet leafed sooner than this after the last one is cut hard and silent: a held corner or key.
 const hurry = 150;
 const mostSheets = 6;
 
-const sound = new Audio(new URL('../sound/leaf.mp3', import.meta.url));
+const play = paperSound('leaf.mp3', 0.4);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 let lastLeaf = 0;
@@ -26,15 +28,6 @@ function clear(sheet) {
     sheet.querySelectorAll('.pad-ghost').forEach(copy => copy.remove());
 }
 
-function play(sheets) {
-    const leaf = sound.cloneNode();
-    leaf.volume = 0.4;
-    leaf.preservesPitch = false;
-    // No two sheets sound the same, and a stack sounds deeper than a sheet.
-    leaf.playbackRate = (sheets > 1 ? 0.85 : 1) + (Math.random() - 0.5) * 0.12;
-    leaf.play().catch(() => { });
-}
-
 // Before the pad draws its new top sheet: keeps the old one in sight.
 export function capture(pad) {
     const sheet = pad.querySelector('.top-sheet');
@@ -50,7 +43,8 @@ export function leaf(pad, forward, sheets) {
     const calm = !hurried();
     lastLeaf = performance.now();
     if (calm) {
-        play(sheets);
+        // A stack sounds deeper than a sheet.
+        play(sheets > 1 ? 0.85 : 1);
     }
 
     const sheet = pad.querySelector('.top-sheet');

@@ -11,7 +11,7 @@
     The table of a game (work item ui-table). No game runs yet: on the pad lies a game between
     bots that was played to its end, one sheet per turn. The address says which one
     (SampleGameChoice). Until it is played the pad shows its start.
-    A click on a field lays its slip beside the pad; it stays while the pad is leafed and shows
+    Beside the pad lies the slip of the chosen field, a blank one without a choice; it stays while the pad is leafed and shows
     the field of the turn on top.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
@@ -28,22 +28,30 @@
         </Pad>
     </div>
 
-    @if (_chosen is { } hexagon)
-    {
-        FieldContents contents = FieldContents.Of(State, _pens, hexagon);
-        <div class="slip-place">
-            <Closeup Label="the field">
-                <Small>
-                    <div class="field-slip">
-                        <FieldSlip Contents="contents" />
-                    </div>
-                </Small>
-                <Large>
-                    <FieldDetails Contents="contents" Hexagon="hexagon" Turns="Turns" Turn="_turn" Pens="_pens" />
-                </Large>
-            </Closeup>
-        </div>
-    }
+    <div class="slip-place">
+        <SlipPile Slip="_chosen">
+            @if (_chosen is { } hexagon)
+            {
+                FieldContents contents = FieldContents.Of(State, _pens, hexagon);
+                <Closeup Label="the field">
+                    <Small>
+                        <div class="field-slip">
+                            <FieldSlip Contents="contents" />
+                        </div>
+                    </Small>
+                    <Large>
+                        <FieldDetails Contents="contents" Hexagon="hexagon" Turns="Turns" Turn="_turn" Pens="_pens" />
+                    </Large>
+                </Closeup>
+            }
+            else
+            {
+                <div class="blank-slip sheet plain-paper">
+                    <p class="muted">Choose a field</p>
+                </div>
+            }
+        </SlipPile>
+    </div>
 </main>
 
 @code {

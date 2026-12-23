@@ -1,0 +1,11 @@
+.army {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--gap-small);
+}
+
+.units {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}

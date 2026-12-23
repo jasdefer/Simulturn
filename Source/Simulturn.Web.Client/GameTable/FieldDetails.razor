@@ -64,23 +64,24 @@
             <h3>Last fight here</h3>
             @if (FieldHistory.LastFight(Turns, Turn, Hexagon) is (int fought, FightReport fight))
             {
-                <p class="muted">Turn <span class="number">@fought</span></p>
-                @foreach ((string id, Army army) in fight.Armies.OrderBy(side => Pens[side.Key]))
-                {
-                    <div class="side">
-                        @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => army[unit] > 0))
+                FightSummary summary = FightSummary.Of(fight, Turns[0].State.GameSettings, Pens);
+                <p>@summary.Result <span class="muted">in turn <span class="number">@fought</span></span></p>
+                <table class="fight">
+                    <thead>
+                        <tr><th></th><th scope="col">Before</th><th scope="col">Lost</th><th scope="col">Left</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (FightSide side in summary.Sides)
                         {
-                            <span class="fighters">
-                                <UnitSign Unit="unit" Pen="Pens[id]" />
-                                <span class="number">@army[unit]</span>
-                                @if (fight.Losses[id][unit] > 0)
-                                {
-                                    <span class="number pen-red pen-text">−@fight.Losses[id][unit]</span>
-                                }
-                            </span>
+                            <tr class="@side.Pen.CssClass">
+                                <th scope="row" class="pen-text">@side.Name</th>
+                                <td><ArmyLine Army="side.Before" Pen="side.Pen" /></td>
+                                <td><ArmyLine Army="side.Lost" Pen="side.Pen" Lost="true" /></td>
+                                <td><ArmyLine Army="side.Left" Pen="side.Pen" /></td>
+                            </tr>
                         }
-                    </div>
-                }
+                    </tbody>
+                </table>
             }
             else
             {

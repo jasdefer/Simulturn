@@ -36,6 +36,12 @@
     padding: var(--gap-small) var(--gap) var(--gap);
 }
 
+.blank-slip {
+    box-sizing: border-box;
+    min-height: 11rem;
+    padding: var(--gap-small) var(--gap) var(--gap);
+}
+
 .way-back {
     justify-self: start;
     padding: 0 var(--gap);
@@ -50,6 +56,9 @@
     .game-table {
         grid-template-columns: 15rem minmax(0, 1fr);
         grid-template-rows: auto minmax(0, 1fr);
+        /* The slip lies on the left here and leaves over the nearer edge. */
+        --wipe-to: -130%;
+        --wipe-turn: -9deg;
     }
 
     .pad-place {

@@ -26,10 +26,10 @@ Vorgezogen und zusammen mit [[ui-table-field-slip]] gebaut, dem ersten Ding, das
 - Das große Blatt kommt vom Platz des kleinen hoch (0,22 Sekunden) und geht dorthin zurück (0,16). Sein Platz ist so lange leer. Der Tisch dahinter wird dunkel und nimmt nichts an.
 - Angehoben wird mit einem Klick auf das Blatt. Eine Ecke unten rechts ist der Knopf für die Tastatur. Knöpfe, die auf dem kleinen Blatt liegen, halten ihren Klick selbst auf.
 - Zurück geht es mit einem Klick daneben oder Esc. Der Fokus steht danach, wo er vorher war.
+- Anheben und Zurücklegen sind zu hören, leiser und kürzer als das Umblättern. Beide Töne sind aus einer Aufnahme von Freesound geschnitten (CC0, `wwwroot/sound`). Das Hexagon hat keinen Ton, das Wegwischen eines Zettels einen sehr leisen.
 
 ## Offen
 
-- Der Ton beim Anheben und Zurücklegen. Kandidat ist „Picking_Paper_Off_Ground4“ von Firecat_the_potato_YT (Freesound 551317, CC0, 4,2 Sekunden); die Stelle zum Ausschneiden fehlt noch. Das Hexagon bekommt keinen Ton.
 - Im angehobenen Zettel kommt man zu einem anderen Feld nur, indem man ihn erst zurücklegt.
 - Die Nahansicht auf dem Handy, wo ohnehin nur ein Gegenstand auf einmal passt.
 

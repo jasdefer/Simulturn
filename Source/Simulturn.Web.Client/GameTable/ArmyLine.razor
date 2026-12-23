@@ -1,0 +1,25 @@
+@* An army in one line: a sign and a number per unit type that is there, a dash for none. What was lost is written with the red pen. *@
+<span class="army">
+    @if (Army.IsEmpty)
+    {
+        <span class="muted">–</span>
+    }
+    @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => Army[unit] > 0))
+    {
+        <span class="units">
+            <UnitSign Unit="unit" Pen="Pen" Size="18" />
+            <span class="number @(Lost ? "pen-red pen-text" : "")">@(Lost ? "−" : "")@Army[unit]</span>
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public Army Army { get; set; }
+
+    [Parameter, EditorRequired]
+    public Pen Pen { get; set; }
+
+    [Parameter]
+    public bool Lost { get; set; }
+}

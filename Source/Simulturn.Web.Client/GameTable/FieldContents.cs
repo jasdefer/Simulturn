@@ -30,8 +30,8 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
         Army guard = state.NeutralArmies.GetValueOrDefault(hexagon, Army.Empty);
         ImmutableArray<FieldOwner> owners =
         [
-            new FieldOwner("Guard", pens[Neutral.Id]) { Units = guard },
-            .. state.GameSettings.SeatOrder().Select((seat, index) => Owner(state, seat, $"Player {index + 1}", pens[seat], hexagon))
+            new FieldOwner(OwnerName.Of(state.GameSettings, Neutral.Id), pens[Neutral.Id]) { Units = guard },
+            .. state.GameSettings.SeatOrder().Select(seat => Owner(state, seat, pens[seat], hexagon))
         ];
 
         return new FieldContents(
@@ -40,11 +40,11 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
             state.GameSettings.HexagonSettings[hexagon].Matter);
     }
 
-    private static FieldOwner Owner(GameState state, string playerId, string name, Pen pen, Hexagon hexagon)
+    private static FieldOwner Owner(GameState state, string playerId, Pen pen, Hexagon hexagon)
     {
         GameSettings settings = state.GameSettings;
         PlayerState player = state.PlayerStates[playerId];
-        return new FieldOwner(name, pen)
+        return new FieldOwner(OwnerName.Of(settings, playerId), pen)
         {
             Units = player.Armies.GetValueOrDefault(hexagon, Army.Empty),
             Buildings = player.Compounds.GetValueOrDefault(hexagon, Compound.Empty),

@@ -84,6 +84,11 @@
     --lay-time: 0.16s;
     --table-dimmed: light-dark(rgba(30, 18, 8, 0.55), rgba(0, 0, 0, 0.65));
 
+    /* Wiping a slip off the table: how long, how far in parts of its width, and how it turns */
+    --wipe-time: 0.2s;
+    --wipe-to: 130%;
+    --wipe-turn: 9deg;
+
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
     --pencil: light-dark(#3d3a35, #d9d8cf);
@@ -701,6 +706,25 @@ a {
     from {
         transform: var(--closeup-from);
         box-shadow: var(--shadow-lying);
+    }
+}
+
+/*
+    A slip wiped off the table: a hand lies on it and takes it along, so it turns a little and is
+    fastest at the edge. The next slip lay beneath it all the time.
+*/
+.slip-wiped {
+    position: fixed;
+    z-index: 1;
+    box-sizing: border-box;
+    pointer-events: none;
+    transform-origin: 50% 120%;
+    animation: slip-wipe var(--wipe-time) ease-in forwards;
+}
+
+@keyframes slip-wipe {
+    to {
+        transform: translateX(var(--wipe-to)) rotate(var(--wipe-turn));
     }
 }
 

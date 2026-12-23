@@ -44,22 +44,37 @@
     border: var(--stroke) dashed var(--pen);
 }
 
-.signs,
-.side {
+.signs {
     display: flex;
     flex-wrap: wrap;
     gap: var(--gap-small);
     min-height: 1.875rem;
 }
 
-.side {
-    gap: var(--gap-small) var(--gap);
+.fight {
+    width: 100%;
+    border-collapse: collapse;
 }
 
-.fighters {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
+.fight th,
+.fight td {
+    padding: 0.25rem var(--gap-small) 0.25rem 0;
+    font-weight: 400;
+    text-align: left;
+    vertical-align: top;
+}
+
+.fight thead th {
+    color: var(--muted);
+    font-size: var(--text-small);
+}
+
+.fight tbody tr {
+    border-top: 1px solid var(--rule);
+}
+
+.fight tbody th {
+    white-space: nowrap;
 }
 
 .matter-line {
