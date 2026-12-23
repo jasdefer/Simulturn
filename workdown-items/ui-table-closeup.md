@@ -1,8 +1,9 @@
 ---
 id: ui-table-closeup
 title: Ein Ding auf dem Tisch lässt sich nicht genauer ansehen
-status: todo
+status: in_progress
 created: 2026-12-21
+updated: 2026-12-23
 parent: ui
 depends_on:
 - ui-table-block
@@ -13,17 +14,25 @@ Die Nahansicht aus [[ui-table]] als eigenes Teil, das jeder Gegenstand benutzt: 
 
 Geschnitten am 2026-12-21 aus [[ui-table-logbook]], wo die Nahansicht als Teil des Logbuchs entstehen sollte. Mehrere Gegenstände brauchen sie: das Logbuch, die Spielerkarten, der Zettel unter der Schachuhr.
 
-## Was heute ist
+## Was vorher war
 
-`style.css` hat den Schatten für Angehobenes (`lifted`). Nichts lässt sich hochheben.
+`style.css` hatte den Schatten für Angehobenes (`lifted`), hochheben ließ sich nichts.
+
+## Entschieden und gebaut (2026-12-23)
+
+Vorgezogen und zusammen mit [[ui-table-field-slip]] gebaut, dem ersten Ding, das man hochhebt.
+
+- `Closeup` (`Table`) bekommt zwei Inhalte: was das Ding auf dem Tisch zeigt und was man sieht, wenn es angehoben ist. Es erscheint also ein anderer, größerer Inhalt, das Ding wächst nicht nur.
+- Das große Blatt kommt vom Platz des kleinen hoch (0,22 Sekunden) und geht dorthin zurück (0,16). Sein Platz ist so lange leer. Der Tisch dahinter wird dunkel und nimmt nichts an.
+- Angehoben wird mit einem Klick auf das Blatt. Eine Ecke unten rechts ist der Knopf für die Tastatur. Knöpfe, die auf dem kleinen Blatt liegen, halten ihren Klick selbst auf.
+- Zurück geht es mit einem Klick daneben oder Esc. Der Fokus steht danach, wo er vorher war.
 
 ## Offen
 
-- Was mit dem Tisch darunter geschieht, solange ein Ding angehoben ist.
-- Wie man mit der Tastatur hineinkommt und wieder heraus, und wo der Fokus danach steht.
-- Ob das Ding beim Hochheben wächst oder ein anderer, größerer Inhalt erscheint.
+- Der Ton beim Anheben und Zurücklegen. Kandidat ist „Picking_Paper_Off_Ground4“ von Firecat_the_potato_YT (Freesound 551317, CC0, 4,2 Sekunden); die Stelle zum Ausschneiden fehlt noch. Das Hexagon bekommt keinen Ton.
+- Im angehobenen Zettel kommt man zu einem anderen Feld nur, indem man ihn erst zurücklegt.
 - Die Nahansicht auf dem Handy, wo ohnehin nur ein Gegenstand auf einmal passt.
 
 ## Nicht Teil
 
-Die Bewegung beim Hochheben, der Zettel eines Feldes (er liegt neben dem Block und ist keine Nahansicht), der Inhalt der einzelnen Gegenstände.
+Der Inhalt der einzelnen Gegenstände.

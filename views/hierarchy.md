@@ -43,8 +43,8 @@ Hierarchical outline following `parent` upward to roots.
   - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
   - [Auf dem Tisch liegt kein Block für die Karte](../workdown-items/ui-table-block.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
   - [Niemand sieht, wer schon abgegeben hat](../workdown-items/ui-table-chess-clock.md) — status: todo · created: 2026-12-21 · updated: 2026-12-22
-  - [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md) — status: todo · created: 2026-12-21
-  - [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
+  - [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md) — status: in_progress · created: 2026-12-21 · updated: 2026-12-23
+  - [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md) — status: in_progress · created: 2026-12-20 · updated: 2026-12-23
   - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
   - [Tisch und Papier sehen wie Material aus](../workdown-items/ui-table-material.md) — status: done · created: 2026-12-20 · updated: 2026-12-21 · completed: 2026-12-21
   - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md) — status: todo · created: 2026-12-22

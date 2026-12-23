@@ -1,5 +1,7 @@
+/* A lifted field on the edge of the map reaches beyond the drawing. */
 .map-drawing {
     display: block;
     width: 100%;
     height: 100%;
+    overflow: visible;
 }

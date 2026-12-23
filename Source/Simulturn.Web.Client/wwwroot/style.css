@@ -79,6 +79,11 @@
     --leaf-time: 0.18s;
     --leaf-distance: 2400px;
 
+    /* Looking at a thing closely: how long it takes up and back, and the table behind it */
+    --lift-time: 0.22s;
+    --lay-time: 0.16s;
+    --table-dimmed: light-dark(rgba(30, 18, 8, 0.55), rgba(0, 0, 0, 0.65));
+
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
     --pencil: light-dark(#3d3a35, #d9d8cf);
@@ -505,6 +510,12 @@ a {
     stroke: none;
 }
 
+/* The highlighter of matter in a line of text. */
+.marked-matter {
+    padding: 0 0.375rem;
+    background-color: color-mix(in srgb, var(--marker-matter) 45%, transparent);
+}
+
 .marker-vision {
     fill: var(--marker-vision);
     fill-opacity: var(--marker-strength);
@@ -536,4 +547,169 @@ a {
 /* Inside a part with a fixed scheme the text takes the ink of that scheme. */
 .light, .dark {
     color: var(--ink);
+}
+
+/*
+    A field lifted off the map, in the units of the drawing: its shadow lies on the map, the field
+    above it breathes and sways. The two take different times, so the movement never repeats
+    visibly. It is the one thing in a game that keeps moving.
+*/
+
+.field-target {
+    fill: transparent;
+    cursor: pointer;
+}
+
+.field-lifted {
+    pointer-events: none;
+}
+
+.field-shadow {
+    fill: var(--shadow);
+    filter: blur(5px);
+    transform: translate(9px, 15px) scale(1.14);
+}
+
+.field-ground {
+    fill: var(--paper);
+}
+
+.field-choice {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+}
+
+.field-raised {
+    transform: scale(1.16);
+    animation: field-raise 0.15s ease-out;
+}
+
+.field-breathes {
+    animation: field-breathe 3.2s ease-in-out infinite;
+}
+
+.field-sways {
+    animation: field-sway 4.7s ease-in-out infinite;
+}
+
+@keyframes field-raise {
+    from {
+        transform: scale(1);
+    }
+}
+
+@keyframes field-breathe {
+    50% {
+        transform: scale(1.03);
+    }
+}
+
+@keyframes field-sway {
+    0%, 100% {
+        transform: rotate(-1.4deg);
+    }
+
+    50% {
+        transform: rotate(1.4deg);
+    }
+}
+
+/*
+    A thing of the table seen closely. The table behind it darkens, the sheet comes up from its
+    place (--closeup-from, set by the script) and goes back there.
+*/
+
+.closeup-small {
+    cursor: zoom-in;
+}
+
+.closeup-corner {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    background: linear-gradient(to top left, var(--pad-sheet-again) 48%, var(--muted) 48%, var(--muted) 50%, transparent 50%) right bottom / 1.125rem 1.125rem no-repeat;
+    border: none;
+    cursor: zoom-in;
+}
+
+.closeup-table {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: var(--gap-large);
+    background-color: var(--table-dimmed);
+    border: none;
+    color: var(--ink);
+    cursor: zoom-out;
+}
+
+.closeup-table[open] {
+    display: grid;
+    place-items: center;
+}
+
+.closeup-table::backdrop {
+    background: none;
+}
+
+.closeup-large {
+    box-sizing: border-box;
+    width: min(54rem, 100%);
+    max-height: 100%;
+    overflow: auto;
+    box-shadow: var(--shadow-lifted);
+    cursor: auto;
+    transform-origin: 0 0;
+}
+
+/* The lifted sheet takes the focus, or the table behind it when there is nothing to scroll; there is nothing to choose, so no ring. */
+.closeup-table:focus,
+.closeup-large:focus {
+    outline: none;
+}
+
+.closeup-lifts {
+    animation: closeup-dim var(--lift-time) ease-out;
+}
+
+.closeup-lifts .closeup-large {
+    animation: closeup-rise var(--lift-time) ease-out;
+}
+
+.closeup-lies {
+    animation: closeup-dim var(--lay-time) ease-in reverse forwards;
+}
+
+.closeup-lies .closeup-large {
+    animation: closeup-rise var(--lay-time) ease-in reverse forwards;
+}
+
+@keyframes closeup-dim {
+    from {
+        background-color: transparent;
+    }
+}
+
+@keyframes closeup-rise {
+    from {
+        transform: var(--closeup-from);
+        box-shadow: var(--shadow-lying);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .field-raised,
+    .field-breathes,
+    .field-sways,
+    .closeup-table,
+    .closeup-table .closeup-large {
+        animation: none;
+    }
 }

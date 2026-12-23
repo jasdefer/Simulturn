@@ -15,8 +15,6 @@ Cards grouped into columns by `status`.
 - [Der Tisch zeigt immer den vollen Zustand](../workdown-items/ui-seat-view.md)
 - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md)
 - [Niemand sieht, wer schon abgegeben hat](../workdown-items/ui-table-chess-clock.md)
-- [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md)
-- [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md)
 - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md)
 - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md)
 - [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md)
@@ -27,6 +25,8 @@ Cards grouped into columns by `status`.
 
 ## in_progress
 - [Neue UI](../workdown-items/ui.md)
+- [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md)
+- [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md)
 
 ## done
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)

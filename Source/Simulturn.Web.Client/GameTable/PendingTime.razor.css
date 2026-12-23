@@ -1,0 +1,25 @@
+.pending-time {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-small);
+    color: var(--muted);
+    font-size: var(--text-small);
+    white-space: nowrap;
+}
+
+.boxes {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.box {
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: var(--stroke) solid var(--pen, var(--ink));
+    border-radius: 2px;
+}
+
+.box-passed {
+    background-color: var(--pen, var(--ink));
+}

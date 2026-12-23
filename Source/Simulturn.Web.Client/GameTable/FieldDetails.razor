@@ -1,0 +1,125 @@
+@using System.Collections.Immutable
+@using Simulturn.Core.Rules.Model.Report
+@using Simulturn.Core.Rules.Model.State
+@*
+    The slip of a field seen closely: the slip itself, and beside it what takes more room. As on
+    the map, filled or solid is there and dashed is on its way.
+*@
+<div class="details">
+    <FieldSlip Contents="Contents" />
+    <div class="more">
+        @if (Contents.MostUnitsOfAType > 0)
+        {
+            <section>
+                <h3>Units</h3>
+                @foreach (FieldOwner owner in Contents.Owners.Where(owner => !owner.Units.IsEmpty || !owner.Trainings.IsEmpty))
+                {
+                    <div class="@owner.Pen.CssClass">
+                        @foreach (Unit unit in Enum.GetValues<Unit>())
+                        {
+                            int there = owner.Units[unit];
+                            int coming = owner.UnitsInTraining[unit];
+                            <div class="bar">
+                                <UnitSign Unit="unit" Pen="owner.Pen" />
+                                <span class="track" aria-hidden="true">
+                                    @if (there > 0)
+                                    {
+                                        <span class="bar-there" style="width: @Share(there)"></span>
+                                    }
+                                    @if (coming > 0)
+                                    {
+                                        <span class="bar-coming" style="width: @Share(coming)"></span>
+                                    }
+                                </span>
+                                <span class="number">@there@(coming > 0 ? $" +{coming}" : "")</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        }
+        @if (Contents.Owners.Any(HasBuildings))
+        {
+            <section>
+                <h3>Buildings</h3>
+                @foreach (FieldOwner owner in Contents.Owners.Where(HasBuildings))
+                {
+                    @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] + owner.BuildingsInConstruction[building] > 0))
+                    {
+                        <div class="signs">
+                            @for (int there = 0; there < owner.Buildings[building]; there++)
+                            {
+                                <BuildingSign Building="building" Pen="owner.Pen" Size="28" />
+                            }
+                            @for (int coming = 0; coming < owner.BuildingsInConstruction[building]; coming++)
+                            {
+                                <BuildingSign Building="building" Pen="owner.Pen" Size="28" OnItsWay="true" />
+                            }
+                        </div>
+                    }
+                }
+            </section>
+        }
+        <section>
+            <h3>Last fight here</h3>
+            @if (FieldHistory.LastFight(Turns, Turn, Hexagon) is (int fought, FightReport fight))
+            {
+                <p class="muted">Turn <span class="number">@fought</span></p>
+                @foreach ((string id, Army army) in fight.Armies.OrderBy(side => Pens[side.Key]))
+                {
+                    <div class="side">
+                        @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => army[unit] > 0))
+                        {
+                            <span class="fighters">
+                                <UnitSign Unit="unit" Pen="Pens[id]" />
+                                <span class="number">@army[unit]</span>
+                                @if (fight.Losses[id][unit] > 0)
+                                {
+                                    <span class="number pen-red pen-text">−@fight.Losses[id][unit]</span>
+                                }
+                            </span>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="muted">None so far</p>
+            }
+        </section>
+        @if (Contents.StartMatter > 0)
+        {
+            <section>
+                <h3>Matter</h3>
+                <p class="muted"><span class="number">@Contents.Matter</span> of <span class="number">@Contents.StartMatter</span> left</p>
+                <svg class="matter-line" viewBox="-2 -2 304 54" aria-hidden="true">
+                    <path class="field-line" d="M0 50H300" />
+                    <path class="line" stroke-width="2.5" d="@FieldHistory.MatterLine(Turns, Turn, Hexagon, 300, 50)" />
+                </svg>
+            </section>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public FieldContents Contents { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public Hexagon Hexagon { get; set; }
+
+    /// <summary>The game, the start first.</summary>
+    [Parameter, EditorRequired]
+    public ImmutableArray<TurnResult> Turns { get; set; }
+
+    /// <summary>The turn that is looked at; nothing after it is shown.</summary>
+    [Parameter, EditorRequired]
+    public int Turn { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, Pen> Pens { get; set; } = null!;
+
+    private static bool HasBuildings(FieldOwner owner) => !owner.Buildings.IsEmpty || !owner.Constructions.IsEmpty;
+
+    private string Share(int units) => $"{Sketch.Number(100.0 * units / Contents.MostUnitsOfAType)}%";
+}

@@ -1,0 +1,68 @@
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--gap-large);
+    padding: var(--gap) var(--gap-large);
+}
+
+.more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+}
+
+.bar {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 4rem;
+    align-items: center;
+    gap: var(--gap-small);
+    min-height: 1.75rem;
+}
+
+.bar > .number {
+    text-align: right;
+}
+
+.track {
+    display: flex;
+    gap: 2px;
+    height: 16px;
+    border-left: var(--stroke) solid var(--rule);
+}
+
+.bar-there,
+.bar-coming {
+    box-sizing: border-box;
+    border-radius: 0 4px 4px 0;
+}
+
+.bar-there {
+    background-color: var(--pen);
+}
+
+.bar-coming {
+    border: var(--stroke) dashed var(--pen);
+}
+
+.signs,
+.side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-small);
+    min-height: 1.875rem;
+}
+
+.side {
+    gap: var(--gap-small) var(--gap);
+}
+
+.fighters {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.matter-line {
+    display: block;
+    width: 100%;
+}

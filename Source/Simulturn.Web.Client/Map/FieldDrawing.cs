@@ -31,6 +31,7 @@ public static class FieldDrawing
     private const int AreaLayer = 6;
     private const int BorderLayer = 7;
     private const int MarkerLayer = 8;
+    private const int ChoiceLayer = 9;
 
     /// <summary>
     /// The size of a number of a field.
@@ -91,6 +92,23 @@ public static class FieldDrawing
     public static string Outline(ScreenPoint center, SketchRandom random)
     {
         return Sketch.Outline(HexLayout.CornerPoints(center, Size), random);
+    }
+
+    /// <summary>
+    /// The whole field as a closed shape, straight and without a shake: what is clicked, and the paper
+    /// of a lifted field.
+    /// </summary>
+    public static string Shape(ScreenPoint center)
+    {
+        return "M" + string.Join('L', HexLayout.CornerPoints(center, Size).Select(Sketch.Point)) + "Z";
+    }
+
+    /// <summary>
+    /// The outline of the chosen field, on the line of the grid.
+    /// </summary>
+    public static string Choice(Hexagon hexagon, ScreenPoint center)
+    {
+        return Outline(center, SketchRandom.Of(hexagon, ChoiceLayer));
     }
 
     /// <summary>

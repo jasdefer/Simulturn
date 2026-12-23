@@ -33,6 +33,15 @@ public sealed class ScheduleTest
     }
 
     [Test]
+    public void TurnsLeft_CountsTheTurnsUntilTheStateHoldsTheOrder()
+    {
+        ushort completion = Schedule.CompletionTurn(turn: 7, duration: 3);
+
+        Schedule.TurnsLeft(7, completion).ShouldBe(3);
+        Schedule.TurnsLeft(9, completion).ShouldBe(1);
+    }
+
+    [Test]
     public void TrainingAndConstruction_CompleteAfterTheDurationOfTheSettings()
     {
         Schedule.TrainingCompletion(_gameSettings, 4, Unit.Circle).ShouldBe((ushort)(4 + _gameSettings.TrainingDuration.Circle - 1));

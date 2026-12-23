@@ -1,0 +1,36 @@
+.slip-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-small);
+}
+
+/* A thin line between two owners and above the matter. */
+.owner + .owner,
+.owner + .matter {
+    padding-top: var(--gap-small);
+    border-top: 1px solid var(--rule);
+}
+
+h4 {
+    margin: var(--gap-small) 0 0;
+    color: var(--muted);
+    font-size: var(--text-small);
+    font-weight: 400;
+}
+
+.line-of-slip {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--gap-small);
+    min-height: 1.875rem;
+}
+
+.research,
+.matter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--gap-small);
+}

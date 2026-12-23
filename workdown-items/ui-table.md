@@ -37,7 +37,7 @@ Zum Aussehen des Tischs (2026-12-20):
 - Alles liegt gerade.
 - Papier wirft einen Schatten. Ein Licht für alles, der Schatten fällt überall in dieselbe Richtung. Zwei Höhen: ein knapper Schatten für das, was liegt, ein größerer für das, was angehoben oder gegriffen ist.
 - Ein Ortswechsel (Hauptmenü, Spiel, Replay, Statistik) räumt den Tisch ab und deckt ihn neu: Was liegt, wird heruntergewischt, das Neue fällt aus der Höhe auf seinen Platz. Es gleitet nicht über eine Kante herein: Es erscheint angehoben mit dem größeren Schatten und setzt auf. Das geht schnell, der Wechsel kommt oft vor.
-- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz.
+- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz. Eine Ausnahme: Das gewählte Feld ist angehoben und bewegt sich leicht, solange es gewählt ist (2026-12-23, [[ui-table-field-slip]]).
 
 Zum Tisch im laufenden Spiel (2026-12-20):
 
@@ -47,7 +47,7 @@ Zum Tisch im laufenden Spiel (2026-12-20):
 - Die Ansichten sind Klebezettel am Rand des Blocks, wie die Register in einem Gesetzbuch.
 - Der Report und die alten Züge sind ein Gegenstand: ein Logbuch mit einem Eintrag pro Zug. Geschlossen zeigt es die eine Zeile zum letzten Zug.
 - Ein Ding auf dem Tisch sieht man genauer an, indem man es hochhebt: Ein Klick öffnet eine Nahansicht, in der nur dieses Ding zu sehen ist, groß und mit mehr Einzelheiten als auf dem Tisch. Ein Klick daneben oder Esc legt es zurück. Was der Routinezug braucht, steht nie nur in der Nahansicht.
-- Ein Feld ist die Ausnahme: Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, die Karte bleibt ganz sichtbar. Dort wird bestellt, und für Befehle gilt „kein Modus, kein Dialog“.
+- Ein Feld ist die Ausnahme: Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, die Karte bleibt ganz sichtbar. Den Zettel selbst hebt man hoch wie jedes andere Ding (2026-12-23). Dort wird bestellt, und für Befehle gilt „kein Modus, kein Dialog“.
 - Was vor dem Abgeben noch offen ist („To do“, ungenutzte Matter), steht auf einem schmalen Zettel, der unter der Schachuhr klemmt. Er liegt nur da, wenn etwas offen ist, und nennt auf dem Tisch nur die Zahl. Welche Felder es sind, zeigt die Nahansicht; ein Tipper auf ein Feld dort legt den Zettel zurück und wählt das Feld.
 - Zu einem alten Zug führen zwei Wege: Am Block blättert man an den Ecken einen Zug vor oder zurück, im Logbuch springt ein Tipper auf einen Eintrag zu dessen Zug und legt das Logbuch zurück.
 - Jeder Spieler hat eine kleine Karte in seiner Stiftfarbe. Die eigene zeigt die Upgrades und die laufende Forschung, die eines Gegners, was man von ihm weiß.

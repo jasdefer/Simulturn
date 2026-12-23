@@ -155,3 +155,11 @@ section {
 .sheet-sample .muted {
     font-size: var(--text-small);
 }
+
+.closeup-sample {
+    width: 17rem;
+}
+
+.closeup-sample-text {
+    padding: var(--gap);
+}

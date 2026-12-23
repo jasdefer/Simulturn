@@ -1,5 +1,5 @@
 @using System.Collections.Immutable
-@* The map of a game as one drawing. It draws the channels of its fields and fills the place it is given. *@
+@* The map of a game as one drawing. It draws the channels of its fields and fills the place it is given. The chosen field is lifted off it. *@
 <svg class="map-drawing" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg">
     <g>
         @foreach (string edge in _grid)
@@ -11,6 +11,17 @@
     {
         <MapField Field="field" />
     }
+    @if (OnChoose.HasDelegate)
+    {
+        @foreach (FieldChannels field in Fields)
+        {
+            <path class="field-target" d="@FieldDrawing.Shape(HexLayout.Center(field.Hexagon, FieldDrawing.Size))" @onclick="() => OnChoose.InvokeAsync(field.Hexagon)" />
+        }
+    }
+    @if (Fields.FirstOrDefault(field => field.Hexagon == Chosen) is { } chosen)
+    {
+        <LiftedField @key="chosen.Hexagon" Field="chosen" />
+    }
 </svg>
 
 @code {
@@ -20,6 +31,14 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyList<FieldChannels> Fields { get; set; } = [];
+
+    /// <summary>The field that is lifted off the map, if one is chosen.</summary>
+    [Parameter]
+    public Hexagon? Chosen { get; set; }
+
+    /// <summary>A field was clicked. Without it the map is only looked at.</summary>
+    [Parameter]
+    public EventCallback<Hexagon> OnChoose { get; set; }
 
     protected override void OnParametersSet()
     {

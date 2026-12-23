@@ -1,0 +1,103 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+@*
+    A thing on the table that can be looked at closely. On the table lies the sheet with Small; a
+    click lifts it, and it is seen alone and large with Large. A click beside it or Esc lays it back.
+    It knows nothing of a game, and every thing that can be lifted uses it.
+
+    A click anywhere on the small sheet lifts it, its corner is the button for the keyboard. What
+    is clicked for itself on the small sheet stops its click (@onclick:stopPropagation).
+
+    The movement and the way back are in Closeup.razor.js, the look and the times in style.css.
+*@
+<div class="closeup-small sheet plain-paper" @ref="_small" @onclick="Lift">
+    @Small
+    <button type="button" class="closeup-corner" aria-label="@($"Look at {Label} closely")"></button>
+</div>
+<dialog class="closeup-table" aria-label="@Label" @ref="_table" @onkeydown:stopPropagation>
+    @if (_lifted)
+    {
+        <div class="closeup-large sheet plain-paper">
+            @Large
+        </div>
+    }
+</dialog>
+
+@code {
+    private ElementReference _small;
+    private ElementReference _table;
+    private IJSObjectReference? _script;
+    private DotNetObjectReference<Closeup>? _self;
+    private bool _lifted;
+    private bool _toLift;
+
+    /// <summary>What the thing is called, for whoever does not see it.</summary>
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>What it shows as it lies on the table.</summary>
+    [Parameter, EditorRequired]
+    public RenderFragment Small { get; set; } = null!;
+
+    /// <summary>What it shows while it is lifted. It is drawn only then.</summary>
+    [Parameter, EditorRequired]
+    public RenderFragment Large { get; set; } = null!;
+
+    /// <summary>The script has laid the thing back on the table.</summary>
+    [JSInvokable]
+    public void LaidBack()
+    {
+        _lifted = false;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _self?.Dispose();
+        if (_script is not null)
+        {
+            await _script.DisposeAsync();
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _script = await Js.InvokeAsync<IJSObjectReference>("import", "./Table/Closeup.razor.js");
+            }
+            catch (JSException)
+            {
+                // Without its script the thing stays on the table, where the most important is to be seen.
+            }
+        }
+
+        if (_toLift)
+        {
+            _toLift = false;
+            _self ??= DotNetObjectReference.Create(this);
+            try
+            {
+                await _script!.InvokeVoidAsync("lift", _small, _table, _self);
+            }
+            catch (JSException)
+            {
+                LaidBack();
+            }
+        }
+    }
+
+    private void Lift()
+    {
+        if (_script is null || _lifted)
+        {
+            return;
+        }
+
+        _lifted = true;
+        _toLift = true;
+    }
+}

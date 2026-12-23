@@ -1,9 +1,9 @@
 ---
 id: ui-table-field-slip
 title: Was auf einem Feld steht, zeigt sein Zettel
-status: todo
+status: in_progress
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 parent: ui
 depends_on:
 - ui-table-sample-game
@@ -23,6 +23,24 @@ Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, zum Lesen. Bestell
 - Die Karte bleibt ganz sichtbar, das gewählte Feld ist auf ihr markiert.
 - Bei einem alten Zug zeigt der Zettel den Stand dieses Zugs.
 
+## Entschieden und gebaut (2026-12-23)
+
+Entworfen an einem klickbaren Mock-up mit der Karte des Beispielspiels: https://claude.ai/artifact/9aWbbN48vpucdcyHehSDkn
+
+- Zwei Stufen. Ein Klick auf ein Feld legt seinen Zettel neben den Block, mit dem Groben. Ein Klick auf den Zettel hebt ihn hoch und zeigt die Einzelheiten ([[ui-table-closeup]]). Karte und Zettel zusammen hochzuheben ist verworfen: In einem Zug klickt man viele Felder an, die Karte spränge jedes Mal und würde kaum größer.
+- Ein anderes Feld tauscht den Zettel, ohne dass man etwas schließt. Ein zweiter Klick auf das Feld oder Esc nimmt ihn weg. Beim Blättern bleibt er liegen und zeigt das Feld des neuen Zugs.
+- Das gewählte Feld ist angehoben: größer, mit Schatten und einem Umriss in Tinte. Es atmet und schwankt leicht, in zwei verschieden langen Takten, sodass sich die Bewegung nicht sichtbar wiederholt. Das ist die eine Ausnahme von der Regel in [[ui-table]], dass eine Bewegung im Spiel höchstens 0,2 Sekunden dauert. Wer im System weniger Bewegung eingestellt hat, sieht keine.
+- Eine Zeile pro Typ mit Zeichen, Name und Zahl. An dieselbe Stelle kommen in [[ui-orders]] − und +.
+- Was unterwegs ist, hat ein Kästchen pro Zug seiner Dauer, gefüllt für die vergangenen, und den Zug, dessen Blatt es zuerst als fertig zeigt. Das ist der Zug nach dem letzten der Dauer.
+- Ein Abschnitt pro Besitzer. Von mehreren Armeen bleibt nach einem Kampf höchstens eine übrig, aber eine Armee kann neben den Gebäuden eines anderen stehen, und wer dort Dots hat, darf auch bauen.
+- Unter 1100 px Breite liegt der Zettel in der linken Spalte, auf dem Handy unter dem Block.
+- Die große Ansicht zeigt dazu: die Einheiten als Balken (gestrichelt, was in Ausbildung ist), jedes Gebäude als ein Zeichen, den letzten Kampf auf dem Feld und den Verlauf der Matter.
+
+## Offen
+
+- Ein Feld lässt sich mit der Tastatur nicht wählen, die Pfeiltasten blättern. Zu klären in [[ui-movement]], wo die sechs Nachbarn Tasten bekommen.
+- Freie Plätze, der Abbau pro Zug und welches Gebäude gerade ausbildet kommen mit dem Bestellen ([[ui-orders]]).
+
 ## Nicht Teil
 
-Eingabe ([[ui-orders]]), Fog of War und Erinnerungen ([[ui-seat-view]]), die Bewegung beim Auflegen, der Zettel auf dem Handy (offen in [[ui-table]]).
+Eingabe ([[ui-orders]]), Fog of War und Erinnerungen ([[ui-seat-view]]), die Bewegung beim Auflegen, der Entwurf für das Handy (offen in [[ui-table]]).
