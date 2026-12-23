@@ -1,0 +1,45 @@
+@* A fight on a slip: side by side what each army came with, a sign per unit or stack, the lost ones struck out. *@
+<p class="key muted">
+    <span>Turn <span class="number">@Turn</span></span>
+    @if (Fight.StackSize is int size)
+    {
+        <span class="stack"><UnitSign Unit="Unit.Triangle" Size="16" Stacked="true" /> = <span class="number">@size</span></span>
+    }
+</p>
+@if (Fight.NobodyIsLeft)
+{
+    <p>Nobody left</p>
+}
+<div class="sides @(Fight.Sides.Length > 2 ? "many" : "")">
+    @foreach (FightSide side in Fight.Sides)
+    {
+        <div class="side @side.Pen.CssClass">
+            <h4 class="pen-text">
+                @side.Name
+                @if (!side.Left.IsEmpty)
+                {
+                    <span class="stamp">won</span>
+                }
+            </h4>
+            @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => side.Before[unit] > 0))
+            {
+                <div class="signs @(Fight.StackSize is null ? "in-fives" : "")" role="img" aria-label="@side.Before[unit] @unit, @side.Lost[unit] lost">
+                    @foreach (FightSign sign in Fight.Signs(side, unit))
+                    {
+                        <UnitSign Unit="unit" Pen="side.Pen" Size="18" Stacked="sign.Stacked" Lost="sign.Lost" />
+                    }
+                </div>
+            }
+            <p class="muted"><span class="number">@side.Left.Total</span> of <span class="number">@side.Before.Total</span> left</p>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public FightSummary Fight { get; set; } = null!;
+
+    /// <summary>The turn it was fought in.</summary>
+    [Parameter, EditorRequired]
+    public int Turn { get; set; }
+}

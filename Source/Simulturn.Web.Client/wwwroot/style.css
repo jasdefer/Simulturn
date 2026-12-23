@@ -454,6 +454,35 @@ a {
     stroke: none;
 }
 
+/* In a stack every sign keeps an edge of paper, so the ones behind stay apart. What is lost is pale and struck out. */
+
+.sign-stacked {
+    stroke: var(--slip);
+    stroke-width: 1.5;
+}
+
+.sign-lost {
+    opacity: 0.45;
+}
+
+.sign-strike {
+    fill: none;
+    stroke: var(--red-pen);
+    stroke-linecap: round;
+}
+
+/* A word stamped beside a name, in its pen. */
+
+.stamp {
+    display: inline-block;
+    padding: 0 0.4rem;
+    border: var(--stroke) solid var(--pen, var(--ink));
+    border-radius: var(--corners-slip);
+    font-size: var(--text);
+    line-height: 1.2;
+    transform: rotate(-4deg);
+}
+
 .sign-building {
     fill: none;
     stroke: var(--pen, var(--ink));
@@ -665,18 +694,25 @@ a {
 }
 
 .closeup-large {
+    display: flex;
+    flex-direction: column;
     box-sizing: border-box;
     width: min(54rem, 100%);
     max-height: 100%;
-    overflow: auto;
     box-shadow: var(--shadow-lifted);
     cursor: auto;
     transform-origin: 0 0;
 }
 
+/* What is higher than the window scrolls on the sheet; the paper itself stays. */
+.closeup-scroll {
+    min-height: 0;
+    overflow: auto;
+}
+
 /* The lifted sheet takes the focus, or the table behind it when there is nothing to scroll; there is nothing to choose, so no ring. */
 .closeup-table:focus,
-.closeup-large:focus {
+.closeup-scroll:focus {
     outline: none;
 }
 

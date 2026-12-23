@@ -1,6 +1,18 @@
-@* A unit of the legend as a sign of its own, for a line of text or a row of a slip. *@
-<svg class="@Pen.CssClass" width="@Size" height="@Size" viewBox="0 0 @Size @Size" role="img" aria-label="@Unit">
-    <path class="sign-unit" d="@SignPaths.Of(Unit, new ScreenPoint(Size / 2.0, Size / 2.0), Size)" />
+@*
+    A unit of the legend as a sign of its own, for a line of text or a row of a slip. Stacked it
+    stands for several units, how many is said beside it. Lost it is pale and struck out in red.
+*@
+<svg class="@Pen.CssClass" width="@Width" height="@Height" viewBox="0 0 @Width @Height" role="img" aria-label="@Unit">
+    <g class="@(Lost ? "sign-lost" : null)">
+        @for (int behind = Stacked ? 2 : 0; behind >= 0; behind--)
+        {
+            <path class="sign-unit @(Stacked ? "sign-stacked" : "")" d="@SignPaths.Of(Unit, new ScreenPoint(Size / 2.0 + behind * StepRight, Height - Size / 2.0 - behind * StepUp), Size)" />
+        }
+    </g>
+    @if (Lost)
+    {
+        <path class="sign-strike" stroke-width="@Sketch.Number(Math.Max(1.5, Size * 0.1))" d="M1 @(Height - 1)L@(Sketch.Number(Width - 1)) 1" />
+    }
 </svg>
 
 @code {
@@ -10,6 +22,21 @@
     [Parameter]
     public Pen Pen { get; set; } = Pen.Ink;
 
+    /// <summary>The size of one unit; a stack is larger.</summary>
     [Parameter]
     public int Size { get; set; } = 22;
+
+    [Parameter]
+    public bool Stacked { get; set; }
+
+    [Parameter]
+    public bool Lost { get; set; }
+
+    private int StepRight => Size * 2 / 5;
+
+    private int StepUp => Size / 6;
+
+    private int Width => Size + (Stacked ? 2 * StepRight : 0);
+
+    private int Height => Size + (Stacked ? 2 * StepUp : 0);
 }

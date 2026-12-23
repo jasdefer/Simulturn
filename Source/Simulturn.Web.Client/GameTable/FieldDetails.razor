@@ -6,7 +6,20 @@
     the map, filled or solid is there and dashed is on its way.
 *@
 <div class="details">
-    <FieldSlip Contents="Contents" />
+    <div class="more">
+        <FieldSlip Contents="Contents" />
+        <section>
+            <h3>Last fight here</h3>
+            @if (FieldHistory.LastFight(Turns, Turn, Hexagon) is (int fought, FightReport fight))
+            {
+                <FightView Fight="FightSummary.Of(fight, Turns[0].State.GameSettings, Pens)" Turn="fought" />
+            }
+            else
+            {
+                <p class="muted">None so far</p>
+            }
+        </section>
+    </div>
     <div class="more">
         @if (Contents.MostUnitsOfAType > 0)
         {
@@ -60,34 +73,6 @@
                 }
             </section>
         }
-        <section>
-            <h3>Last fight here</h3>
-            @if (FieldHistory.LastFight(Turns, Turn, Hexagon) is (int fought, FightReport fight))
-            {
-                FightSummary summary = FightSummary.Of(fight, Turns[0].State.GameSettings, Pens);
-                <p>@summary.Result <span class="muted">in turn <span class="number">@fought</span></span></p>
-                <table class="fight">
-                    <thead>
-                        <tr><th></th><th scope="col">Before</th><th scope="col">Lost</th><th scope="col">Left</th></tr>
-                    </thead>
-                    <tbody>
-                        @foreach (FightSide side in summary.Sides)
-                        {
-                            <tr class="@side.Pen.CssClass">
-                                <th scope="row" class="pen-text">@side.Name</th>
-                                <td><ArmyLine Army="side.Before" Pen="side.Pen" /></td>
-                                <td><ArmyLine Army="side.Lost" Pen="side.Pen" Lost="true" /></td>
-                                <td><ArmyLine Army="side.Left" Pen="side.Pen" /></td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-            else
-            {
-                <p class="muted">None so far</p>
-            }
-        </section>
         @if (Contents.StartMatter > 0)
         {
             <section>

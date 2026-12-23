@@ -1,0 +1,56 @@
+.key {
+    display: flex;
+    justify-content: space-between;
+}
+
+.stack {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap);
+}
+
+.sides.many {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-small);
+}
+
+.side + .side {
+    padding-left: var(--gap);
+    border-left: 1px solid var(--rule);
+}
+
+.many .side + .side {
+    padding: var(--gap-small) 0 0;
+    border-top: 1px solid var(--rule);
+    border-left: none;
+}
+
+.signs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 3px;
+    margin: 0.25rem 0;
+}
+
+/* Five and a gap: a row can be counted at a glance. */
+.in-fives > ::deep svg:nth-child(5n) {
+    margin-right: 6px;
+}
+
+h4 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--gap-small);
+    margin: 0;
+    font-family: var(--heading);
+    font-size: var(--text-large);
+    line-height: 1.3;
+}

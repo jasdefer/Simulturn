@@ -6,23 +6,23 @@ using Simulturn.Web.Client.Signs;
 namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>
-/// A fight as it is told on a slip: who fought whom and how it ended, the side that is left first.
+/// A fight as it is told on a slip: a sign per unit, the lost ones struck out, the side that is left first.
 /// </summary>
 public sealed record FightSummary(ImmutableArray<FightSide> Sides)
 {
+    private const int MostSingleSigns = 20;
+    private const int UnitsOfAStack = 5;
+
     /// <summary>
-    /// The result in one sentence. At most one army is left after a fight, and it may be none.
+    /// How many units a stack stands for, or null where every unit has its own sign. It holds for
+    /// all sides of the fight, so that their rows can be compared.
     /// </summary>
-    public string Result
-    {
-        get
-        {
-            FightSide? winner = Sides.FirstOrDefault(side => !side.Left.IsEmpty);
-            return winner is null
-                ? $"{Names(Sides)} wiped each other out"
-                : $"{winner.Name} beat {Names(Sides.Where(side => side != winner))}";
-        }
-    }
+    public int? StackSize => Sides.Any(side => side.Before.Total > MostSingleSigns) ? UnitsOfAStack : null;
+
+    /// <summary>
+    /// At most one army is left after a fight, and it may be none.
+    /// </summary>
+    public bool NobodyIsLeft => Sides.All(side => side.Left.IsEmpty);
 
     public static FightSummary Of(FightReport fight, GameSettings settings, IReadOnlyDictionary<string, Pen> pens)
     {
@@ -35,10 +35,20 @@ public sealed record FightSummary(ImmutableArray<FightSide> Sides)
         ]);
     }
 
-    private static string Names(IEnumerable<FightSide> sides)
+    /// <summary>
+    /// The signs of one unit type of a side: what is left, then what was lost, each with its stacks first.
+    /// </summary>
+    public ImmutableArray<FightSign> Signs(FightSide side, Unit unit)
     {
-        string[] names = [.. sides.Select(side => side.Name)];
-        return names.Length == 1 ? names[0] : $"{string.Join(", ", names[..^1])} and {names[^1]}";
+        return [.. Signs(side.Left[unit], lost: false), .. Signs(side.Lost[unit], lost: true)];
+    }
+
+    private IEnumerable<FightSign> Signs(int units, bool lost)
+    {
+        int stacks = StackSize is int size ? units / size : 0;
+        int singles = units - stacks * (StackSize ?? 0);
+        return Enumerable.Repeat(new FightSign(Stacked: true, lost), stacks)
+            .Concat(Enumerable.Repeat(new FightSign(Stacked: false, lost), singles));
     }
 }
 
@@ -49,3 +59,8 @@ public sealed record FightSide(string Name, Pen Pen, Army Before, Army Lost)
 {
     public Army Left => Before - Lost;
 }
+
+/// <summary>
+/// One sign in the row of a unit type: a unit or a stack of them.
+/// </summary>
+public readonly record struct FightSign(bool Stacked, bool Lost);

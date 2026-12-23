@@ -22,8 +22,8 @@ public sealed class FightSummaryTest
     {
         FightSummary summary = Fight((First, new Army() { Dot = 1 }), (Second, new Army() { Triangle = 9 }));
 
-        summary.Result.ShouldBe("Player 2 beat Player 1");
-        summary.Sides.Select(side => side.Pen).ShouldBe([Pen.Second, Pen.Own]);
+        summary.Sides.Select(side => side.Name).ShouldBe(["Player 2", "Player 1"]);
+        summary.NobodyIsLeft.ShouldBeFalse();
         summary.Sides[0].Left.ShouldBe(summary.Sides[0].Before - summary.Sides[0].Lost);
         summary.Sides[1].Left.ShouldBe(Army.Empty);
     }
@@ -33,16 +33,57 @@ public sealed class FightSummaryTest
     {
         FightSummary summary = Fight((First, new Army() { Square = 3 }), (Second, new Army() { Square = 3 }));
 
-        summary.Result.ShouldBe("Player 1 and Player 2 wiped each other out");
+        summary.NobodyIsLeft.ShouldBeTrue();
     }
 
     [Test]
-    public void Of_AFightOfThree_NamesEveryLoser()
+    public void Of_AFightOfThree_NamesEverySide()
     {
         FightSummary summary = Fight((First, new Army() { Square = 30 }), (Second, new Army() { Dot = 1 }), (Neutral.Id, new Army() { Dot = 1 }));
 
-        summary.Result.ShouldBe("Player 1 beat Player 2 and Guard");
+        summary.Sides.Select(side => side.Name).ShouldBe(["Player 1", "Player 2", "Guard"]);
     }
+
+    [Test]
+    public void Signs_UpToTwentyUnits_ShowsEveryUnitAndTheLostOnesLast()
+    {
+        FightSummary summary = Told(new Army() { Triangle = 20 }, new Army() { Triangle = 8 });
+
+        summary.StackSize.ShouldBeNull();
+        summary.Signs(summary.Sides[0], Unit.Triangle).ShouldBe(
+        [
+            .. Enumerable.Repeat(new FightSign(Stacked: false, Lost: false), 12),
+            .. Enumerable.Repeat(new FightSign(Stacked: false, Lost: true), 8)
+        ]);
+    }
+
+    [Test]
+    public void Signs_MoreThanTwentyUnits_StacksWhatIsLeftAndWhatIsLostApart()
+    {
+        FightSummary summary = Told(new Army() { Triangle = 18, Dot = 3 }, new Army() { Triangle = 11 });
+
+        summary.StackSize.ShouldBe(5);
+        summary.Signs(summary.Sides[0], Unit.Triangle).ShouldBe(
+        [
+            new FightSign(Stacked: true, Lost: false),
+            new FightSign(Stacked: false, Lost: false),
+            new FightSign(Stacked: false, Lost: false),
+            new FightSign(Stacked: true, Lost: true),
+            new FightSign(Stacked: true, Lost: true),
+            new FightSign(Stacked: false, Lost: true)
+        ]);
+        summary.Signs(summary.Sides[0], Unit.Circle).ShouldBeEmpty();
+    }
+
+    [Test]
+    public void StackSize_OneLargeSide_HoldsForTheWholeFight()
+    {
+        FightSummary summary = Fight((First, new Army() { Square = 30 }), (Second, new Army() { Dot = 6 }));
+
+        summary.Signs(summary.Sides[1], Unit.Dot).ShouldBe([new FightSign(Stacked: true, Lost: true), new FightSign(Stacked: false, Lost: true)]);
+    }
+
+    private static FightSummary Told(Army before, Army lost) => new([new FightSide("Player 1", Pen.Own, before, lost)]);
 
     private static FightSummary Fight(params (string Id, Army Army)[] sides)
     {
