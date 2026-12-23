@@ -1,5 +1,6 @@
 @page "/game"
 @using System.Collections.Immutable
+@using Simulturn.Core.Rules.Engine
 @using Simulturn.Core.Rules.Model.Report
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
@@ -93,7 +94,7 @@
         _game = null;
         _turn = 0;
         _chosen = null;
-        _start = new GameState(settings);
+        _start = StartState.Of(settings);
         _players = PlayerLabels.Watching(settings);
 
         _game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);

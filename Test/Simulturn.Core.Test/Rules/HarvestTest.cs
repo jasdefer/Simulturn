@@ -78,7 +78,7 @@ public sealed class HarvestTest
                 MaxNumberOfUnitsGeneratingMatter = new Army() { Dot = 3 }
             }));
 
-        GameState turn1 = new GameState(gameSettings).AfterTurn(_noCommands);
+        GameState turn1 = StartState.Of(gameSettings).AfterTurn(_noCommands);
 
         turn1.PlayerStates["Player01"].Matter.ShouldBe(gameSettings.StartMatter + 30);
         turn1.RemainingMatter[_player1Start].ShouldBe(10000 - 30);
@@ -88,7 +88,7 @@ public sealed class HarvestTest
     public void Forecast_GivesTheIncomeTheTurnResolutionReports()
     {
         // Arrange: Player01 starts an axis, so 4 of the 5 dots harvest.
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         var orders = Command.Create((_player1Start, new Command() { Construction = new Compound() { Axis = 1 } }));
 
         // Act
@@ -103,7 +103,7 @@ public sealed class HarvestTest
     [Test]
     public void ForecastWithoutOrders_GivesTheIncomeOfAnIdleTurn()
     {
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
 
         var forecast = Harvest.Forecast(FogOfWar.GetPlayerGameState(state, "Player02"), new Dictionary<Hexagon, Command>());
 

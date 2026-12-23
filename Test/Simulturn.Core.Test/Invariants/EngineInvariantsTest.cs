@@ -168,7 +168,7 @@ public sealed class EngineInvariantsTest
             for (int seed = 0; seed < Seeds; seed++)
             {
                 var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
-                var ledgers = Ledger.Start(new GameState(gameSettings));
+                var ledgers = Ledger.Start(StartState.Of(gameSettings));
                 PlayGame(gameSettings, players, (_, _, next) =>
                 {
                     ledgers = Ledger.After(ledgers, next);

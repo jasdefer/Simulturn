@@ -60,7 +60,7 @@ public sealed class ScheduleTest
     public void TurnResolution_QueuesTheOrdersWithTheCompletionTurnsOfTheSchedule()
     {
         // Arrange
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         var commands = new Dictionary<string, Dictionary<Hexagon, Command>>()
         {
             ["Player01"] = new()

@@ -30,7 +30,7 @@ public sealed class KnowledgeTest
 
     private static PlayerGameState StartView(GameSettings settings)
     {
-        return FogOfWar.GetPlayerGameState(new GameState(settings), Player);
+        return FogOfWar.GetPlayerGameState(StartState.Of(settings), Player);
     }
 
     private static FightReport Fight(params (string Player, Army Army, Army Losses, ImmutableDictionary<Upgrade, byte> Upgrades)[] sides)

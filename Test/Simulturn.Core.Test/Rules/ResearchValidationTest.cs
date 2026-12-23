@@ -58,7 +58,7 @@ public sealed class ResearchValidationTest
     [Test]
     public void ResearchOnAnOfferingHexagonWithADot_IsAccepted()
     {
-        var state = new GameState(_richSettings);
+        var state = StartState.Of(_richSettings);
 
         Validate(state, Research("Player01", _start)).ShouldBeEmpty();
     }
@@ -67,7 +67,7 @@ public sealed class ResearchValidationTest
     public void ResearchAfterLastLevelIsCompleted_YieldsUpgradeExceedsAvailableLevel()
     {
         // Arrange: both levels researched one after the other and completed.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(Research("Player01", _start))
             .PlayUntilResearchesComplete("Player01")
             .AfterTurn(Research("Player01", _start))
@@ -89,7 +89,7 @@ public sealed class ResearchValidationTest
     public void SameUpgradeOnAnotherHexagonWhileItIsPending_YieldsUpgradeAlreadyInResearch()
     {
         // Arrange: a dot on the center, the triangle upgrade pending at the start.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(MoveDotsToCenter(1))
             .AfterTurn(Research("Player01", _start));
 
@@ -106,7 +106,7 @@ public sealed class ResearchValidationTest
     public void SameUpgradeOnTheSameHexagonWhileItIsPending_YieldsUpgradeAlreadyInResearchAndHexagonAlreadyResearching()
     {
         // Arrange: the triangle upgrade pending at the start.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(Research("Player01", _start));
 
         // Act
@@ -122,7 +122,7 @@ public sealed class ResearchValidationTest
     public void SameUpgradeOnTwoHexagonsInOneTurn_YieldsUpgradeRequestedOnMultipleHexagonsForEveryCommandInAnyOrder()
     {
         // Arrange: a dot on the center, so both hexagons could research.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(MoveDotsToCenter(1));
 
         // Act: the same two commands in both enumeration orders.
@@ -141,7 +141,7 @@ public sealed class ResearchValidationTest
     public void OtherUpgradeOnAHexagonWithAPendingResearch_YieldsHexagonAlreadyResearching()
     {
         // Arrange: the triangle upgrade pending at the start.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(Research("Player01", _start));
 
         // Act
@@ -158,7 +158,7 @@ public sealed class ResearchValidationTest
     public void DifferentUpgradesOnDifferentHexagons_AreAccepted()
     {
         // Arrange: a dot on the center, the triangle upgrade pending there.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(MoveDotsToCenter(1))
             .AfterTurn(Research("Player01", _center));
 
@@ -172,7 +172,7 @@ public sealed class ResearchValidationTest
     [Test]
     public void ResearchOnHexagonWithoutTheUpgrade_YieldsUpgradeNotResearchableOnHexagon()
     {
-        var state = new GameState(_richSettings);
+        var state = StartState.Of(_richSettings);
 
         var validations = CommandValidator.Validate(state, "Player02", Research("Player02", _opponentStart)["Player02"]).ToList();
 
@@ -185,7 +185,7 @@ public sealed class ResearchValidationTest
     [Test]
     public void ResearchOnHexagonWithoutADot_YieldsUpgradeRequiresDot()
     {
-        var state = new GameState(_richSettings);
+        var state = StartState.Of(_richSettings);
 
         var validations = Validate(state, Research("Player01", _center));
 
@@ -197,7 +197,7 @@ public sealed class ResearchValidationTest
     [Test]
     public void ResearchWithoutEnoughMatter_YieldsInsufficientMatter()
     {
-        var state = new GameState(TestSettings.Create(_map, startMatter: 149));
+        var state = StartState.Of(TestSettings.Create(_map, startMatter: 149));
 
         var validations = Validate(state, Research("Player01", _start));
 
@@ -210,7 +210,7 @@ public sealed class ResearchValidationTest
     public void SecondLevel_CostsTheSecondLevel()
     {
         // Arrange: level 1 paid (150) and completed, 174 matter left, level 2 costs 175.
-        var state = new GameState(TestSettings.Create(_map, startMatter: 324))
+        var state = StartState.Of(TestSettings.Create(_map, startMatter: 324))
             .AfterTurn(Research("Player01", _start))
             .PlayUntilResearchesComplete("Player01");
         state.PlayerStates["Player01"].Matter.ShouldBe(174);
@@ -228,7 +228,7 @@ public sealed class ResearchValidationTest
     public void MovingTheLastDotOffAPendingResearch_YieldsMovementLeavesResearchWithoutDot()
     {
         // Arrange: the triangle upgrade pending at the start, five dots there.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(Research("Player01", _start));
 
         // Act
@@ -243,7 +243,7 @@ public sealed class ResearchValidationTest
     [Test]
     public void MovingSomeDotsOffAPendingResearch_IsAccepted()
     {
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(Research("Player01", _start));
 
         Validate(state, MoveDotsToCenter(4)).ShouldBeEmpty();
@@ -253,7 +253,7 @@ public sealed class ResearchValidationTest
     public void MovingTheLastDotOffARequestedResearch_YieldsMovementLeavesResearchWithoutDot()
     {
         // Arrange: a research and a movement of all dots in the same command.
-        var state = new GameState(_richSettings);
+        var state = StartState.Of(_richSettings);
         var commands = MoveDotsToCenter(5);
         commands["Player01"][_start] = commands["Player01"][_start] with { Research = Upgrade.TriangleExponent };
 
@@ -270,7 +270,7 @@ public sealed class ResearchValidationTest
     public void SwappingTheDotOfAPendingResearch_IsAccepted()
     {
         // Arrange: one dot on the center with a pending research, four at the start.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(MoveDotsToCenter(1))
             .AfterTurn(Research("Player01", _center));
 
@@ -288,7 +288,7 @@ public sealed class ResearchValidationTest
     public void IsValid_CompletedAndPendingLevelsBeyondTheTable_YieldsUpgradeLevelsExceedTable()
     {
         // Arrange: one pending research, then both levels marked completed behind the engine's back.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(Research("Player01", _start));
         var player = state.PlayerStates["Player01"] with
         {
@@ -312,7 +312,7 @@ public sealed class ResearchValidationTest
     public void IsValid_UpgradePendingOnTwoHexagons_YieldsUpgradeResearchedOnMultipleHexagons()
     {
         // Arrange: dots on both research hexagons, the same upgrade pending on both behind the engine's back.
-        var state = new GameState(_richSettings)
+        var state = StartState.Of(_richSettings)
             .AfterTurn(MoveDotsToCenter(1));
         var player = state.PlayerStates["Player01"] with
         {
@@ -336,7 +336,7 @@ public sealed class ResearchValidationTest
     public void IsValid_PendingResearchOnHexagonWithoutTheUpgrade_YieldsUpgradeNotResearchableOnHexagon()
     {
         // Arrange: Player02 holds dots on its start, which offers no upgrade.
-        var state = new GameState(_richSettings);
+        var state = StartState.Of(_richSettings);
         var player = state.PlayerStates["Player02"] with
         {
             Researches = ImmutableDictionary<Hexagon, Research>.Empty.Add(_opponentStart, new Research(Upgrade.TriangleExponent, 2))
@@ -356,7 +356,7 @@ public sealed class ResearchValidationTest
     public void IsValid_PendingResearchWithoutADot_YieldsUpgradeRequiresDot()
     {
         // Arrange: the center offers the upgrade, but no dot stands there.
-        var state = new GameState(_richSettings);
+        var state = StartState.Of(_richSettings);
         var player = state.PlayerStates["Player01"] with
         {
             Researches = ImmutableDictionary<Hexagon, Research>.Empty.Add(_center, new Research(Upgrade.TriangleExponent, 2))

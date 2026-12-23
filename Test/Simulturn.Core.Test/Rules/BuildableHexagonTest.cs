@@ -27,7 +27,7 @@ public sealed class BuildableHexagonTest
     [Test]
     public void ConstructionOnHexagonThatIsNotBuildable_YieldsHexagonNotBuildable()
     {
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
 
         var validations = CommandValidator.Validate(state, "Player02", _axisAtPlayer2Start).ToList();
 
@@ -37,7 +37,7 @@ public sealed class BuildableHexagonTest
     [Test]
     public void ConstructionOnBuildableHexagon_IsValid()
     {
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         var commands = Command.Create((_player1Start, new Command() { Construction = new Compound() { Axis = 1 } }));
 
         CommandValidator.Validate(state, "Player01", commands).ShouldBeEmpty();
@@ -46,7 +46,7 @@ public sealed class BuildableHexagonTest
     [Test]
     public void TrainingOnHexagonThatIsNotBuildable_IsValid()
     {
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         var commands = Command.Create((_player2Start, new Command() { Training = new Army() { Dot = 1 } }));
 
         CommandValidator.Validate(state, "Player02", commands).ShouldBeEmpty();

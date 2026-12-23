@@ -35,7 +35,7 @@ public sealed class PendingQueueTest
     [Test]
     public void TrainingWithDurationOne_IsAppliedAndRemovedInTheSameTurn()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         var turn1 = state.AfterTurn(Player1(new Command() { Training = new Army() { Dot = 1 } }));
 
@@ -47,7 +47,7 @@ public sealed class PendingQueueTest
     public void Training_IsRemovedFromQueueWhenItCompletes()
     {
         // Arrange: a circle takes two turns.
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         // Act
         var turn1 = state.AfterTurn(Player1(new Command() { Training = new Army() { Circle = 1 } }));
@@ -64,7 +64,7 @@ public sealed class PendingQueueTest
     public void Construction_IsRemovedFromQueueWhenItCompletes()
     {
         // Arrange: an axis takes two turns.
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         // Act
         var turn1 = state.AfterTurn(Player1(new Command() { Construction = new Compound() { Axis = 1 } }));
@@ -81,7 +81,7 @@ public sealed class PendingQueueTest
     public void Research_IsRemovedFromQueueWhenItCompletes()
     {
         // Arrange: the first level of the triangle upgrade takes three turns.
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         // Act
         var turn1 = state.AfterTurn(Player1(new Command() { Research = Upgrade.TriangleExponent }));
@@ -195,12 +195,12 @@ public sealed class PendingQueueTest
 
     /// <summary>
     /// The state after one empty turn (turn 1), with the state of Player01 replaced. Only reachable
-    /// through <see cref="GameState.FromParts"/>, because NextTurn never leaves an applied entry behind.
+    /// by building the state by hand, because a turn resolution never leaves an applied entry behind.
     /// </summary>
     private static GameState WithPlayer1(Func<PlayerState, PlayerState> change)
     {
-        var state = new GameState(_gameSettings).AfterEmptyTurn();
+        var state = StartState.Of(_gameSettings).AfterEmptyTurn();
         var playerStates = state.PlayerStates.SetItem("Player01", change(state.PlayerStates["Player01"]));
-        return GameState.FromParts(state.GameSettings, state.Turn, playerStates, state.RemainingMatter, state.NeutralArmies);
+        return state with { PlayerStates = playerStates };
     }
 }

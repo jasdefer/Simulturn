@@ -47,7 +47,7 @@ public sealed class ConstructionDotValidationTest
     /// </summary>
     private static GameState StateWithPendingAxis()
     {
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(Player1((_start, new Command() { Construction = new Compound() { Axis = 1 } })));
         state.PlayerStates["Player01"].Constructions.ShouldNotBeEmpty();
         state.PlayerStates["Player01"].Armies[_start].Dot.ShouldBe((short)5);
@@ -82,7 +82,7 @@ public sealed class ConstructionDotValidationTest
     public void MovingADotOffARequestedConstruction_YieldsMovementLeavesConstructionWithoutDot()
     {
         // Arrange: two constructions and a movement of four of the five dots in the same command.
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         var commands = Player1((_start, MoveDots(4, _center) with { Construction = new Compound() { Axis = 1, Dome = 1 } }));
 
         // Act
@@ -99,7 +99,7 @@ public sealed class ConstructionDotValidationTest
     public void ADotArrivingInTheSameTurn_DoesNotReplaceTheDotOfAConstruction()
     {
         // Arrange: a pending axis and three dots at the start, two dots on the center.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(Player1((_start, MoveDots(2, _center) with { Construction = new Compound() { Axis = 1 } })));
 
         // Act: all three dots leave the start while the two others come back.
@@ -119,7 +119,7 @@ public sealed class ConstructionDotValidationTest
                 .SetItem(_start, Maps.Start("Player01", army: new Army() { Dot = 1, Triangle = 1 }))
                 .SetItem(_opponentStart, Maps.Start("Player02")),
             startMatter: 5000);
-        var state = new GameState(settings)
+        var state = StartState.Of(settings)
             .AfterTurn(Player1((_start, new Command() { Construction = new Compound() { Axis = 1 } })));
 
         // Act

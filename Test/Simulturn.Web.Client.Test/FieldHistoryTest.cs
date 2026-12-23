@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Shouldly;
+using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
@@ -65,7 +66,7 @@ public sealed class FieldHistoryTest
 
     private static TurnResult Turn(int matter, FightReport? fight = null)
     {
-        GameState start = new(DefaultSettings.Create(Maps.Line(0, 2)
+        GameState start = StartState.Of(DefaultSettings.Create(Maps.Line(0, 2)
             .SetItem(new Hexagon(0, 0), Maps.Start("Player01"))
             .SetItem(new Hexagon(2, 0), Maps.Start("Player02"))));
         GameState state = start with { RemainingMatter = start.RemainingMatter.SetItem(_field, matter) };

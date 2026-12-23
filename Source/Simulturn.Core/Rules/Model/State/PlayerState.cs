@@ -3,8 +3,23 @@ namespace Simulturn.Core.Rules.Model.State;
 public sealed record PlayerState
 {
     public int Matter { get; init; }
+
+    /// <summary>
+    /// The space the units of the player take, the ones in training included. It follows from the
+    /// armies and the trainings (<see cref="Engine.Occupancy.UsedSpace"/>) and is kept here on purpose:
+    /// the start state and every turn resolution work it out once, so that <see cref="Engine.Costs.Budget"/>
+    /// does not add it up again for every validation and every question of a client within a turn.
+    /// Whoever changes the armies or the trainings of a state by hand has to set it too.
+    /// </summary>
     public int UsedSpace { get; init; }
+
+    /// <summary>
+    /// The space the buildings of the player give. Like <see cref="UsedSpace"/> it follows from the rest
+    /// of the state (<see cref="Engine.Occupancy.AvailableSpace"/>, from the buildings and the upgrade
+    /// levels) and is kept for the same reason.
+    /// </summary>
     public int AvailableSpace { get; init; }
+
     public required ImmutableDictionary<Hexagon, Army> Armies { get; init; }
     public required ImmutableDictionary<Hexagon, Compound> Compounds { get; init; }
     /// <summary>

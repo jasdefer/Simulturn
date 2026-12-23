@@ -37,7 +37,7 @@ public sealed class DefeatTest
     /// </summary>
     private static GameState SquaresInTheCenter()
     {
-        return new GameState(_gameSettings).AfterTurn(TestCommands.MovementsToDictionary([
+        return StartState.Of(_gameSettings).AfterTurn(TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _outpost, new Army() { Dot = 2 }),
             ("Player02", _player2Start, _center, new Army() { Square = 10 })
         ]));
@@ -78,7 +78,7 @@ public sealed class DefeatTest
     {
         TurnResult result = Raid();
 
-        foreach (string playerId in result.State.PlayerIds)
+        foreach (string playerId in result.State.PlayerStates.Keys)
         {
             PlayerGameState view = FogOfWar.GetPlayerGameState(result, playerId);
             view.Report.Defeats.ShouldBe(["Player01"]);
@@ -115,7 +115,7 @@ public sealed class DefeatTest
             .SetItem(_player2Start, Maps.Start("Player02", army: new Army() { Square = 20 })));
         GameSettings gameSettings = line with { MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } };
 
-        TurnResult result = new GameState(gameSettings).ResolveTurn(TestCommands.MovementsToDictionary([
+        TurnResult result = StartState.Of(gameSettings).ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _player2Start, new Army() { Square = 20 }),
             ("Player02", _player2Start, _player1Start, new Army() { Square = 20 })
         ]));

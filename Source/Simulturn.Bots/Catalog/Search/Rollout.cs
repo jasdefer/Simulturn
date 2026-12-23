@@ -31,7 +31,7 @@ internal static class Rollout
         int judgements = (turns + Stride - 1) / Stride;
         for (int turn = 0; turn < turns; turn++)
         {
-            foreach (string id in state.PlayerIds)
+            foreach (string id in state.PlayerStates.Keys)
             {
                 commands[id] = id == playerId
                     ? Steward.Orders(state, id, own, march: turn == 0 ? march : null)

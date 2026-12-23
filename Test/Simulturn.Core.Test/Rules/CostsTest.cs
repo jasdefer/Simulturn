@@ -53,7 +53,7 @@ public sealed class CostsTest
     [Test]
     public void TurnResolution_ReportsThePricesOfTheTurn()
     {
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
 
         TurnResult result = state.ResolveTurn(new Dictionary<string, Dictionary<Hexagon, Command>>());
 
@@ -98,7 +98,7 @@ public sealed class CostsTest
     public void TurnResolution_PaysExactlyTheCostOfTheOrders()
     {
         // Arrange: a dot, a square and the triangle upgrade for 75 + 200 + 150 of the 500 matter.
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         var commands = Command.Create((_player1Start, new Command()
         {
             Training = new Army() { Dot = 1, Square = 1 },
@@ -120,7 +120,7 @@ public sealed class CostsTest
     [Test]
     public void OrdersBeyondTheMatter_YieldInsufficientMatterWithTheCostOfTheOrders()
     {
-        GameState state = new(_gameSettings with { StartMatter = 400 });
+        GameState state = StartState.Of(_gameSettings with { StartMatter = 400 });
         var commands = Command.Create((_player1Start, new Command()
         {
             Training = new Army() { Dot = 1 },
@@ -137,7 +137,7 @@ public sealed class CostsTest
     public void TrainingBeyondTheSpace_YieldsInsufficientSpaceWithTheCostOfTheOrders()
     {
         // A plane provides 10 space, the 5 dots use 5 of it. A square and 3 dots need 6 more.
-        GameState state = new(_gameSettings);
+        GameState state = StartState.Of(_gameSettings);
         var commands = Command.Create((_player1Start, new Command() { Training = new Army() { Square = 1, Dot = 3 } }));
         OrderCost cost = Costs.Of(_gameSettings, _noUpgrades, commands);
 

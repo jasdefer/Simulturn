@@ -45,7 +45,7 @@ public sealed class GameTest
         Game game = Game.Start(_gameSettings);
 
         game.Last.State.Turn.ShouldBe((ushort)0);
-        game.Last.State.PlayerIds.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
+        game.Last.State.PlayerStates.Keys.ShouldBe(["Player01", "Player02"], ignoreOrder: true);
         game.Last.Report.ShouldBe(TurnReport.Empty);
         game.Awaited().ShouldBe(["Player01", "Player02"]);
     }
@@ -108,7 +108,7 @@ public sealed class GameTest
         }
 
         // Assert
-        GameState resolved = TurnResolution.Resolve(new GameState(_gameSettings), commands).State;
+        GameState resolved = TurnResolution.Resolve(StartState.Of(_gameSettings), commands).State;
         GameStateSnapshot.Of(game.Last.State).ShouldBe(GameStateSnapshot.Of(resolved));
     }
 

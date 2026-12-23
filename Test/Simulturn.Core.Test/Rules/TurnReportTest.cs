@@ -42,7 +42,7 @@ public sealed class TurnReportTest
             ("Player01", _player1Start, _center, new Army() { Dot = 5 }),
             ("Player02", _player2Start, _center, new Army() { Dot = 3 })
         ]);
-        return new GameState(_gameSettings).ResolveTurn(commands);
+        return StartState.Of(_gameSettings).ResolveTurn(commands);
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class TurnReportTest
     /// </summary>
     private static TurnResult Raid()
     {
-        GameState turn1 = new GameState(_raidSettings).AfterTurn(TestCommands.MovementsToDictionary([
+        GameState turn1 = StartState.Of(_raidSettings).AfterTurn(TestCommands.MovementsToDictionary([
             ("Player02", _player2Start, _center, new Army() { Square = 6 })
         ]));
         var commands = TestCommands.CommandsToDictionary([
@@ -72,7 +72,7 @@ public sealed class TurnReportTest
     [Test]
     public void Income_IsReportedPerHexagonWithTheHarvesters()
     {
-        TurnResult result = new GameState(_gameSettings).ResolveTurn(_noCommands);
+        TurnResult result = StartState.Of(_gameSettings).ResolveTurn(_noCommands);
 
         PlayerActivityReport activity = result.Report.Activities["Player01"];
         activity.Incomes.ShouldHaveSingleItem().ShouldBe(new KeyValuePair<Hexagon, IncomeReport>(
@@ -84,7 +84,7 @@ public sealed class TurnReportTest
     [Test]
     public void Matter_IsReportedBeforeAndAfterIncomeAndOrders()
     {
-        TurnResult result = new GameState(_gameSettings).ResolveTurn(Player1Orders(new Command() { Training = new Army() { Dot = 1 } }));
+        TurnResult result = StartState.Of(_gameSettings).ResolveTurn(Player1Orders(new Command() { Training = new Army() { Dot = 1 } }));
 
         PlayerActivityReport activity = result.Report.Activities["Player01"];
         activity.MatterBefore.ShouldBe(500);
@@ -95,7 +95,7 @@ public sealed class TurnReportTest
     [Test]
     public void TrainingWithDurationOne_IsReportedAsCompletedInTheTurnItIsOrdered()
     {
-        TurnResult result = new GameState(_gameSettings).ResolveTurn(Player1Orders(new Command() { Training = new Army() { Dot = 1 } }));
+        TurnResult result = StartState.Of(_gameSettings).ResolveTurn(Player1Orders(new Command() { Training = new Army() { Dot = 1 } }));
 
         result.Report.Activities["Player01"].CompletedTrainings.ShouldHaveSingleItem()
             .ShouldBe(new KeyValuePair<Hexagon, Army>(_player1Start, new Army() { Dot = 1 }));
@@ -105,7 +105,7 @@ public sealed class TurnReportTest
     [Test]
     public void Construction_IsReportedInTheTurnItCompletes()
     {
-        TurnResult ordered = new GameState(_gameSettings).ResolveTurn(Player1Orders(new Command() { Construction = new Compound() { Axis = 1 } }));
+        TurnResult ordered = StartState.Of(_gameSettings).ResolveTurn(Player1Orders(new Command() { Construction = new Compound() { Axis = 1 } }));
         TurnResult completed = ordered.State.ResolveTurn(_noCommands);
 
         ordered.Report.Activities["Player01"].CompletedConstructions.ShouldBeEmpty();
@@ -116,7 +116,7 @@ public sealed class TurnReportTest
     [Test]
     public void Research_IsReportedWithTheReachedLevelInTheTurnItCompletes()
     {
-        TurnResult ordered = new GameState(_gameSettings).ResolveTurn(Player1Orders(new Command() { Research = Upgrade.TriangleExponent }));
+        TurnResult ordered = StartState.Of(_gameSettings).ResolveTurn(Player1Orders(new Command() { Research = Upgrade.TriangleExponent }));
         TurnResult waiting = ordered.State.ResolveTurn(_noCommands);
         TurnResult completed = waiting.State.ResolveTurn(_noCommands);
 
@@ -129,7 +129,7 @@ public sealed class TurnReportTest
     [Test]
     public void Movement_IsReportedWithOriginDestinationAndArmy()
     {
-        TurnResult result = new GameState(_gameSettings).ResolveTurn(TestCommands.MovementsToDictionary([
+        TurnResult result = StartState.Of(_gameSettings).ResolveTurn(TestCommands.MovementsToDictionary([
             ("Player01", _player1Start, _center, new Army() { Dot = 2 })
         ]));
 
@@ -166,7 +166,7 @@ public sealed class TurnReportTest
         ]);
 
         // Act
-        TurnResult result = new GameState(settings).ResolveTurn(commands);
+        TurnResult result = StartState.Of(settings).ResolveTurn(commands);
 
         // Assert
         FightReport fight = result.Report.Fights.ShouldHaveSingleItem().Value;
@@ -209,7 +209,7 @@ public sealed class TurnReportTest
     [Test]
     public void TurnWithoutFight_HasNoFightInTheReport()
     {
-        TurnResult result = new GameState(_gameSettings).ResolveTurn(_noCommands);
+        TurnResult result = StartState.Of(_gameSettings).ResolveTurn(_noCommands);
 
         result.Report.Fights.ShouldBeEmpty();
         result.Report.Destructions.ShouldBeEmpty();
@@ -230,7 +230,7 @@ public sealed class TurnReportTest
     [Test]
     public void ViewOfStateWithoutResolvedTurn_HasEmptyReport()
     {
-        PlayerGameState view = FogOfWar.GetPlayerGameState(new GameState(_gameSettings), "Player01");
+        PlayerGameState view = FogOfWar.GetPlayerGameState(StartState.Of(_gameSettings), "Player01");
 
         view.Report.Activity.ShouldBe(PlayerActivityReport.Empty);
         view.Report.Fights.ShouldBeEmpty();

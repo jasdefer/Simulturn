@@ -47,8 +47,8 @@ public sealed class SpaceUpgradeTest
     [Test]
     public void AxisSpaceUpgrade_AsStartUpgrade_RaisesTheSpaceOfEveryAxisOfThatPlayerOnly()
     {
-        var levelOne = new GameState(WithStartUpgrades("Player01", Upgrade.AxisSpace));
-        var levelTwo = new GameState(WithStartUpgrades("Player01", Upgrade.AxisSpace, Upgrade.AxisSpace));
+        var levelOne = StartState.Of(WithStartUpgrades("Player01", Upgrade.AxisSpace));
+        var levelTwo = StartState.Of(WithStartUpgrades("Player01", Upgrade.AxisSpace, Upgrade.AxisSpace));
 
         levelOne.PlayerStates["Player01"].AvailableSpace.ShouldBe(10 + 2 * 11);
         levelOne.PlayerStates["Player02"].AvailableSpace.ShouldBe(10 + 10);
@@ -59,7 +59,7 @@ public sealed class SpaceUpgradeTest
     public void AxisSpaceUpgrade_ResearchedDuringTheGame_RaisesTheSpaceOfTheAxesThatStand()
     {
         // Arrange
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         var research = TestCommands.CommandsToDictionary([("Player01", _start, new Command() { Research = Upgrade.AxisSpace })]);
 
         // Act
@@ -76,7 +76,7 @@ public sealed class SpaceUpgradeTest
     public void Outlook_CountsAResearchFromTheTurnAfterItCompletes()
     {
         // Arrange: the research of level 1 gives each of the two axes one more space.
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
         Dictionary<Hexagon, Command> research = Command.Create((_start, new Command() { Research = Upgrade.AxisSpace }));
         PlayerGameState view = FogOfWar.GetPlayerGameState(state, "Player01");
         int free = Costs.Budget(_gameSettings, view.PlayerState, research).Space;
@@ -105,7 +105,7 @@ public sealed class SpaceUpgradeTest
     public void AxisBuiltWithTheUpgrade_GivesTheRaisedSpace()
     {
         // Arrange
-        var state = new GameState(WithStartUpgrades("Player01", Upgrade.AxisSpace));
+        var state = StartState.Of(WithStartUpgrades("Player01", Upgrade.AxisSpace));
         var construction = TestCommands.CommandsToDictionary([("Player01", _start, new Command() { Construction = new Compound() { Axis = 1 } })]);
 
         // Act
@@ -120,7 +120,7 @@ public sealed class SpaceUpgradeTest
     public void DestroyedAxis_TakesItsRaisedSpaceAlong()
     {
         // Arrange: two squares deal 10 damage, the armor of one axis.
-        var state = new GameState(WithStartUpgrades("Player01", Upgrade.AxisSpace));
+        var state = StartState.Of(WithStartUpgrades("Player01", Upgrade.AxisSpace));
         var attack = TestCommands.MovementsToDictionary([("Player02", _opponentStart, _start, new Army() { Square = 2 })]);
 
         // Act: Player01 moves its dots away, so nothing fights.

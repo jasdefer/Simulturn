@@ -187,7 +187,7 @@ public static class FogOfWar
         }
         var visibilities = GetVisibility(playerState.Armies, gameState.GameSettings);
         var observations = ImmutableDictionary.CreateBuilder<Hexagon, HexagonObservation>();
-        foreach (Hexagon hexagon in gameState.Hexagons)
+        foreach (Hexagon hexagon in gameState.GameSettings.HexagonSettings.Keys)
         {
             Visibility visibility = visibilities[hexagon];
             int? remainingMatter = null;
@@ -227,7 +227,7 @@ public static class FogOfWar
             PlayerId = playerId,
             Turn = gameState.Turn,
             GameSettings = gameState.GameSettings,
-            PlayerIds = gameState.PlayerIds,
+            PlayerIds = [.. gameState.PlayerStates.Keys],
             PlayerState = playerState,
             Observations = observations.ToImmutableDictionary(),
             Report = GetPlayerTurnReport(report, playerId),

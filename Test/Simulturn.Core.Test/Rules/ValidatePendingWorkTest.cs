@@ -37,7 +37,7 @@ public sealed class ValidatePendingWorkTest
     public void PendingTrainingOnAnotherHexagon_YieldsMissingBuildingForTraining()
     {
         // Arrange: a circle takes two turns, so it is still pending on the next turn.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(Player1(_start, new Command() { Training = new Army() { Circle = 1 } }));
         state.PlayerStates["Player01"].Trainings.ShouldNotBeEmpty();
 
@@ -57,7 +57,7 @@ public sealed class ValidatePendingWorkTest
     public void PendingConstructionOnAnotherHexagon_YieldsMissingDotsForConstruction()
     {
         // Arrange: an axis takes two turns, so it is still pending on the next turn.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(Player1(_start, new Command() { Construction = new Compound() { Axis = 1 } }));
         state.PlayerStates["Player01"].Constructions.ShouldNotBeEmpty();
 
@@ -75,7 +75,7 @@ public sealed class ValidatePendingWorkTest
     [Test]
     public void ConstructionWithoutAnyArmyOnTheHexagon_YieldsMissingDotsForConstruction()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         var commands = Player1(_center, new Command() { Construction = new Compound() { Dome = 1 } });
         var validations = Should.NotThrow(() => CommandValidator.Validate(state, "Player01", commands["Player01"]).ToList());
@@ -90,7 +90,7 @@ public sealed class ValidatePendingWorkTest
     public void PendingConstructionAtHomeAndDotOnAnotherHexagon_ValidatesTheOtherHexagonOnItsOwn()
     {
         // Arrange: a pending construction at home and a single dot on the center.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(Player1(_start, new Command()
             {
                 Construction = new Compound() { Pyramid = 1 },

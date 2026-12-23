@@ -29,7 +29,7 @@ public sealed class Game
     /// </summary>
     public static Game Start(GameSettings settings)
     {
-        return new Game(new TurnResult(new GameState(settings), TurnReport.Empty));
+        return new Game(new TurnResult(StartState.Of(settings), TurnReport.Empty));
     }
 
     /// <summary>

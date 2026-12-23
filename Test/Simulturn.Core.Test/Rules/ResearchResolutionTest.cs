@@ -1,3 +1,4 @@
+using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
@@ -49,7 +50,7 @@ public sealed class ResearchResolutionTest
     [Test]
     public void Research_CostsTheLevelInTheTurnItStarts()
     {
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         var turn1 = state.AfterTurn(Research(_start));
 
@@ -62,7 +63,7 @@ public sealed class ResearchResolutionTest
     public void Research_CompletesAfterTheDurationOfItsLevel()
     {
         // Arrange: level 1 takes three turns (started in turn 0, due in turn 2), level 2 four turns.
-        var state = new GameState(_gameSettings);
+        var state = StartState.Of(_gameSettings);
 
         // Act
         var turn3 = state.AfterTurn(Research(_start)).AfterEmptyTurn().AfterEmptyTurn();
@@ -83,7 +84,7 @@ public sealed class ResearchResolutionTest
     public void LastDotDiesInAFight_CancelsTheResearchWithoutRefund()
     {
         // Arrange: one dot researches on the center.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(MoveOneDotToCenter())
             .AfterTurn(Research(_center));
         state.PlayerStates["Player01"].Researches.ShouldContainKey(_center);
@@ -102,7 +103,7 @@ public sealed class ResearchResolutionTest
     public void ResearchDueInTheTurnTheLastDotDies_CompletesBeforeTheFight()
     {
         // Arrange: the research on the center is due in the turn of the attack.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(MoveOneDotToCenter())
             .AfterTurn(Research(_center))
             .AfterEmptyTurn();
@@ -122,7 +123,7 @@ public sealed class ResearchResolutionTest
     public void ResearchStartedInTheTurnTheLastDotDies_IsPaidAndCanceled()
     {
         // Arrange: one dot on the center.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(MoveOneDotToCenter());
 
         // Act: the research starts in the turn of the attack.
@@ -140,7 +141,7 @@ public sealed class ResearchResolutionTest
     public void DotArrivingInTheTurnTheLastDotLeaves_KeepsTheResearch()
     {
         // Arrange: one dot researches on the center, four dots wait at the start.
-        var state = new GameState(_gameSettings)
+        var state = StartState.Of(_gameSettings)
             .AfterTurn(MoveOneDotToCenter())
             .AfterTurn(Research(_center));
 
