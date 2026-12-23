@@ -20,7 +20,7 @@ Geschnitten am 2026-12-22 aus [[ui-first-game]].
 
 ## Was heute ist
 
-`Overview.Of(state, pens)` füllt die Karte aus einem vollen Zustand, `Pens.Watching` gibt die Stifte für einen Zuschauer. Die Engine schneidet die Sicht (`FogOfWar.GetPlayerGameState`) und führt die Erinnerungen weiter (`FogOfWar.UpdateMemories`, `Knowledge.After`); aufheben muss sie der Client.
+`Overview.Of(state, players)` füllt die Karte aus einem vollen Zustand, `FieldContents.Of` und `FieldHistory.Of` den Zettel eines Feldes, `PlayerLabels.Watching` gibt die Namen und Stifte für einen Zuschauer. Die Engine schneidet die Sicht (`FogOfWar.GetPlayerGameState`) und führt die Erinnerungen weiter (`FogOfWar.UpdateMemories`, `Knowledge.After`); aufheben muss sie der Client.
 
 ## Offen
 

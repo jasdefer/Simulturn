@@ -1,4 +1,6 @@
 @page "/game"
+@using System.Collections.Immutable
+@using Simulturn.Core.Rules.Model.Report
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
 @using Simulturn.Web.Client.Sample
@@ -9,6 +11,8 @@
     The table of a game (work item ui-table). No game runs yet: on the pad lies a game between
     bots that was played to its end, one sheet per turn. The address says which one
     (SampleGameChoice). Until it is played the pad shows its start.
+    Beside the pad lies the slip of the chosen field, a blank one without a choice; it stays while the pad is leafed and shows
+    the field of the turn on top.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
     <nav class="way-back sheet plain-paper" aria-label="Leave">
@@ -19,9 +23,34 @@
         <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
             @if (_start is not null)
             {
-                <MapDrawing Fields="Overview.Of(State, _pens)" />
+                <MapDrawing Fields="Overview.Of(State, _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
             }
         </Pad>
+    </div>
+
+    <div class="slip-place">
+        <SlipPile Slip="_chosen">
+            @if (_chosen is { } hexagon)
+            {
+                FieldContents contents = FieldContents.Of(State, _players, hexagon);
+                <Closeup Label="the field">
+                    <Small>
+                        <div class="field-slip">
+                            <FieldSlip Contents="contents" />
+                        </div>
+                    </Small>
+                    <Large>
+                        <FieldDetails Contents="contents" History="FieldHistory.Of(Turns, _turn, _players, hexagon)" />
+                    </Large>
+                </Closeup>
+            }
+            else
+            {
+                <div class="blank-slip sheet plain-paper">
+                    <p class="muted">Choose a field</p>
+                </div>
+            }
+        </SlipPile>
     </div>
 </main>
 
@@ -29,9 +58,10 @@
     private ElementReference _table;
     private (string? Map, string? Seed, string? Bots)? _asked;
     private GameState? _start;
-    private IReadOnlyDictionary<string, Pen> _pens = new Dictionary<string, Pen>();
+    private IReadOnlyDictionary<string, PlayerLabel> _players = new Dictionary<string, PlayerLabel>();
     private SampleGame? _game;
     private int _turn;
+    private Hexagon? _chosen;
     private bool _focus = true;
 
     [SupplyParameterFromQuery(Name = "map")]
@@ -45,7 +75,10 @@
 
     private int LastTurn => _game?.LastTurn ?? 0;
 
-    private GameState State => _game?.Turns[_turn].State ?? _start!;
+    private GameState State => Turns[_turn].State;
+
+    // Until the game is played it consists of its start.
+    private ImmutableArray<TurnResult> Turns => _game?.Turns ?? [new TurnResult(_start!, TurnReport.Empty)];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -59,8 +92,9 @@
         GameSettings settings = DefaultSettings.Create(choice.Map);
         _game = null;
         _turn = 0;
+        _chosen = null;
         _start = new GameState(settings);
-        _pens = Pens.Watching(settings);
+        _players = PlayerLabels.Watching(settings);
 
         _game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
     }
@@ -75,7 +109,24 @@
         }
     }
 
-    private void OnKey(KeyboardEventArgs key) => LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
+    private void OnKey(KeyboardEventArgs key)
+    {
+        if (key.Key == "Escape")
+        {
+            Choose(null);
+            return;
+        }
+
+        LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
+    }
+
+    // A second click on the chosen field takes its slip away.
+    private void Choose(Hexagon? hexagon)
+    {
+        _chosen = hexagon == _chosen ? null : hexagon;
+        // The slip may have held the focus.
+        _focus = _chosen is null;
+    }
 
     private void LeafTo(int turn)
     {

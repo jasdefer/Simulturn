@@ -1,0 +1,10 @@
+.fight + .fight {
+    border-top: 1px solid var(--rule);
+}
+
+.end {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+}

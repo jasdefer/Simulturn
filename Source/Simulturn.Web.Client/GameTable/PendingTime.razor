@@ -1,0 +1,21 @@
+@* How far an order is: one box per turn it takes, filled for the turns that are over, and the turn whose sheet first shows it as there. *@
+<span class="pending-time">
+    <span class="boxes" aria-hidden="true">
+        @for (int turn = 0; turn < Duration; turn++)
+        {
+            <span class="turn-box @(turn < TurnsPassed ? "turn-box-passed" : "")"></span>
+        }
+    </span>
+    <span>turn <span class="number">@ReadyOn</span></span>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public int ReadyOn { get; set; }
+
+    [Parameter, EditorRequired]
+    public int TurnsPassed { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Duration { get; set; }
+}

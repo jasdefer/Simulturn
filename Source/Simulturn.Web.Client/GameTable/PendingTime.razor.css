@@ -1,0 +1,13 @@
+.pending-time {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-small);
+    color: var(--muted);
+    font-size: var(--text-small);
+    white-space: nowrap;
+}
+
+.boxes {
+    display: inline-flex;
+    gap: 3px;
+}

@@ -1,0 +1,33 @@
+@*
+    The chosen field: lifted off the map with its shadow beneath and an ink outline, since ink is
+    the interface. It breathes and sways a little; how high it is and how it moves is in style.css.
+    It lets every click through to the map.
+*@
+<g class="field-lifted" transform="@($"translate({Sketch.Point(_center)})")">
+    <path class="field-shadow" d="@_shape" />
+    <g class="field-raised">
+        <g class="field-breathes">
+            <g class="field-sways">
+                <path class="field-ground" d="@_shape" />
+                <MapField Field="FieldDrawing.Of(Field, _origin)" />
+                <path class="field-choice" d="@FieldDrawing.Choice(Field.Hexagon, _origin)" />
+            </g>
+        </g>
+    </g>
+</g>
+
+@code {
+    // Drawn around the origin, so that it grows and turns around its own center.
+    private static readonly ScreenPoint _origin = new(0, 0);
+    private static readonly string _shape = FieldDrawing.Shape(_origin);
+
+    private ScreenPoint _center;
+
+    [Parameter, EditorRequired]
+    public FieldChannels Field { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _center = HexLayout.Center(Field.Hexagon, FieldDrawing.Size);
+    }
+}

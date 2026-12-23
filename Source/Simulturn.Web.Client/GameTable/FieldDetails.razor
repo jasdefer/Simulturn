@@ -1,0 +1,93 @@
+@*
+    The slip of a field seen closely: the slip itself, and beside it what takes more room. As on
+    the map, filled or solid is there and dashed is on its way.
+*@
+<div class="details">
+    <div class="more">
+        <FieldSlip Contents="Contents" />
+        <section>
+            <h3>Fights here</h3>
+            <FieldFights Fights="History.Fights" />
+        </section>
+    </div>
+    <div class="more">
+        @if (Contents.MostUnitsOfAType > 0)
+        {
+            <section>
+                <h3>Units</h3>
+                @foreach (FieldOwner owner in Contents.Owners.Where(owner => !owner.Units.IsEmpty || !owner.Trainings.IsEmpty))
+                {
+                    <div class="@owner.Player.Pen.CssClass">
+                        @foreach (Unit unit in Enum.GetValues<Unit>())
+                        {
+                            int there = owner.Units[unit];
+                            int coming = owner.UnitsInTraining[unit];
+                            <div class="bar">
+                                <UnitSign Unit="unit" Pen="owner.Player.Pen" />
+                                <span class="track" aria-hidden="true">
+                                    @if (there > 0)
+                                    {
+                                        <span class="bar-there" style="width: @Share(there)"></span>
+                                    }
+                                    @if (coming > 0)
+                                    {
+                                        <span class="bar-coming" style="width: @Share(coming)"></span>
+                                    }
+                                </span>
+                                <span class="number">@there@(coming > 0 ? $" +{coming}" : "")</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+        }
+        @if (Contents.Owners.Any(HasBuildings))
+        {
+            <section>
+                <h3>Buildings</h3>
+                @foreach (FieldOwner owner in Contents.Owners.Where(HasBuildings))
+                {
+                    @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] + owner.BuildingsInConstruction[building] > 0))
+                    {
+                        <div class="signs">
+                            @for (int there = 0; there < owner.Buildings[building]; there++)
+                            {
+                                <BuildingSign Building="building" Pen="owner.Player.Pen" Size="28" />
+                            }
+                            @for (int coming = 0; coming < owner.BuildingsInConstruction[building]; coming++)
+                            {
+                                <BuildingSign Building="building" Pen="owner.Player.Pen" Size="28" OnItsWay="true" />
+                            }
+                        </div>
+                    }
+                }
+            </section>
+        }
+        @if (Contents.StartMatter > 0)
+        {
+            <section>
+                <h3>Matter</h3>
+                <p class="muted"><span class="number">@Contents.Matter</span> of <span class="number">@Contents.StartMatter</span> left</p>
+                <svg class="matter-line" viewBox="-2 -2 @(LineWidth + 4) @(LineHeight + 4)" aria-hidden="true">
+                    <path class="field-line" d="M0 @(LineHeight)H@(LineWidth)" />
+                    <path class="line" stroke-width="2.5" d="@MatterLine.Path(History, LineWidth, LineHeight)" />
+                </svg>
+            </section>
+        }
+    </div>
+</div>
+
+@code {
+    private const int LineWidth = 300;
+    private const int LineHeight = 50;
+
+    [Parameter, EditorRequired]
+    public FieldContents Contents { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public FieldHistory History { get; set; } = null!;
+
+    private static bool HasBuildings(FieldOwner owner) => !owner.Buildings.IsEmpty || !owner.Constructions.IsEmpty;
+
+    private string Share(int units) => $"{Sketch.Number(100.0 * units / Contents.MostUnitsOfAType)}%";
+}

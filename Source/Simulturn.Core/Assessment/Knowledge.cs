@@ -150,9 +150,9 @@ public sealed record Knowledge
         Dictionary<string, Army> survivors = [];
         foreach (FightReport fight in report.Fights.Values)
         {
-            foreach ((string opponent, Army army) in fight.Armies.Where(x => IsOpponent(x.Key, playerId)))
+            foreach (string opponent in fight.Armies.Keys.Where(x => IsOpponent(x, playerId)))
             {
-                survivors[opponent] = survivors.GetValueOrDefault(opponent) + ((army - fight.Losses.GetValueOrDefault(opponent)) with { Dot = 0 });
+                survivors[opponent] = survivors.GetValueOrDefault(opponent) + (fight.Survivors(opponent) with { Dot = 0 });
             }
         }
         return survivors.ToImmutableDictionary();

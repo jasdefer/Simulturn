@@ -1,0 +1,43 @@
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--gap-large);
+    padding: var(--gap) var(--gap-large);
+}
+
+.more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+}
+
+.bar {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 4rem;
+    align-items: center;
+    gap: var(--gap-small);
+    min-height: 1.75rem;
+}
+
+.bar > .number {
+    text-align: right;
+}
+
+.track {
+    display: flex;
+    gap: 2px;
+    height: 16px;
+    border-left: var(--stroke) solid var(--rule);
+}
+
+.signs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-small);
+    min-height: 1.875rem;
+}
+
+.matter-line {
+    display: block;
+    width: 100%;
+}

@@ -65,7 +65,7 @@ internal static class UnitChoice
             List<(int Balance, double Weight)> balances =
             [
                 .. UncertainFight.Outcomes(situation.Settings, own, new Dictionary<string, UncertainArmy>() { { opponent, uncertain } })
-                    .Select(x => (x.Survivors(player).Total - x.Survivors(opponent).Total, x.Weight))
+                    .Select(x => (x.Fight.Survivors(player).Total - x.Fight.Survivors(opponent).Total, x.Weight))
             ];
             worst = Math.Min(worst, balances.Min(x => x.Balance));
             mean += balances.Sum(x => x.Balance * x.Weight) / balances.Sum(x => x.Weight);

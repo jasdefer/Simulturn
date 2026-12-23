@@ -42,4 +42,14 @@ public static class Schedule
     {
         return CompletionTurn(turn, level.Duration);
     }
+
+    /// <summary>
+    /// How many turns are still to be resolved, the given one included, until something that
+    /// completes in the completion turn is there. The state that many turns later is the first to
+    /// hold it.
+    /// </summary>
+    public static int TurnsLeft(ushort turn, ushort completionTurn)
+    {
+        return completionTurn - turn + 1;
+    }
 }

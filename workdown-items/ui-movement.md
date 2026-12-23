@@ -21,12 +21,13 @@ Geschnitten am 2026-12-22 aus [[ui-first-game]].
 
 ## Was heute ist
 
-`Sketch.Arrow` zeichnet einen Pfeil, die Karte zeichnet noch keinen. `MapDrawing` kennt kein gewähltes Feld und keine Ziele.
+`Sketch.Arrow` zeichnet einen Pfeil, die Karte zeichnet noch keinen. `MapDrawing` kennt das gewählte Feld, aber keine Ziele.
 
 ## Offen
 
 - Ob „kein Modus“ ([[ui-table]]) mit Greifen und Ziel wählen zusammengeht: Zwischen den beiden Klicks ist die Karte in einem anderen Zustand.
 - Wie die Ziele auf der Karte markiert sind.
+- Wie man ein Feld mit der Tastatur wählt: Die Pfeiltasten blättern schon (aus [[ui-table-field-slip]]).
 - Mehrere Bewegungen von einem Feld und eine Bewegung zurücknehmen.
 
 ## Nicht Teil

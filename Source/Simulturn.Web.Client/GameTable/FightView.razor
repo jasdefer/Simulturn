@@ -1,0 +1,30 @@
+@* A fight on a slip: side by side what each army came with, a sign per unit or stack, the lost ones struck out. *@
+<div class="sides @(Fight.Sides.Length > 2 ? "many" : "")">
+    @foreach (FightSide side in Fight.Sides)
+    {
+        <div class="side @side.Player.Pen.CssClass">
+            <h4 class="slip-name pen-text">
+                @side.Player.Name
+                @if (side == Fight.Winner)
+                {
+                    <span class="slip-remark">won</span>
+                }
+            </h4>
+            @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => side.Before[unit] > 0))
+            {
+                <div class="signs @(Fight.StackSize is null ? "in-fives" : "")" role="img" aria-label="@side.Before[unit] @unit, @side.Lost[unit] lost">
+                    @foreach (FightSign sign in Fight.Signs(side, unit))
+                    {
+                        <UnitSign Unit="unit" Pen="side.Player.Pen" Size="18" Stacked="sign.Stacked" Lost="sign.Lost" />
+                    }
+                </div>
+            }
+            <p class="muted"><span class="number">@side.Left.Total</span> of <span class="number">@side.Before.Total</span> left</p>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public FightSummary Fight { get; set; } = null!;
+}

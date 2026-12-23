@@ -37,7 +37,7 @@ Zum Aussehen des Tischs (2026-12-20):
 - Alles liegt gerade.
 - Papier wirft einen Schatten. Ein Licht für alles, der Schatten fällt überall in dieselbe Richtung. Zwei Höhen: ein knapper Schatten für das, was liegt, ein größerer für das, was angehoben oder gegriffen ist.
 - Ein Ortswechsel (Hauptmenü, Spiel, Replay, Statistik) räumt den Tisch ab und deckt ihn neu: Was liegt, wird heruntergewischt, das Neue fällt aus der Höhe auf seinen Platz. Es gleitet nicht über eine Kante herein: Es erscheint angehoben mit dem größeren Schatten und setzt auf. Das geht schnell, der Wechsel kommt oft vor.
-- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz.
+- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz. Zwei Ausnahmen (2026-12-23): Das gewählte Feld ist angehoben und bewegt sich leicht, solange es gewählt ist ([[ui-table-field-slip]]), und das Hochheben eines Dings dauert 0,22 Sekunden ([[ui-table-closeup]]).
 
 Zum Tisch im laufenden Spiel (2026-12-20):
 
@@ -47,7 +47,7 @@ Zum Tisch im laufenden Spiel (2026-12-20):
 - Die Ansichten sind Klebezettel am Rand des Blocks, wie die Register in einem Gesetzbuch.
 - Der Report und die alten Züge sind ein Gegenstand: ein Logbuch mit einem Eintrag pro Zug. Geschlossen zeigt es die eine Zeile zum letzten Zug.
 - Ein Ding auf dem Tisch sieht man genauer an, indem man es hochhebt: Ein Klick öffnet eine Nahansicht, in der nur dieses Ding zu sehen ist, groß und mit mehr Einzelheiten als auf dem Tisch. Ein Klick daneben oder Esc legt es zurück. Was der Routinezug braucht, steht nie nur in der Nahansicht.
-- Ein Feld ist die Ausnahme: Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, die Karte bleibt ganz sichtbar. Dort wird bestellt, und für Befehle gilt „kein Modus, kein Dialog“.
+- Ein Feld ist die Ausnahme: Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, die Karte bleibt ganz sichtbar. Den Zettel selbst hebt man hoch wie jedes andere Ding (2026-12-23). Dort wird bestellt, und für Befehle gilt „kein Modus, kein Dialog“.
 - Was vor dem Abgeben noch offen ist („To do“, ungenutzte Matter), steht auf einem schmalen Zettel, der unter der Schachuhr klemmt. Er liegt nur da, wenn etwas offen ist, und nennt auf dem Tisch nur die Zahl. Welche Felder es sind, zeigt die Nahansicht; ein Tipper auf ein Feld dort legt den Zettel zurück und wählt das Feld.
 - Zu einem alten Zug führen zwei Wege: Am Block blättert man an den Ecken einen Zug vor oder zurück, im Logbuch springt ein Tipper auf einen Eintrag zu dessen Zug und legt das Logbuch zurück.
 - Jeder Spieler hat eine kleine Karte in seiner Stiftfarbe. Die eigene zeigt die Upgrades und die laufende Forschung, die eines Gegners, was man von ihm weiß.
@@ -80,11 +80,11 @@ Aus dem Gespräch, nichts davon ist entschieden.
   - Die linke Spalte ist mit 190 Breite voll. Eine dritte Spielerkarte nähme die letzte Lücke.
   - Bestellt wird rechts, abgegeben unten links: der längste Weg auf dem Tisch für das häufigste Paar von Schritten. Auf dem Desktop deckt Enter das ab, auf einem Tablet nicht. Die Schachuhr könnte mit dem Logbuch die Seite tauschen.
   - Die Klebezettel liegen direkt neben dem Zettel eines Feldes und kosten die Karte einen Streifen. Sie könnten am linken oder oberen Rand des Blocks liegen.
-  - Ohne gewähltes Feld ist ein Drittel des Tischs leer.
+  - Ohne gewähltes Feld ist ein Drittel des Tischs leer. Seit dem 2026-12-23 liegt dort ein leerer Zettel ([[ui-table-field-slip]]).
   - Das Post-it ist im Bild grün, weil Gelb der Textmarker für Matter ist. Auf dem Holz steht kein Text.
 - Wie der Tisch auf dem Handy aussieht, wo nur ein Gegenstand auf einmal passt. Eine Idee: Die Dinge liegen untereinander, der Block oben, und ein Tipper öffnet wie auf dem Desktop die Nahansicht. Offen ist der Zettel eines Feldes, der neben der Karte keinen Platz hat.
 - In welche Richtung gewischt wird und wie lang ein Ortswechsel im Ganzen dauern darf.
-- Welche Bewegung es im Spiel gibt (Zettel auflegen, Seite abgeben) und was ohne bleibt (ein anderes Feld wählen).
+- Welche Bewegung es im Spiel gibt (Seite abgeben) und was ohne bleibt. Entschieden am 2026-12-23: Ein anderes Feld wischt den alten Zettel weg ([[ui-table-field-slip]]).
 
 ## Danach
 

@@ -40,6 +40,14 @@ public static class GameStateExtensions
         }
 
         /// <summary>
+        /// The state with the state of one player changed, for a situation that would take many turns to play.
+        /// </summary>
+        public GameState WithPlayer(string playerId, Func<PlayerState, PlayerState> change)
+        {
+            return state with { PlayerStates = state.PlayerStates.SetItem(playerId, change(state.PlayerStates[playerId])) };
+        }
+
+        /// <summary>
         /// Resolves a turn without any commands.
         /// </summary>
         public GameState AfterEmptyTurn()

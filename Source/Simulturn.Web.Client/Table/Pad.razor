@@ -34,7 +34,7 @@
     private static readonly TimeSpan _leafInterval = TimeSpan.FromMilliseconds(70);
 
     private ElementReference _pad;
-    private IJSInProcessObjectReference? _leafing;
+    private TableScript? _script;
     private int _sheet;
     private (bool Forward, int Sheets)? _leafed;
     private CancellationTokenSource? _hold;
@@ -74,7 +74,7 @@
     public void Dispose()
     {
         LetGo();
-        _leafing?.Dispose();
+        _script?.Dispose();
     }
 
     protected override void OnParametersSet()
@@ -84,7 +84,7 @@
             _leafed = (Sheet > _sheet, Math.Abs(Sheet - _sheet));
             _sheet = Sheet;
             // The old sheet is still drawn here and gone after the rendering: the browser keeps it.
-            Call("capture", _pad);
+            _script?.Call("capture", _pad);
         }
     }
 
@@ -92,32 +92,13 @@
     {
         if (firstRender)
         {
-            try
-            {
-                _leafing = await Js.InvokeAsync<IJSInProcessObjectReference>("import", "./Table/Pad.razor.js");
-            }
-            catch (JSException)
-            {
-                // Without its script the pad leafs as before, cut hard and silent.
-            }
+            _script = await TableScript.Load(Js, nameof(Pad));
         }
 
         if (_leafed is (bool forward, int sheets))
         {
             _leafed = null;
-            Call("leaf", _pad, forward, sheets);
-        }
-    }
-
-    private void Call(string function, params object?[] arguments)
-    {
-        try
-        {
-            _leafing?.InvokeVoid(function, arguments);
-        }
-        catch (JSException)
-        {
-            // The sheet in the air is decoration: the pad has leafed either way.
+            _script?.Call("leaf", _pad, forward, sheets);
         }
     }
 

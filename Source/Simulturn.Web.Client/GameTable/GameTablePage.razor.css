@@ -23,6 +23,25 @@
     min-height: 0;
 }
 
+/* A slip longer than the table scrolls on its place. */
+.slip-place {
+    min-width: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    /* Room for the shadow, which the scrolling would cut. */
+    padding: 0 4px 6px 0;
+}
+
+.field-slip {
+    padding: var(--gap-small) var(--gap) var(--gap);
+}
+
+.blank-slip {
+    box-sizing: border-box;
+    min-height: 11rem;
+    padding: var(--gap-small) var(--gap) var(--gap);
+}
+
 .way-back {
     justify-self: start;
     padding: 0 var(--gap);
@@ -35,7 +54,21 @@
 
 @media (max-width: 1100px) {
     .game-table {
-        grid-template-columns: 12rem minmax(0, 1fr);
+        grid-template-columns: 15rem minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        /* The slip lies on the left here and leaves over the nearer edge. */
+        --wipe-to: -130%;
+        --wipe-turn: -9deg;
+    }
+
+    .pad-place {
+        grid-column: 2;
+        grid-row: 1 / 3;
+    }
+
+    .slip-place {
+        grid-column: 1;
+        grid-row: 2;
     }
 }
 
@@ -54,6 +87,11 @@
     .pad-place {
         order: -1;
         aspect-ratio: 1;
+    }
+
+    .slip-place {
+        max-height: none;
+        margin: 0 var(--gap);
     }
 
     .way-back {

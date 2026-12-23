@@ -36,7 +36,7 @@ internal static class FightForecast
             return army;
         }
         string player = situation.View.PlayerId;
-        return UncertainFight.Mean(Fights(situation, opponents, army, opposition).Select(x => (x.Survivors(player), x.Weight)));
+        return UncertainFight.Mean(Fights(situation, opponents, army, opposition).Select(x => (x.Fight.Survivors(player), x.Weight)));
     }
 
     /// <summary>
