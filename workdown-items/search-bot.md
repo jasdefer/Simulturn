@@ -1,9 +1,9 @@
 ---
 id: search-bot
 title: Jede Strategie eines Bots ist von Hand geschrieben
-status: todo
+status: in_progress
 created: 2026-12-12
-updated: 2026-12-20
+updated: 2026-12-22
 ---
 ## Problem
 
@@ -16,6 +16,41 @@ Gesucht ist ein zweiter Ansatz, der Rechenpower nutzt, statt Strategien vorzugeb
 Ein Bot, der seine Entscheidungen bewertet, indem er mögliche Spielverläufe mit der Engine durchspielt. Die Folgen eines Zugs rechnet die Engine selbst, sie sind also nach jeder Regeländerung richtig.
 
 Lernen im Selbstspiel (neuronale Netze, Millionen Spiele) bietet sich hier nicht an.
+
+## Ergebnis
+
+Stand 2026-12-22. Der Bot `search` steht im Katalog (`Source/Simulturn.Bots/Catalog/Search/`), der Aufbau ist in `AGENTS.md` beschrieben.
+
+Gemessen mit 40 Karten-Seeds je Kartentyp auf beiden Plätzen (je Zelle 80 Spiele, ein Remis zählt halb, höchstens 300 Züge). Das sind nur 8 verschiedene Karten (HomeOnly: 1), und es sind dieselben, auf denen die Werte eingestellt wurden. Die Quoten sind deshalb unsicherer, als die Zahl der Spiele vermuten lässt:
+
+| Gegner | HomeOnly | Expansions | Guarded |
+|---|---|---|---|
+| `rules` | 92,5 % | 93,8 % | 90,0 % |
+| `rules-matter` | 100 % | 95,6 % | 87,5 % |
+| `rules-scout` | 98,1 % | 97,5 % | 96,9 % |
+
+Zusammen 94,7 % aus 720 Spielen. Gegen `idle` gewinnt er 240 von 240, gegen `random` 48 von 48. Ein Zug kostet auf dem Desktop unter Last im Mittel rund 45 ms, höchstens rund 300 ms.
+
+### Antworten auf die offenen Fragen
+
+- **Trägt der Ansatz?** Ja, als „kleiner Regelbot, dessen Parameter jeden Zug per Simulation gewählt werden“, wie oben vermutet. Durchsucht werden 14 Strategien und danach die nächsten Schritte der Hauptarmee.
+- **Wie viel bringt die Suche gegenüber dem Planer allein?** Der Planer ohne Suche kommt gegen die drei Regelbots auf rund 87 %, mit Suche sind es rund 95 %. Im direkten Vergleich gewinnt die Suche 89 %. Der größere Teil der Stärke steckt also im Planer und in dem, was er über den Gegner glaubt.
+- **Gewinnt er mit mehr Budget häufiger?** Nein. 6 und 15 Züge voraus sind praktisch gleich gut (93,5 % und 94,5 % aus je 972 Spielen), 20 und 30 Züge schlechter (rund 88 % aus je 252). Je weiter er vorausspielt, desto mehr verlässt er sich auf einen geratenen Gegner. Dieses Merkmal des Problems ist nicht erfüllt.
+- **Lässt sich ein ganzer `GameState` bauen?** Ja, und anders als bei den Partikeln reicht einer: Er wird nicht gefiltert, sondern jeden Zug an die Beobachtungen angepasst. Die Korrekturregeln, vor denen oben gewarnt wird, gibt es wirklich, `Belief` ist der längste Teil des Bots.
+- **Nach einer Regeländerung:** Preise, Dauern und Kämpfe kommen aus der Engine. Ob die eingestellten Werte dann noch passen, ist nicht gemessen.
+
+### Was man dabei gelernt hat
+
+- Was der Bot über den Gegner glaubt, war der größte Hebel. Fast jeder Sprung kam von einem behobenen Fehler dort oder im Planer, nicht von mehr Suche.
+- Ein Urteil nur am Ende des Vorausspielens ist so verrauscht, dass die Suche schlechter spielt als ihr Planer. Geholfen haben der Mittelwert über mehrere Zeitpunkte und die Regel, die Standardstrategie nur für einen klaren Vorteil zu verlassen, der in keinem Szenario ein Nachteil ist.
+- Die Werte hängen aneinander: Ein behobener Zählfehler machte den Bot zuerst schwächer, weil die falsche Zahl ihn vorsichtig gehalten hatte.
+
+### Offen
+
+- Gegen Rusher ist er schwach. Ein Bot, der auf einem Feld bleibt und früh angreift (sein eigener Planer ohne Suche), verliert gegen ihn nur 50 bis 66 % der Spiele, je nach Karten (Karten mit variierter Größe, Vorkommen und Startgeld, 2026-12-23). In den Niederlagen fehlen früh die Kämpfer, und die Dots sterben allein. Mehrere einfache Gegenmittel haben auf neuen Karten nicht nachweisbar geholfen.
+- Auf Guarded verliert er noch rund jedes zehnte Spiel. Eine einzelne klare Ursache ist nicht gefunden.
+- Die Rechenzeit im Browser ist nicht gemessen. Mit `Horizon` 6 halbiert sie sich fast ohne Verlust.
+- Alle Messungen laufen gegen Bots. Wie er gegen Menschen spielt, die sich auf ihn einstellen, ist offen.
 
 ## Gedanken
 
