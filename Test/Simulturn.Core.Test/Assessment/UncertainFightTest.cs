@@ -57,8 +57,8 @@ public sealed class UncertainFightTest
         WeightedFight outcome = UncertainFight.Outcomes(_settings, Own(new Army() { Square = 6 }), opponents).ShouldHaveSingleItem();
 
         outcome.Fight.Armies.Keys.ShouldBe([Player]);
-        outcome.Survivors(Player).ShouldBe(new Army() { Square = 6 });
-        outcome.Survivors(Opponent).ShouldBe(Army.Empty);
+        outcome.Fight.Survivors(Player).ShouldBe(new Army() { Square = 6 });
+        outcome.Fight.Survivors(Opponent).ShouldBe(Army.Empty);
     }
 
     [Test]

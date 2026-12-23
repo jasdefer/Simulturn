@@ -25,13 +25,13 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
     /// <summary>
     /// The field in a full state: the guard, then the players in seat order.
     /// </summary>
-    public static FieldContents Of(GameState state, IReadOnlyDictionary<string, Pen> pens, Hexagon hexagon)
+    public static FieldContents Of(GameState state, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
     {
         Army guard = state.NeutralArmies.GetValueOrDefault(hexagon, Army.Empty);
         ImmutableArray<FieldOwner> owners =
         [
-            new FieldOwner(OwnerName.Of(state.GameSettings, Neutral.Id), pens[Neutral.Id]) { Units = guard },
-            .. state.GameSettings.SeatOrder().Select(seat => Owner(state, seat, pens[seat], hexagon))
+            new FieldOwner(players[Neutral.Id]) { Units = guard },
+            .. state.GameSettings.SeatOrder().Select(seat => Owner(state, seat, players[seat], hexagon))
         ];
 
         return new FieldContents(
@@ -40,11 +40,11 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
             state.GameSettings.HexagonSettings[hexagon].Matter);
     }
 
-    private static FieldOwner Owner(GameState state, string playerId, Pen pen, Hexagon hexagon)
+    private static FieldOwner Owner(GameState state, string playerId, PlayerLabel label, Hexagon hexagon)
     {
         GameSettings settings = state.GameSettings;
         PlayerState player = state.PlayerStates[playerId];
-        return new FieldOwner(OwnerName.Of(settings, playerId), pen)
+        return new FieldOwner(label)
         {
             Units = player.Armies.GetValueOrDefault(hexagon, Army.Empty),
             Buildings = player.Compounds.GetValueOrDefault(hexagon, Compound.Empty),
@@ -88,7 +88,7 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
 /// <summary>
 /// What one player, or the neutral guard, has on a field.
 /// </summary>
-public sealed record FieldOwner(string Name, Pen Pen)
+public sealed record FieldOwner(PlayerLabel Player)
 {
     public Army Units { get; init; } = Army.Empty;
     public Compound Buildings { get; init; } = Compound.Empty;

@@ -3,6 +3,7 @@ using Shouldly;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Test.Common;
 using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Signs;
 
@@ -70,7 +71,7 @@ public sealed class OverviewTest
     [Test]
     public void Of_AFieldWithOnlyAConstruction_HasADashedBorder()
     {
-        GameState state = With(StartState(), First, player => player with
+        GameState state = StartState().WithPlayer(First, player => player with
         {
             Constructions = player.Constructions.Add(new TurnHexagon(3, _rich), new Compound() { Plane = 1 })
         });
@@ -81,7 +82,7 @@ public sealed class OverviewTest
     [Test]
     public void Of_AFieldWithABuildingAndAConstruction_HasASolidBorder()
     {
-        GameState state = With(StartState(), First, player => player with
+        GameState state = StartState().WithPlayer(First, player => player with
         {
             Constructions = player.Constructions.Add(new TurnHexagon(3, _firstStart), new Compound() { Pyramid = 1 })
         });
@@ -92,8 +93,8 @@ public sealed class OverviewTest
     [Test]
     public void Of_AnArmyOnTheBuildingsOfAnotherPlayer_KeepsAreaAndBorderApart()
     {
-        GameState state = With(StartState(), First, player => player with { Armies = player.Armies.Remove(_firstStart) });
-        state = With(state, Second, player => player with
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Remove(_firstStart) });
+        state = state.WithPlayer(Second, player => player with
         {
             Armies = player.Armies.Add(_firstStart, new Army() { Triangle = 3 })
         });
@@ -108,7 +109,7 @@ public sealed class OverviewTest
     [Test]
     public void Of_TwoArmiesOnOneField_ShowsTheLargerOne()
     {
-        GameState state = With(StartState(), Second, player => player with
+        GameState state = StartState().WithPlayer(Second, player => player with
         {
             Armies = player.Armies.Add(_firstStart, new Army() { Triangle = 9 })
         });
@@ -124,7 +125,7 @@ public sealed class OverviewTest
     {
         GameState state = StartState();
 
-        Overview.Of(state, Pens.Watching(state.GameSettings))
+        Overview.Of(state, PlayerLabels.Watching(state.GameSettings))
             .Select(field => field.Hexagon)
             .ShouldBe([_firstStart, _rich, _bare, _guarded, _secondStart]);
     }
@@ -139,13 +140,8 @@ public sealed class OverviewTest
         return new GameState(DefaultSettings.Create(map));
     }
 
-    private static GameState With(GameState state, string playerId, Func<PlayerState, PlayerState> change)
-    {
-        return state with { PlayerStates = state.PlayerStates.SetItem(playerId, change(state.PlayerStates[playerId])) };
-    }
-
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)
     {
-        return Overview.Of(state, Pens.Watching(state.GameSettings)).Single(field => field.Hexagon == hexagon);
+        return Overview.Of(state, PlayerLabels.Watching(state.GameSettings)).Single(field => field.Hexagon == hexagon);
     }
 }

@@ -69,7 +69,7 @@
         </div>
 
         <div class="frame" style="width: @(_width)px">
-            <MapDrawing Fields="Overview.Of(State, _pens)" />
+            <MapDrawing Fields="Overview.Of(State, _players)" />
         </div>
     }
 </div>
@@ -84,7 +84,7 @@
     private int _width = 640;
     private int _turn;
     private SampleGame? _game;
-    private IReadOnlyDictionary<string, Pen> _pens = new Dictionary<string, Pen>();
+    private IReadOnlyDictionary<string, PlayerLabel> _players = new Dictionary<string, PlayerLabel>();
 
     private int LastTurn => _game?.LastTurn ?? 0;
 
@@ -99,14 +99,14 @@
 
         MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == _mapName).Options with { Seed = _seed };
         _game = await SampleGame.PlayAfterDrawing(map, _botNames);
-        _pens = Pens.Watching(_game.Turns[0].State.GameSettings);
+        _players = PlayerLabels.Watching(_game.Turns[0].State.GameSettings);
         _turn = Math.Min(_turn, LastTurn);
     }
 
-    private static string Ending(MatchResult result)
+    private string Ending(MatchResult result)
     {
         return result.WinnerId is null
             ? $"{result.End} after {result.Turns} turns"
-            : $"{result.WinnerId} wins after {result.Turns} turns";
+            : $"{_players[result.WinnerId].Name} wins after {result.Turns} turns";
     }
 }

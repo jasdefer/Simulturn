@@ -19,16 +19,7 @@ public sealed record UncertainArmy(ImmutableDictionary<Upgrade, byte> UpgradeLev
 /// <summary>
 /// One outcome of a fight under uncertainty, with its weight among the others.
 /// </summary>
-public readonly record struct WeightedFight(FightReport Fight, double Weight)
-{
-    /// <summary>
-    /// What the side keeps of its army; nothing for a side that did not fight.
-    /// </summary>
-    public Army Survivors(string playerId)
-    {
-        return Fight.Armies.GetValueOrDefault(playerId) - Fight.Losses.GetValueOrDefault(playerId);
-    }
-}
+public readonly record struct WeightedFight(FightReport Fight, double Weight);
 
 /// <summary>
 /// A fight on one hexagon whose armies are not all known: the known armies (the own one, a neutral

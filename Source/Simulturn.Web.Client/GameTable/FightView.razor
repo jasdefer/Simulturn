@@ -2,12 +2,12 @@
 <div class="sides @(Fight.Sides.Length > 2 ? "many" : "")">
     @foreach (FightSide side in Fight.Sides)
     {
-        <div class="side @side.Pen.CssClass">
-            <h4 class="pen-text">
-                @side.Name
+        <div class="side @side.Player.Pen.CssClass">
+            <h4 class="slip-name pen-text">
+                @side.Player.Name
                 @if (side == Fight.Winner)
                 {
-                    <span class="stamp">won</span>
+                    <span class="slip-remark">won</span>
                 }
             </h4>
             @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => side.Before[unit] > 0))
@@ -15,7 +15,7 @@
                 <div class="signs @(Fight.StackSize is null ? "in-fives" : "")" role="img" aria-label="@side.Before[unit] @unit, @side.Lost[unit] lost">
                     @foreach (FightSign sign in Fight.Signs(side, unit))
                     {
-                        <UnitSign Unit="unit" Pen="side.Pen" Size="18" Stacked="sign.Stacked" Lost="sign.Lost" />
+                        <UnitSign Unit="unit" Pen="side.Player.Pen" Size="18" Stacked="sign.Stacked" Lost="sign.Lost" />
                     }
                 </div>
             }

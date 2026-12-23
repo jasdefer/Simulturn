@@ -24,14 +24,14 @@ public sealed record FightSummary(ImmutableArray<FightSide> Sides)
     /// </summary>
     public FightSide? Winner => Sides.FirstOrDefault(side => !side.Left.IsEmpty);
 
-    public static FightSummary Of(FightReport fight, GameSettings settings, IReadOnlyDictionary<string, Pen> pens)
+    public static FightSummary Of(FightReport fight, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         return new FightSummary(
         [
             .. fight.Armies
-                .Select(army => new FightSide(OwnerName.Of(settings, army.Key), pens[army.Key], army.Value, fight.Losses[army.Key]))
+                .Select(army => new FightSide(players[army.Key], army.Value, fight.Losses[army.Key], fight.Survivors(army.Key)))
                 .OrderBy(side => side.Left.IsEmpty)
-                .ThenBy(side => side.Pen)
+                .ThenBy(side => side.Player.Pen)
         ]);
     }
 
@@ -53,12 +53,9 @@ public sealed record FightSummary(ImmutableArray<FightSide> Sides)
 }
 
 /// <summary>
-/// One army of a fight: how it came and what it lost.
+/// One army of a fight: how it came, what it lost and what is left of it.
 /// </summary>
-public sealed record FightSide(string Name, Pen Pen, Army Before, Army Lost)
-{
-    public Army Left => Before - Lost;
-}
+public sealed record FightSide(PlayerLabel Player, Army Before, Army Lost, Army Left);
 
 /// <summary>
 /// One sign in the row of a unit type: a unit or a stack of them.

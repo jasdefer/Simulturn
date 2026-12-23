@@ -33,13 +33,10 @@
     margin-right: 6px;
 }
 
-h4 {
+.slip-name {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     gap: 0 var(--gap-small);
     margin: 0;
-    font-family: var(--heading);
-    font-size: var(--text-large);
-    line-height: 1.3;
 }

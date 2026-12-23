@@ -30,20 +30,6 @@
     border-left: var(--stroke) solid var(--rule);
 }
 
-.bar-there,
-.bar-coming {
-    box-sizing: border-box;
-    border-radius: 0 4px 4px 0;
-}
-
-.bar-there {
-    background-color: var(--pen);
-}
-
-.bar-coming {
-    border: var(--stroke) dashed var(--pen);
-}
-
 .signs {
     display: flex;
     flex-wrap: wrap;

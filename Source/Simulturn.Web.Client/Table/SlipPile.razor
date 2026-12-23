@@ -5,6 +5,7 @@
     A place on the table where one slip lies on top of the others. When another slip comes to lie
     there, the old one is wiped off the table and the new one was beneath it. The slip on top is
     the first element of its content. It knows nothing of what is on the slips.
+    It has to lie on the table (the class wood): the wiped slip leaves across the whole of it.
 *@
 <div @ref="_pile">
     @ChildContent
@@ -12,7 +13,7 @@
 
 @code {
     private ElementReference _pile;
-    private IJSInProcessObjectReference? _script;
+    private TableScript? _script;
     private object? _slip;
 
     /// <summary>
@@ -35,31 +36,15 @@
         }
 
         _slip = Slip;
-        try
-        {
-            // The old slip is still drawn here: the browser keeps a copy of it and wipes that away.
-            _script?.InvokeVoid("wipe", _pile);
-        }
-        catch (JSException)
-        {
-            // Without the movement the slip is changed all the same.
-        }
+        // The old slip is still drawn here: the browser keeps a copy of it and wipes that away.
+        _script?.Call("wipe", _pile);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender)
+        if (firstRender)
         {
-            return;
-        }
-
-        try
-        {
-            _script = await Js.InvokeAsync<IJSInProcessObjectReference>("import", "./Table/SlipPile.razor.js");
-        }
-        catch (JSException)
-        {
-            // Without its script the pile changes its slips cut hard and silent.
+            _script = await TableScript.Load(Js, nameof(SlipPile));
         }
     }
 }

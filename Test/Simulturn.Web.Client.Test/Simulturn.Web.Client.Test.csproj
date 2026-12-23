@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Source\Simulturn.Web.Client\Simulturn.Web.Client.csproj" />
+    <ProjectReference Include="..\Simulturn.Test.Common\Simulturn.Test.Common.csproj" />
   </ItemGroup>
 
   <ItemGroup>

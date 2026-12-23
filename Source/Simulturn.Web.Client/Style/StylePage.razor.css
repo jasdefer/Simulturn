@@ -98,14 +98,6 @@ section {
     font-size: var(--text-small);
 }
 
-.selected {
-    opacity: 0.9;
-}
-
-.selected-again {
-    opacity: 0.6;
-}
-
 .leader {
     opacity: 0.45;
 }
@@ -162,4 +154,12 @@ section {
 
 .closeup-sample-text {
     padding: var(--gap);
+}
+
+.described h4 {
+    margin: 0;
+}
+
+.bar-sample {
+    width: 6rem;
 }

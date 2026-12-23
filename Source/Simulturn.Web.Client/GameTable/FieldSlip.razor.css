@@ -11,11 +11,8 @@
     border-top: 1px solid var(--rule);
 }
 
-h4 {
+.slip-heading {
     margin: var(--gap-small) 0 0;
-    color: var(--muted);
-    font-size: var(--text-small);
-    font-weight: 400;
 }
 
 .line-of-slip {

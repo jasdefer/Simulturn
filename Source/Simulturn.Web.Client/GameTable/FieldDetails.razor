@@ -1,6 +1,3 @@
-@using System.Collections.Immutable
-@using Simulturn.Core.Rules.Model.Report
-@using Simulturn.Core.Rules.Model.State
 @*
     The slip of a field seen closely: the slip itself, and beside it what takes more room. As on
     the map, filled or solid is there and dashed is on its way.
@@ -10,7 +7,7 @@
         <FieldSlip Contents="Contents" />
         <section>
             <h3>Fights here</h3>
-            <FieldFights Fights="Fights" />
+            <FieldFights Fights="History.Fights" />
         </section>
     </div>
     <div class="more">
@@ -20,13 +17,13 @@
                 <h3>Units</h3>
                 @foreach (FieldOwner owner in Contents.Owners.Where(owner => !owner.Units.IsEmpty || !owner.Trainings.IsEmpty))
                 {
-                    <div class="@owner.Pen.CssClass">
+                    <div class="@owner.Player.Pen.CssClass">
                         @foreach (Unit unit in Enum.GetValues<Unit>())
                         {
                             int there = owner.Units[unit];
                             int coming = owner.UnitsInTraining[unit];
                             <div class="bar">
-                                <UnitSign Unit="unit" Pen="owner.Pen" />
+                                <UnitSign Unit="unit" Pen="owner.Player.Pen" />
                                 <span class="track" aria-hidden="true">
                                     @if (there > 0)
                                     {
@@ -55,11 +52,11 @@
                         <div class="signs">
                             @for (int there = 0; there < owner.Buildings[building]; there++)
                             {
-                                <BuildingSign Building="building" Pen="owner.Pen" Size="28" />
+                                <BuildingSign Building="building" Pen="owner.Player.Pen" Size="28" />
                             }
                             @for (int coming = 0; coming < owner.BuildingsInConstruction[building]; coming++)
                             {
-                                <BuildingSign Building="building" Pen="owner.Pen" Size="28" OnItsWay="true" />
+                                <BuildingSign Building="building" Pen="owner.Player.Pen" Size="28" OnItsWay="true" />
                             }
                         </div>
                     }
@@ -71,9 +68,9 @@
             <section>
                 <h3>Matter</h3>
                 <p class="muted"><span class="number">@Contents.Matter</span> of <span class="number">@Contents.StartMatter</span> left</p>
-                <svg class="matter-line" viewBox="-2 -2 304 54" aria-hidden="true">
-                    <path class="field-line" d="M0 50H300" />
-                    <path class="line" stroke-width="2.5" d="@FieldHistory.MatterLine(Turns, Turn, Hexagon, 300, 50)" />
+                <svg class="matter-line" viewBox="-2 -2 @(LineWidth + 4) @(LineHeight + 4)" aria-hidden="true">
+                    <path class="field-line" d="M0 @(LineHeight)H@(LineWidth)" />
+                    <path class="line" stroke-width="2.5" d="@MatterLine.Path(History, LineWidth, LineHeight)" />
                 </svg>
             </section>
         }
@@ -81,28 +78,14 @@
 </div>
 
 @code {
+    private const int LineWidth = 300;
+    private const int LineHeight = 50;
+
     [Parameter, EditorRequired]
     public FieldContents Contents { get; set; } = null!;
 
     [Parameter, EditorRequired]
-    public Hexagon Hexagon { get; set; }
-
-    /// <summary>The game, the start first.</summary>
-    [Parameter, EditorRequired]
-    public ImmutableArray<TurnResult> Turns { get; set; }
-
-    /// <summary>The turn that is looked at; nothing after it is shown.</summary>
-    [Parameter, EditorRequired]
-    public int Turn { get; set; }
-
-    [Parameter, EditorRequired]
-    public IReadOnlyDictionary<string, Pen> Pens { get; set; } = null!;
-
-    private ImmutableArray<(int Turn, FightSummary Fight)> Fights =>
-    [
-        .. FieldHistory.Fights(Turns, Turn, Hexagon)
-            .Select(fight => (fight.Turn, FightSummary.Of(fight.Fight, Turns[0].State.GameSettings, Pens)))
-    ];
+    public FieldHistory History { get; set; } = null!;
 
     private static bool HasBuildings(FieldOwner owner) => !owner.Buildings.IsEmpty || !owner.Constructions.IsEmpty;
 

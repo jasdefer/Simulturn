@@ -3,6 +3,7 @@ using Shouldly;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
 using Simulturn.Web.Client.Signs;
 
@@ -26,8 +27,8 @@ public sealed class FieldContentsTest
         FieldContents contents = ContentsOf(state, _firstStart);
 
         FieldOwner owner = contents.Owners.ShouldHaveSingleItem();
-        owner.Name.ShouldBe("Player 1");
-        owner.Pen.ShouldBe(Pen.Own);
+        owner.Player.Name.ShouldBe("Player 1");
+        owner.Player.Pen.ShouldBe(Pen.Own);
         owner.Units.ShouldBe(state.PlayerStates[First].Armies[_firstStart]);
         owner.Buildings.ShouldBe(state.PlayerStates[First].Compounds[_firstStart]);
         contents.StartMatter.ShouldBe(state.GameSettings.HexagonSettings[_firstStart].Matter);
@@ -49,8 +50,8 @@ public sealed class FieldContentsTest
         FieldContents contents = ContentsOf(StartState(), _guarded);
 
         FieldOwner guard = contents.Owners.ShouldHaveSingleItem();
-        guard.Name.ShouldBe("Guard");
-        guard.Pen.ShouldBe(Pen.Neutral);
+        guard.Player.Name.ShouldBe("Guard");
+        guard.Player.Pen.ShouldBe(Pen.Neutral);
         guard.Units.ShouldBe(new Army() { Triangle = 4 });
         contents.Matter.ShouldBe(5000);
     }
@@ -58,12 +59,12 @@ public sealed class FieldContentsTest
     [Test]
     public void Of_AnArmyOnTheBuildingsOfAnotherPlayer_ShowsBothInSeatOrder()
     {
-        GameState state = With(StartState(), First, player => player with { Armies = player.Armies.Remove(_firstStart) });
-        state = With(state, Second, player => player with { Armies = player.Armies.Add(_firstStart, new Army() { Square = 3 }) });
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Remove(_firstStart) });
+        state = state.WithPlayer(Second, player => player with { Armies = player.Armies.Add(_firstStart, new Army() { Square = 3 }) });
 
         FieldContents contents = ContentsOf(state, _firstStart);
 
-        contents.Owners.Select(owner => owner.Pen).ShouldBe([Pen.Own, Pen.Second]);
+        contents.Owners.Select(owner => owner.Player.Pen).ShouldBe([Pen.Own, Pen.Second]);
         contents.Owners[0].Units.ShouldBe(Army.Empty);
         contents.Owners[1].Units.ShouldBe(new Army() { Square = 3 });
         contents.Owners[1].Buildings.ShouldBe(Compound.Empty);
@@ -75,7 +76,7 @@ public sealed class FieldContentsTest
         // On the sheet of turn 5: done at the end of turn 6, so the sheet of turn 7 is the first to show it.
         GameState start = StartState() with { Turn = 5 };
         int duration = start.GameSettings.ConstructionDuration.Cube;
-        GameState state = With(start, First, player => player with
+        GameState state = start.WithPlayer(First, player => player with
         {
             Constructions = player.Constructions.Add(new TurnHexagon(6, _firstStart), new Compound() { Cube = 2 })
         });
@@ -88,7 +89,7 @@ public sealed class FieldContentsTest
     [Test]
     public void Of_SeveralTrainings_SortsThemByTheTurnTheyAreDone()
     {
-        GameState state = With(StartState(), First, player => player with
+        GameState state = StartState().WithPlayer(First, player => player with
         {
             Trainings = player.Trainings
                 .Add(new TurnHexagon(2, _firstStart), new Army() { Triangle = 3 })
@@ -106,7 +107,7 @@ public sealed class FieldContentsTest
     {
         GameState start = StartState();
         int duration = start.GameSettings.Upgrades[Upgrade.TriangleExponent].Levels[1].Duration;
-        GameState state = With(start, First, player => player with
+        GameState state = start.WithPlayer(First, player => player with
         {
             UpgradeLevels = player.UpgradeLevels.SetItem(Upgrade.TriangleExponent, 1),
             Researches = player.Researches.Add(_firstStart, new Research(Upgrade.TriangleExponent, start.Turn))
@@ -116,16 +117,6 @@ public sealed class FieldContentsTest
 
         research.ShouldNotBeNull().Duration.ShouldBe(duration);
         research.TurnsPassed.ShouldBe(duration - 1);
-    }
-
-    [Test]
-    public void OwnerName_CountsThePlayersInSeatOrderAndNamesTheGuard()
-    {
-        GameSettings settings = StartState().GameSettings;
-
-        OwnerName.Of(settings, First).ShouldBe("Player 1");
-        OwnerName.Of(settings, Second).ShouldBe("Player 2");
-        OwnerName.Of(settings, Neutral.Id).ShouldBe("Guard");
     }
 
     [Test]
@@ -143,13 +134,8 @@ public sealed class FieldContentsTest
         return new GameState(DefaultSettings.Create(map));
     }
 
-    private static GameState With(GameState state, string playerId, Func<PlayerState, PlayerState> change)
-    {
-        return state with { PlayerStates = state.PlayerStates.SetItem(playerId, change(state.PlayerStates[playerId])) };
-    }
-
     private static FieldContents ContentsOf(GameState state, Hexagon hexagon)
     {
-        return FieldContents.Of(state, Pens.Watching(state.GameSettings), hexagon);
+        return FieldContents.Of(state, PlayerLabels.Watching(state.GameSettings), hexagon);
     }
 }

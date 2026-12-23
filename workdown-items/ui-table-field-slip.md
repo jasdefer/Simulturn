@@ -35,8 +35,9 @@ Entworfen an einem klickbaren Mock-up mit der Karte des Beispielspiels: https://
 - Eine Zeile pro Typ mit Zeichen, Name und Zahl. An dieselbe Stelle kommen in [[ui-orders]] − und +.
 - Was unterwegs ist, hat ein Kästchen pro Zug seiner Dauer, gefüllt für die vergangenen, und den Zug, dessen Blatt es zuerst als fertig zeigt. Das ist der Zug nach dem letzten der Dauer.
 - Ein Abschnitt pro Besitzer. Von mehreren Armeen bleibt nach einem Kampf höchstens eine übrig, aber eine Armee kann neben den Gebäuden eines anderen stehen, und wer dort Dots hat, darf auch bauen.
+- Die Zahl an einem Kampf nennt wie bei einer Ausbildung das Blatt, das ihn zuerst zeigt: Der Kampf zwischen Blatt 1 und 2 ist „Turn 2“.
 - Unter 1100 px Breite liegt der Zettel in der linken Spalte, auf dem Handy unter dem Block.
-- Die große Ansicht zeigt dazu: die Einheiten als Balken (gestrichelt, was in Ausbildung ist), jedes Gebäude als ein Zeichen, die Kämpfe auf dem Feld, den letzten zuerst (einer ist gezeichnet, die anderen sind je eine Zeile mit Zug, Sieger und Rest, und ein Klick zeichnet einen anderen; ein Zeichen pro Einheit, Verluste rot durchgestrichen, beim Sieger ein Stempel; hat eine Seite mehr als 20 Einheiten, steht für alle Seiten ein Stapel für 5) und den Verlauf der Matter.
+- Die große Ansicht zeigt dazu: die Einheiten als Balken (gestrichelt, was in Ausbildung ist), jedes Gebäude als ein Zeichen, die Kämpfe auf dem Feld, den letzten zuerst (einer ist gezeichnet, die anderen sind je eine Zeile mit Zug, Sieger und Rest, und ein Klick zeichnet einen anderen; ein Zeichen pro Einheit, Verluste rot durchgestrichen, beim Sieger ein schlichtes „won“, denn der Stempel bleibt dem Spielende; hat eine Seite mehr als 20 Einheiten, steht für alle Seiten ein Stapel für 5) und den Verlauf der Matter.
 
 ## Offen
 
@@ -46,4 +47,4 @@ Entworfen an einem klickbaren Mock-up mit der Karte des Beispielspiels: https://
 
 ## Nicht Teil
 
-Eingabe ([[ui-orders]]), Fog of War und Erinnerungen ([[ui-seat-view]]), die Bewegung beim Auflegen, der Entwurf für das Handy (offen in [[ui-table]]).
+Eingabe ([[ui-orders]]), Fog of War und Erinnerungen ([[ui-seat-view]]), der Entwurf für das Handy (offen in [[ui-table]]).

@@ -7,23 +7,23 @@
     }
     @foreach (FieldOwner owner in Contents.Owners)
     {
-        <section class="owner @owner.Pen.CssClass">
-            <h3 class="pen-text">@owner.Name</h3>
+        <section class="owner @owner.Player.Pen.CssClass">
+            <h3 class="pen-text">@owner.Player.Name</h3>
             @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
             {
                 <div class="line-of-slip">
-                    <UnitSign Unit="unit" Pen="owner.Pen" />
+                    <UnitSign Unit="unit" Pen="owner.Player.Pen" />
                     <span>@unit</span>
                     <span class="number">@owner.Units[unit]</span>
                 </div>
             }
             @if (!owner.Trainings.IsEmpty)
             {
-                <h4>In training</h4>
+                <h4 class="slip-heading">In training</h4>
                 @foreach (PendingOrder<Unit> training in owner.Trainings)
                 {
                     <div class="line-of-slip">
-                        <UnitSign Unit="training.Type" Pen="owner.Pen" />
+                        <UnitSign Unit="training.Type" Pen="owner.Player.Pen" />
                         <span><span class="number">+@training.Count</span> @training.Type</span>
                         <PendingTime ReadyOn="training.ReadyOn" TurnsPassed="training.TurnsPassed" Duration="training.Duration" />
                     </div>
@@ -31,11 +31,11 @@
             }
             @if (!owner.Buildings.IsEmpty)
             {
-                <h4>Buildings</h4>
+                <h4 class="slip-heading">Buildings</h4>
                 @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] > 0))
                 {
                     <div class="line-of-slip">
-                        <BuildingSign Building="building" Pen="owner.Pen" />
+                        <BuildingSign Building="building" Pen="owner.Player.Pen" />
                         <span>@building</span>
                         <span class="number">@owner.Buildings[building]</span>
                     </div>
@@ -43,11 +43,11 @@
             }
             @if (!owner.Constructions.IsEmpty)
             {
-                <h4>Under construction</h4>
+                <h4 class="slip-heading">Under construction</h4>
                 @foreach (PendingOrder<Building> construction in owner.Constructions)
                 {
                     <div class="line-of-slip">
-                        <BuildingSign Building="construction.Type" Pen="owner.Pen" />
+                        <BuildingSign Building="construction.Type" Pen="owner.Player.Pen" OnItsWay="true" />
                         <span><span class="number">+@construction.Count</span> @construction.Type</span>
                         <PendingTime ReadyOn="construction.ReadyOn" TurnsPassed="construction.TurnsPassed" Duration="construction.Duration" />
                     </div>
@@ -55,7 +55,7 @@
             }
             @if (owner.Research is { } research)
             {
-                <h4>Research</h4>
+                <h4 class="slip-heading">Research</h4>
                 <div class="research">
                     <span>@UpgradeName.Of(research.Type)</span>
                     <PendingTime ReadyOn="research.ReadyOn" TurnsPassed="research.TurnsPassed" Duration="research.Duration" />

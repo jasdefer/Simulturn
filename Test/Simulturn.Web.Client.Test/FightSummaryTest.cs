@@ -22,7 +22,7 @@ public sealed class FightSummaryTest
     {
         FightSummary summary = Fight((First, new Army() { Dot = 1 }), (Second, new Army() { Triangle = 9 }));
 
-        summary.Sides.Select(side => side.Name).ShouldBe(["Player 2", "Player 1"]);
+        summary.Sides.Select(side => side.Player.Name).ShouldBe(["Player 2", "Player 1"]);
         summary.Winner.ShouldBe(summary.Sides[0]);
         summary.Sides[0].Left.ShouldBe(summary.Sides[0].Before - summary.Sides[0].Lost);
         summary.Sides[1].Left.ShouldBe(Army.Empty);
@@ -41,7 +41,7 @@ public sealed class FightSummaryTest
     {
         FightSummary summary = Fight((First, new Army() { Square = 30 }), (Second, new Army() { Dot = 1 }), (Neutral.Id, new Army() { Dot = 1 }));
 
-        summary.Sides.Select(side => side.Name).ShouldBe(["Player 1", "Player 2", "Guard"]);
+        summary.Sides.Select(side => side.Player.Name).ShouldBe(["Player 1", "Player 2", "Guard"]);
     }
 
     [Test]
@@ -83,11 +83,11 @@ public sealed class FightSummaryTest
         summary.Signs(summary.Sides[1], Unit.Dot).ShouldBe([new FightSign(Stacked: true, Lost: true), new FightSign(Stacked: false, Lost: true)]);
     }
 
-    private static FightSummary Told(Army before, Army lost) => new([new FightSide("Player 1", Pen.Own, before, lost)]);
+    private static FightSummary Told(Army before, Army lost) => new([new FightSide(new PlayerLabel("Player 1", Pen.Own), before, lost, before - lost)]);
 
     private static FightSummary Fight(params (string Id, Army Army)[] sides)
     {
         ImmutableDictionary<string, Combatant> combatants = sides.ToImmutableDictionary(side => side.Id, side => new Combatant() { Army = side.Army });
-        return FightSummary.Of(Combat.Fight(_settings, combatants), _settings, Pens.Watching(_settings));
+        return FightSummary.Of(Combat.Fight(_settings, combatants), PlayerLabels.Watching(_settings));
     }
 }

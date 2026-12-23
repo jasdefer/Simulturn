@@ -5,6 +5,7 @@ using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Web.Client.GameTable;
+using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
 
@@ -19,37 +20,47 @@ public sealed class FieldHistoryTest
         UpgradeLevels = ImmutableDictionary<string, ImmutableDictionary<Upgrade, byte>>.Empty
     };
 
-    private static readonly FightReport _laterFight = _fight with { Losses = _fight.Losses.Add("Player01", new Army() { Dot = 1 }) };
-
-    // A fight is told on the sheet after the turn it was fought in.
     private static readonly ImmutableArray<TurnResult> _turns =
     [
         Turn(matter: 1000),
         Turn(matter: 1000),
         Turn(matter: 500, _fight),
         Turn(matter: 0),
-        Turn(matter: 0, _laterFight)
+        Turn(matter: 0, _fight)
     ];
 
     [Test]
-    public void Fights_AreKnownFromTheSheetThatTellsThemTheLastOneFirst()
+    public void Fights_CarryTheTurnWhoseSheetShowsThemFirstTheLastOneFirst()
     {
-        FieldHistory.Fights(_turns, 1, _field).ShouldBeEmpty();
-        FieldHistory.Fights(_turns, 2, _field).ShouldBe([(1, _fight)]);
-        FieldHistory.Fights(_turns, 4, _field).ShouldBe([(3, _laterFight), (1, _fight)]);
+        FightsUpTo(1).ShouldBeEmpty();
+        FightsUpTo(2).ShouldBe([2]);
+        FightsUpTo(4).ShouldBe([4, 2]);
     }
 
     [Test]
     public void Fights_OnAnotherField_AreNotShown()
     {
-        FieldHistory.Fights(_turns, 4, new Hexagon(0, 0)).ShouldBeEmpty();
+        History(4, new Hexagon(0, 0)).Fights.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Matter_HoldsNothingAfterTheTurn()
+    {
+        History(2, _field).Matter.ShouldBe([1000, 1000, 500]);
     }
 
     [Test]
     public void MatterLine_EndsAtTheTurnAndTakesTheWholeGameAsItsWidth()
     {
-        FieldHistory.MatterLine(_turns, 2, _field, width: 400, height: 100).ShouldBe("M0 0L100 0L200 50");
-        FieldHistory.MatterLine(_turns, 4, _field, width: 400, height: 100).ShouldBe("M0 0L100 0L200 50L300 100L400 100");
+        MatterLine.Path(History(2, _field), width: 400, height: 100).ShouldBe("M0 0L100 0L200 50");
+        MatterLine.Path(History(4, _field), width: 400, height: 100).ShouldBe("M0 0L100 0L200 50L300 100L400 100");
+    }
+
+    private static IEnumerable<int> FightsUpTo(int turn) => History(turn, _field).Fights.Select(fight => fight.Turn);
+
+    private static FieldHistory History(int turn, Hexagon hexagon)
+    {
+        return FieldHistory.Of(_turns, turn, PlayerLabels.Watching(_turns[0].State.GameSettings), hexagon);
     }
 
     private static TurnResult Turn(int matter, FightReport? fight = null)

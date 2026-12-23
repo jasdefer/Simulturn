@@ -26,7 +26,7 @@
             }
             else if (!open)
             {
-                <span class="@fight.Winner.Pen.CssClass pen-text">@fight.Winner.Name won</span>
+                <span class="@fight.Winner.Player.Pen.CssClass pen-text">@fight.Winner.Player.Name won</span>
                 <span class="end muted"><span class="number">@fight.Winner.Left.Total</span> of <span class="number">@fight.Winner.Before.Total</span> left</span>
             }
             @if (open && fight.StackSize is int size)
@@ -53,7 +53,7 @@
 
     private bool _all;
 
-    /// <summary>Every fight with the turn it was fought in, the last one first.</summary>
+    /// <summary>Every fight, the last one first.</summary>
     [Parameter, EditorRequired]
-    public ImmutableArray<(int Turn, FightSummary Fight)> Fights { get; set; }
+    public ImmutableArray<FieldFight> Fights { get; set; }
 }

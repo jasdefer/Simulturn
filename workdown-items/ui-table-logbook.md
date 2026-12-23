@@ -15,7 +15,7 @@ Am Block blättert man nur einen Zug vor oder zurück, und was in einem Zug gesc
 
 ## Ziel
 
-Das Logbuch liegt auf dem Tisch. Es ist der erste Gegenstand, der die Nahansicht aus [[ui-table-closeup]] benutzt.
+Das Logbuch liegt auf dem Tisch und lässt sich mit der Nahansicht aus [[ui-table-closeup]] hochheben.
 
 ## Akzeptanzkriterien
 

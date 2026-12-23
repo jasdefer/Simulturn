@@ -18,13 +18,13 @@ public static class Overview
     /// The fields of a full state, sorted by hexagon. Where several players stand or build on one
     /// field, the field shows the one with the most; the others are left to the detail of a field.
     /// </summary>
-    public static ImmutableArray<FieldChannels> Of(GameState state, IReadOnlyDictionary<string, Pen> pens)
+    public static ImmutableArray<FieldChannels> Of(GameState state, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         ImmutableArray<string> seats = state.GameSettings.SeatOrder();
-        return [.. state.Hexagons.Order().Select(hexagon => Field(state, seats, pens, hexagon))];
+        return [.. state.Hexagons.Order().Select(hexagon => Field(state, seats, players, hexagon))];
     }
 
-    private static FieldChannels Field(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, Pen> pens, Hexagon hexagon)
+    private static FieldChannels Field(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
     {
         (string Owner, int Units) army = seats
             .Select(seat => (seat, state.PlayerStates[seat].Armies.GetValueOrDefault(hexagon, Army.Empty).Total))
@@ -36,8 +36,8 @@ public static class Overview
         Pen? area = null;
         if (army.Units > 0)
         {
-            center = new FieldNumber(army.Units.ToString(CultureInfo.InvariantCulture), pens[army.Owner]);
-            area = pens[army.Owner];
+            center = new FieldNumber(army.Units.ToString(CultureInfo.InvariantCulture), players[army.Owner].Pen);
+            area = players[army.Owner].Pen;
         }
         else if (matter > 0)
         {
@@ -48,23 +48,23 @@ public static class Overview
         {
             Center = center,
             Area = area,
-            Border = Border(state, seats, pens, hexagon)
+            Border = Border(state, seats, players, hexagon)
         };
     }
 
-    private static FieldBorder? Border(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, Pen> pens, Hexagon hexagon)
+    private static FieldBorder? Border(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
     {
         (string Owner, int Buildings) built = seats
             .Select(seat => (seat, state.PlayerStates[seat].Compounds.GetValueOrDefault(hexagon, Compound.Empty).Sum()))
             .MaxBy(x => x.Item2);
         if (built.Buildings > 0)
         {
-            return new FieldBorder(pens[built.Owner], LineKind.Solid);
+            return new FieldBorder(players[built.Owner].Pen, LineKind.Solid);
         }
 
         (string Owner, int Buildings) started = seats
             .Select(seat => (seat, state.PlayerStates[seat].Constructions.On(hexagon).Sum()))
             .MaxBy(x => x.Item2);
-        return started.Buildings > 0 ? new FieldBorder(pens[started.Owner], LineKind.Dashed) : null;
+        return started.Buildings > 0 ? new FieldBorder(players[started.Owner].Pen, LineKind.Dashed) : null;
     }
 }

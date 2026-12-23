@@ -1,4 +1,4 @@
-@implements IAsyncDisposable
+@implements IDisposable
 @inject IJSRuntime Js
 
 @*
@@ -18,7 +18,7 @@
 <dialog class="closeup-table" aria-label="@Label" @ref="_table" @onkeydown:stopPropagation>
     @if (_lifted)
     {
-        <div class="closeup-large sheet plain-paper">
+        <div class="closeup-large sheet lifted plain-paper">
             <div class="closeup-scroll">
                 @Large
             </div>
@@ -29,7 +29,7 @@
 @code {
     private ElementReference _small;
     private ElementReference _table;
-    private IJSObjectReference? _script;
+    private TableScript? _script;
     private DotNetObjectReference<Closeup>? _self;
     private bool _lifted;
     private bool _toLift;
@@ -54,39 +54,26 @@
         StateHasChanged();
     }
 
-    public async ValueTask DisposeAsync()
+    public void Dispose()
     {
         _self?.Dispose();
-        if (_script is not null)
-        {
-            await _script.DisposeAsync();
-        }
+        _script?.Dispose();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            try
-            {
-                _script = await Js.InvokeAsync<IJSObjectReference>("import", "./Table/Closeup.razor.js");
-            }
-            catch (JSException)
-            {
-                // Without its script the thing stays on the table, where the most important is to be seen.
-            }
+            _script = await TableScript.Load(Js, nameof(Closeup));
         }
 
         if (_toLift)
         {
             _toLift = false;
             _self ??= DotNetObjectReference.Create(this);
-            try
+            if (!_script!.Call("lift", _small, _table, _self))
             {
-                await _script!.InvokeVoidAsync("lift", _small, _table, _self);
-            }
-            catch (JSException)
-            {
+                // Without its script the thing stays on the table, where the most important is to be seen.
                 LaidBack();
             }
         }

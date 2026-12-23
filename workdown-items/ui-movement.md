@@ -21,7 +21,7 @@ Geschnitten am 2026-12-22 aus [[ui-first-game]].
 
 ## Was heute ist
 
-`Sketch.Arrow` zeichnet einen Pfeil, die Karte zeichnet noch keinen. `MapDrawing` kennt kein gewähltes Feld und keine Ziele.
+`Sketch.Arrow` zeichnet einen Pfeil, die Karte zeichnet noch keinen. `MapDrawing` kennt das gewählte Feld, aber keine Ziele.
 
 ## Offen
 

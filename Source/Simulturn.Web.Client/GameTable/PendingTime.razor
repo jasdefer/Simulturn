@@ -3,7 +3,7 @@
     <span class="boxes" aria-hidden="true">
         @for (int turn = 0; turn < Duration; turn++)
         {
-            <span class="box @(turn < TurnsPassed ? "box-passed" : "")"></span>
+            <span class="turn-box @(turn < TurnsPassed ? "turn-box-passed" : "")"></span>
         }
     </span>
     <span>turn <span class="number">@ReadyOn</span></span>

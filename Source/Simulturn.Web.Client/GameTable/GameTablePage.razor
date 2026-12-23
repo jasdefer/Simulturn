@@ -23,7 +23,7 @@
         <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
             @if (_start is not null)
             {
-                <MapDrawing Fields="Overview.Of(State, _pens)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
+                <MapDrawing Fields="Overview.Of(State, _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
             }
         </Pad>
     </div>
@@ -32,7 +32,7 @@
         <SlipPile Slip="_chosen">
             @if (_chosen is { } hexagon)
             {
-                FieldContents contents = FieldContents.Of(State, _pens, hexagon);
+                FieldContents contents = FieldContents.Of(State, _players, hexagon);
                 <Closeup Label="the field">
                     <Small>
                         <div class="field-slip">
@@ -40,7 +40,7 @@
                         </div>
                     </Small>
                     <Large>
-                        <FieldDetails Contents="contents" Hexagon="hexagon" Turns="Turns" Turn="_turn" Pens="_pens" />
+                        <FieldDetails Contents="contents" History="FieldHistory.Of(Turns, _turn, _players, hexagon)" />
                     </Large>
                 </Closeup>
             }
@@ -58,7 +58,7 @@
     private ElementReference _table;
     private (string? Map, string? Seed, string? Bots)? _asked;
     private GameState? _start;
-    private IReadOnlyDictionary<string, Pen> _pens = new Dictionary<string, Pen>();
+    private IReadOnlyDictionary<string, PlayerLabel> _players = new Dictionary<string, PlayerLabel>();
     private SampleGame? _game;
     private int _turn;
     private Hexagon? _chosen;
@@ -94,7 +94,7 @@
         _turn = 0;
         _chosen = null;
         _start = new GameState(settings);
-        _pens = Pens.Watching(settings);
+        _players = PlayerLabels.Watching(settings);
 
         _game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
     }

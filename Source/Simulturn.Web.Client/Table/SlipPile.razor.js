@@ -1,14 +1,14 @@
 // Wiping a slip off the table: a copy of it as it was drawn. How it moves is in style.css (slip-wiped).
 
+import { paperMoves, removeAfterMovement } from '../paper-movement.js';
 import { paperSound } from '../paper-sound.js';
 
 const play = paperSound('lift.wav', 0.07);
-const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function wipe(pile) {
     play(1.15);
     const slip = pile.firstElementChild;
-    if (still.matches || slip === null) {
+    if (!paperMoves() || slip === null) {
         return;
     }
 
@@ -23,7 +23,5 @@ export function wipe(pile) {
     // colours and which way a slip is wiped.
     pile.closest('.wood').append(copy);
 
-    const done = () => copy.remove();
-    copy.addEventListener('animationend', done, { once: true });
-    setTimeout(done, 1000);
+    removeAfterMovement(copy);
 }

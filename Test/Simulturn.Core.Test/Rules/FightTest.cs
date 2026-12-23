@@ -493,6 +493,16 @@ public sealed class FightTest
     }
 
     [Test]
+    public void Survivors_AreWhatTheLossesLeaveOfTheArmyAndNothingForWhoDidNotFight()
+    {
+        FightReport fight = Combat.Fight(_gameSettings, Combatants(("Player01", new Army() { Triangle = 9 }), ("Player02", new Army() { Dot = 1 })));
+
+        fight.Survivors("Player01").ShouldBe(new Army() { Triangle = 9 } - fight.Losses["Player01"]);
+        fight.Survivors("Player02").ShouldBe(Army.Empty);
+        fight.Survivors("Player03").ShouldBe(Army.Empty);
+    }
+
+    [Test]
     public void GetExponent_AddsTheBonusOfTheLevelThePlayerHas()
     {
         Combat.GetExponent(_gameSettings, ImmutableDictionary<Upgrade, byte>.Empty)

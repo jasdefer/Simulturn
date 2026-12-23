@@ -23,4 +23,12 @@ public sealed record FightReport
     /// to compute the fight again.
     /// </summary>
     public required ImmutableDictionary<string, ImmutableDictionary<Upgrade, byte>> UpgradeLevels { get; init; }
+
+    /// <summary>
+    /// What the side keeps of its army; nothing for a side that did not fight.
+    /// </summary>
+    public Army Survivors(string playerId)
+    {
+        return Armies.GetValueOrDefault(playerId) - Losses.GetValueOrDefault(playerId);
+    }
 }
