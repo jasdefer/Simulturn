@@ -1,7 +1,8 @@
 ---
 id: ui-table-closeup
 title: Ein Ding auf dem Tisch lässt sich nicht genauer ansehen
-status: in_progress
+status: done
+completed: 2026-12-23
 created: 2026-12-21
 updated: 2026-12-23
 parent: ui

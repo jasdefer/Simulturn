@@ -12,7 +12,14 @@
     bool open = turn == (_open ?? Fights[0].Turn);
     <div class="fight" @key="turn">
         <button type="button" class="slip-line" aria-expanded="@(open ? "true" : "false")" @onclick="() => _open = turn">
-            <span class="muted">Turn <span class="number">@turn</span></span>
+            @if (open)
+            {
+                <strong>Turn <span class="number">@turn</span></strong>
+            }
+            else
+            {
+                <span class="muted">Turn <span class="number">@turn</span></span>
+            }
             @if (fight.Winner is null)
             {
                 <span>Nobody left</span>

@@ -1,7 +1,8 @@
 ---
 id: ui-table-field-slip
 title: Was auf einem Feld steht, zeigt sein Zettel
-status: in_progress
+status: done
+completed: 2026-12-23
 created: 2026-12-20
 updated: 2026-12-23
 parent: ui

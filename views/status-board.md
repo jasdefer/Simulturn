@@ -25,8 +25,6 @@ Cards grouped into columns by `status`.
 
 ## in_progress
 - [Neue UI](../workdown-items/ui.md)
-- [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md)
-- [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md)
 
 ## done
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
@@ -57,6 +55,8 @@ Cards grouped into columns by `status`.
 - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md)
 - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md)
 - [Auf dem Tisch liegt kein Block für die Karte](../workdown-items/ui-table-block.md)
+- [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md)
+- [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md)
 - [Tisch und Papier sehen wie Material aus](../workdown-items/ui-table-material.md)
 - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md)
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md)
