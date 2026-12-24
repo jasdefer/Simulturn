@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Simulturn.Core.Rules.Model;
 
@@ -115,6 +116,11 @@ public readonly struct Army : IEquatable<Army>, IAdditionOperators<Army, Army, A
     /// <summary>
     /// The army with the count the function gives for every unit type.
     /// </summary>
+    /// <remarks>
+    /// Inlined because the search bot computes hundreds of thousands of fights: the compiler can
+    /// then do without allocating the function of the caller.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Army PerUnit(Func<Unit, int> count)
     {
         return new Army()

@@ -153,17 +153,20 @@ public static class Combat
     {
         int total = (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero);
         Army rounded = Army.PerUnit(unit => (int)Math.Floor(army[unit] * fraction));
-        int missing = total - rounded.Total;
-        if (missing <= 0)
+        for (int missing = total - rounded.Total; missing > 0; missing--)
         {
-            return rounded;
-        }
-        foreach (Unit unit in EnumValues.Units
-            .OrderByDescending(unit => army[unit] * fraction - Math.Floor(army[unit] * fraction))
-            .ThenBy(unit => unit)
-            .Take(missing))
-        {
-            rounded = rounded.AddUnit(unit, 1);
+            Unit next = default;
+            double largest = double.MinValue;
+            foreach (Unit unit in EnumValues.Units)
+            {
+                // Below zero for a type that already got its unit, so no type gets a second one.
+                double remainder = army[unit] * fraction - rounded[unit];
+                if (remainder > largest)
+                {
+                    (next, largest) = (unit, remainder);
+                }
+            }
+            rounded = rounded.AddUnit(next, 1);
         }
         return rounded;
     }
