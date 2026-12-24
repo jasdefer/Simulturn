@@ -123,9 +123,9 @@ Not planned: end-to-end tests in a real browser and tests of the Aspire AppHost.
 
 ## Performance
 
-No test measures time, and no performance project exists yet. Where a question about speed goes:
+No test measures time, and there is no performance project. Where a question about speed goes:
 
-- Two variants of the same code on desktop .NET: a benchmark with BenchmarkDotNet in `Test/Simulturn.Benchmarks`, a console app that runs in Release only and is no part of `dotnet test`. Created with the first question it answers.
+- Two variants of the same code on desktop .NET: a one-off comparison outside the repository. It plays both variants in one process, taking turns, and one variant twice: the difference of the two equal ones is what the measurement cannot tell. It counts the allocated memory too, which hardly varies. The numbers go into the pull request, the code of the comparison is not kept.
 - Where the time of a game goes: a profiler (`dotnet-trace`, Visual Studio) on a run of the lab. `arena` plays many games, `replay` one of them again exactly; no project is needed.
 - How fast a browser computes: the page `/measurement` of the web app, on a release build. Only the browser can answer that.
 

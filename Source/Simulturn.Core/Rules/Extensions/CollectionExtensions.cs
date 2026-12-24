@@ -6,73 +6,27 @@ public static class CollectionExtensions
 {
     extension(IEnumerable<Army> armies)
     {
-        public Army Sum()
-        {
-            Army sum = Army.Empty;
-            foreach (Army army in armies)
-            {
-                sum += army;
-            }
-            return sum;
-        }
+        public Army Sum() => armies.Aggregate(new Army(), (acc, army) => acc + army);
     }
 
     extension(IEnumerable<Compound> compounds)
     {
-        public Compound Sum()
-        {
-            Compound sum = Compound.Empty;
-            foreach (Compound compound in compounds)
-            {
-                sum += compound;
-            }
-            return sum;
-        }
+        public Compound Sum() => compounds.Aggregate(new Compound(), (acc, compound) => acc + compound);
     }
 
-    extension(ImmutableDictionary<TurnHexagon, Army> trainings)
+    extension(IReadOnlyDictionary<TurnHexagon, Army> trainings)
     {
         /// <summary>
         /// The pending trainings on the hexagon, all completion turns added up.
         /// </summary>
-        public Army On(Hexagon hexagon)
-        {
-            Army sum = Army.Empty;
-            if (trainings.IsEmpty)
-            {
-                return sum;
-            }
-            foreach ((TurnHexagon key, Army training) in trainings)
-            {
-                if (key.Hexagon == hexagon)
-                {
-                    sum += training;
-                }
-            }
-            return sum;
-        }
+        public Army On(Hexagon hexagon) => trainings.Where(x => x.Key.Hexagon == hexagon).Select(x => x.Value).Sum();
     }
 
-    extension(ImmutableDictionary<TurnHexagon, Compound> constructions)
+    extension(IReadOnlyDictionary<TurnHexagon, Compound> constructions)
     {
         /// <summary>
         /// The pending constructions on the hexagon, all completion turns added up.
         /// </summary>
-        public Compound On(Hexagon hexagon)
-        {
-            Compound sum = Compound.Empty;
-            if (constructions.IsEmpty)
-            {
-                return sum;
-            }
-            foreach ((TurnHexagon key, Compound construction) in constructions)
-            {
-                if (key.Hexagon == hexagon)
-                {
-                    sum += construction;
-                }
-            }
-            return sum;
-        }
+        public Compound On(Hexagon hexagon) => constructions.Where(x => x.Key.Hexagon == hexagon).Select(x => x.Value).Sum();
     }
 }

@@ -41,18 +41,12 @@ public static class UncertainFight
         ];
         foreach ((string opponent, UncertainArmy army) in opponents.OrderBy(x => x.Key, StringComparer.Ordinal))
         {
-            List<(Dictionary<string, Combatant> Combatants, double Weight)> extended = [];
-            foreach ((Dictionary<string, Combatant> combatants, double weight) in combinations)
-            {
-                foreach (ArmyVariant variant in army.Variants)
-                {
-                    if (variant.Weight > 0)
-                    {
-                        extended.Add((With(combatants, opponent, variant.Army, army.UpgradeLevels), weight * variant.Weight));
-                    }
-                }
-            }
-            combinations = extended;
+            combinations =
+            [
+                .. combinations.SelectMany(combination => army.Variants
+                    .Where(variant => variant.Weight > 0)
+                    .Select(variant => (With(combination.Combatants, opponent, variant.Army, army.UpgradeLevels), combination.Weight * variant.Weight)))
+            ];
         }
         return [.. combinations.Select(x => new WeightedFight(Combat.Fight(settings, x.Combatants), x.Weight))];
     }
