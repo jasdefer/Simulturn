@@ -19,12 +19,10 @@ public sealed class Game
 {
     private ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> _submissions = ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>>.Empty;
 
-    private GameStanding _standing;
-
     private Game(TurnResult start)
     {
         Last = start;
-        _standing = Standing.Of(start.State);
+        Standing = Rules.Engine.Standing.Of(start.State);
     }
 
     /// <summary>
@@ -37,9 +35,14 @@ public sealed class Game
 
     /// <summary>
     /// The last resolved turn, or the start of the game, with the full state and report.
-    /// Whether the game has ended tells <see cref="Standing.Of"/>.
     /// </summary>
     public TurnResult Last { get; private set; }
+
+    /// <summary>
+    /// Who is defeated and whether the game has ended, as of <see cref="Last"/>. Whoever runs a
+    /// game asks here; <see cref="Rules.Engine.Standing.Of"/> is for a state without a game.
+    /// </summary>
+    public GameStanding Standing { get; private set; }
 
     /// <summary>
     /// The players who still have to submit for the open turn, in seat order: everyone who is
@@ -47,7 +50,7 @@ public sealed class Game
     /// </summary>
     public ImmutableArray<string> Awaited()
     {
-        return Awaited(Last.State, _standing, _submissions);
+        return Awaited(Last.State, Standing, _submissions);
     }
 
     /// <summary>
@@ -71,7 +74,7 @@ public sealed class Game
     public SubmissionAnswer Submit(string playerId, ushort turn, IReadOnlyDictionary<Hexagon, Command> commands)
     {
         GameState state = Last.State;
-        if (_standing.IsGameOver)
+        if (Standing.IsGameOver)
         {
             return new GameOver();
         }
@@ -90,10 +93,10 @@ public sealed class Game
         }
 
         var submissions = _submissions.Add(playerId, commands.ToImmutableDictionary());
-        if (Awaited(state, _standing, submissions).IsEmpty)
+        if (Awaited(state, Standing, submissions).IsEmpty)
         {
             TurnResult next = TurnResolution.Resolve(state, submissions);
-            _standing = Standing.Of(next.State);
+            Standing = Rules.Engine.Standing.Of(next.State);
             Last = next;
             submissions = submissions.Clear();
         }

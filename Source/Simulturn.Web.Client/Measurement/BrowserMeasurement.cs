@@ -15,14 +15,14 @@ namespace Simulturn.Web.Client.Measurement;
 public static class BrowserMeasurement
 {
     private const string BotName = "rules";
-    private const string MapName = nameof(MapGeneratorOptions.Guarded);
     private const int MapSeed = 1;
     private const int FightRuns = 2000;
 
+    private static readonly MapType _map = new(nameof(MapGeneratorOptions.Guarded), MapGeneratorOptions.Guarded);
+
     public static MeasurementResult Run()
     {
-        MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == MapName).Options with { Seed = MapSeed };
-        GameSettings settings = DefaultSettings.Create(map);
+        GameSettings settings = DefaultSettings.Create(_map.Options with { Seed = MapSeed });
         BotEntry entry = BotCatalog.Find(BotName);
 
         ImmutableArray<string> playerIds = settings.SeatOrder();
@@ -35,7 +35,7 @@ public static class BrowserMeasurement
         double gameMilliseconds = Stopwatch.GetElapsedTime(gameStart).TotalMilliseconds;
 
         return new MeasurementResult(
-            $"{BotName} against {BotName} on {MapName}, map seed {MapSeed}",
+            $"{BotName} against {BotName} on {_map.Name}, map seed {MapSeed}",
             match,
             gameMilliseconds,
             timed[playerIds[0]].Turns.ToImmutableArray(),

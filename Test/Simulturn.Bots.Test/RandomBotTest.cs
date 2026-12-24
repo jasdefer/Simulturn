@@ -136,14 +136,14 @@ public sealed class RandomBotTest
     }
 
     [Test]
-    [MethodDataSource(typeof(MatchCases), nameof(MatchCases.MapNames))]
-    public void MirrorMatch_IssuesOnlyValidCommandsOnEveryMapType(string map)
+    [MethodDataSource(typeof(MatchCases), nameof(MatchCases.MapTypes))]
+    public void MirrorMatch_IssuesOnlyValidCommandsOnEveryMapType(MapType map)
     {
         MatchLimits limits = new() { MaxTurns = 300 };
 
         for (int seed = 1; seed <= 3; seed++)
         {
-            GameSettings settings = MatchCases.SettingsOf(map, seed);
+            GameSettings settings = DefaultSettings.Create(map.Options with { Seed = seed });
             Dictionary<string, IBot> bots = new() { { Player, new RandomBot(seed) }, { Opponent, new RandomBot(-seed) } };
 
             // Invalid commands of a bot throw.

@@ -1,5 +1,4 @@
 using Simulturn.Bots.Catalog;
-using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Setup;
 
 namespace Simulturn.Bots.Test;
@@ -10,12 +9,10 @@ namespace Simulturn.Bots.Test;
 /// </summary>
 public sealed class MatchCases
 {
-    public static IEnumerable<string> MapNames() => MapGeneratorOptions.Playable.Select(x => x.Name);
+    public static IEnumerable<Func<MapType>> MapTypes() => MapGeneratorOptions.Playable.Select(x => new Func<MapType>(() => x));
 
-    public static IEnumerable<string> BotNames() => BotCatalog.All.Select(x => x.Name);
-
-    public static GameSettings SettingsOf(string map, int seed)
+    public static IEnumerable<Func<(MapType Map, BotEntry Opponent)>> MapTypesAgainstEveryBot()
     {
-        return DefaultSettings.Create(MapGeneratorOptions.Playable.Single(x => x.Name == map).Options with { Seed = seed });
+        return MapGeneratorOptions.Playable.SelectMany(map => BotCatalog.All.Select(bot => new Func<(MapType, BotEntry)>(() => (map, bot))));
     }
 }

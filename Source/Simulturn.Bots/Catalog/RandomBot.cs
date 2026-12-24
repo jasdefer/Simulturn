@@ -105,7 +105,7 @@ public sealed class RandomBot : IBot
         PlayerState player = view.PlayerState;
         foreach (Hexagon hexagon in view.GameSettings.HexagonSettings.Keys.Order())
         {
-            if (!IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)) || IsForeign(view, hexagon))
+            if (!IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(hexagon)) || IsForeign(hexagon))
             {
                 continue;
             }
@@ -121,7 +121,7 @@ public sealed class RandomBot : IBot
     /// The matter left on the hexagon as far as the player knows: what was last seen, else what
     /// the map started with.
     /// </summary>
-    private int RemainingMatter(PlayerGameState view, Hexagon hexagon)
+    private int RemainingMatter(Hexagon hexagon)
     {
         return Known.Matter(hexagon).Value;
     }
@@ -129,16 +129,16 @@ public sealed class RandomBot : IBot
     /// <summary>
     /// Whether the hexagon belongs to an opponent as far as the player knows.
     /// </summary>
-    private bool IsForeign(PlayerGameState view, Hexagon hexagon)
+    private bool IsForeign(Hexagon hexagon)
     {
-        return !KnownBuildings(view, hexagon).IsEmpty;
+        return !KnownBuildings(hexagon).IsEmpty;
     }
 
     /// <summary>
     /// The buildings of the opponents on the hexagon when it was last seen. A hexagon never seen
     /// holds what the map started with.
     /// </summary>
-    private Compound KnownBuildings(PlayerGameState view, Hexagon hexagon)
+    private Compound KnownBuildings(Hexagon hexagon)
     {
         return Known.Buildings(hexagon).Value.Values.Sum();
     }
@@ -146,9 +146,9 @@ public sealed class RandomBot : IBot
     /// <summary>
     /// Whether somebody else holds the hexagon as far as the player knows, with units or with buildings.
     /// </summary>
-    private bool IsContested(PlayerGameState view, Hexagon hexagon)
+    private bool IsContested(Hexagon hexagon)
     {
-        return KnownUnits(view, hexagon) > 0 || IsForeign(view, hexagon);
+        return KnownUnits(hexagon) > 0 || IsForeign(hexagon);
     }
 
     /// <summary>
@@ -157,8 +157,8 @@ public sealed class RandomBot : IBot
     /// </summary>
     private bool CanTake(PlayerGameState view, Hexagon hexagon, Army army, bool daring)
     {
-        Compound buildings = KnownBuildings(view, hexagon);
-        return IsSafeFor(view, hexagon, army, daring) &&
+        Compound buildings = KnownBuildings(hexagon);
+        return IsSafeFor(hexagon, army, daring) &&
             (buildings.IsEmpty || !Destruction.Of(view.GameSettings, view.PlayerState.UpgradeLevels, army, buildings).IsEmpty);
     }
 
@@ -171,7 +171,7 @@ public sealed class RandomBot : IBot
     /// The units of everybody else on the hexagon when it was last seen. A hexagon never seen
     /// holds what the map started with: a neutral army or the start army of an opponent.
     /// </summary>
-    private int KnownUnits(PlayerGameState view, Hexagon hexagon)
+    private int KnownUnits(Hexagon hexagon)
     {
         return Known.Units(hexagon).Value.Values.Sum();
     }
@@ -194,7 +194,7 @@ public sealed class RandomBot : IBot
             if (player.Compounds.GetValueOrDefault(hexagon).Plane > 0 ||
                 constructions.Plane > 0 ||
                 Occupancy.FreeDots(player.Armies[hexagon], constructions) <= 0 ||
-                !IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(view, hexagon)))
+                !IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(hexagon)))
             {
                 continue;
             }
@@ -250,7 +250,7 @@ public sealed class RandomBot : IBot
     {
         PlayerState player = view.PlayerState;
         Command command = commands.On(hexagon);
-        int remainingMatter = RemainingMatter(view, hexagon);
+        int remainingMatter = RemainingMatter(hexagon);
         int harvesters = Math.Min(Harvest.Capacity(view.GameSettings, hexagon).Dot, remainingMatter / Math.Max(1, _options.DotPayback * Costs.Training(view.GameSettings, Unit.Dot).Matter));
         int builders = (player.Constructions.On(hexagon) + command.Construction).Sum();
         int researchers = command.Research is not null || player.Researches.ContainsKey(hexagon) ? 1 : 0;
@@ -368,13 +368,13 @@ public sealed class RandomBot : IBot
         {
             bool isOwn = player.Armies.GetValueOrDefault(hexagon).Dot > 0 ||
                 !(player.Compounds.GetValueOrDefault(hexagon) + player.Constructions.On(hexagon)).IsEmpty;
-            if (isOwn || IsForeign(view, hexagon) || KnownUnits(view, hexagon) > 0)
+            if (isOwn || IsForeign(hexagon) || KnownUnits(hexagon) > 0)
             {
                 continue;
             }
             bool offersResearch = settings.HexagonSettings[hexagon].ResearchableUpgrades.Any(upgrade =>
                 settings.NextUpgradeLevel(upgrade, player.UpgradeLevels.GetValueOrDefault(upgrade)) is not null);
-            if (offersResearch || IsWorthAPlane(settings, hexagon, RemainingMatter(view, hexagon)))
+            if (offersResearch || IsWorthAPlane(settings, hexagon, RemainingMatter(hexagon)))
             {
                 claims.Add(hexagon);
             }
@@ -435,7 +435,7 @@ public sealed class RandomBot : IBot
                 continue;
             }
             Guard guard = _guards.TryGetValue(hexagon, out Guard known) ? known : new Guard(hexagon, null);
-            if (guard.Target != hexagon && IsContested(view, guard.Target) && !CanTake(view, guard.Target, army, daring))
+            if (guard.Target != hexagon && IsContested(guard.Target) && !CanTake(view, guard.Target, army, daring))
             {
                 // What it set out for has grown too strong since: it stays where it is.
                 guard = new Guard(hexagon, null);
@@ -480,7 +480,7 @@ public sealed class RandomBot : IBot
             {
                 continue;
             }
-            if (IsContested(view, hexagon))
+            if (IsContested(hexagon))
             {
                 if (CanTake(view, hexagon, army, daring))
                 {
@@ -523,7 +523,7 @@ public sealed class RandomBot : IBot
     private Hexagon? Step(PlayerGameState view, Hexagon origin, Hexagon target, Army army, bool daring)
     {
         List<Hexagon> steps = Movement.Destinations(view.GameSettings, origin, army)
-            .Where(x => x.Value == army && (x.Key == target || IsSafeFor(view, x.Key, army, daring)))
+            .Where(x => x.Value == army && (x.Key == target || IsSafeFor(x.Key, army, daring)))
             .Select(x => x.Key)
             .Order()
             .ToList();
@@ -544,9 +544,9 @@ public sealed class RandomBot : IBot
     /// Whether the army outnumbers the units of everybody else the player knows of on the hexagon.
     /// A daring army asks no more.
     /// </summary>
-    private bool IsSafeFor(PlayerGameState view, Hexagon hexagon, Army army, bool daring)
+    private bool IsSafeFor(Hexagon hexagon, Army army, bool daring)
     {
-        return daring || KnownUnits(view, hexagon) < army.Total;
+        return daring || KnownUnits(hexagon) < army.Total;
     }
 
     private Hexagon Roll(List<Hexagon> hexagons)

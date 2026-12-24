@@ -19,8 +19,7 @@ public sealed record SampleGameChoice(MapGeneratorOptions Map, ImmutableArray<st
     /// </summary>
     public static SampleGameChoice Of(string? mapName, string? seed, string? botNames)
     {
-        MapGeneratorOptions map = MapGeneratorOptions.Playable.FirstOrDefault(type => type.Name.Equals(mapName, StringComparison.OrdinalIgnoreCase))?.Options
-            ?? Default.Map;
+        MapGeneratorOptions map = MapGeneratorOptions.Find(mapName)?.Options ?? Default.Map;
         if (int.TryParse(seed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int mapSeed))
         {
             map = map with { Seed = mapSeed };

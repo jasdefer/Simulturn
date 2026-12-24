@@ -40,20 +40,18 @@ public sealed class EngineInvariantsTest
     ];
 
     /// <summary>
-    /// A small disc with matter everywhere and upgrades in the center, plus the map types of the
-    /// generator and a map with neutral armies in the center and on the expansions.
+    /// A small disc with matter everywhere and upgrades in the center, the open map and every map
+    /// type of a real game, one of them with neutral armies in the center and on the expansions.
     /// </summary>
-    private static readonly Dictionary<string, GameSettings> _maps = new()
-    {
-        { "SmallDisc", TestSettings.Create(Maps.Disc(2, matter: 1000)
+    private static readonly Dictionary<string, GameSettings> _maps = new(
+    [
+        new("SmallDisc", TestSettings.Create(Maps.Disc(2, matter: 1000)
             .SetItem(new Hexagon(-2, 0), Maps.Start("Player01"))
             .SetItem(new Hexagon(2, 0), Maps.Start("Player02"))
-            .SetItem(new Hexagon(0, 0), Maps.Hexagon(1000).WithResearch(Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent))) },
-        { "Open", DefaultSettings.Create(MapGeneratorOptions.Open) },
-        { "HomeOnly", DefaultSettings.Create(MapGeneratorOptions.HomeOnly) },
-        { "Expansions", DefaultSettings.Create(MapGeneratorOptions.Expansions) },
-        { "Guarded", DefaultSettings.Create(MapGeneratorOptions.Guarded) }
-    };
+            .SetItem(new Hexagon(0, 0), Maps.Hexagon(1000).WithResearch(Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent)))),
+        new("Open", DefaultSettings.Create(MapGeneratorOptions.Open)),
+        .. MapGeneratorOptions.Playable.Select(x => new KeyValuePair<string, GameSettings>(x.Name, DefaultSettings.Create(x.Options)))
+    ]);
 
     /// <summary>
     /// Every map is a test case of its own, so the maps play side by side.
@@ -82,7 +80,7 @@ public sealed class EngineInvariantsTest
         Action<GameState, Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>, TurnResult> onTurnResolved)
     {
         Game game = Game.Start(gameSettings);
-        while (!Standing.Of(game.Last.State).IsGameOver && game.Last.State.Turn < MaxTurns)
+        while (!game.Standing.IsGameOver && game.Last.State.Turn < MaxTurns)
         {
             GameState state = game.Last.State;
             Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];

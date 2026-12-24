@@ -36,7 +36,7 @@ public sealed class CommandValidator
     /// </summary>
     public static IEnumerable<CommandValidation> Validate(GameState state, string playerId, IReadOnlyDictionary<Hexagon, Command> commands)
     {
-        if (!state.PlayerIds.Contains(playerId))
+        if (!state.PlayerStates.ContainsKey(playerId))
         {
             yield return new InvalidPlayerId(playerId);
             yield break;

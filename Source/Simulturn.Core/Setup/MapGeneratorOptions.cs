@@ -76,6 +76,15 @@ public sealed record MapGeneratorOptions
     ];
 
     /// <summary>
+    /// The playable map type with the name, or null when none has it. Only for a name that comes
+    /// from outside (an address, a list of the browser); code that knows its map type names the preset.
+    /// </summary>
+    public static MapType? Find(string? name)
+    {
+        return Playable.FirstOrDefault(x => x.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
     /// The players in seat order. Only 2, 3 and 6 players can be placed exactly symmetric on a hexagon grid.
     /// </summary>
     public ImmutableArray<string> PlayerIds { get; init; } = Maps.PlayerIds(2);
@@ -146,4 +155,7 @@ public sealed record MapGeneratorOptions
 /// <summary>
 /// A preset of <see cref="MapGeneratorOptions"/> by name.
 /// </summary>
-public sealed record MapType(string Name, MapGeneratorOptions Options);
+public sealed record MapType(string Name, MapGeneratorOptions Options)
+{
+    public override string ToString() => Name;
+}

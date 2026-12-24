@@ -23,7 +23,7 @@ public static class Match
     public static MatchResult Play(GameSettings settings, IReadOnlyDictionary<string, IBot> bots, MatchLimits limits, Action<TurnResult>? onTurn = null)
     {
         Game game = Game.Start(settings);
-        if (!game.Last.State.PlayerIds.SetEquals(bots.Keys))
+        if (!game.Last.State.PlayerIds.ToHashSet().SetEquals(bots.Keys))
         {
             throw new ArgumentException(
                 $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the settings ({string.Join(", ", settings.SeatOrder())}).",
@@ -35,7 +35,7 @@ public static class Match
         while (true)
         {
             GameState state = game.Last.State;
-            switch (Standing.Of(state).Outcome.Value)
+            switch (game.Standing.Outcome.Value)
             {
                 case Victory victory:
                     return MatchResult.WonBy(victory.WinnerId, state.Turn);
