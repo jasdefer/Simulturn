@@ -41,7 +41,7 @@ public static class Movement
     /// </summary>
     public static bool MayReach(GameSettings settings, int distance)
     {
-        return !ReachableArmy(settings, Army.PerUnit(_ => 1), distance).IsEmpty;
+        return !ReachableArmy(settings, new Army() { Triangle = 1, Circle = 1, Square = 1, Dot = 1 }, distance).IsEmpty;
     }
 
     /// <summary>
