@@ -343,8 +343,10 @@ internal sealed partial class Steward
                 // The same size, so that the types decide and not the numbers.
                 double scale = (double)grown.Total / enemy.Total;
                 Army same = enemy.ScaleAndRound(scale);
-                Army third = Army.PerUnit(x => x == Unit.Dot ? 0 : (grown.Total + 2) / 3);
-                value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, third)));
+                // As many units of every fighting type, together about as many as the own army.
+                short third = (short)((grown.Total + 2) / 3);
+                Army even = new() { Triangle = third, Circle = third, Square = third };
+                value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, even)));
             }
             value += 0.05 * Math.Min(own[unit], (short)10) / 10.0;
             if (slots[unit] > 0)
