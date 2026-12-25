@@ -26,7 +26,7 @@ public static class Match
         if (!game.Last.State.PlayerIds.ToHashSet().SetEquals(bots.Keys))
         {
             throw new ArgumentException(
-                $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the settings ({string.Join(", ", settings.SeatOrder())}).",
+                $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the settings ({string.Join(", ", settings.PlayerIds)}).",
                 nameof(bots));
         }
         onTurn?.Invoke(game.Last);

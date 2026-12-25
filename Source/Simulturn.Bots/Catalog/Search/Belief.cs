@@ -31,7 +31,7 @@ internal static class Belief
         var players = ImmutableDictionary.CreateBuilder<string, PlayerState>();
         players.Add(view.PlayerId, view.PlayerState);
         var matter = imagined.RemainingMatter.ToBuilder();
-        foreach (string opponent in imagined.PlayerIds.Where(x => x != view.PlayerId).Order(StringComparer.Ordinal))
+        foreach (string opponent in imagined.PlayerIds.Where(x => x != view.PlayerId))
         {
             players.Add(opponent, new Correction(settings, view, knowledge, opponent, imagined).Apply());
         }

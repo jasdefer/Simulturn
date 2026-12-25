@@ -39,8 +39,7 @@ internal sealed class OpponentModel
         _view = view;
         _knowledge = knowledge;
         Opponents = [.. view.PlayerIds
-            .Where(x => x != view.PlayerId && !view.Standing.DefeatedPlayerIds.Contains(x))
-            .Order(StringComparer.Ordinal)];
+            .Where(x => x != view.PlayerId && !view.Standing.DefeatedPlayerIds.Contains(x))];
     }
 
     /// <summary>

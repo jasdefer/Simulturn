@@ -229,7 +229,6 @@ public static class FogOfWar
             PlayerId = playerId,
             Turn = gameState.Turn,
             GameSettings = gameState.GameSettings,
-            PlayerIds = [.. gameState.PlayerIds],
             PlayerState = playerState,
             Observations = observations.ToImmutableDictionary(),
             Report = GetPlayerTurnReport(report, playerId),

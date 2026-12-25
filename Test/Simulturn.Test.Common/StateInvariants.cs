@@ -164,7 +164,7 @@ public static class StateInvariants
         {
             violations.Add($"The turn advanced from {before.Turn} to {after.Turn}.");
         }
-        if (!after.PlayerIds.ToHashSet().SetEquals(before.PlayerIds))
+        if (!after.PlayerStates.Keys.ToHashSet().SetEquals(before.PlayerStates.Keys))
         {
             violations.Add("The set of players changed.");
         }

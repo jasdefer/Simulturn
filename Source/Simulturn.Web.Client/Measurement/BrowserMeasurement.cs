@@ -25,7 +25,7 @@ public static class BrowserMeasurement
         GameSettings settings = DefaultSettings.Create(_map.Options with { Seed = MapSeed });
         BotEntry entry = BotCatalog.Find(BotName);
 
-        ImmutableArray<string> playerIds = settings.SeatOrder();
+        ImmutableArray<string> playerIds = settings.PlayerIds;
         ImmutableDictionary<string, IBot> seated = Seating.Seat(settings, playerIds, [.. playerIds.Select(_ => entry)]);
         Dictionary<string, TimedBot> timed = seated.ToDictionary(x => x.Key, x => new TimedBot(x.Value));
         Dictionary<string, IBot> bots = timed.ToDictionary(x => x.Key, IBot (x) => x.Value);

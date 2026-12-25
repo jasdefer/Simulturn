@@ -147,16 +147,15 @@ public sealed class TurnResolution
     /// </summary>
     private void DestroyBuildings()
     {
-        ImmutableArray<string> playerIds = _settings.SeatOrder();
         foreach (Hexagon hexagon in _state.Hexagons)
         {
-            foreach (string attackerId in playerIds)
+            foreach (string attackerId in _state.PlayerIds)
             {
                 if (!_players[attackerId].Armies.TryGetValue(hexagon, out var army) || army.IsEmpty)
                 {
                     continue;
                 }
-                foreach (string defenderId in playerIds)
+                foreach (string defenderId in _state.PlayerIds)
                 {
                     if (attackerId == defenderId)
                     {

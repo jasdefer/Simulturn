@@ -13,9 +13,9 @@ public sealed record PlayerGameState
     public required GameSettings GameSettings { get; init; }
 
     /// <summary>
-    /// The ids of all players in the game, including the own player id, in no particular order.
+    /// The ids of all players in the game in seat order, including the own player id.
     /// </summary>
-    public required ImmutableArray<string> PlayerIds { get; init; }
+    public ImmutableArray<string> PlayerIds => GameSettings.PlayerIds;
 
     /// <summary>
     /// The full own state of the player.

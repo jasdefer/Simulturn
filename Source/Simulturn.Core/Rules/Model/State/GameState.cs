@@ -12,10 +12,9 @@ public sealed record GameState
     public ImmutableArray<Hexagon> Hexagons => GameSettings.HexagonSettings.Keys;
 
     /// <summary>
-    /// The players of the game, the defeated ones included. They are in no particular order, see
-    /// <see cref="GameSettings.SeatOrder"/>.
+    /// The players of the game in seat order, the defeated ones included.
     /// </summary>
-    public IEnumerable<string> PlayerIds => PlayerStates.Keys;
+    public ImmutableArray<string> PlayerIds => GameSettings.PlayerIds;
 
     public ImmutableDictionary<string, PlayerState> PlayerStates { get; init; }
     public ImmutableDictionary<Hexagon, int> RemainingMatter { get; init; }

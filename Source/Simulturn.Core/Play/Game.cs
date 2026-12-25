@@ -110,6 +110,6 @@ public sealed class Game
         {
             return [];
         }
-        return [.. state.GameSettings.SeatOrder().Where(x => !standing.DefeatedPlayerIds.Contains(x) && !submissions.ContainsKey(x))];
+        return [.. state.PlayerIds.Where(x => !standing.DefeatedPlayerIds.Contains(x) && !submissions.ContainsKey(x))];
     }
 }

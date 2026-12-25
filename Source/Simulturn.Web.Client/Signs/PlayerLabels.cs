@@ -24,7 +24,7 @@ public static class PlayerLabels
     /// </summary>
     public static FrozenDictionary<string, PlayerLabel> Watching(GameSettings settings)
     {
-        ImmutableArray<string> seats = settings.SeatOrder();
+        ImmutableArray<string> seats = settings.PlayerIds;
         if (seats.Length > _seatPens.Length)
         {
             throw new ArgumentException($"There are pens for {_seatPens.Length} players, the settings have {seats.Length}.", nameof(settings));

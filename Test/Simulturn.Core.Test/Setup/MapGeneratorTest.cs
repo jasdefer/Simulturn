@@ -282,18 +282,18 @@ public sealed class MapGeneratorTest
     }
 
     [Test]
-    public void SeatOrder_OfAGeneratedMap_IsTheOrderOfItsPlayerIds()
+    public void PlayerIds_OfAGeneratedMap_AreInTheOrderOfItsOptions()
     {
         foreach (int playerCount in _playerCounts)
         {
             MapGeneratorOptions options = MapGeneratorOptions.Open with { PlayerIds = Maps.PlayerIds(playerCount) };
 
-            DefaultSettings.Create(options).SeatOrder().ShouldBe(options.PlayerIds);
+            DefaultSettings.Create(options).PlayerIds.ShouldBe(options.PlayerIds);
         }
     }
 
     [Test]
-    public void SeatOrder_SortsThePlayersByIdAndNamesEachOnce()
+    public void PlayerIds_OfTheSettings_AreSortedAndNameEachPlayerOnce()
     {
         // South starts on two hexagons and is still one seat. A hexagon without a start is no seat.
         var map = Maps.Line(-2, 2)
@@ -301,6 +301,15 @@ public sealed class MapGeneratorTest
             .SetItem(new Hexagon(-1, 0), Maps.Start("South"))
             .SetItem(new Hexagon(2, 0), Maps.Start("North"));
 
-        DefaultSettings.Create(map).SeatOrder().ShouldBe(["North", "South"]);
+        DefaultSettings.Create(map).PlayerIds.ShouldBe(["North", "South"]);
+    }
+
+    [Test]
+    public void PlayerIds_OfSettingsCopiedWithAnotherMap_AreThePlayersOfTheNewMap()
+    {
+        GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Open);
+        GameSettings other = DefaultSettings.Create(MapGeneratorOptions.Open with { PlayerIds = Maps.PlayerIds(3) });
+
+        (settings with { HexagonSettings = other.HexagonSettings }).PlayerIds.ShouldBe(["Player01", "Player02", "Player03"]);
     }
 }
