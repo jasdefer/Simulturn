@@ -50,7 +50,7 @@ public sealed class EngineInvariantsTest
             .SetItem(new Hexagon(2, 0), Maps.Start("Player02"))
             .SetItem(new Hexagon(0, 0), Maps.Hexagon(1000).WithResearch(Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent)))),
         new("Open", DefaultSettings.Create(MapGeneratorOptions.Open)),
-        .. MapGeneratorOptions.Playable.Select(x => new KeyValuePair<string, GameSettings>(x.Name, DefaultSettings.Create(x.Options)))
+        .. Enum.GetValues<MapType>().Select(x => new KeyValuePair<string, GameSettings>(x.ToString(), DefaultSettings.Create(MapGeneratorOptions.Of(x))))
     ]);
 
     /// <summary>

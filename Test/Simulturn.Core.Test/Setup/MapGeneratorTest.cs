@@ -15,12 +15,13 @@ public sealed class MapGeneratorTest
 {
     private static readonly int[] _playerCounts = [2, 3, 6];
 
-    private static IEnumerable<(string Name, MapGeneratorOptions Options)> MapTypes()
+    private static IEnumerable<(string Name, MapGeneratorOptions Options)> Presets()
     {
         yield return ("Open", MapGeneratorOptions.Open);
-        yield return ("HomeOnly", MapGeneratorOptions.HomeOnly);
-        yield return ("Expansions", MapGeneratorOptions.Expansions);
-        yield return ("Guarded", MapGeneratorOptions.Guarded);
+        foreach (MapType type in Enum.GetValues<MapType>())
+        {
+            yield return (type.ToString(), MapGeneratorOptions.Of(type));
+        }
     }
 
     /// <summary>
@@ -109,7 +110,7 @@ public sealed class MapGeneratorTest
     [Test]
     public void Map_LooksTheSameFromEverySeat()
     {
-        foreach ((string name, MapGeneratorOptions preset) in MapTypes())
+        foreach ((string name, MapGeneratorOptions preset) in Presets())
         {
             foreach (int playerCount in _playerCounts)
             {
@@ -134,7 +135,7 @@ public sealed class MapGeneratorTest
     [Test]
     public void EveryMapType_IsAValidGameWithTheDefaultSettings()
     {
-        foreach ((string name, MapGeneratorOptions preset) in MapTypes())
+        foreach ((string name, MapGeneratorOptions preset) in Presets())
         {
             foreach (int playerCount in _playerCounts)
             {

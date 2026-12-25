@@ -18,11 +18,11 @@ public static class BrowserMeasurement
     private const int MapSeed = 1;
     private const int FightRuns = 2000;
 
-    private static readonly MapType _map = new(nameof(MapGeneratorOptions.Guarded), MapGeneratorOptions.Guarded);
+    private const MapType Map = MapType.Guarded;
 
     public static MeasurementResult Run()
     {
-        GameSettings settings = DefaultSettings.Create(_map.Options with { Seed = MapSeed });
+        GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Of(Map) with { Seed = MapSeed });
         BotEntry entry = BotCatalog.Find(BotName);
 
         ImmutableArray<string> playerIds = settings.PlayerIds;
@@ -35,7 +35,7 @@ public static class BrowserMeasurement
         double gameMilliseconds = Stopwatch.GetElapsedTime(gameStart).TotalMilliseconds;
 
         return new MeasurementResult(
-            $"{BotName} against {BotName} on {_map.Name}, map seed {MapSeed}",
+            $"{BotName} against {BotName} on {Map}, map seed {MapSeed}",
             match,
             gameMilliseconds,
             timed[playerIds[0]].Turns.ToImmutableArray(),

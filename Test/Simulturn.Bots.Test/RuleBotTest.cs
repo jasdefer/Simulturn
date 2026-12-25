@@ -252,7 +252,7 @@ public sealed class RuleBotTest
 
         for (int seed = 1; seed <= 2; seed++)
         {
-            GameSettings settings = DefaultSettings.Create(map.Options with { Seed = seed });
+            GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Of(map) with { Seed = seed });
             Dictionary<string, IBot> bots = new() { { Player, new RuleBot(seed) }, { Opponent, opponent.Create(-seed) } };
 
             // Invalid commands of a bot throw.

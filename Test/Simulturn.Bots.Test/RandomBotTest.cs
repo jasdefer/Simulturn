@@ -143,7 +143,7 @@ public sealed class RandomBotTest
 
         for (int seed = 1; seed <= 3; seed++)
         {
-            GameSettings settings = DefaultSettings.Create(map.Options with { Seed = seed });
+            GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Of(map) with { Seed = seed });
             Dictionary<string, IBot> bots = new() { { Player, new RandomBot(seed) }, { Opponent, new RandomBot(-seed) } };
 
             // Invalid commands of a bot throw.
