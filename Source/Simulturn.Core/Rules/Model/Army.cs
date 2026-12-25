@@ -132,6 +132,35 @@ public readonly struct Army : IEquatable<Army>, IAdditionOperators<Army, Army, A
         };
     }
 
+    /// <summary>
+    /// The army times the factor, every unit type on its own rounded down to whole units.
+    /// </summary>
+    public Army ScaleAndFloor(double factor)
+    {
+        return new Army()
+        {
+            Triangle = (short)Math.Floor(Triangle * factor),
+            Circle = (short)Math.Floor(Circle * factor),
+            Square = (short)Math.Floor(Square * factor),
+            Dot = (short)Math.Floor(Dot * factor)
+        };
+    }
+
+    /// <summary>
+    /// The army times the factor, every unit type on its own rounded to the nearest whole unit,
+    /// a half to the even one like <see cref="Math.Round(double)"/>.
+    /// </summary>
+    public Army ScaleAndRound(double factor)
+    {
+        return new Army()
+        {
+            Triangle = (short)Math.Round(Triangle * factor),
+            Circle = (short)Math.Round(Circle * factor),
+            Square = (short)Math.Round(Square * factor),
+            Dot = (short)Math.Round(Dot * factor)
+        };
+    }
+
     public static Army Min(Army a, Army b)
     {
         return new Army()

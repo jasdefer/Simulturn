@@ -342,7 +342,7 @@ internal sealed partial class Steward
             {
                 // The same size, so that the types decide and not the numbers.
                 double scale = (double)grown.Total / enemy.Total;
-                Army same = Army.PerUnit(x => (int)Math.Round(enemy[x] * scale));
+                Army same = enemy.ScaleAndRound(scale);
                 Army third = Army.PerUnit(x => x == Unit.Dot ? 0 : (grown.Total + 2) / 3);
                 value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, third)));
             }

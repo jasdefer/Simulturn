@@ -152,7 +152,7 @@ public static class Combat
     private static Army Round(Army army, double fraction)
     {
         int total = (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero);
-        Army rounded = Army.PerUnit(unit => (int)Math.Floor(army[unit] * fraction));
+        Army rounded = army.ScaleAndFloor(fraction);
         for (int missing = total - rounded.Total; missing > 0; missing--)
         {
             Unit next = default;
