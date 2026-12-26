@@ -89,6 +89,49 @@ public sealed class SearchBotTest
     }
 
     [Test]
+    public void Belief_GuardThatLostUnits_HasAsManyUnitsAsAreSeen()
+    {
+        Army guard = new() { Triangle = 2, Circle = 2, Square = 2 };
+        GameSettings settings = TestSettings.Create(
+            Maps.Line(-2, 2)
+                .SetItem(_start, Maps.Start(Player))
+                .SetItem(_next, new HexagonSettings() { NeutralArmy = guard })
+                .SetItem(_opponentStart, Maps.Start(Opponent)));
+        GameState start = new(settings);
+
+        for (short units = 1; units <= guard.Total; units++)
+        {
+            // Only the number is seen, so the types that are left do not matter.
+            GameState state = start with { NeutralArmies = start.NeutralArmies.SetItem(_next, new Army() { Triangle = units }) };
+            PlayerGameState view = FogOfWar.GetPlayerGameState(state, Player);
+
+            GameState belief = Belief.After(null, view, Knowledge.After(null, view), new Strategy());
+
+            belief.NeutralArmies[_next].Total.ShouldBe(units);
+        }
+    }
+
+    [Test]
+    public void Belief_ArmyWithFewerUnitsThanImagined_KeepsItsMix()
+    {
+        GameSettings settings = TestSettings.Create(
+            Maps.Line(-2, 2)
+                .SetItem(_start, Maps.Start(Player))
+                .SetItem(_next, Maps.Start(Opponent, 10000, new Army() { Triangle = 10, Circle = 2 })));
+        GameState start = new(settings);
+        PlayerState opponent = start.PlayerStates[Opponent];
+        GameState state = start with
+        {
+            PlayerStates = start.PlayerStates.SetItem(Opponent, opponent with { Armies = opponent.Armies.SetItem(_next, new Army() { Square = 5 }) })
+        };
+        PlayerGameState view = FogOfWar.GetPlayerGameState(state, Player);
+
+        GameState belief = Belief.After(null, view, Knowledge.After(null, view), new Strategy());
+
+        belief.PlayerStates[Opponent].Armies[_next].ShouldBe(new Army() { Triangle = 4, Circle = 1 });
+    }
+
+    [Test]
     public void Rollout_VictoryNow_IsWorthMoreThanTheSameVictoryLater()
     {
         // The same army razes the undefended base from three, two and one hexagon away.
