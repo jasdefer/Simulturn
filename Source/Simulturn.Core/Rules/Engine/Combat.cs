@@ -30,17 +30,22 @@ public static class Combat
             }
         }
 
-        var armies = ImmutableDictionary<string, Army>.Empty;
-        var reportedLosses = ImmutableDictionary<string, Army>.Empty;
-        var upgradeLevels = ImmutableDictionary<string, ImmutableDictionary<Upgrade, byte>>.Empty;
+        var armies = ImmutableDictionary.CreateBuilder<string, Army>();
+        var reportedLosses = ImmutableDictionary.CreateBuilder<string, Army>();
+        var upgradeLevels = ImmutableDictionary.CreateBuilder<string, ImmutableDictionary<Upgrade, byte>>();
         for (int i = 0; i < sides.Length; i++)
         {
             (string playerId, Combatant combatant) = sides[i];
-            armies = armies.Add(playerId, combatant.Army);
-            reportedLosses = reportedLosses.Add(playerId, Army.Min(combatant.Army, losses[i]));
-            upgradeLevels = upgradeLevels.Add(playerId, UpgradeRules.ActingOn(settings, combatant.UpgradeLevels, combatant.Army));
+            armies.Add(playerId, combatant.Army);
+            reportedLosses.Add(playerId, Army.Min(combatant.Army, losses[i]));
+            upgradeLevels.Add(playerId, UpgradeRules.ActingOn(settings, combatant.UpgradeLevels, combatant.Army));
         }
-        return new FightReport() { Armies = armies, Losses = reportedLosses, UpgradeLevels = upgradeLevels };
+        return new FightReport()
+        {
+            Armies = armies.ToImmutable(),
+            Losses = reportedLosses.ToImmutable(),
+            UpgradeLevels = upgradeLevels.ToImmutable()
+        };
     }
 
     /// <summary>
