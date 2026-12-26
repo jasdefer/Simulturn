@@ -550,7 +550,7 @@ internal static class Belief
             }
             if (slots.IsEmpty)
             {
-                slots = new Army() { Triangle = 1, Circle = 1, Square = 1 };
+                slots = FightingUnits.OneOfEach;
             }
             return Part(count * slots, count, dotsFirst: false);
         }

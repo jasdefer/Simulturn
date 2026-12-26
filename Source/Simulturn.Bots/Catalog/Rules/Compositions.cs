@@ -72,7 +72,7 @@ internal static class Compositions
             return ExpectedMix.None;
         }
         int rest = Math.Max(0, units - known.Total);
-        Army production = slots.IsEmpty ? new Army() { Triangle = 1, Circle = 1, Square = 1 } : slots;
+        Army production = slots.IsEmpty ? FightingUnits.OneOfEach : slots;
         // Both parts in whole units: the known army scaled by the size of the production, the
         // production by the units beyond the known ones.
         return ExpectedMix.Of(production.Total * known + rest * production);

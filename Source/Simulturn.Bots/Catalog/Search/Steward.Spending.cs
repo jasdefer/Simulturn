@@ -344,8 +344,8 @@ internal sealed partial class Steward
                 double scale = (double)grown.Total / enemy.Total;
                 Army same = enemy.ScaleAndRound(scale);
                 // As many units of every fighting type, together about as many as the own army.
-                short third = (short)((grown.Total + 2) / 3);
-                Army even = new() { Triangle = third, Circle = third, Square = third };
+                int types = _fighterTypes.Length;
+                Army even = (grown.Total + types - 1) / types * FightingUnits.OneOfEach;
                 value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, even)));
             }
             value += 0.05 * Math.Min(own[unit], (short)10) / 10.0;
