@@ -76,7 +76,7 @@ Determinism (own tests):
 
 The invariants are test code, not part of `StateValidator.Validate`. `StateValidator.Validate` checks what a client must be able to check on a single state. The invariants may know the previous state and the commands, and they may be expensive.
 
-Scale: the number of seeds and turns is a constant in the test. The whole suite runs in a few seconds. Every map is a test case of its own (`MapNames`), so the maps play side by side; the runtime settings for that are in `Test/Directory.Build.props`. If a test ever takes more than a few seconds, it gets a TUnit category so it can be excluded from the default run. Whoever wants more raises the constant locally.
+Scale: the number of seeds and turns is a constant in the test. The whole suite takes about 45 seconds on a laptop, nearly all of it for the tests of the lab. Every map is a test case of its own (`MapNames`), so the maps play side by side; the runtime settings for that are in `Test/Directory.Build.props`. Whoever wants more raises the constant locally.
 
 ### Layer 4: Bots
 
@@ -107,7 +107,7 @@ Test/
   Simulturn.Core.Console/   not a test, manual play
 ```
 
-`Simulturn.Test.Common` references `Simulturn.Core` and Shouldly, never a bot project. Production code gets no test dependency. The standard rules and the maps live in production code, in `Simulturn.Core/Setup`: `DefaultSettings` is the only copy of the rules, `Maps` builds fixed maps by hand, `MapGenerator` builds fair maps from `MapGeneratorOptions` (types `Open`, `HomeOnly`, `Expansions`, `Guarded`). `TestSettings` delegates to `DefaultSettings`; console and tests share that source.
+`Simulturn.Test.Common` references `Simulturn.Core` and Shouldly, never a bot project. Production code gets no test dependency. The standard rules and the maps live in production code, in `Simulturn.Core/Setup`: `DefaultSettings` is the only copy of the rules, `Maps` builds fixed maps by hand, `MapGenerator` builds fair maps from `MapGeneratorOptions` (the map types `HomeOnly`, `Expansions` and `Guarded` of `MapType`, and the preset `Open` for tests and the console). `TestSettings` delegates to `DefaultSettings`; console and tests share that source.
 
 ## UI and server
 

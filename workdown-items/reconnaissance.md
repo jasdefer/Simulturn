@@ -13,7 +13,7 @@ Die Sicht zeigt von einer gegnerischen Armee nur die Zahl der Einheiten. Welche 
 Stand 2026-11-15, vor der Umsetzung neu zu prüfen.
 
 - `HexagonObservation.OpponentUnitCounts` hält pro Gegner eine Zahl. Auch auf einem voll sichtbaren Hexagon gibt es nicht mehr.
-- Die Sichtweiten `VisibilityRange` und `PartialVisibilityRange` gelten für alle Einheitentypen und alle Spieler gleich. Eine Stelle, die die wirksame Sicht eines Spielers liefert, gibt es noch nicht; `FogOfWar.GetVisibility` liest die Settings direkt.
+- Die Sichtweiten `VisibilityRange` und `PartialVisibilityRange` gelten für alle Einheitentypen und alle Spieler gleich. Eine Stelle, die die wirksame Sicht eines Spielers liefert, gibt es noch nicht; `FogOfWar.VisibilityAt` liest die Settings direkt.
 - `UpgradeRules.ActingOn` liefert bereits die Upgrades, die auf eine Armee wirken. Die Regel steht fest: Wer die Zusammensetzung erkennt, sieht auch diese Upgrades.
 
 ## Ideen
