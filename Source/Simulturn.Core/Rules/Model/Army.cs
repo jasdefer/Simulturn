@@ -133,17 +133,37 @@ public readonly struct Army : IEquatable<Army>, IAdditionOperators<Army, Army, A
     }
 
     /// <summary>
-    /// The army times the factor, every unit type on its own rounded down to whole units.
+    /// The army times the factor in whole units, <paramref name="total"/> of them together, so that
+    /// the mix is kept as well as whole units allow: every type is rounded down, and the types with
+    /// the largest remainders give the units still missing, in the order of <see cref="Unit"/> when
+    /// two are the same.
     /// </summary>
-    public Army ScaleAndFloor(double factor)
+    /// <param name="total">The size of the army times the factor, rounded down or up to a whole number.</param>
+    public Army ScaleToTotal(double factor, int total)
     {
-        return new Army()
+        Army scaled = new()
         {
             Triangle = (short)Math.Floor(Triangle * factor),
             Circle = (short)Math.Floor(Circle * factor),
             Square = (short)Math.Floor(Square * factor),
             Dot = (short)Math.Floor(Dot * factor)
         };
+        for (int missing = total - scaled.Total; missing > 0; missing--)
+        {
+            Unit next = default;
+            double largest = double.MinValue;
+            foreach (Unit unit in EnumValues.Units)
+            {
+                // Below zero for a type that already got its unit, so no type gets a second one.
+                double remainder = this[unit] * factor - scaled[unit];
+                if (remainder > largest)
+                {
+                    (next, largest) = (unit, remainder);
+                }
+            }
+            scaled = scaled.AddUnit(next, 1);
+        }
+        return scaled;
     }
 
     /// <summary>

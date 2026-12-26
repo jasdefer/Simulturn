@@ -150,29 +150,10 @@ public static class Combat
     }
 
     /// <summary>
-    /// The given fraction of an army in whole units. The number of units is the fraction of the
-    /// whole army rounded to the nearest unit; the types with the largest remainders give the
-    /// units that the rounding adds, in the order of <see cref="Unit"/> when two are the same.
+    /// The given fraction of an army in whole units, the number of units rounded to the nearest one.
     /// </summary>
     private static Army Round(Army army, double fraction)
     {
-        int total = (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero);
-        Army rounded = army.ScaleAndFloor(fraction);
-        for (int missing = total - rounded.Total; missing > 0; missing--)
-        {
-            Unit next = default;
-            double largest = double.MinValue;
-            foreach (Unit unit in EnumValues.Units)
-            {
-                // Below zero for a type that already got its unit, so no type gets a second one.
-                double remainder = army[unit] * fraction - rounded[unit];
-                if (remainder > largest)
-                {
-                    (next, largest) = (unit, remainder);
-                }
-            }
-            rounded = rounded.AddUnit(next, 1);
-        }
-        return rounded;
+        return army.ScaleToTotal(fraction, (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero));
     }
 }

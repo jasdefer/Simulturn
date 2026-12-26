@@ -1,6 +1,4 @@
-using Simulturn.Core.Rules.Model;
-
-namespace Simulturn.Core.Rules.Engine;
+namespace Simulturn.Core.Rules.Model;
 
 internal static class EnumValues
 {

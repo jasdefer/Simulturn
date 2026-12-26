@@ -168,7 +168,7 @@ Follow local conventions in touched files first. The formatting is what `.editor
 - Use `readonly struct` for value objects (`Army`, `Hexagon` patterns)
 - Seal every class and record that has no derived types, public ones too; CA1852 only warns for internal types, public types are sealed by convention
 - Value objects implement `IEquatable<T>`, `GetHashCode` and `==`/`!=` (`Army`, `Compound` patterns)
-- An `Army` or a `Compound` computed per type is built with `Army.PerUnit` or `Compound.PerBuilding`, not with a loop over the enum. An army times a fraction is `ScaleAndFloor` or `ScaleAndRound`: there is no operator for it, the name says how it is rounded
+- An `Army` or a `Compound` computed per type is built with `Army.PerUnit` or `Compound.PerBuilding`, not with a loop over the enum. An army times a fraction is `ScaleToTotal` (a given number of units, the mix kept: the losses of a fight, a part of an army) or `ScaleAndRound` (every type on its own, so the number of units may be off): there is no operator for it, the name says how it is rounded
 - Use `.ToBuilder()` only inside mutation-heavy logic, then convert back to immutable
 - Data that is built once and read every turn (`GameSettings` maps) uses `FrozenDictionary`; state that changes per turn uses `ImmutableDictionary`
 - Accept `IReadOnlyDictionary`/`IReadOnlyList` as parameters, never store them as properties
