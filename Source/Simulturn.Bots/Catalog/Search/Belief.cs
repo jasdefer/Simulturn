@@ -126,7 +126,7 @@ internal static class Belief
                 continue;
             }
             int units = knowledge.Units(hexagon).Value.GetValueOrDefault(Neutral.Id);
-            Army left = units >= start.Total ? start : Army.PerUnit(unit => (int)Math.Round((double)start[unit] * units / start.Total));
+            Army left = units >= start.Total ? start : start.ScaleToTotal((double)units / start.Total, units);
             if (view.Observations.GetValueOrDefault(hexagon)?.Visibility < FogOfWar.UnitObservationThreshold || !view.Observations.ContainsKey(hexagon))
             {
                 left = Army.Min(left, imagined.NeutralArmies.GetValueOrDefault(hexagon));
@@ -628,22 +628,8 @@ internal static class Belief
             int fighters = army.Total - army.Dot;
             int dots = dotsFirst ? Math.Min(units, army.Dot) : Math.Max(0, units - fighters);
             int left = units - dots;
-            Army part = new() { Dot = (short)dots };
-            Army rest = army with { Dot = 0 };
-            for (int i = 0; i < left; i++)
-            {
-                Unit most = Unit.Triangle;
-                foreach (Unit unit in Combat.CounteringUnits)
-                {
-                    if (rest[unit] > rest[most])
-                    {
-                        most = unit;
-                    }
-                }
-                rest = rest.AddUnit(most, -1);
-                part = part.AddUnit(most, 1);
-            }
-            return part;
+            Army part = left == 0 ? Army.Empty : (army with { Dot = 0 }).ScaleToTotal((double)left / fighters, left);
+            return part with { Dot = (short)dots };
         }
     }
 }
