@@ -41,7 +41,7 @@ internal static class Lookout
         }
         Hexagon? best = null;
         double bestScore = double.MinValue;
-        foreach (Hexagon hexagon in settings.HexagonSettings.Keys.Order())
+        foreach (Hexagon hexagon in settings.Hexagons)
         {
             double score = 0;
             bool exposed = settings.HexagonSettings[hexagon].Matter > 0;

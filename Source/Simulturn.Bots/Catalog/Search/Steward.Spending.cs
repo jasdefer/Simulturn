@@ -342,9 +342,11 @@ internal sealed partial class Steward
             {
                 // The same size, so that the types decide and not the numbers.
                 double scale = (double)grown.Total / enemy.Total;
-                Army same = Army.PerUnit(x => (int)Math.Round(enemy[x] * scale));
-                Army third = Army.PerUnit(x => x == Unit.Dot ? 0 : (grown.Total + 2) / 3);
-                value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, third)));
+                Army same = enemy.ScaleAndRound(scale);
+                // As many units of every fighting type, together about as many as the own army.
+                int types = _fighterTypes.Length;
+                Army even = (grown.Total + types - 1) / types * FightingUnits.OneOfEach;
+                value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, even)));
             }
             value += 0.05 * Math.Min(own[unit], (short)10) / 10.0;
             if (slots[unit] > 0)

@@ -1,4 +1,5 @@
 ﻿using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace Simulturn.Core.Rules.Model;
 
@@ -115,6 +116,11 @@ public readonly struct Army : IEquatable<Army>, IAdditionOperators<Army, Army, A
     /// <summary>
     /// The army with the count the function gives for every unit type.
     /// </summary>
+    /// <remarks>
+    /// Inlined because the search bot computes hundreds of thousands of fights: the compiler can
+    /// then do without allocating the function of the caller.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Army PerUnit(Func<Unit, int> count)
     {
         return new Army()
@@ -123,6 +129,55 @@ public readonly struct Army : IEquatable<Army>, IAdditionOperators<Army, Army, A
             Circle = (short)count(Unit.Circle),
             Square = (short)count(Unit.Square),
             Dot = (short)count(Unit.Dot)
+        };
+    }
+
+    /// <summary>
+    /// The army times the factor in whole units, <paramref name="total"/> of them together, so that
+    /// the mix is kept as well as whole units allow: every type is rounded down, and the types with
+    /// the largest remainders give the units still missing, in the order of <see cref="Unit"/> when
+    /// two are the same.
+    /// </summary>
+    /// <param name="total">The size of the army times the factor, rounded down or up to a whole number.</param>
+    public Army ScaleToTotal(double factor, int total)
+    {
+        Army scaled = new()
+        {
+            Triangle = (short)Math.Floor(Triangle * factor),
+            Circle = (short)Math.Floor(Circle * factor),
+            Square = (short)Math.Floor(Square * factor),
+            Dot = (short)Math.Floor(Dot * factor)
+        };
+        for (int missing = total - scaled.Total; missing > 0; missing--)
+        {
+            Unit next = default;
+            double largest = double.MinValue;
+            foreach (Unit unit in EnumValues.Units)
+            {
+                // Below zero for a type that already got its unit, so no type gets a second one.
+                double remainder = this[unit] * factor - scaled[unit];
+                if (remainder > largest)
+                {
+                    (next, largest) = (unit, remainder);
+                }
+            }
+            scaled = scaled.AddUnit(next, 1);
+        }
+        return scaled;
+    }
+
+    /// <summary>
+    /// The army times the factor, every unit type on its own rounded to the nearest whole unit,
+    /// a half to the even one like <see cref="Math.Round(double)"/>.
+    /// </summary>
+    public Army ScaleAndRound(double factor)
+    {
+        return new Army()
+        {
+            Triangle = (short)Math.Round(Triangle * factor),
+            Circle = (short)Math.Round(Circle * factor),
+            Square = (short)Math.Round(Square * factor),
+            Dot = (short)Math.Round(Dot * factor)
         };
     }
 

@@ -5,8 +5,17 @@ namespace Simulturn.Core.Rules.Model.State;
 public sealed record GameState
 {
     public GameSettings GameSettings { get; init; }
-    public ImmutableHashSet<Hexagon> Hexagons { get; init; }
-    public ImmutableHashSet<string> PlayerIds { get; init; }
+
+    /// <summary>
+    /// The hexagons of the map, sorted.
+    /// </summary>
+    public ImmutableArray<Hexagon> Hexagons => GameSettings.Hexagons;
+
+    /// <summary>
+    /// The players of the game in seat order, the defeated ones included.
+    /// </summary>
+    public ImmutableArray<string> PlayerIds => GameSettings.PlayerIds;
+
     public ImmutableDictionary<string, PlayerState> PlayerStates { get; init; }
     public ImmutableDictionary<Hexagon, int> RemainingMatter { get; init; }
 
@@ -21,7 +30,6 @@ public sealed record GameState
     public GameState(GameSettings gameSettings)
     {
         GameSettings = gameSettings;
-        Hexagons = GameSettings.HexagonSettings.Keys.ToImmutableHashSet();
         RemainingMatter = GameSettings.HexagonSettings.ToImmutableDictionary(
             x => x.Key,
             x => x.Value.Matter);
@@ -43,8 +51,7 @@ public sealed record GameState
                     UpgradeLevels = upgradeLevels
                 };
             });
-        PlayerIds = PlayerStates.Keys.ToImmutableHashSet();
-        if (PlayerIds.Contains(Neutral.Id))
+        if (PlayerStates.ContainsKey(Neutral.Id))
         {
             throw new ArgumentException($"The player id '{Neutral.Id}' is reserved for the neutral armies.", nameof(gameSettings));
         }
@@ -58,34 +65,5 @@ public sealed record GameState
                 throw new ArgumentException($"{hexagon} is a start hexagon and holds a neutral army. A player cannot start on a hexagon with guards.", nameof(gameSettings));
             }
         }
-    }
-
-    /// <summary>
-    /// Creates a game state from explicit parts. Intended for client side what-if simulation
-    /// of believed states (e.g. by bots); real games only ever evolve through
-    /// <see cref="TurnResolution.Resolve"/>. The caller is responsible for the consistency of the parts.
-    /// </summary>
-    public static GameState FromParts(GameSettings gameSettings,
-        ushort turn,
-        ImmutableDictionary<string, PlayerState> playerStates,
-        ImmutableDictionary<Hexagon, int> remainingMatter,
-        ImmutableDictionary<Hexagon, Army> neutralArmies)
-    {
-        return new GameState(gameSettings, turn, playerStates, remainingMatter, neutralArmies);
-    }
-
-    private GameState(GameSettings gameSettings,
-        ushort turn,
-        ImmutableDictionary<string, PlayerState> playerStates,
-        ImmutableDictionary<Hexagon, int> remainingMatter,
-        ImmutableDictionary<Hexagon, Army> neutralArmies)
-    {
-        GameSettings = gameSettings;
-        PlayerIds = playerStates.Keys.ToImmutableHashSet();
-        Turn = turn;
-        Hexagons = GameSettings.HexagonSettings.Keys.ToImmutableHashSet();
-        RemainingMatter = remainingMatter;
-        NeutralArmies = neutralArmies;
-        PlayerStates = playerStates;
     }
 }

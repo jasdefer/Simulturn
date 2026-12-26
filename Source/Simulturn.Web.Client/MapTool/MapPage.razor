@@ -18,10 +18,10 @@
     <div class="row">
         <label>
             Map
-            <select @bind="_mapName" @bind:after="Play">
-                @foreach (MapType type in MapGeneratorOptions.Playable)
+            <select @bind="_mapType" @bind:after="Play">
+                @foreach (MapType type in Enum.GetValues<MapType>())
                 {
-                    <option value="@type.Name">@type.Name</option>
+                    <option value="@type">@type</option>
                 }
             </select>
         </label>
@@ -78,7 +78,7 @@
     private static readonly (string Name, string Scheme)[] _schemes = [("System", ""), ("Light", "light"), ("Dark", "dark")];
 
     private string _scheme = "";
-    private string _mapName = MapGeneratorOptions.Playable[0].Name;
+    private MapType _mapType = MapType.HomeOnly;
     private int _seed = 1;
     private readonly string[] _botNames = ["rules", "random"];
     private int _width = 640;
@@ -97,7 +97,7 @@
         _game = null;
         StateHasChanged();
 
-        MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == _mapName).Options with { Seed = _seed };
+        MapGeneratorOptions map = MapGeneratorOptions.Of(_mapType) with { Seed = _seed };
         _game = await SampleGame.PlayAfterDrawing(map, _botNames);
         _players = PlayerLabels.Watching(_game.Turns[0].State.GameSettings);
         _turn = Math.Min(_turn, LastTurn);

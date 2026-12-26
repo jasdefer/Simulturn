@@ -41,7 +41,7 @@ public sealed class GameStateTest
         var gameState = new GameState(_gameSettings);
         StateValidator.Validate(gameState).ShouldBeEmpty();
         gameState.Turn.ShouldBe((ushort)0);
-        gameState.Hexagons.Count.ShouldBe(7);
+        gameState.Hexagons.Length.ShouldBe(7);
         gameState.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
@@ -81,7 +81,7 @@ public sealed class GameStateTest
 
         var newTurn = gameState.AfterTurn(_noCommands);
         newTurn.Turn.ShouldBe((ushort)1);
-        newTurn.Hexagons.Count.ShouldBe(7);
+        newTurn.Hexagons.Length.ShouldBe(7);
         newTurn.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
@@ -123,7 +123,7 @@ public sealed class GameStateTest
         };
         var turn1 = gameState.AfterTurn(dict);
         turn1.Turn.ShouldBe((ushort)1);
-        turn1.Hexagons.Count.ShouldBe(7);
+        turn1.Hexagons.Length.ShouldBe(7);
         turn1.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()
@@ -165,7 +165,7 @@ public sealed class GameStateTest
         };
         var turn1 = gameState.AfterTurn(dict);
         turn1.Turn.ShouldBe((ushort)1);
-        turn1.Hexagons.Count.ShouldBe(7);
+        turn1.Hexagons.Length.ShouldBe(7);
         turn1.Hexagons.Select(hexagon => hexagon.X + hexagon.Y + hexagon.Z)
             .Distinct()
             .Single()

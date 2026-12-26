@@ -75,8 +75,10 @@ internal static class Rollout
         double best = 0;
         double fight = 0;
         PlayerState me = state.PlayerStates[playerId];
-        foreach ((string id, PlayerState player) in state.PlayerStates)
+        // In seat order: a sum of fractions depends on the order.
+        foreach (string id in state.PlayerIds)
         {
+            PlayerState player = state.PlayerStates[id];
             double worth = Worth(state, player);
             if (id == playerId)
             {

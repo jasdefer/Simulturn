@@ -88,15 +88,19 @@ public static class StateInvariants
     {
         PlayerGameState view = FogOfWar.GetPlayerGameState(state, playerId);
         PlayerState player = state.PlayerStates[playerId];
-        var visibilities = FogOfWar.GetVisibility(player.Armies, state.GameSettings);
         var opponents = state.PlayerStates.Where(x => x.Key != playerId).ToList();
         foreach ((Hexagon hexagon, HexagonObservation observation) in view.Observations)
         {
-            if (!visibilities.TryGetValue(hexagon, out Visibility visibility))
+            if (!state.GameSettings.HexagonSettings.ContainsKey(hexagon))
             {
                 violations.Add($"{playerId}: the view shows {hexagon}, which is not on the map.");
                 continue;
             }
+            Visibility visibility = player.Armies
+                .Where(x => !x.Value.IsEmpty)
+                .Select(x => FogOfWar.VisibilityAt(state.GameSettings, x.Key.DistanceTo(hexagon)))
+                .Append(Visibility.Mapped)
+                .Max();
             if (observation.Visibility != visibility)
             {
                 violations.Add($"{playerId}: the view reports {observation.Visibility} for {hexagon}, the armies imply {visibility}.");
@@ -160,11 +164,11 @@ public static class StateInvariants
         {
             violations.Add($"The turn advanced from {before.Turn} to {after.Turn}.");
         }
-        if (!after.PlayerIds.SetEquals(before.PlayerIds))
+        if (!after.PlayerStates.Keys.ToHashSet().SetEquals(before.PlayerStates.Keys))
         {
             violations.Add("The set of players changed.");
         }
-        if (!after.Hexagons.SetEquals(before.Hexagons))
+        if (!after.Hexagons.ToHashSet().SetEquals(before.Hexagons))
         {
             violations.Add("The set of hexagons changed.");
         }

@@ -22,7 +22,7 @@ Zweimal verkleinert. Am 2026-12-21 kamen die Karte ([[ui-map-overview]]) und der
 
 ## Was bleibt
 
-- Ein Einstieg „Watch two bots play“: zwei Bots aus `BotCatalog`, eine Karte aus `MapGeneratorOptions.Playable`, ein Seed. Wie das Hauptmenü aussieht, ist in [[ui-table]] offen; hier genügt ein schlichter Einstieg.
+- Ein Einstieg „Watch two bots play“: zwei Bots aus `BotCatalog`, ein Kartentyp (`MapType`), ein Seed. Wie das Hauptmenü aussieht, ist in [[ui-table]] offen; hier genügt ein schlichter Einstieg.
 - Das Spiel wird Zug für Zug gespielt, während man zusieht, und die UI bleibt dabei bedienbar.
 - Laufen lassen, anhalten, zum letzten Zug.
 - Das Ende des Spiels als Stempel mit Sieger und Zugzahl.

@@ -31,7 +31,7 @@ public sealed record SampleGame(ImmutableArray<TurnResult> Turns, MatchResult Re
     public static SampleGame Play(MapGeneratorOptions map, IReadOnlyList<string> botNames)
     {
         GameSettings settings = DefaultSettings.Create(map);
-        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.SeatOrder(), [.. botNames.Select(BotCatalog.Find)]);
+        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.PlayerIds, [.. botNames.Select(BotCatalog.Find)]);
 
         ImmutableArray<TurnResult>.Builder turns = ImmutableArray.CreateBuilder<TurnResult>();
         MatchResult result = Match.Play(settings, bots, new MatchLimits(), turns.Add);

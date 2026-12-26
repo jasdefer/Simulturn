@@ -54,8 +54,8 @@ public sealed class SearchBotTest
     public void Belief_AtTheStart_IsTheTrueState()
     {
         GameState state = new(DefaultSettings.Create(MapGeneratorOptions.Guarded));
-        string player = state.GameSettings.SeatOrder()[0];
-        string opponent = state.GameSettings.SeatOrder()[1];
+        string player = state.PlayerIds[0];
+        string opponent = state.PlayerIds[1];
         PlayerGameState view = FogOfWar.GetPlayerGameState(state, player);
 
         GameState belief = Belief.After(null, view, Knowledge.After(null, view), new Strategy());
@@ -161,7 +161,7 @@ public sealed class SearchBotTest
     {
         // The bot expects the opponent to train dots, and here it once chased them for the whole game.
         GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Expansions with { Seed = 2 });
-        ImmutableArray<string> seats = settings.SeatOrder();
+        ImmutableArray<string> seats = settings.PlayerIds;
 
         MatchResult result = Match.Play(
             settings,

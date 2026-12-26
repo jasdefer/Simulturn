@@ -16,15 +16,15 @@ public enum ResearchLocation
 
 /// <summary>
 /// The parameters of <see cref="MapGenerator"/>. The same options always produce the same map.
-/// The presets <see cref="Open"/>, <see cref="HomeOnly"/>, <see cref="Expansions"/> and <see cref="Guarded"/> are the
-/// map types; adjust them with a <c>with</c> expression.
+/// The presets are <see cref="Open"/> and one per <see cref="MapType"/> (<see cref="Of"/>); adjust them with a
+/// <c>with</c> expression.
 /// </summary>
 public sealed record MapGeneratorOptions
 {
     /// <summary>
     /// Matter on every hexagon, upgrades researchable in the center.
     /// Expanding is always possible and never contested for long. Not a map type of a real game
-    /// (<see cref="Playable"/>): the preset for tests and the console harness.
+    /// (<see cref="MapType"/>): the preset for tests and the console harness.
     /// </summary>
     public static MapGeneratorOptions Open { get; } = new();
 
@@ -65,15 +65,15 @@ public sealed record MapGeneratorOptions
     };
 
     /// <summary>
-    /// The map types a real game is played on, by name: every preset but <see cref="Open"/>. The
-    /// arena and the tests of the bots play them.
+    /// The preset of a map type.
     /// </summary>
-    public static ImmutableArray<MapType> Playable { get; } =
-    [
-        new MapType(nameof(HomeOnly), HomeOnly),
-        new MapType(nameof(Expansions), Expansions),
-        new MapType(nameof(Guarded), Guarded)
-    ];
+    public static MapGeneratorOptions Of(MapType type) => type switch
+    {
+        MapType.HomeOnly => HomeOnly,
+        MapType.Expansions => Expansions,
+        MapType.Guarded => Guarded,
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null)
+    };
 
     /// <summary>
     /// The players in seat order. Only 2, 3 and 6 players can be placed exactly symmetric on a hexagon grid.
@@ -142,8 +142,3 @@ public sealed record MapGeneratorOptions
 
     public Compound StartCompound { get; init; } = Maps.StartCompound;
 }
-
-/// <summary>
-/// A preset of <see cref="MapGeneratorOptions"/> by name.
-/// </summary>
-public sealed record MapType(string Name, MapGeneratorOptions Options);

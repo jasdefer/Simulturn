@@ -194,13 +194,12 @@ public sealed class PendingQueueTest
     }
 
     /// <summary>
-    /// The state after one empty turn (turn 1), with the state of Player01 replaced. Only reachable
-    /// through <see cref="GameState.FromParts"/>, because NextTurn never leaves an applied entry behind.
+    /// The state after one empty turn (turn 1), with the state of Player01 replaced by hand: the
+    /// turn resolution never leaves an applied entry behind.
     /// </summary>
     private static GameState WithPlayer1(Func<PlayerState, PlayerState> change)
     {
         var state = new GameState(_gameSettings).AfterEmptyTurn();
-        var playerStates = state.PlayerStates.SetItem("Player01", change(state.PlayerStates["Player01"]));
-        return GameState.FromParts(state.GameSettings, state.Turn, playerStates, state.RemainingMatter, state.NeutralArmies);
+        return state with { PlayerStates = state.PlayerStates.SetItem("Player01", change(state.PlayerStates["Player01"])) };
     }
 }

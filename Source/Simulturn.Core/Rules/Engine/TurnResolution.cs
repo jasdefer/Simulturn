@@ -147,20 +147,22 @@ public sealed class TurnResolution
     /// </summary>
     private void DestroyBuildings()
     {
-        ImmutableArray<string> playerIds = _settings.SeatOrder();
         foreach (Hexagon hexagon in _state.Hexagons)
         {
-            foreach (string attackerId in playerIds)
+            foreach (string attackerId in _state.PlayerIds)
             {
-                foreach (string defenderId in playerIds)
+                if (!_players[attackerId].Armies.TryGetValue(hexagon, out var army) || army.IsEmpty)
+                {
+                    continue;
+                }
+                foreach (string defenderId in _state.PlayerIds)
                 {
                     if (attackerId == defenderId)
                     {
                         continue;
                     }
                     PlayerStateBuilder defender = _players[defenderId];
-                    if (!_players[attackerId].Armies.TryGetValue(hexagon, out var army) || army.IsEmpty ||
-                        !defender.Compounds.TryGetValue(hexagon, out var compound) || compound.IsEmpty)
+                    if (!defender.Compounds.TryGetValue(hexagon, out var compound) || compound.IsEmpty)
                     {
                         continue;
                     }
@@ -259,10 +261,13 @@ public sealed class TurnResolution
         {
             throw new InvalidOperationException("Max turn limit reached.");
         }
-        ushort nextTurn = (ushort)(1 + _state.Turn);
-        var remainingMatter = _remainingMatter.ToImmutableDictionary();
-        var playerStates = _players.ToImmutableDictionary(x => x.Key, x => x.Value.ToPlayerState(_settings));
-        return GameState.FromParts(_settings, nextTurn, playerStates, remainingMatter, _neutralArmies.ToImmutable());
+        return _state with
+        {
+            Turn = (ushort)(1 + _state.Turn),
+            PlayerStates = _players.ToImmutableDictionary(x => x.Key, x => x.Value.ToPlayerState(_settings)),
+            RemainingMatter = _remainingMatter.ToImmutableDictionary(),
+            NeutralArmies = _neutralArmies.ToImmutable()
+        };
     }
 
     private TurnReport BuildReport()

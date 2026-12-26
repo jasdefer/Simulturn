@@ -18,24 +18,33 @@ public static class Combat
     /// </summary>
     public static FightReport Fight(GameSettings settings, IReadOnlyDictionary<string, Combatant> combatants)
     {
-        List<(string PlayerId, Combatant Combatant)> sides = [.. combatants.Select(x => (x.Key, x.Value))];
-
-        Dictionary<string, Army> losses = sides.ToDictionary(x => x.PlayerId, _ => Army.Empty);
-        for (int i = 0; i < sides.Count - 1; i++)
+        ImmutableArray<KeyValuePair<string, Combatant>> sides = [.. combatants];
+        Army[] losses = new Army[sides.Length];
+        for (int i = 0; i < sides.Length - 1; i++)
         {
-            for (int j = i + 1; j < sides.Count; j++)
+            for (int j = i + 1; j < sides.Length; j++)
             {
-                DuelReport duel = Duel(settings, sides[i].Combatant, sides[j].Combatant);
-                losses[sides[i].PlayerId] += duel.First.Losses;
-                losses[sides[j].PlayerId] += duel.Second.Losses;
+                DuelReport duel = Duel(settings, sides[i].Value, sides[j].Value);
+                losses[i] += duel.First.Losses;
+                losses[j] += duel.Second.Losses;
             }
         }
 
+        var armies = ImmutableDictionary.CreateBuilder<string, Army>();
+        var reportedLosses = ImmutableDictionary.CreateBuilder<string, Army>();
+        var upgradeLevels = ImmutableDictionary.CreateBuilder<string, ImmutableDictionary<Upgrade, byte>>();
+        for (int i = 0; i < sides.Length; i++)
+        {
+            (string playerId, Combatant combatant) = sides[i];
+            armies.Add(playerId, combatant.Army);
+            reportedLosses.Add(playerId, Army.Min(combatant.Army, losses[i]));
+            upgradeLevels.Add(playerId, UpgradeRules.ActingOn(settings, combatant.UpgradeLevels, combatant.Army));
+        }
         return new FightReport()
         {
-            Armies = sides.ToImmutableDictionary(x => x.PlayerId, x => x.Combatant.Army),
-            Losses = sides.ToImmutableDictionary(x => x.PlayerId, x => Army.Min(x.Combatant.Army, losses[x.PlayerId])),
-            UpgradeLevels = combatants.ToImmutableDictionary(x => x.Key, x => UpgradeRules.ActingOn(settings, x.Value.UpgradeLevels, x.Value.Army))
+            Armies = armies.ToImmutable(),
+            Losses = reportedLosses.ToImmutable(),
+            UpgradeLevels = upgradeLevels.ToImmutable()
         };
     }
 
@@ -141,21 +150,10 @@ public static class Combat
     }
 
     /// <summary>
-    /// The given fraction of an army in whole units. The number of units is the fraction of the
-    /// whole army rounded to the nearest unit; the types with the largest remainders give the
-    /// units that the rounding adds, in the order of <see cref="Unit"/> when two are the same.
+    /// The given fraction of an army in whole units, the number of units rounded to the nearest one.
     /// </summary>
     private static Army Round(Army army, double fraction)
     {
-        int total = (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero);
-        int roundedDown = EnumValues.Units.Sum(unit => (int)Math.Floor(army[unit] * fraction));
-        HashSet<Unit> roundedUp =
-        [
-            .. EnumValues.Units
-                .OrderByDescending(unit => army[unit] * fraction - Math.Floor(army[unit] * fraction))
-                .ThenBy(unit => unit)
-                .Take(total - roundedDown)
-        ];
-        return Army.PerUnit(unit => (int)Math.Floor(army[unit] * fraction) + (roundedUp.Contains(unit) ? 1 : 0));
+        return army.ScaleToTotal(fraction, (int)Math.Round(army.Total * fraction, MidpointRounding.AwayFromZero));
     }
 }

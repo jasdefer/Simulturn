@@ -70,13 +70,6 @@ internal static class FightForecast
         {
             return Army.Empty;
         }
-        List<(Unit Unit, double Exact)> shares = [.. Enum.GetValues<Unit>().Select(x => (x, (double)army[x] * units / total))];
-        Army slice = Army.PerUnit(unit => (int)Math.Floor(shares.Single(x => x.Unit == unit).Exact));
-        int left = units - slice.Total;
-        foreach ((Unit unit, _) in shares.OrderByDescending(x => x.Exact - Math.Floor(x.Exact)).ThenBy(x => x.Unit).Take(left))
-        {
-            slice = slice.AddUnit(unit, 1);
-        }
-        return slice;
+        return army.ScaleToTotal((double)units / total, units);
     }
 }

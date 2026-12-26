@@ -31,7 +31,7 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
         ImmutableArray<FieldOwner> owners =
         [
             new FieldOwner(players[Neutral.Id]) { Units = guard },
-            .. state.GameSettings.SeatOrder().Select(seat => Owner(state, seat, players[seat], hexagon))
+            .. state.PlayerIds.Select(seat => Owner(state, seat, players[seat], hexagon))
         ];
 
         return new FieldContents(

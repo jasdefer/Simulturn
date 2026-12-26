@@ -105,7 +105,7 @@ internal static class ArmyMoves
     {
         Situation situation = forces.Situation;
         Knowledge knowledge = forces.Knowledge;
-        IEnumerable<Hexagon> all = situation.Settings.HexagonSettings.Keys.Order();
+        IEnumerable<Hexagon> all = situation.Settings.Hexagons;
         IEnumerable<Hexagon> own = situation.Player.Compounds.Keys
             .Union(situation.Player.Armies.Where(x => x.Value.Dot > 0).Select(x => x.Key))
             .Order();
@@ -286,7 +286,7 @@ internal static class ArmyMoves
 
     private static IEnumerable<Hexagon> OpponentHexagons(Knowledge knowledge)
     {
-        return knowledge.Settings.HexagonSettings.Keys.Order().Where(x => !knowledge.OpponentBuildings(x).IsEmpty);
+        return knowledge.Settings.Hexagons.Where(x => !knowledge.OpponentBuildings(x).IsEmpty);
     }
 
     /// <summary>
@@ -295,7 +295,7 @@ internal static class ArmyMoves
     /// </summary>
     private static Hexagon? Unexplored(Situation situation, Knowledge knowledge, Hexagon origin)
     {
-        return situation.Settings.HexagonSettings.Keys.Order()
+        return situation.Settings.Hexagons
             .Where(x => !(situation.View.Observations.GetValueOrDefault(x)?.Visibility >= FogOfWar.UnitObservationThreshold))
             .OrderBy(x => knowledge.LastSeen(x) is ushort turn ? turn : -1)
             .ThenBy(origin.DistanceTo)
