@@ -278,8 +278,7 @@ public sealed class TurnResolution
                 x => x.Key,
                 x => x.Value.Report.ToReport(_state.PlayerStates[x.Key].Matter, x.Value.Matter)),
             Fights = _fights.ToImmutable(),
-            // The hexagons are resolved in the order of a dictionary, which is none.
-            Destructions = [.. _destructions.OrderBy(x => x.Hexagon)],
+            Destructions = _destructions.ToImmutable(),
             Defeats = _defeats.ToImmutable()
         };
     }

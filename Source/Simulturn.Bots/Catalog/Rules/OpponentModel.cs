@@ -137,8 +137,7 @@ internal sealed class OpponentModel
     /// </summary>
     public Army TrainingSlots(string opponent)
     {
-        Compound buildings = Settings.HexagonSettings.Keys
-            .Order()
+        Compound buildings = Settings.Hexagons
             .Select(x => _knowledge.Buildings(x).Value.GetValueOrDefault(opponent))
             .Sum();
         return Occupancy.TrainingSlots(buildings) with { Dot = 0 };

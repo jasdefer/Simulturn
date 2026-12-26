@@ -103,7 +103,7 @@ public sealed class RandomBot : IBot
     private IEnumerable<Hexagon> Fields(PlayerGameState view, CommandsBuilder commands)
     {
         PlayerState player = view.PlayerState;
-        foreach (Hexagon hexagon in view.GameSettings.HexagonSettings.Keys.Order())
+        foreach (Hexagon hexagon in view.GameSettings.Hexagons)
         {
             if (!IsWorthAPlane(view.GameSettings, hexagon, RemainingMatter(hexagon)) || IsForeign(hexagon))
             {
@@ -364,7 +364,7 @@ public sealed class RandomBot : IBot
         GameSettings settings = view.GameSettings;
         PlayerState player = view.PlayerState;
         List<Hexagon> claims = [];
-        foreach (Hexagon hexagon in settings.HexagonSettings.Keys.Order())
+        foreach (Hexagon hexagon in settings.Hexagons)
         {
             bool isOwn = player.Armies.GetValueOrDefault(hexagon).Dot > 0 ||
                 !(player.Compounds.GetValueOrDefault(hexagon) + player.Constructions.On(hexagon)).IsEmpty;
@@ -473,7 +473,7 @@ public sealed class RandomBot : IBot
     {
         bool gathers = TrainsFighters(view.PlayerState.Compounds.GetValueOrDefault(origin));
         List<(Hexagon Hexagon, double Weight)> targets = [];
-        foreach (Hexagon hexagon in view.GameSettings.HexagonSettings.Keys.Order())
+        foreach (Hexagon hexagon in view.GameSettings.Hexagons)
         {
             HexagonSettings hexagonSettings = view.GameSettings.HexagonSettings[hexagon];
             if (hexagon == origin)

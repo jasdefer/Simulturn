@@ -7,9 +7,9 @@ public sealed record GameState
     public GameSettings GameSettings { get; init; }
 
     /// <summary>
-    /// The hexagons of the map. They follow from the settings and are in no particular order.
+    /// The hexagons of the map, sorted.
     /// </summary>
-    public ImmutableArray<Hexagon> Hexagons => GameSettings.HexagonSettings.Keys;
+    public ImmutableArray<Hexagon> Hexagons => GameSettings.Hexagons;
 
     /// <summary>
     /// The players of the game in seat order, the defeated ones included.

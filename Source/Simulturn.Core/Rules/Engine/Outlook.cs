@@ -44,7 +44,7 @@ public static class Outlook
     /// </summary>
     internal static Dictionary<Hexagon, int> KnownMatter(PlayerGameState view)
     {
-        return view.GameSettings.HexagonSettings.Keys.ToDictionary(
+        return view.GameSettings.Hexagons.ToDictionary(
             hexagon => hexagon,
             hexagon => view.Observations.TryGetValue(hexagon, out HexagonObservation? observation) ? observation.RemainingMatter ?? 0 : 0);
     }

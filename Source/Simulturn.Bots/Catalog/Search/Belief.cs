@@ -425,7 +425,7 @@ internal static class Belief
         {
             Hexagon? best = null;
             int bestDistance = int.MaxValue;
-            foreach (Hexagon hexagon in _settings.HexagonSettings.Keys.Order())
+            foreach (Hexagon hexagon in _settings.Hexagons)
             {
                 if (SeesUnits(hexagon))
                 {

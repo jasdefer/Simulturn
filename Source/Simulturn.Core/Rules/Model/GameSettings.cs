@@ -46,10 +46,17 @@ public sealed record GameSettings
         init
         {
             field = value;
-            // Here and not on the first read: a copy made with another map would keep the players of the old one.
+            // Here and not on the first read: a copy made with another map would keep what follows from the old one.
+            Hexagons = [.. value.Keys.Order()];
             PlayerIds = FindPlayerIds(value);
         }
     }
+
+    /// <summary>
+    /// The hexagons of the map, sorted. They follow from <see cref="HexagonSettings"/>. Whoever goes
+    /// through the map does it here and not over the keys of the dictionary, which have no order.
+    /// </summary>
+    public ImmutableArray<Hexagon> Hexagons { get; private init; }
 
     /// <summary>
     /// The players of the settings in seat order, seat 1 first: everyone who starts on a hexagon,

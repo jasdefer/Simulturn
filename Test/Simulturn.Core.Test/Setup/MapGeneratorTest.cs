@@ -313,4 +313,14 @@ public sealed class MapGeneratorTest
 
         (settings with { HexagonSettings = other.HexagonSettings }).PlayerIds.ShouldBe(["Player01", "Player02", "Player03"]);
     }
+
+    [Test]
+    public void Hexagons_OfTheSettings_AreSortedAndFollowTheMapOfACopy()
+    {
+        GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Open);
+        GameSettings other = DefaultSettings.Create(Maps.Line(-1, 1));
+
+        settings.Hexagons.ShouldBe(settings.HexagonSettings.Keys.Order());
+        (settings with { HexagonSettings = other.HexagonSettings }).Hexagons.ShouldBe([new(-1, 0), new(0, 0), new(1, 0)]);
+    }
 }

@@ -70,7 +70,7 @@ public static class Movement
     public static ImmutableDictionary<Hexagon, Army> Destinations(GameSettings settings, Hexagon origin, Army army)
     {
         var destinations = ImmutableDictionary.CreateBuilder<Hexagon, Army>();
-        foreach (Hexagon hexagon in settings.HexagonSettings.Keys)
+        foreach (Hexagon hexagon in settings.Hexagons)
         {
             if (hexagon == origin)
             {
