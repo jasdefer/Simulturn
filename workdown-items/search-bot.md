@@ -3,7 +3,7 @@ id: search-bot
 title: Jede Strategie eines Bots ist von Hand geschrieben
 status: in_progress
 created: 2026-12-12
-updated: 2026-12-22
+updated: 2026-12-27
 ---
 ## Problem
 
@@ -49,6 +49,8 @@ Zusammen 94,7 % aus 720 Spielen. Gegen `idle` gewinnt er 240 von 240, gegen `ran
 
 - Gegen Rusher ist er schwach. Ein Bot, der auf einem Feld bleibt und früh angreift (sein eigener Planer ohne Suche), verliert gegen ihn nur 50 bis 66 % der Spiele, je nach Karten (Karten mit variierter Größe, Vorkommen und Startgeld, 2026-12-23). In den Niederlagen fehlen früh die Kämpfer, und die Dots sterben allein. Mehrere einfache Gegenmittel haben auf neuen Karten nicht nachweisbar geholfen.
 - Auf Guarded verliert er noch rund jedes zehnte Spiel. Eine einzelne klare Ursache ist nicht gefunden.
+- Seit `Belief` Armeen mit `Army.ScaleToTotal` aufteilt (Pull Request #49, 2026-12-27), gewinnt er auf HomeOnly gegen `rules` nur noch 12 statt 15 von 16 Spielen. Gegen alle vier Gegner auf allen Karten sind es vorher wie nachher 130 von 136. In dem einen nachgespielten verlorenen Spiel trainiert er fast nur Kreise, und seine Armee verlässt die Basis kurz vor dem letzten Angriff. Die Tabelle oben ist von vor dieser Änderung.
+- An zwei Stellen teilt er Armeen noch ungenau auf: `BalanceBooks` streicht unbezahlte Einheiten einzeln und damit immer von der häufigsten Sorte, und `Steward.BestType` rundet jede Sorte für sich, sodass die Vergleichsarmee nicht ganz die gewollte Größe hat. Wer das ändert, muss neu messen.
 - Die Rechenzeit im Browser ist nicht gemessen. Mit `Horizon` 6 halbiert sie sich fast ohne Verlust.
 - Alle Messungen laufen gegen Bots. Wie er gegen Menschen spielt, die sich auf ihn einstellen, ist offen.
 
