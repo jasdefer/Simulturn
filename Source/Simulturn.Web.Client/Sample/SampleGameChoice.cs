@@ -19,8 +19,7 @@ public sealed record SampleGameChoice(MapGeneratorOptions Map, ImmutableArray<st
     /// </summary>
     public static SampleGameChoice Of(string? mapName, string? seed, string? botNames)
     {
-        MapGeneratorOptions map = MapGeneratorOptions.Playable.FirstOrDefault(type => type.Name.Equals(mapName, StringComparison.OrdinalIgnoreCase))?.Options
-            ?? Default.Map;
+        MapGeneratorOptions map = FindMapType(mapName) is MapType type ? MapGeneratorOptions.Of(type) : Default.Map;
         if (int.TryParse(seed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int mapSeed))
         {
             map = map with { Seed = mapSeed };
@@ -29,5 +28,15 @@ public sealed record SampleGameChoice(MapGeneratorOptions Map, ImmutableArray<st
         ImmutableArray<string> bots = [.. (botNames ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
         bool known = bots.Length == map.PlayerIds.Length && bots.All(name => BotCatalog.All.Any(entry => entry.Name == name));
         return new SampleGameChoice(map, known ? bots : Default.BotNames);
+    }
+
+    /// <summary>
+    /// By name and not with <see cref="Enum.TryParse{TEnum}(string, out TEnum)"/>, which takes numbers too.
+    /// </summary>
+    private static MapType? FindMapType(string? name)
+    {
+        return Enum.GetValues<MapType>()
+            .Cast<MapType?>()
+            .FirstOrDefault(x => string.Equals(x.ToString(), name, StringComparison.OrdinalIgnoreCase));
     }
 }

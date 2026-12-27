@@ -103,7 +103,14 @@ public static class Costs
     /// </summary>
     public static OrderCost Budget(GameSettings settings, PlayerState playerState, IReadOnlyDictionary<Hexagon, Command> commands)
     {
-        OrderCost cost = Of(settings, playerState.UpgradeLevels, commands);
+        return Budget(playerState, Of(settings, playerState.UpgradeLevels, commands));
+    }
+
+    /// <summary>
+    /// The same for whoever has already worked out the price of all orders of the turn.
+    /// </summary>
+    internal static OrderCost Budget(PlayerState playerState, OrderCost cost)
+    {
         return new OrderCost(playerState.Matter - cost.Matter, playerState.AvailableSpace - playerState.UsedSpace - cost.Space);
     }
 }

@@ -40,7 +40,32 @@ public sealed record GameSettings
     public required Compound ProvidedSpace { get; init; }
     public required Compound ConstructionDuration { get; init; }
     public required Compound Armor { get; init; }
-    public required FrozenDictionary<Hexagon, HexagonSettings> HexagonSettings { get; init; }
+    public required FrozenDictionary<Hexagon, HexagonSettings> HexagonSettings
+    {
+        get;
+        init
+        {
+            field = value;
+            // Here and not on the first read: a copy made with another map would keep what follows from the old one.
+            Hexagons = [.. value.Keys.Order()];
+            PlayerIds = FindPlayerIds(value);
+        }
+    }
+
+    /// <summary>
+    /// The hexagons of the map, sorted. They follow from <see cref="HexagonSettings"/>. Whoever goes
+    /// through the map does it here and not over the keys of the dictionary, which have no order.
+    /// </summary>
+    public ImmutableArray<Hexagon> Hexagons { get; private init; }
+
+    /// <summary>
+    /// The players of the settings in seat order, seat 1 first: everyone who starts on a hexagon,
+    /// sorted by id. They follow from <see cref="HexagonSettings"/>. The order means nothing to the
+    /// rules, it only names the seats. This is the only place that puts the players in an order;
+    /// whoever seats someone (a bot, a user) asks here.
+    /// </summary>
+    public ImmutableArray<string> PlayerIds { get; private init; }
+
     public required FrozenDictionary<string, ImmutableArray<Upgrade>> StartUpgrades { get; init; }
     public required FrozenDictionary<Upgrade, UpgradeDefinition> Upgrades { get; init; }
 
@@ -51,16 +76,11 @@ public sealed record GameSettings
     /// </summary>
     public int Seed { get; init; }
 
-    /// <summary>
-    /// The players of the settings in seat order, seat 1 first: everyone who starts on a hexagon,
-    /// sorted by id. The order means nothing to the rules, it only names the seats. This is the
-    /// only place that puts the players in an order; whoever seats someone (a bot, a user) asks here.
-    /// </summary>
-    public ImmutableArray<string> SeatOrder()
+    private static ImmutableArray<string> FindPlayerIds(FrozenDictionary<Hexagon, HexagonSettings> hexagonSettings)
     {
         return
         [
-            .. HexagonSettings.Values
+            .. hexagonSettings.Values
                 .Where(x => x.PlayerInitialization is not null)
                 .Select(x => x.PlayerInitialization!.Value.StartingPlayerId)
                 .Distinct()

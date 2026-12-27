@@ -20,33 +20,30 @@ public static class FogOfWar
     public const Visibility UnitObservationThreshold = Visibility.Visible;
 
     /// <summary>
-    /// The visibility of every hexagon of the map for a player with the given armies.
-    /// A hexagon out of range is <see cref="Visibility.Mapped"/>: the map itself is known to
-    /// every player through the settings. The visibility is never stored: it follows from
-    /// the armies and the settings alone and is computed where it is needed.
+    /// The best any army at the positions sees of the hexagon. A hexagon out of range is
+    /// <see cref="Visibility.Mapped"/>: the map itself is known to every player through the
+    /// settings. The visibility is never stored: it follows from the armies and the settings alone.
     /// </summary>
-    public static ImmutableDictionary<Hexagon, Visibility> GetVisibility(IReadOnlyDictionary<Hexagon, Army> armies,
-        GameSettings gameSettings)
+    private static Visibility GetVisibility(GameSettings gameSettings, ImmutableArray<Hexagon> positions, Hexagon hexagon)
     {
-        ImmutableDictionary<Hexagon, Visibility>.Builder visibilities = ImmutableDictionary.CreateBuilder<Hexagon, Visibility>();
-        foreach (Hexagon hexagon in gameSettings.HexagonSettings.Keys)
+        Visibility visibility = Visibility.Mapped;
+        foreach (Hexagon position in positions)
         {
-            Visibility visibility = Visibility.Mapped;
-            foreach ((Hexagon armyHexagon, Army army) in armies)
+            Visibility seen = VisibilityAt(gameSettings, hexagon.DistanceTo(position));
+            if (seen > visibility)
             {
-                if (army.IsEmpty)
-                {
-                    continue;
-                }
-                Visibility seen = VisibilityAt(gameSettings, hexagon.DistanceTo(armyHexagon));
-                if (seen > visibility)
-                {
-                    visibility = seen;
-                }
+                visibility = seen;
             }
-            visibilities[hexagon] = visibility;
         }
-        return visibilities.ToImmutableDictionary();
+        return visibility;
+    }
+
+    /// <summary>
+    /// The hexagons a player looks from: every one with a unit on it.
+    /// </summary>
+    private static ImmutableArray<Hexagon> Positions(IReadOnlyDictionary<Hexagon, Army> armies)
+    {
+        return [.. armies.Where(x => !x.Value.IsEmpty).Select(x => x.Key)];
     }
 
     /// <summary>
@@ -54,7 +51,7 @@ public static class FogOfWar
     /// stands, <see cref="Visibility.Visible"/> within <see cref="GameSettings.VisibilityRange"/>,
     /// <see cref="Visibility.PartiallyVisible"/> within <see cref="GameSettings.PartialVisibilityRange"/>,
     /// else <see cref="Visibility.Mapped"/>. The visibility of a hexagon is the best any army of
-    /// the player gets (<see cref="GetVisibility"/>).
+    /// the player gets.
     /// </summary>
     public static Visibility VisibilityAt(GameSettings gameSettings, int distance)
     {
@@ -185,30 +182,35 @@ public static class FogOfWar
         {
             throw new ArgumentException($"Unknown player id '{playerId}'.", nameof(playerId));
         }
-        var visibilities = GetVisibility(playerState.Armies, gameState.GameSettings);
+        ImmutableArray<Hexagon> positions = Positions(playerState.Armies);
+        ImmutableArray<KeyValuePair<string, PlayerState>> opponents = [.. gameState.PlayerStates.Where(x => x.Key != playerId)];
         var observations = ImmutableDictionary.CreateBuilder<Hexagon, HexagonObservation>();
         foreach (Hexagon hexagon in gameState.Hexagons)
         {
-            Visibility visibility = visibilities[hexagon];
+            Visibility visibility = GetVisibility(gameState.GameSettings, positions, hexagon);
             int? remainingMatter = null;
             var opponentCompounds = ImmutableDictionary<string, Compound>.Empty;
             if (visibility >= StaticObservationThreshold)
             {
                 remainingMatter = gameState.RemainingMatter.GetValueOrDefault(hexagon);
-                opponentCompounds = gameState.PlayerStates
-                    .Where(x => x.Key != playerId &&
-                        x.Value.Compounds.TryGetValue(hexagon, out var compound) &&
-                        !compound.IsEmpty)
-                    .ToImmutableDictionary(x => x.Key, x => x.Value.Compounds[hexagon]);
+                foreach ((string opponentId, PlayerState opponent) in opponents)
+                {
+                    if (opponent.Compounds.TryGetValue(hexagon, out Compound compound) && !compound.IsEmpty)
+                    {
+                        opponentCompounds = opponentCompounds.Add(opponentId, compound);
+                    }
+                }
             }
             var opponentUnitCounts = ImmutableDictionary<string, int>.Empty;
             if (visibility >= UnitObservationThreshold)
             {
-                opponentUnitCounts = gameState.PlayerStates
-                    .Where(x => x.Key != playerId &&
-                        x.Value.Armies.TryGetValue(hexagon, out var army) &&
-                        !army.IsEmpty)
-                    .ToImmutableDictionary(x => x.Key, x => x.Value.Armies[hexagon].Total);
+                foreach ((string opponentId, PlayerState opponent) in opponents)
+                {
+                    if (opponent.Armies.TryGetValue(hexagon, out Army army) && !army.IsEmpty)
+                    {
+                        opponentUnitCounts = opponentUnitCounts.Add(opponentId, army.Total);
+                    }
+                }
                 if (gameState.NeutralArmies.TryGetValue(hexagon, out var neutralArmy))
                 {
                     opponentUnitCounts = opponentUnitCounts.Add(Neutral.Id, neutralArmy.Total);
@@ -227,7 +229,6 @@ public static class FogOfWar
             PlayerId = playerId,
             Turn = gameState.Turn,
             GameSettings = gameState.GameSettings,
-            PlayerIds = gameState.PlayerIds,
             PlayerState = playerState,
             Observations = observations.ToImmutableDictionary(),
             Report = GetPlayerTurnReport(report, playerId),

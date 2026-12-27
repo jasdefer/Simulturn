@@ -58,11 +58,6 @@ public static class StateValidator
 
     private static IEnumerable<StateValidation> ValidatePlayer(GameState state, string playerId, PlayerState playerState)
     {
-        if (!state.PlayerIds.Contains(playerId))
-        {
-            yield return new InvalidPlayerId(playerId);
-        }
-
         GameSettings settings = state.GameSettings;
         var validations = ValidateArmies(settings, playerId, playerState)
             .Concat(ValidateCompounds(settings, playerId, playerState))

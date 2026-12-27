@@ -20,7 +20,7 @@ GameState gameState = game.Last.State;
 string stateString = Printer.PrintState(gameState, Printer.GetFullInfo);
 File.WriteAllText($"Turn{gameState.Turn}.svg", stateString);
 File.WriteAllText($"CurrentTurn.svg", stateString);
-while (!Standing.Of(gameState).IsGameOver)
+while (!game.Standing.IsGameOver)
 {
     Console.WriteLine($"Turn {gameState.Turn}: Please add commands for the next turn in CSV format and press any key to continue.");
     Console.ReadKey();

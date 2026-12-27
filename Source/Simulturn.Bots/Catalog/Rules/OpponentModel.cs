@@ -24,20 +24,22 @@ internal readonly record struct SightedUnits(int Fighters, int Dots)
 /// What the <see cref="RuleBot"/> assumes about the opponents beyond what it knows
 /// (<see cref="Knowledge"/>): which units can stand on a hexagon at the end of the turn, which of
 /// them are dots, what is left of a neutral guard and which mix an army of an opponent has. Every
-/// opponent is kept apart under its player id.
+/// opponent is kept apart under its player id. It is made for one view, which never changes, so
+/// what the forecasts of a turn ask again and again is worked out once and kept.
 /// </summary>
 internal sealed class OpponentModel
 {
     private readonly Knowledge _knowledge;
     private readonly PlayerGameState _view;
+    private readonly Dictionary<Hexagon, ImmutableDictionary<string, SightedUnits>> _reaching = [];
+    private readonly Dictionary<(string Opponent, SightedUnits Units), UncertainArmy> _armies = [];
 
     public OpponentModel(PlayerGameState view, Knowledge knowledge)
     {
         _view = view;
         _knowledge = knowledge;
         Opponents = [.. view.PlayerIds
-            .Where(x => x != view.PlayerId && !view.Standing.DefeatedPlayerIds.Contains(x))
-            .Order(StringComparer.Ordinal)];
+            .Where(x => x != view.PlayerId && !view.Standing.DefeatedPlayerIds.Contains(x))];
     }
 
     /// <summary>
@@ -66,6 +68,16 @@ internal sealed class OpponentModel
     /// same ones, so per opponent the larger of the two counts, not their sum.
     /// </summary>
     public ImmutableDictionary<string, SightedUnits> Reaching(Hexagon hexagon)
+    {
+        if (!_reaching.TryGetValue(hexagon, out ImmutableDictionary<string, SightedUnits>? reaching))
+        {
+            reaching = FindReaching(hexagon);
+            _reaching.Add(hexagon, reaching);
+        }
+        return reaching;
+    }
+
+    private ImmutableDictionary<string, SightedUnits> FindReaching(Hexagon hexagon)
     {
         Dictionary<string, SightedUnits> reaching = [];
         foreach ((Hexagon seen, HexagonObservation observation) in _view.Observations.Where(x => Movement.MayReach(Settings, x.Key.DistanceTo(hexagon))))
@@ -125,8 +137,7 @@ internal sealed class OpponentModel
     /// </summary>
     public Army TrainingSlots(string opponent)
     {
-        Compound buildings = Settings.HexagonSettings.Keys
-            .Order()
+        Compound buildings = Settings.Hexagons
             .Select(x => _knowledge.Buildings(x).Value.GetValueOrDefault(opponent))
             .Sum();
         return Occupancy.TrainingSlots(buildings) with { Dot = 0 };
@@ -146,6 +157,16 @@ internal sealed class OpponentModel
     /// bot assumes, weighted by its expected mix, with the upgrades known of the opponent.
     /// </summary>
     public UncertainArmy ArmyOf(string opponent, SightedUnits units)
+    {
+        if (!_armies.TryGetValue((opponent, units), out UncertainArmy? army))
+        {
+            army = AssumeArmy(opponent, units);
+            _armies.Add((opponent, units), army);
+        }
+        return army;
+    }
+
+    private UncertainArmy AssumeArmy(string opponent, SightedUnits units)
     {
         Army dots = Army.FromUnit(Unit.Dot, (short)units.Dots);
         ImmutableArray<ArmyVariant> variants = Compositions.Weighted(units.Fighters, Mix(opponent, units.Fighters));

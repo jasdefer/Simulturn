@@ -15,17 +15,17 @@ namespace Simulturn.Web.Client.Measurement;
 public static class BrowserMeasurement
 {
     private const string BotName = "rules";
-    private const string MapName = nameof(MapGeneratorOptions.Guarded);
     private const int MapSeed = 1;
     private const int FightRuns = 2000;
 
+    private const MapType Map = MapType.Guarded;
+
     public static MeasurementResult Run()
     {
-        MapGeneratorOptions map = MapGeneratorOptions.Playable.First(x => x.Name == MapName).Options with { Seed = MapSeed };
-        GameSettings settings = DefaultSettings.Create(map);
+        GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Of(Map) with { Seed = MapSeed });
         BotEntry entry = BotCatalog.Find(BotName);
 
-        ImmutableArray<string> playerIds = settings.SeatOrder();
+        ImmutableArray<string> playerIds = settings.PlayerIds;
         ImmutableDictionary<string, IBot> seated = Seating.Seat(settings, playerIds, [.. playerIds.Select(_ => entry)]);
         Dictionary<string, TimedBot> timed = seated.ToDictionary(x => x.Key, x => new TimedBot(x.Value));
         Dictionary<string, IBot> bots = timed.ToDictionary(x => x.Key, IBot (x) => x.Value);
@@ -35,7 +35,7 @@ public static class BrowserMeasurement
         double gameMilliseconds = Stopwatch.GetElapsedTime(gameStart).TotalMilliseconds;
 
         return new MeasurementResult(
-            $"{BotName} against {BotName} on {MapName}, map seed {MapSeed}",
+            $"{BotName} against {BotName} on {Map}, map seed {MapSeed}",
             match,
             gameMilliseconds,
             timed[playerIds[0]].Turns.ToImmutableArray(),

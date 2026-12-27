@@ -31,7 +31,7 @@ internal static class Belief
         var players = ImmutableDictionary.CreateBuilder<string, PlayerState>();
         players.Add(view.PlayerId, view.PlayerState);
         var matter = imagined.RemainingMatter.ToBuilder();
-        foreach (string opponent in imagined.PlayerIds.Where(x => x != view.PlayerId).Order(StringComparer.Ordinal))
+        foreach (string opponent in imagined.PlayerIds.Where(x => x != view.PlayerId))
         {
             players.Add(opponent, new Correction(settings, view, knowledge, opponent, imagined).Apply());
         }
@@ -42,7 +42,13 @@ internal static class Belief
                 matter[hexagon] = remaining;
             }
         }
-        return GameState.FromParts(settings, view.Turn, players.ToImmutable(), matter.ToImmutable(), Guards(settings, knowledge, view, imagined));
+        return imagined with
+        {
+            Turn = view.Turn,
+            PlayerStates = players.ToImmutable(),
+            RemainingMatter = matter.ToImmutable(),
+            NeutralArmies = Guards(settings, knowledge, view, imagined)
+        };
     }
 
     /// <summary>
@@ -80,7 +86,7 @@ internal static class Belief
                 return cast;
             }
         }
-        return GameState.FromParts(belief.GameSettings, belief.Turn, players, belief.RemainingMatter, belief.NeutralArmies);
+        return belief with { PlayerStates = players };
     }
 
     /// <summary>
@@ -102,7 +108,7 @@ internal static class Belief
             Constructions = ImmutableDictionary<TurnHexagon, Compound>.Empty,
             Researches = ImmutableDictionary<Hexagon, Research>.Empty
         };
-        GameState alone = GameState.FromParts(state.GameSettings, state.Turn, state.PlayerStates.SetItem(playerId, absent), state.RemainingMatter, state.NeutralArmies);
+        GameState alone = state with { PlayerStates = state.PlayerStates.SetItem(playerId, absent) };
         return TurnResolution.Resolve(alone, commands).State;
     }
 
@@ -419,7 +425,7 @@ internal static class Belief
         {
             Hexagon? best = null;
             int bestDistance = int.MaxValue;
-            foreach (Hexagon hexagon in _settings.HexagonSettings.Keys.Order())
+            foreach (Hexagon hexagon in _settings.Hexagons)
             {
                 if (SeesUnits(hexagon))
                 {
@@ -544,7 +550,7 @@ internal static class Belief
             }
             if (slots.IsEmpty)
             {
-                slots = Army.PerUnit(x => x == Unit.Dot ? 0 : 1);
+                slots = FightingUnits.OneOfEach;
             }
             return Part(count * slots, count, dotsFirst: false);
         }

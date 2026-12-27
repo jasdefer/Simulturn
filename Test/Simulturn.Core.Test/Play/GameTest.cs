@@ -182,7 +182,7 @@ public sealed class GameTest
         Game game = Game.Start(_gameSettings);
         ShouldBeTaken(game.Submit("Player01", 0, _noOrders));
         ShouldBeTaken(game.Submit("Player02", 0, Move(_player2Start, _player1Start, new Army() { Square = 10 })));
-        Standing.Of(game.Last.State).Outcome.Value.ShouldBe(new Victory("Player02"));
+        game.Standing.Outcome.Value.ShouldBe(new Victory("Player02"));
 
         // Act
         SubmissionAnswer answer = game.Submit("Player02", 1, _noOrders);
@@ -209,7 +209,7 @@ public sealed class GameTest
         ShouldBeTaken(game.Submit("Player01", 0, _noOrders));
         ShouldBeTaken(game.Submit("Player02", 0, Move(_player2Start, _player1Start, new Army() { Square = 10 })));
         ShouldBeTaken(game.Submit("Player03", 0, _noOrders));
-        Standing.Of(game.Last.State).DefeatedPlayerIds.ShouldBe(["Player01"]);
+        game.Standing.DefeatedPlayerIds.ShouldBe(["Player01"]);
 
         // Act
         SubmissionAnswer answer = game.Submit("Player01", 1, _noOrders);

@@ -15,6 +15,12 @@ public static class UpgradeRules
     /// </summary>
     public static IEnumerable<(Upgrade Upgrade, UpgradeEffect Effect)> Effects(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
     {
+        // Most armies have no upgrade, and every fight asks: nothing is allocated for them.
+        return upgradeLevels.Count == 0 ? [] : EffectsOfLevels(settings, upgradeLevels);
+    }
+
+    private static IEnumerable<(Upgrade Upgrade, UpgradeEffect Effect)> EffectsOfLevels(GameSettings settings, IReadOnlyDictionary<Upgrade, byte> upgradeLevels)
+    {
         foreach ((Upgrade upgrade, byte level) in upgradeLevels)
         {
             if (level == 0)

@@ -88,7 +88,7 @@ internal static class Economy
     /// </summary>
     public static IEnumerable<Hexagon> FreeFields(Situation situation, Knowledge knowledge, CommandsBuilder commands)
     {
-        return situation.Settings.HexagonSettings.Keys.Order().Where(x => IsFreeForAPioneer(situation, knowledge, commands, x));
+        return situation.Settings.Hexagons.Where(x => IsFreeForAPioneer(situation, knowledge, commands, x));
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ internal static class Economy
     private static IEnumerable<Hexagon> GuardedFields(Situation situation, Knowledge knowledge, OpponentModel opponents, CommandsBuilder commands)
     {
         Army army = situation.Player.Armies.Values.Sum();
-        return situation.Settings.HexagonSettings.Keys.Order()
+        return situation.Settings.Hexagons
             .Where(x => !opponents.NeutralArmy(x).IsEmpty && IsToClaim(situation, knowledge, commands, x))
             .Where(x => FightForecast.Survivors(situation, opponents, army, FightForecast.At(opponents, x)).Total > 0);
     }
@@ -209,7 +209,7 @@ internal static class Economy
         {
             return 0;
         }
-        List<Hexagon> claimable = [.. settings.HexagonSettings.Keys.Order().Where(x => IsToClaim(situation, knowledge, commands, x))];
+        List<Hexagon> claimable = [.. settings.Hexagons.Where(x => IsToClaim(situation, knowledge, commands, x))];
         if (claimable.Count == 0)
         {
             return 0;

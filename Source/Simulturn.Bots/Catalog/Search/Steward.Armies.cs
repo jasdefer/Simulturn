@@ -557,8 +557,9 @@ internal sealed partial class Steward
         if (_enemyUpgrades is null)
         {
             _enemyUpgrades = ImmutableDictionary<Upgrade, byte>.Empty;
-            foreach ((string id, PlayerState player) in _state.PlayerStates)
+            foreach (string id in _state.PlayerIds)
             {
+                PlayerState player = _state.PlayerStates[id];
                 if (id != _playerId && !player.UpgradeLevels.IsEmpty)
                 {
                     _enemyUpgrades = player.UpgradeLevels;

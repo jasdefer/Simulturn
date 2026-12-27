@@ -1,0 +1,15 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!--
+    A test run plays thousands of turns on every core for a few seconds. With a heap per core the
+    tests do not wait for each other's garbage collection, and profiling the code while it runs
+    (tiered PGO) costs more than such a short run gets back from it.
+  -->
+  <PropertyGroup>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+</Project>

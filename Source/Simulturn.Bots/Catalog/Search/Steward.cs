@@ -204,12 +204,13 @@ internal sealed partial class Steward
         {
             On(hexagon).FreeDots--;
         }
-        foreach ((string id, PlayerState player) in _state.PlayerStates.OrderBy(x => x.Key, StringComparer.Ordinal))
+        foreach (string id in _state.PlayerIds)
         {
             if (id == _playerId)
             {
                 continue;
             }
+            PlayerState player = _state.PlayerStates[id];
             foreach ((Hexagon hexagon, Army army) in player.Armies.OrderBy(x => x.Key))
             {
                 _enemies.Add((id, hexagon, army));

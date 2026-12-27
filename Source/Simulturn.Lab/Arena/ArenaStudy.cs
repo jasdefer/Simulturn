@@ -121,7 +121,7 @@ public static class ArenaStudy
         {
             // The first bot of the key takes the player of its seat, the bots after it the players
             // after that one. The seed of a bot follows its place in the pairing, not its seat.
-            ImmutableArray<string> seatOrder = game.Settings.SeatOrder();
+            ImmutableArray<string> seatOrder = game.Settings.PlayerIds;
             PerBot<string> playerIds = [.. key.Bots.Places.Select(bot => seatOrder[(key.Seat - 1 + bot) % seatOrder.Length])];
             ImmutableDictionary<string, IBot> bots = Seating.Seat(game.Settings, playerIds, game.Bots);
 
@@ -210,7 +210,7 @@ public static class ArenaStudy
     private static GameSettings CreateMap(ArenaMap map, int mapSeed)
     {
         GameSettings settings = map.Create(mapSeed);
-        int players = settings.SeatOrder().Length;
+        int players = settings.PlayerIds.Length;
         if (players != _seats.Length)
         {
             throw new ArgumentException($"The arena plays games of two players, the map {map.Name} has {players}.");

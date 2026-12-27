@@ -8,7 +8,6 @@
 public union StateValidation(
     NegativeRemainingMatter,
     HexagonMissingInSettings,
-    InvalidPlayerId,
     NegativeUnitCount,
     NegativeTrainingCount,
     NegativeBuildingCount,

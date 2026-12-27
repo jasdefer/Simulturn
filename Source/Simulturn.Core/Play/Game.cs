@@ -34,9 +34,14 @@ public sealed class Game
 
     /// <summary>
     /// The last resolved turn, or the start of the game, with the full state and report.
-    /// Whether the game has ended tells <see cref="Standing.Of"/>.
     /// </summary>
     public TurnResult Last { get; private set; }
+
+    /// <summary>
+    /// Who is defeated and whether the game has ended, as of <see cref="Last"/>. Whoever runs a
+    /// game asks here; <see cref="Rules.Engine.Standing.Of"/> is for a state without a game.
+    /// </summary>
+    public GameStanding Standing => Rules.Engine.Standing.Of(Last.State);
 
     /// <summary>
     /// The players who still have to submit for the open turn, in seat order: everyone who is
@@ -44,7 +49,7 @@ public sealed class Game
     /// </summary>
     public ImmutableArray<string> Awaited()
     {
-        return Awaited(Last.State, Standing.Of(Last.State), _submissions);
+        return Awaited(Last.State, Standing, _submissions);
     }
 
     /// <summary>
@@ -68,7 +73,7 @@ public sealed class Game
     public SubmissionAnswer Submit(string playerId, ushort turn, IReadOnlyDictionary<Hexagon, Command> commands)
     {
         GameState state = Last.State;
-        GameStanding standing = Standing.Of(state);
+        GameStanding standing = Standing;
         if (standing.IsGameOver)
         {
             return new GameOver();
@@ -103,6 +108,6 @@ public sealed class Game
         {
             return [];
         }
-        return [.. state.GameSettings.SeatOrder().Where(x => !standing.DefeatedPlayerIds.Contains(x) && !submissions.ContainsKey(x))];
+        return [.. state.PlayerIds.Where(x => !standing.DefeatedPlayerIds.Contains(x) && !submissions.ContainsKey(x))];
     }
 }

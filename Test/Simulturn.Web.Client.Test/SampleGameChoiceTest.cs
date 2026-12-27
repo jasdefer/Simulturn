@@ -27,6 +27,7 @@ public sealed class SampleGameChoiceTest
     [Test]
     [Arguments("Nowhere", "x", "rules,nobody")]
     [Arguments("", "", "rules")]
+    [Arguments("1", "", "rules")]
     [Arguments("Open", "1.5", "rules,random,idle")]
     public void Of_UnknownValues_KeepsTheDefault(string mapName, string seed, string botNames)
     {

@@ -55,7 +55,7 @@ internal static class Scouting
         }
         if (!IsPost(situation, walking.Post, watched))
         {
-            walking = walking with { Post = Situation.Nearest(situation.Settings.HexagonSettings.Keys.Where(x => IsPost(situation, x, watched)), walking.Position, random) ?? walking.Position };
+            walking = walking with { Post = Situation.Nearest(situation.Settings.Hexagons.Where(x => IsPost(situation, x, watched)), walking.Position, random) ?? walking.Position };
         }
         if (walking.Position == walking.Post ||
             possible.On(walking.Position).Movable.Dot <= 0 ||
@@ -74,7 +74,7 @@ internal static class Scouting
     /// </summary>
     private static Hexagon? Base(Situation situation, Knowledge knowledge)
     {
-        return situation.Settings.HexagonSettings.Keys.Order()
+        return situation.Settings.Hexagons
             .Select(x => (Hexagon: x, Buildings: knowledge.OpponentBuildings(x)))
             .Where(x => !x.Buildings.IsEmpty)
             .OrderBy(x => knowledge.LastSeen(x.Hexagon) is ushort turn ? turn : -1)

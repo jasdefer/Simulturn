@@ -146,7 +146,7 @@ Behoben:
 
 - Die Bilanz jedes Zugs wurde im Replay zweimal gerechnet, und wer sie je Zug wollte, musste sich selbst an das Spiel hängen. Jetzt gibt es im Lab eine Stelle, die ein Spiel spielt (`ArenaStudy.Play`). Sie hält jeden Zug fest; ein Lauf behält das Ende, `replay` alles.
 - Welcher Spieler der Karte welcher Bot ist, wurde für einen Lauf und für ein Replay getrennt festgelegt. Wären die beiden Stellen auseinandergelaufen, hätte ein Replay ein anderes Spiel gezeigt als das gemessene. Jetzt folgt es an einer Stelle aus Sitz und Karte.
-- Die Reihenfolge der Spieler einer Karte hat jeder Aufrufer selbst festgelegt. Jetzt geben die Settings sie (`GameSettings.SeatOrder`).
+- Die Reihenfolge der Spieler einer Karte hat jeder Aufrufer selbst festgelegt. Jetzt geben die Settings sie (`GameSettings.PlayerIds`).
 - `replay` nannte den Sieger bei der Spieler-Id statt beim Bot.
 - „Bot" und „Gegner" waren im Lab kein Begriff, sondern überall ein Paar, und jedes Spiel wurde aus der Sicht des ersten Bots gezählt. Bei drei Bots war derselbe Bot in einer Paarung der „Bot" und in der anderen der „Gegner". Jetzt wird ein Spiel aus keiner Sicht gezählt: Die Bots einer Paarung sind eine Liste (`PerBot<T>`), ein Bot ist seine Stelle darin, der Sieger eines Spiels ist eine Stelle oder niemand. Was es je Bot gibt, ist eine Schleife. Die Siegquote steht für beide Bots. Ein Lauf vor und nach dem Umbau gab dieselben Spiele, Bilanzen und ausgewählten Spiele (Profil `quick`).
 - `arena` und `replay` haben das Profil jeweils selbst gesucht. Hätte `replay` es anders gelesen, hätte es mit anderen Limits gespielt und ein anderes Spiel gezeigt als das gemessene. Jetzt lesen beide es an einer Stelle (`ArenaCommand.ReadProfile`).

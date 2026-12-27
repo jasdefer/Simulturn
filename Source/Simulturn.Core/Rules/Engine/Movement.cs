@@ -41,7 +41,7 @@ public static class Movement
     /// </summary>
     public static bool MayReach(GameSettings settings, int distance)
     {
-        return !ReachableArmy(settings, Army.PerUnit(_ => 1), distance).IsEmpty;
+        return !ReachableArmy(settings, new Army() { Triangle = 1, Circle = 1, Square = 1, Dot = 1 }, distance).IsEmpty;
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public static class Movement
     public static ImmutableDictionary<Hexagon, Army> Destinations(GameSettings settings, Hexagon origin, Army army)
     {
         var destinations = ImmutableDictionary.CreateBuilder<Hexagon, Army>();
-        foreach (Hexagon hexagon in settings.HexagonSettings.Keys)
+        foreach (Hexagon hexagon in settings.Hexagons)
         {
             if (hexagon == origin)
             {

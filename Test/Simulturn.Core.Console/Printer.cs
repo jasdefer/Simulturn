@@ -28,8 +28,9 @@ internal static class Printer
         {
             info.Add($"{Neutral.Id}: {neutralArmy.ToCompactString()}");
         }
-        foreach ((string playerId, var playerState) in gameState.PlayerStates)
+        foreach (string playerId in gameState.PlayerIds)
         {
+            PlayerState playerState = gameState.PlayerStates[playerId];
             if (playerState.Armies.TryGetValue(hexagon, out var army) && !army.IsEmpty)
             {
                 info.Add($"{playerId}: {army.ToCompactString()}");
@@ -64,7 +65,6 @@ internal static class Printer
 
         int playerColorId = 0;
         ImmutableDictionary<string, string> playerColors = gameState.PlayerIds
-            .Order()
             .ToImmutableDictionary(
                 kvp => kvp,
                 kvp => _playerColors[playerColorId++]);
@@ -134,8 +134,9 @@ internal static class Printer
         double playerInfoBoxPadding = 5;
         double playerInfoLineHeight = 15;
 
-        foreach ((string playerId, PlayerState playerState) in gameState.PlayerStates.OrderBy(p => p.Key))
+        foreach (string playerId in gameState.PlayerIds)
         {
+            PlayerState playerState = gameState.PlayerStates[playerId];
             string playerColor = playerColors[playerId];
 
             sb.AppendLine(CultureInfo.InvariantCulture, $"<rect x='{playerInfoBoxX}' y='{playerInfoBoxY}' width='{playerInfoBoxWidth}' height='{playerInfoBoxHeight}' fill='{_hexagonFillColor}' stroke='{playerColor}' stroke-width='{_hexagonStrokeWidth}' />");

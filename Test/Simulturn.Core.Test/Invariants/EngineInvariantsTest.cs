@@ -40,20 +40,23 @@ public sealed class EngineInvariantsTest
     ];
 
     /// <summary>
-    /// A small disc with matter everywhere and upgrades in the center, plus the map types of the
-    /// generator and a map with neutral armies in the center and on the expansions.
+    /// A small disc with matter everywhere and upgrades in the center, the open map and every map
+    /// type of a real game, one of them with neutral armies in the center and on the expansions.
     /// </summary>
-    private static IEnumerable<(string Name, GameSettings Settings)> MapPresets()
-    {
-        yield return ("SmallDisc", TestSettings.Create(Maps.Disc(2, matter: 1000)
+    private static readonly Dictionary<string, GameSettings> _maps = new(
+    [
+        new("SmallDisc", TestSettings.Create(Maps.Disc(2, matter: 1000)
             .SetItem(new Hexagon(-2, 0), Maps.Start("Player01"))
             .SetItem(new Hexagon(2, 0), Maps.Start("Player02"))
-            .SetItem(new Hexagon(0, 0), Maps.Hexagon(1000).WithResearch(Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent))));
-        yield return ("Open", DefaultSettings.Create(MapGeneratorOptions.Open));
-        yield return ("HomeOnly", DefaultSettings.Create(MapGeneratorOptions.HomeOnly));
-        yield return ("Expansions", DefaultSettings.Create(MapGeneratorOptions.Expansions));
-        yield return ("Guarded", DefaultSettings.Create(MapGeneratorOptions.Guarded));
-    }
+            .SetItem(new Hexagon(0, 0), Maps.Hexagon(1000).WithResearch(Upgrade.TriangleExponent, Upgrade.CircleExponent, Upgrade.SquareExponent)))),
+        new("Open", DefaultSettings.Create(MapGeneratorOptions.Open)),
+        .. Enum.GetValues<MapType>().Select(x => new KeyValuePair<string, GameSettings>(x.ToString(), DefaultSettings.Create(MapGeneratorOptions.Of(x))))
+    ]);
+
+    /// <summary>
+    /// Every map is a test case of its own, so the maps play side by side.
+    /// </summary>
+    public static IEnumerable<string> MapNames() => _maps.Keys;
 
     /// <summary>
     /// Fresh command sources for one game: the same seed only gives the same game with new instances.
@@ -77,7 +80,7 @@ public sealed class EngineInvariantsTest
         Action<GameState, Dictionary<string, IReadOnlyDictionary<Hexagon, Command>>, TurnResult> onTurnResolved)
     {
         Game game = Game.Start(gameSettings);
-        while (!Standing.Of(game.Last.State).IsGameOver && game.Last.State.Turn < MaxTurns)
+        while (!game.Standing.IsGameOver && game.Last.State.Turn < MaxTurns)
         {
             GameState state = game.Last.State;
             Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
@@ -93,17 +96,16 @@ public sealed class EngineInvariantsTest
     }
 
     [Test]
-    public void RandomGames_SatisfyTheStateInvariantsOnEveryTurn()
+    [MethodDataSource(nameof(MapNames))]
+    public void RandomGames_SatisfyTheStateInvariantsOnEveryTurn(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
+        GameSettings gameSettings = _maps[map];
+        for (int seed = 0; seed < Seeds; seed++)
         {
-            for (int seed = 0; seed < Seeds; seed++)
-            {
-                GameState final = PlayGame(gameSettings, RandomPlayers(seed), (_, _, next) =>
-                    StateInvariants.CheckState(next.State).ShouldBeEmpty($"Map {map}, seed {seed}, turn {next.State.Turn}."));
+            GameState final = PlayGame(gameSettings, RandomPlayers(seed), (_, _, next) =>
+                StateInvariants.CheckState(next.State).ShouldBeEmpty($"Map {map}, seed {seed}, turn {next.State.Turn}."));
 
-                final.Turn.ShouldBeGreaterThan((ushort)0);
-            }
+            final.Turn.ShouldBeGreaterThan((ushort)0);
         }
     }
 
@@ -112,93 +114,88 @@ public sealed class EngineInvariantsTest
     /// offers on top of them is exactly what the validation accepts.
     /// </summary>
     [Test]
-    public void RandomGames_OfferExactlyTheOrdersTheValidationAccepts()
+    [MethodDataSource(nameof(MapNames))]
+    public void RandomGames_OfferExactlyTheOrdersTheValidationAccepts(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
+        GameSettings gameSettings = _maps[map];
+        for (int seed = 0; seed < OrderSeeds; seed++)
         {
-            for (int seed = 0; seed < OrderSeeds; seed++)
+            var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
+            PlayGame(gameSettings, players, (before, commands, _) =>
             {
-                var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
-                PlayGame(gameSettings, players, (before, commands, _) =>
+                foreach ((string playerId, IReadOnlyDictionary<Hexagon, Command> playerCommands) in commands)
                 {
-                    foreach ((string playerId, IReadOnlyDictionary<Hexagon, Command> playerCommands) in commands)
-                    {
-                        PlayerGameState view = FogOfWar.GetPlayerGameState(before, playerId);
-                        OrderInvariants.Check(view, playerCommands).ShouldBeEmpty($"Map {map}, seed {seed}, turn {before.Turn}.");
-                        OrderInvariants.Check(view, _noCommands).ShouldBeEmpty($"Map {map}, seed {seed}, turn {before.Turn}, without commands.");
-                    }
-                });
-            }
+                    PlayerGameState view = FogOfWar.GetPlayerGameState(before, playerId);
+                    OrderInvariants.Check(view, playerCommands).ShouldBeEmpty($"Map {map}, seed {seed}, turn {before.Turn}.");
+                    OrderInvariants.Check(view, _noCommands).ShouldBeEmpty($"Map {map}, seed {seed}, turn {before.Turn}, without commands.");
+                }
+            });
         }
     }
 
     [Test]
-    public void RandomGamesWithoutResearch_ConserveMatterAndMatchTheReport()
+    [MethodDataSource(nameof(MapNames))]
+    public void RandomGamesWithoutResearch_ConserveMatterAndMatchTheReport(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
+        GameSettings gameSettings = _maps[map];
+        for (int seed = 0; seed < Seeds; seed++)
         {
-            for (int seed = 0; seed < Seeds; seed++)
-            {
-                var players = RandomPlayers(seed, options => options with { ResearchProbability = 0 });
-                PlayGame(gameSettings, players, (before, commands, after) =>
-                    StateInvariants.CheckTransition(before, commands, after).ShouldBeEmpty($"Map {map}, seed {seed}, turn {after.State.Turn}."));
-            }
+            var players = RandomPlayers(seed, options => options with { ResearchProbability = 0 });
+            PlayGame(gameSettings, players, (before, commands, after) =>
+                StateInvariants.CheckTransition(before, commands, after).ShouldBeEmpty($"Map {map}, seed {seed}, turn {after.State.Turn}."));
         }
     }
 
     [Test]
-    public void RandomGamesWithResearch_ConserveMatterAndMatchTheReport()
+    [MethodDataSource(nameof(MapNames))]
+    public void RandomGamesWithResearch_ConserveMatterAndMatchTheReport(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
+        GameSettings gameSettings = _maps[map];
+        for (int seed = 0; seed < Seeds; seed++)
         {
-            for (int seed = 0; seed < Seeds; seed++)
-            {
-                var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
-                PlayGame(gameSettings, players, (before, commands, after) =>
-                    StateInvariants.CheckTransition(before, commands, after).ShouldBeEmpty($"Map {map}, seed {seed}, turn {after.State.Turn}."));
-            }
+            var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
+            PlayGame(gameSettings, players, (before, commands, after) =>
+                StateInvariants.CheckTransition(before, commands, after).ShouldBeEmpty($"Map {map}, seed {seed}, turn {after.State.Turn}."));
         }
     }
 
     [Test]
-    public void RandomGames_KeepTheMatterLedgerOfEveryPlayerBalanced()
+    [MethodDataSource(nameof(MapNames))]
+    public void RandomGames_KeepTheMatterLedgerOfEveryPlayerBalanced(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
+        GameSettings gameSettings = _maps[map];
+        for (int seed = 0; seed < Seeds; seed++)
         {
-            for (int seed = 0; seed < Seeds; seed++)
+            var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
+            var ledgers = Ledger.Start(new GameState(gameSettings));
+            PlayGame(gameSettings, players, (_, _, next) =>
             {
-                var players = RandomPlayers(seed, options => options with { ResearchProbability = 0.5 });
-                var ledgers = Ledger.Start(new GameState(gameSettings));
-                PlayGame(gameSettings, players, (_, _, next) =>
+                ledgers = Ledger.After(ledgers, next);
+                foreach ((string playerId, MatterLedger ledger) in ledgers)
                 {
-                    ledgers = Ledger.After(ledgers, next);
-                    foreach ((string playerId, MatterLedger ledger) in ledgers)
-                    {
-                        string game = $"Map {map}, seed {seed}, turn {next.State.Turn}, {playerId}: {ledger}";
-                        ledger.UnexplainedIncome.ShouldBe(0, game);
-                        ledger.UnexplainedSpending.ShouldBe(0, game);
-                    }
-                    // What one of the two players lost to destruction, the other razed. What one killed, the
-                    // other lost in fights; the rest of its losses fell to neutral armies.
-                    ledgers.Values.Sum(x => x.Razed).ShouldBe(ledgers.Values.Sum(x => x.Destroyed), $"Map {map}, seed {seed}, turn {next.State.Turn}.");
-                    ledgers.Values.Sum(x => x.Killed).ShouldBeLessThanOrEqualTo(ledgers.Values.Sum(x => x.Fallen), $"Map {map}, seed {seed}, turn {next.State.Turn}.");
-                });
-            }
+                    string game = $"Map {map}, seed {seed}, turn {next.State.Turn}, {playerId}: {ledger}";
+                    ledger.UnexplainedIncome.ShouldBe(0, game);
+                    ledger.UnexplainedSpending.ShouldBe(0, game);
+                }
+                // What one of the two players lost to destruction, the other razed. What one killed, the
+                // other lost in fights; the rest of its losses fell to neutral armies.
+                ledgers.Values.Sum(x => x.Razed).ShouldBe(ledgers.Values.Sum(x => x.Destroyed), $"Map {map}, seed {seed}, turn {next.State.Turn}.");
+                ledgers.Values.Sum(x => x.Killed).ShouldBeLessThanOrEqualTo(ledgers.Values.Sum(x => x.Fallen), $"Map {map}, seed {seed}, turn {next.State.Turn}.");
+            });
         }
     }
 
     [Test]
-    public void SameSettingsAndSeeds_ProduceTheSameGame()
+    [MethodDataSource(nameof(MapNames))]
+    public void SameSettingsAndSeeds_ProduceTheSameGame(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
-        {
-            List<string> firstRun = [];
-            List<string> secondRun = [];
-            PlayGame(gameSettings, RandomPlayers(seed: 3), (_, _, next) => firstRun.Add(GameStateSnapshot.Of(next.State)));
-            PlayGame(gameSettings, RandomPlayers(seed: 3), (_, _, next) => secondRun.Add(GameStateSnapshot.Of(next.State)));
+        GameSettings gameSettings = _maps[map];
+        List<string> firstRun = [];
+        List<string> secondRun = [];
+        PlayGame(gameSettings, RandomPlayers(seed: 3), (_, _, next) => firstRun.Add(GameStateSnapshot.Of(next.State)));
+        PlayGame(gameSettings, RandomPlayers(seed: 3), (_, _, next) => secondRun.Add(GameStateSnapshot.Of(next.State)));
 
-            secondRun.ShouldBe(firstRun, $"Map {map}.");
-        }
+        secondRun.ShouldBe(firstRun, $"Map {map}.");
     }
 
     /// <summary>
@@ -206,19 +203,18 @@ public sealed class EngineInvariantsTest
     /// The reversed players issue the same commands as the plain ones, only in reverse order.
     /// </summary>
     [Test]
-    public void CommandOrder_DoesNotChangeTheGame()
+    [MethodDataSource(nameof(MapNames))]
+    public void CommandOrder_DoesNotChangeTheGame(string map)
     {
-        foreach ((string map, GameSettings gameSettings) in MapPresets())
-        {
-            List<string> plain = [];
-            List<string> reversed = [];
-            PlayGame(gameSettings, RandomPlayers(seed: 5), (_, _, next) => plain.Add(GameStateSnapshot.Of(next.State)));
-            var reversedPlayers = RandomPlayers(seed: 5)
-                .ToDictionary(x => x.Key, x => Reversed(x.Value));
-            PlayGame(gameSettings, reversedPlayers, (_, _, next) => reversed.Add(GameStateSnapshot.Of(next.State)));
+        GameSettings gameSettings = _maps[map];
+        List<string> plain = [];
+        List<string> reversed = [];
+        PlayGame(gameSettings, RandomPlayers(seed: 5), (_, _, next) => plain.Add(GameStateSnapshot.Of(next.State)));
+        var reversedPlayers = RandomPlayers(seed: 5)
+            .ToDictionary(x => x.Key, x => Reversed(x.Value));
+        PlayGame(gameSettings, reversedPlayers, (_, _, next) => reversed.Add(GameStateSnapshot.Of(next.State)));
 
-            reversed.ShouldBe(plain, $"Map {map}.");
-        }
+        reversed.ShouldBe(plain, $"Map {map}.");
     }
 
     private static CommandSource Reversed(CommandSource inner)

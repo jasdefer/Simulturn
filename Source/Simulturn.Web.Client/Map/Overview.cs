@@ -20,8 +20,8 @@ public static class Overview
     /// </summary>
     public static ImmutableArray<FieldChannels> Of(GameState state, IReadOnlyDictionary<string, PlayerLabel> players)
     {
-        ImmutableArray<string> seats = state.GameSettings.SeatOrder();
-        return [.. state.Hexagons.Order().Select(hexagon => Field(state, seats, players, hexagon))];
+        ImmutableArray<string> seats = state.PlayerIds;
+        return [.. state.Hexagons.Select(hexagon => Field(state, seats, players, hexagon))];
     }
 
     private static FieldChannels Field(GameState state, ImmutableArray<string> seats, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
