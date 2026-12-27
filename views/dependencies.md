@@ -11,6 +11,7 @@ flowchart TD
     combat-forecast-core["Kampfausgang vorab berechnen können"]
     dotnet-upgrade-and-union-types["Auf die nächste .NET-Version wechseln und neue Sprachfeatures nutzen"]
     engine-rules-for-clients["Ein Client muss Regeln der Engine nachbauen"]
+    fight-knowledge-is-lost["Was ein Kampf über ein Feld verrät, geht verloren"]
     fight-rule["Die Kampfregel kippt an einzelnen Einheiten"]
     flat-pending-queues["Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries"]
     map-generator-and-default-settings["Karten erzeugen und Settings nicht sechsfach pflegen"]

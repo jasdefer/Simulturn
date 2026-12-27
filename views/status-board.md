@@ -3,9 +3,9 @@
 Cards grouped into columns by `status`.
 
 ## todo
+- [Was ein Kampf über ein Feld verrät, geht verloren](../workdown-items/fight-knowledge-is-lost.md)
 - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
-- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
 - [Die Karte hat nur eine Ansicht](../workdown-items/ui-map-views.md)
@@ -24,6 +24,7 @@ Cards grouped into columns by `status`.
 - [Upkeep steht im Konzept, aber nicht in der Engine](../workdown-items/upkeep.md)
 
 ## in_progress
+- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Neue UI](../workdown-items/ui.md)
 
 ## done
