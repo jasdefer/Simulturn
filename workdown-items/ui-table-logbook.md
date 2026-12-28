@@ -3,11 +3,12 @@ id: ui-table-logbook
 title: Was in den Zügen geschah, steht im Logbuch
 status: todo
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-28
 parent: ui
 depends_on:
 - ui-table-sample-game
 - ui-table-closeup
+- ui-seat-view
 ---
 ## Problem
 
@@ -23,8 +24,8 @@ Das Logbuch liegt auf dem Tisch und lässt sich mit der Nahansicht aus [[ui-tabl
 - Ein Klick hebt es hoch: In der Nahansicht steht ein Eintrag pro Zug. Ein Klick daneben oder Esc legt es zurück.
 - Ein Tipper auf einen Eintrag springt zu dessen Zug und legt das Logbuch zurück.
 - Züge mit Kampf sind in der Liste zu erkennen, ohne sie zu öffnen.
-- Was ein Eintrag sagt, kommt aus dem `TurnReport`.
+- Was ein Eintrag sagt, kommt aus dem Report des Spielers (`PlayerTurnReport` auf seinem Blatt), nicht aus dem vollen `TurnReport`: Den bekommt der Tisch nicht ([[ui-seat-view]]).
 
 ## Nicht Teil
 
-Das Kampf-Panel, der Report eines Sitzes mit Fog of War ([[ui-seat-view]]), die Bewegung beim Hochheben.
+Das Kampf-Panel, die Bewegung beim Hochheben.

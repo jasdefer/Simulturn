@@ -3,7 +3,7 @@ id: ui-first-game
 title: Ein ganzes Spiel gegen den Regelbot
 status: todo
 created: 2026-12-15
-updated: 2026-12-22
+updated: 2026-12-28
 parent: ui
 depends_on:
 - ui-orders
@@ -33,7 +33,7 @@ Technisch braucht dieses Item nur Bestellen, Bewegen, die Sicht eines Sitzes, da
 
 ## Offen
 
-- Wo das laufende Spiel im Browser lebt und wer die Sichten und Erinnerungen der alten Züge aufhebt. [[ui-orders]] entscheidet zuerst, wo die Befehle eines Zugs liegen.
+- Wo das laufende Spiel im Browser lebt. Die alten Züge hebt der Tisch als Blätter auf (`PlayerSheet`: Sicht, Befehle und Wissen, seit [[ui-seat-view]]). [[ui-orders]] entscheidet zuerst, wo die Befehle eines Zugs liegen.
 - Der Report des letzten Zugs: Mit dem Logbuch ([[ui-table-logbook]]) steht er dort, aus dem `PlayerTurnReport`. Ohne Logbuch braucht es eine schlichte Liste.
 
 ## Akzeptanzkriterien

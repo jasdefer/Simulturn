@@ -6,11 +6,10 @@ using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
 using Simulturn.Web.Client.Sheets;
-using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
 
-public sealed class FieldContentsTest
+public sealed class KnownFieldTest
 {
     private const string First = "Player01";
     private const string Second = "Player02";
@@ -25,36 +24,34 @@ public sealed class FieldContentsTest
     {
         GameState state = StartState();
 
-        FieldContents contents = ContentsOf(state, _firstStart);
+        KnownField field = FieldOf(state, _firstStart);
 
-        FieldOwner owner = contents.Owners.ShouldHaveSingleItem();
-        owner.Player.Name.ShouldBe("Player 1");
-        owner.Player.Pen.ShouldBe(Pen.Own);
+        FieldOwner owner = field.Owners.ShouldHaveSingleItem();
+        owner.PlayerId.ShouldBe(First);
         owner.Units.ShouldBe(state.PlayerStates[First].Armies[_firstStart]);
         owner.Buildings.ShouldBe(state.PlayerStates[First].Compounds[_firstStart]);
-        contents.StartMatter.ShouldBe(state.GameSettings.HexagonSettings[_firstStart].Matter);
+        field.StartMatter.ShouldBe(state.GameSettings.HexagonSettings[_firstStart].Matter);
     }
 
     [Test]
     public void Of_ABareField_HoldsNothing()
     {
-        FieldContents contents = ContentsOf(StartState(), _bare);
+        KnownField field = FieldOf(StartState(), _bare);
 
-        contents.Owners.ShouldBeEmpty();
-        contents.StartMatter.ShouldBe(0);
-        contents.MostUnitsOfAType.ShouldBe(0);
+        field.Owners.ShouldBeEmpty();
+        field.StartMatter.ShouldBe(0);
+        UnitBars.Longest(field).ShouldBe(0);
     }
 
     [Test]
-    public void Of_AGuardedField_NamesTheGuardAndTheMatter()
+    public void Of_AGuardedField_HoldsTheGuardAndTheMatter()
     {
-        FieldContents contents = ContentsOf(StartState(), _guarded);
+        KnownField field = FieldOf(StartState(), _guarded);
 
-        FieldOwner guard = contents.Owners.ShouldHaveSingleItem();
-        guard.Player.Name.ShouldBe("Guard");
-        guard.Player.Pen.ShouldBe(Pen.Neutral);
+        FieldOwner guard = field.Owners.ShouldHaveSingleItem();
+        guard.PlayerId.ShouldBe(Neutral.Id);
         guard.Units.ShouldBe(new Army() { Triangle = 4 });
-        contents.Matter.ShouldBe(5000);
+        field.Matter.ShouldBe(5000);
     }
 
     [Test]
@@ -63,13 +60,13 @@ public sealed class FieldContentsTest
         GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Remove(_firstStart).Add(_bare, new Army() { Dot = 1 }) });
         state = state.WithPlayer(Second, player => player with { Armies = player.Armies.Add(_firstStart, new Army() { Square = 3 }) });
 
-        FieldContents contents = ContentsOf(state, _firstStart);
+        KnownField field = FieldOf(state, _firstStart);
 
         // The player has another unit beside the field, or it would not see the opponent on it.
-        contents.Owners.Select(owner => owner.Player.Pen).ShouldBe([Pen.Own, Pen.Second]);
-        contents.Owners[0].Units.ShouldBe(Army.Empty);
-        contents.Owners[1].UnitsOfUnknownType.ShouldBe(3);
-        contents.Owners[1].Buildings.ShouldBe(Compound.Empty);
+        field.Owners.Select(owner => owner.PlayerId).ShouldBe([First, Second]);
+        field.Owners[0].Units.ShouldBe(Army.Empty);
+        field.Owners[1].UnitsOfUnknownType.ShouldBe(3);
+        field.Owners[1].Buildings.ShouldBe(Compound.Empty);
     }
 
     [Test]
@@ -79,7 +76,7 @@ public sealed class FieldContentsTest
             .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) })
             .WithPlayer(Second, player => player with { Trainings = player.Trainings.Add(new TurnHexagon(3, _secondStart), new Army() { Square = 2 }) });
 
-        FieldOwner opponent = ContentsOf(state, _secondStart).Owners.ShouldHaveSingleItem();
+        FieldOwner opponent = FieldOf(state, _secondStart).Owners.ShouldHaveSingleItem();
 
         opponent.Units.ShouldBe(Army.Empty);
         opponent.UnitsOfUnknownType.ShouldBe(state.PlayerStates[Second].Armies[_secondStart].Total);
@@ -94,40 +91,72 @@ public sealed class FieldContentsTest
         state = state with { NeutralArmies = state.NeutralArmies.SetItem(_guarded, new Army() { Triangle = 1 }) };
         state = state.WithPlayer(First, player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
 
-        FieldOwner guard = ContentsOf(state, _guarded).Owners.ShouldHaveSingleItem();
+        FieldOwner guard = FieldOf(state, _guarded).Owners.ShouldHaveSingleItem();
 
         guard.Units.ShouldBe(Army.Empty);
         guard.UnitsOfUnknownType.ShouldBe(1);
     }
 
     [Test]
-    public void LastSeen_InSightOrOnTheStart_IsNothing()
+    public void Of_AFullState_HoldsEverythingOfEverybodyInSight()
     {
-        ContentsOf(StartState() with { Turn = 5 }, _firstStart).LastSeen.ShouldBeNull();
-        ContentsOf(StartState(), _secondStart).LastSeen.ShouldBeNull();
+        GameState state = StartState() with { Turn = 5 };
+        state = state with { NeutralArmies = state.NeutralArmies.SetItem(_guarded, new Army() { Triangle = 1 }) };
+        state = state.WithPlayer(Second, player => player with { Trainings = player.Trainings.Add(new TurnHexagon(6, _secondStart), new Army() { Square = 2 }) });
+
+        KnownField field = KnownField.Of(state, _secondStart);
+
+        FieldOwner owner = field.Owners.ShouldHaveSingleItem();
+        owner.Units.ShouldBe(state.PlayerStates[Second].Armies[_secondStart]);
+        owner.UnitsInTraining.ShouldBe(new Army() { Square = 2 });
+        field.Seen.Value.ShouldBe(new InSight());
+        field.UnitsSeen.Value.ShouldBe(new InSight());
+        KnownField.Of(state, _guarded).Owners.ShouldHaveSingleItem().Units.ShouldBe(new Army() { Triangle = 1 });
     }
 
     [Test]
-    public void LastSeen_OfAFieldNeverSeen_HasNoTurn()
+    public void Seen_OfAFieldInSight_IsInSight()
+    {
+        KnownField field = FieldOf(StartState() with { Turn = 5 }, _firstStart);
+
+        field.Seen.Value.ShouldBe(new InSight());
+        field.UnitsSeen.ShouldBe(field.Seen);
+    }
+
+    [Test]
+    public void Seen_AtTheEdgeOfTheSight_TellsTheUnitsApartFromTheRest()
+    {
+        GameState start = StartState();
+        int distance = start.GameSettings.PartialVisibilityRange;
+        distance.ShouldBeGreaterThan(start.GameSettings.VisibilityRange);
+
+        KnownField field = FieldOf(start with { Turn = 5 }, new Hexagon((short)distance, 0));
+
+        field.Seen.Value.ShouldBe(new InSight());
+        field.UnitsSeen.Value.ShouldBe(new NeverSeen(5));
+    }
+
+    [Test]
+    public void Seen_OfAFieldNeverSeen_IsAsOldAsTheGame()
     {
         GameState state = StartState() with { Turn = 5 };
         state = state.WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
 
-        FieldContents contents = ContentsOf(state, _secondStart);
+        KnownField field = FieldOf(state, _secondStart);
 
-        contents.LastSeen.ShouldBe(new Sighting(null));
-        contents.UnitsLastSeen.ShouldBeNull();
+        field.Seen.Value.ShouldBe(new NeverSeen(5));
+        field.UnitsSeen.ShouldBe(field.Seen);
     }
 
     [Test]
-    public void LastSeen_OfAFieldOutOfSight_IsTheTurnOfTheSighting()
+    public void Seen_OfAFieldOutOfSight_IsTheTurnOfTheSighting()
     {
         GameState gone = (StartState() with { Turn = 5 }).WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
 
-        FieldContents contents = ContentsOf(TestSheets.Last(First, StartState() with { Turn = 2 }, gone), _firstStart);
+        KnownField field = FieldOf(TestSheets.Last(First, StartState() with { Turn = 2 }, gone), _firstStart);
 
-        contents.LastSeen.ShouldBe(new Sighting(2));
-        contents.UnitsLastSeen.ShouldBeNull();
+        field.Seen.Value.ShouldBe(new SeenBefore(2, Age: 3));
+        field.UnitsSeen.ShouldBe(field.Seen);
     }
 
     [Test]
@@ -141,7 +170,7 @@ public sealed class FieldContentsTest
             Constructions = player.Constructions.Add(new TurnHexagon(6, _firstStart), new Compound() { Cube = 2 })
         });
 
-        PendingOrder<Building> construction = ContentsOf(state, _firstStart).Owners[0].Constructions.ShouldHaveSingleItem();
+        PendingOrder<Building> construction = FieldOf(state, _firstStart).Owners[0].Constructions.ShouldHaveSingleItem();
 
         construction.ShouldBe(new PendingOrder<Building>(Building.Cube, 2, ReadyOn: 7, TurnsPassed: duration - 2, duration));
     }
@@ -156,10 +185,11 @@ public sealed class FieldContentsTest
                 .Add(new TurnHexagon(1, _firstStart), new Army() { Square = 1 })
         });
 
-        FieldContents contents = ContentsOf(state, _firstStart);
+        KnownField field = FieldOf(state, _firstStart);
 
-        contents.Owners[0].Trainings.Select(training => training.Type).ShouldBe([Unit.Square, Unit.Triangle]);
-        contents.Owners[0].UnitsInTraining.ShouldBe(new Army() { Triangle = 3, Square = 1 });
+        field.Owners[0].Trainings.Select(training => training.Type).ShouldBe([Unit.Square, Unit.Triangle]);
+        field.Owners[0].UnitsInTraining.ShouldBe(new Army() { Triangle = 3, Square = 1 });
+        UnitBars.Longest(field).ShouldBe(Math.Max(3, (int)state.PlayerStates[First].Armies[_firstStart].Dot));
     }
 
     [Test]
@@ -173,17 +203,12 @@ public sealed class FieldContentsTest
             Researches = player.Researches.Add(_firstStart, new Research(Upgrade.TriangleExponent, start.Turn))
         });
 
-        PendingOrder<Upgrade>? research = ContentsOf(state, _firstStart).Owners[0].Research;
+        PendingOrder<Upgrade>? research = FieldOf(state, _firstStart).Owners[0].Research;
 
         research.ShouldNotBeNull().Duration.ShouldBe(duration);
         research.TurnsPassed.ShouldBe(duration - 1);
     }
 
-    [Test]
-    public void UpgradeName_IsWrittenInWords()
-    {
-        UpgradeName.Of(Upgrade.TriangleStructureDamage).ShouldBe("Triangle structure damage");
-    }
 
     private static GameState StartState()
     {
@@ -194,10 +219,10 @@ public sealed class FieldContentsTest
         return new GameState(DefaultSettings.Create(map));
     }
 
-    private static FieldContents ContentsOf(GameState state, Hexagon hexagon) => ContentsOf(TestSheets.Last(First, state), hexagon);
+    private static KnownField FieldOf(GameState state, Hexagon hexagon) => FieldOf(TestSheets.Last(First, state), hexagon);
 
-    private static FieldContents ContentsOf(PlayerSheet sheet, Hexagon hexagon)
+    private static KnownField FieldOf(PlayerSheet sheet, Hexagon hexagon)
     {
-        return FieldContents.Of(sheet, PlayerLabels.SeenBy(sheet.View.GameSettings, First), hexagon);
+        return KnownField.Of(sheet, hexagon);
     }
 }

@@ -1,26 +1,25 @@
 @using Simulturn.Core.Rules.Extensions
+@using Simulturn.Web.Client.Sheets
 @* The slip of a field, to read: how old the knowledge of it is, who has what on it, what is on its way, and the matter left. What there is nothing of is left out. *@
 <div class="slip-content">
-    @if (Contents.LastSeen is { } field)
+    <SeenLast What="Field" Seen="Field.Seen" />
+    @if (!Field.UnitsSeen.Equals(Field.Seen))
     {
-        <SeenLast What="Field" Seen="field" />
+        <SeenLast What="Units" Seen="Field.UnitsSeen" />
     }
-    @if (Contents.UnitsLastSeen is { } units)
-    {
-        <SeenLast What="Units" Seen="units" />
-    }
-    @if (Contents.Owners.IsEmpty && Contents.StartMatter == 0)
+    @if (Field.Owners.IsEmpty && Field.StartMatter == 0)
     {
         <p class="muted">Empty</p>
     }
-    @foreach (FieldOwner owner in Contents.Owners)
+    @foreach (FieldOwner owner in Field.Owners)
     {
-        <section class="owner @owner.Player.Pen.CssClass">
-            <h3 class="pen-text">@owner.Player.Name</h3>
+        PlayerLabel player = Players[owner.PlayerId];
+        <section class="owner @player.Pen.CssClass">
+            <h3 class="pen-text">@player.Name</h3>
             @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
             {
                 <div class="line-of-slip">
-                    <UnitSign Unit="unit" Pen="owner.Player.Pen" />
+                    <UnitSign Unit="unit" Pen="player.Pen" />
                     <span>@unit</span>
                     <span class="number">@owner.Units[unit]</span>
                 </div>
@@ -39,7 +38,7 @@
                 @foreach (PendingOrder<Unit> training in owner.Trainings)
                 {
                     <div class="line-of-slip">
-                        <UnitSign Unit="training.Type" Pen="owner.Player.Pen" />
+                        <UnitSign Unit="training.Type" Pen="player.Pen" />
                         <span><span class="number">+@training.Count</span> @training.Type</span>
                         <PendingTime ReadyOn="training.ReadyOn" TurnsPassed="training.TurnsPassed" Duration="training.Duration" />
                     </div>
@@ -51,7 +50,7 @@
                 @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] > 0))
                 {
                     <div class="line-of-slip">
-                        <BuildingSign Building="building" Pen="owner.Player.Pen" />
+                        <BuildingSign Building="building" Pen="player.Pen" />
                         <span>@building</span>
                         <span class="number">@owner.Buildings[building]</span>
                     </div>
@@ -63,7 +62,7 @@
                 @foreach (PendingOrder<Building> construction in owner.Constructions)
                 {
                     <div class="line-of-slip">
-                        <BuildingSign Building="construction.Type" Pen="owner.Player.Pen" OnItsWay="true" />
+                        <BuildingSign Building="construction.Type" Pen="player.Pen" OnItsWay="true" />
                         <span><span class="number">+@construction.Count</span> @construction.Type</span>
                         <PendingTime ReadyOn="construction.ReadyOn" TurnsPassed="construction.TurnsPassed" Duration="construction.Duration" />
                     </div>
@@ -79,16 +78,19 @@
             }
         </section>
     }
-    @if (Contents.StartMatter > 0)
+    @if (Field.StartMatter > 0)
     {
         <div class="matter">
             <span>Matter</span>
-            <span class="number @(Contents.Matter > 0 ? "marked-matter" : "")">@Contents.Matter</span>
+            <span class="number @(Field.Matter > 0 ? "marked-matter" : "")">@Field.Matter</span>
         </div>
     }
 </div>
 
 @code {
     [Parameter, EditorRequired]
-    public FieldContents Contents { get; set; } = null!;
+    public KnownField Field { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
 }

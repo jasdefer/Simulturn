@@ -36,6 +36,7 @@ flowchart TD
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-map-overview["Die Karte zeigt keinen Spielzustand"]
+        ui-map-unseen["Ein leeres Feld sieht erkundet und unerkundet gleich aus"]
         ui-map-views["Die Karte hat nur eine Ansicht"]
         ui-movement["Einheiten lassen sich nicht bewegen"]
         ui-orders["Auf dem Zettel eines Feldes lässt sich nichts bestellen"]
@@ -82,6 +83,7 @@ flowchart TD
     ui-first-game --> ui-table-chess-clock
     ui-first-game --> ui-table-turn-note
     ui-map-overview --> ui-style-base
+    ui-map-unseen --> ui-seat-view
     ui-map-views --> ui-table-sample-game
     ui-movement --> ui-orders
     ui-orders --> ui-seat-view
@@ -103,9 +105,11 @@ flowchart TD
     ui-table-chess-clock --> ui-table-sample-game
     ui-table-closeup --> ui-table-block
     ui-table-field-slip --> ui-table-sample-game
+    ui-table-logbook --> ui-seat-view
     ui-table-logbook --> ui-table-closeup
     ui-table-logbook --> ui-table-sample-game
     ui-table-material --> ui-table
+    ui-table-player-cards --> ui-seat-view
     ui-table-player-cards --> ui-table-sample-game
     ui-table-sample-game --> ui-map-overview
     ui-table-sample-game --> ui-table-block

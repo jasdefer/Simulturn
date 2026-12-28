@@ -28,19 +28,4 @@ public sealed class PlayerSheetTest
         sheet.View.Observations[home].RemainingMatter.ShouldBeNull();
     }
 
-    [Test]
-    public void Age_CountsTheTurnsSinceTheSighting()
-    {
-        PlayerSheet sheet = TestSheets.Last(Player, _start with { Turn = 7 });
-
-        sheet.Age(7).ShouldBe(0);
-        sheet.Age(3).ShouldBe(4);
-    }
-
-    [Test]
-    public void Age_OfWhatWasNeverSeen_CountsFromTheStart()
-    {
-        TestSheets.Last(Player, _start with { Turn = 7 }).Age(null).ShouldBe(7);
-        TestSheets.Last(Player, _start).Age(null).ShouldBe(0);
-    }
 }

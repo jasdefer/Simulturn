@@ -34,7 +34,7 @@ Jetzt entstehen zuerst alle Gegenstände des Tischs, jeder in einem kleinen Item
 
 Zwei Dinge gelten dabei:
 
-- Ein Gegenstand weiß nichts vom Spiel und bekommt seinen Inhalt gereicht, wie der Block und die Karte. Gefüllt wird er aus den Blättern des Spielers am Tisch, nie aus dem vollen Zustand (geändert am 2026-12-28 mit [[ui-seat-view]]): Im PvP hat ein Client nichts anderes. Zuschauen und Replay füllen dieselben Gegenstände später mit einer eigenen Funktion aus dem vollen Zustand. Nur die Schachuhr und das Bestellen gibt es allein im Spiel.
+- Ein Gegenstand weiß nichts vom Spiel und bekommt seinen Inhalt gereicht, wie der Block und die Karte. Gefüllt wird er aus den Blättern des Spielers am Tisch, nie aus dem vollen Zustand (geändert am 2026-12-28 mit [[ui-seat-view]]): Im PvP hat ein Client nichts anderes. Zuschauen und Replay füllen dieselben Gegenstände später aus dem vollen Zustand; für Karte und Zettel gibt es das mit `KnownField.Of(state, hexagon)` schon. Nur die Schachuhr und das Bestellen gibt es allein im Spiel.
 - Ob ein Zettel gut aussieht, zeigt der Platzhalter. Ob sich ein Zug gut eingibt, merkt man erst beim Spielen. [[ui-first-game]] kann deshalb vorgezogen werden, sobald Bestellen und Bewegen stehen.
 
 Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge frei, soweit `depends_on` nichts anderes sagt:
@@ -48,9 +48,10 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 7. [[ui-table-chess-clock]]: die Schachuhr.
 8. [[ui-map-views]]: die Ansichten Matter und Units mit den fehlenden Kanälen der Karte.
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
-10. [[ui-orders]]: bestellen auf dem Zettel.
-11. [[ui-movement]]: bewegen.
-12. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
+10. [[ui-map-unseen]]: auch leere und nie gesehene Felder schraffieren. Angelegt am 2026-12-28.
+11. [[ui-orders]]: bestellen auf dem Zettel.
+12. [[ui-movement]]: bewegen.
+13. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
 
 Noch nicht angelegt, was danach kommt:
 

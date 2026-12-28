@@ -34,15 +34,15 @@
         <SlipPile Slip="_chosen">
             @if (_chosen is { } hexagon)
             {
-                FieldContents contents = FieldContents.Of(Sheet, _players, hexagon);
+                KnownField field = KnownField.Of(Sheet, hexagon);
                 <Closeup Label="the field">
                     <Small>
                         <div class="field-slip">
-                            <FieldSlip Contents="contents" />
+                            <FieldSlip Field="field" Players="_players" />
                         </div>
                     </Small>
                     <Large>
-                        <FieldDetails Contents="contents" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" />
+                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" />
                     </Large>
                 </Closeup>
             }

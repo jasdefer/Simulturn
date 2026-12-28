@@ -8,6 +8,7 @@ Cards grouped into columns by `status`.
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
+- [Ein leeres Feld sieht erkundet und unerkundet gleich aus](../workdown-items/ui-map-unseen.md)
 - [Die Karte hat nur eine Ansicht](../workdown-items/ui-map-views.md)
 - [Einheiten lassen sich nicht bewegen](../workdown-items/ui-movement.md)
 - [Auf dem Zettel eines Feldes lässt sich nichts bestellen](../workdown-items/ui-orders.md)

@@ -11,10 +11,13 @@
             }
         </span>
     </div>
-    <div class="line-of-note">
-        <span>Income</span>
-        <span class="number">+@Numbers.Income</span>
-    </div>
+    @if (Numbers.Income is int income)
+    {
+        <div class="line-of-note">
+            <span>Income</span>
+            <span class="number">+@income</span>
+        </div>
+    }
     <div class="line-of-note">
         <span>Space</span>
         <span class="number">
