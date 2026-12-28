@@ -32,15 +32,16 @@ internal static class SharedChannels
 
     /// <summary>
     /// The mix of the units of an owner with what it trains there, or null where the units were only counted.
+    /// What is your own is always seen now.
     /// </summary>
-    public static FieldRing? Ring(FieldOwner owner, Pen pen)
+    public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen)
     {
         if (owner.UnitsOfUnknownType > 0)
         {
             return null;
         }
         ImmutableArray<RingPart> parts = [.. Parts(owner.Units, LineKind.Solid), .. Parts(owner.UnitsInTraining, LineKind.Dashed)];
-        return parts.IsEmpty ? null : new FieldRing(pen, parts);
+        return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen.Age > 0);
     }
 
     /// <summary>

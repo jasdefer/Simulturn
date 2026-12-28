@@ -39,7 +39,7 @@ public static class Overview
         {
             Center = center,
             Foot = foot,
-            Ring = mixed is null ? null : SharedChannels.Ring(mixed, players[mixed.PlayerId].Pen),
+            Ring = mixed is null ? null : SharedChannels.Ring(field, mixed, players[mixed.PlayerId].Pen),
             Area = area,
             Border = SharedChannels.Border(field, players),
             Age = SharedChannels.Age(field, center, army is null ? field.Seen : field.UnitsSeen)

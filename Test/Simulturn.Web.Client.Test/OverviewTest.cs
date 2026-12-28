@@ -171,6 +171,30 @@ public sealed class OverviewTest
     }
 
     [Test]
+    public void Of_ATrainingOnMatterOutOfSight_IsSeenNowWhileTheMatterIsRemembered()
+    {
+        GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with
+        {
+            Armies = player.Armies.Clear(),
+            Trainings = player.Trainings.Add(new TurnHexagon(8, _rich), new Army() { Circle = 4 })
+        });
+
+        FieldChannels field = SheetFieldOf(First, _rich, state);
+
+        field.Age.ShouldBe(6);
+        field.Ring.ShouldNotBeNull().Remembered.ShouldBeFalse();
+    }
+
+    [Test]
+    public void Of_AGuardOutOfSight_HasARememberedRing()
+    {
+        GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
+
+        SheetFieldOf(First, _guarded, state).Ring.ShouldNotBeNull().Remembered.ShouldBeTrue();
+        FieldOf(state, _guarded).Ring.ShouldNotBeNull().Remembered.ShouldBeFalse();
+    }
+
+    [Test]
     public void Of_ASheetWithAnOpponentInSight_HasNoRingSinceItsUnitsAreOnlyCounted()
     {
         GameState state = StartState()

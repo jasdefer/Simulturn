@@ -16,7 +16,7 @@
     }
     @if (Field.Ring is { } ring)
     {
-        <g class="ring @ring.Pen.CssClass @Remembered">
+        <g class="ring @ring.Pen.CssClass @Remembered(ring.Remembered)">
             @foreach (DrawnRingPart part in ring.Parts)
             {
                 @if (part.Line.Length > 0)
@@ -41,7 +41,7 @@
         {
             <path class="@marker.Kind.CssClass" d="@marker.Path" />
         }
-        <g><text class="map-text @number.Pen.CssClass @Remembered" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
+        <g><text class="map-text @number.Pen.CssClass @Remembered(Field.Memory is not null)" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
     }
     @if (Field.Memory is { } memory)
     {
@@ -53,7 +53,7 @@
     [Parameter, EditorRequired]
     public DrawnField Field { get; set; } = null!;
 
-    private string Remembered => Field.Memory is null ? "" : "remembered";
+    private static string Remembered(bool remembered) => remembered ? "remembered" : "";
 
     private IEnumerable<DrawnNumber> Numbers => new[] { Field.Number, Field.Foot }.OfType<DrawnNumber>();
 }

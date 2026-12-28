@@ -256,7 +256,7 @@ public static class FieldDrawing
 
     private static DrawnRing Ring(FieldRing ring, ScreenPoint center, SketchRandom random)
     {
-        return new DrawnRing(ring.Pen, Size * RingWidth, [.. RingLayout.Of(ring.Parts).Select(span => RingPart(span, center, random))]);
+        return new DrawnRing(ring.Pen, Size * RingWidth, [.. RingLayout.Of(ring.Parts).Select(span => RingPart(span, center, random))], ring.Remembered);
     }
 
     private static DrawnRingPart RingPart(RingSpan span, ScreenPoint center, SketchRandom random)
@@ -299,9 +299,9 @@ public readonly record struct DrawnArea(string Path, Pen Pen);
 public readonly record struct DrawnBorder(string Path, Pen Pen, LineKind Kind, double Width);
 
 /// <summary>
-/// The ring of a field: its pen, the width of its line and its parts.
+/// The ring of a field: its pen, the width of its line, its parts and whether it is remembered.
 /// </summary>
-public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPart> Parts);
+public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPart> Parts, bool Remembered);
 
 /// <summary>
 /// One part of a ring: the <c>d</c> of its line, empty where only its sign has room, the <c>d</c> of
