@@ -12,8 +12,7 @@ namespace Simulturn.Web.Client.GameTable;
 /// </summary>
 /// <param name="Fights">The fights on the field, the last one first.</param>
 /// <param name="Matter">The matter of the field on every sheet, the start first.</param>
-/// <param name="LastTurn">The last turn of the game, for the scale of a line over the whole game.</param>
-public sealed record FieldHistory(ImmutableArray<FieldFight> Fights, ImmutableArray<int> Matter, int LastTurn)
+public sealed record FieldHistory(ImmutableArray<FieldFight> Fights, ImmutableArray<int> Matter)
 {
     /// <summary>
     /// The history out of the full states of a game, the start first, so the place of a turn is its number.
@@ -31,8 +30,7 @@ public sealed record FieldHistory(ImmutableArray<FieldFight> Fights, ImmutableAr
 
         return new FieldHistory(
             fights.ToImmutable(),
-            [.. turns.Take(turn + 1).Select(result => result.State.RemainingMatter.GetValueOrDefault(hexagon))],
-            turns.Count - 1);
+            [.. turns.Take(turn + 1).Select(result => result.State.RemainingMatter.GetValueOrDefault(hexagon))]);
     }
 }
 

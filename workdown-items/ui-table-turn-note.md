@@ -20,7 +20,7 @@ Auf dem Tisch lag nur der Block mit der Karte eines Zugs ([[ui-table-sample-game
 - Das Einkommen ist das, was der kommende Zug mit diesen Befehlen bringt.
 - Alle Zahlen kommen aus der Engine (`Costs`, `Harvest.Forecast`), gefragt mit der Sicht des Sitzes und seinen Befehlen. Mit eigenen Befehlen geht es in [[ui-orders]] genauso. Im Beispielspiel sind es die des Bots: `SampleGame.Commands` liest sie aus dem Report des nächsten Zugs.
 - Es ist blassgrün (`--note`), im Dark Mode dunkelgrün, das einzige farbige Papier auf dem Tisch.
-- Hochgehoben ([[ui-table-closeup]]) zeigt es daneben drei Verläufe bis zum Zug, der oben liegt: die Matter zu Beginn jedes Zugs, das Einkommen und den Platz (belegt als Fläche, vorhanden als Linie darüber).
+- Hochgehoben ([[ui-table-closeup]]) zeigt es daneben drei Verläufe bis zum Zug, der oben liegt: die Matter zu Beginn jedes Zugs, das Einkommen und den Platz (belegt als Fläche, vorhanden als Linie darüber). Eine Linie geht immer über die ganze Breite, ihr rechter Rand ist der Zug, der oben liegt: Wie lange das Spiel noch dauert, weiß im Spiel niemand. Die Matter auf dem Zettel eines Feldes ist genauso gezeichnet.
 - Es liegt links vom Block, unter 1100 px Breite über dem Zettel des Feldes, auf dem Handy unter dem Block.
 
 ## Offen

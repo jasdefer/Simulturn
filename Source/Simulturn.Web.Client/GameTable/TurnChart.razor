@@ -1,6 +1,6 @@
 @*
-    A value over the turns of a game, the whole width for the whole game. With a Limit the value
-    is an area, and the line above it is what it can reach.
+    A value over the turns of a game, from the start at the left edge to the last value at the
+    right one. With a Limit the value is an area, and the line above it is what it can reach.
 *@
 <svg class="turn-chart" viewBox="-2 -2 @(Width + 4) @(Height + 4)" aria-hidden="true">
     <path class="field-line" d="M0 @(Height)H@(Width)" />
@@ -25,12 +25,9 @@
     [Parameter]
     public IReadOnlyList<int>? Limit { get; set; }
 
-    [Parameter, EditorRequired]
-    public int LastTurn { get; set; }
-
     /// <summary>The value the whole height stands for.</summary>
     [Parameter, EditorRequired]
     public int Top { get; set; }
 
-    private string Line(IReadOnlyList<int> values) => TurnLine.Path(values, LastTurn, Top, Width, Height);
+    private string Line(IReadOnlyList<int> values) => TurnLine.Path(values, Top, Width, Height);
 }

@@ -34,7 +34,6 @@ public sealed class PlayerHistoryTest
         history.Matter.ShouldBe([start.Matter, 300, 200]);
         history.UsedSpace.ShouldBe([start.UsedSpace, 4, 9]);
         history.AvailableSpace.ShouldBe([start.AvailableSpace, 10, 20]);
-        history.LastTurn.ShouldBe(3);
     }
 
     [Test]

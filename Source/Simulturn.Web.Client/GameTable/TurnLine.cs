@@ -8,15 +8,16 @@ namespace Simulturn.Web.Client.GameTable;
 public static class TurnLine
 {
     /// <summary>
-    /// The line as the <c>d</c> of a path, one point per value from the start on. The whole width
-    /// is the whole game, the whole height the value <paramref name="top"/>.
+    /// The line as the <c>d</c> of a path, one point per value from the start on. The last
+    /// value lies at the right edge: how long the game goes on is not known while it is played. The
+    /// whole height is the value <paramref name="top"/>.
     /// </summary>
-    public static string Path(IReadOnlyList<int> values, int lastTurn, int top, double width, double height)
+    public static string Path(IReadOnlyList<int> values, int top, double width, double height)
     {
-        double turns = Math.Max(1, lastTurn);
+        double lastTurn = Math.Max(1, values.Count - 1);
         double most = Math.Max(1, top);
         IEnumerable<string> points = values
-            .Select((value, turn) => Sketch.Point(new ScreenPoint(turn / turns * width, height * (1 - value / most))));
+            .Select((value, turn) => Sketch.Point(new ScreenPoint(turn / lastTurn * width, height * (1 - value / most))));
         return "M" + string.Join('L', points);
     }
 }
