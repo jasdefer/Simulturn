@@ -3,6 +3,7 @@ using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
@@ -22,6 +23,38 @@ public sealed record SampleGame(ImmutableArray<TurnResult> Turns, MatchResult Re
     /// What the player sees of a turn: the cut of its state and its report.
     /// </summary>
     public PlayerGameState View(int turn, string playerId) => FogOfWar.GetPlayerGameState(Turns[turn], playerId);
+
+    /// <summary>
+    /// What the player ordered on the sheet of a turn, read from the report of the next one. The
+    /// last turn has no orders: the game was over.
+    /// </summary>
+    public ImmutableDictionary<Hexagon, Command> Commands(int turn, string playerId)
+    {
+        CommandsBuilder commands = new();
+        if (turn == LastTurn)
+        {
+            return commands.ToImmutable();
+        }
+
+        PlayerActivityReport activity = Turns[turn + 1].Report.Activities[playerId];
+        foreach ((Hexagon hexagon, Army training) in activity.TrainingOrders)
+        {
+            commands.Train(hexagon, training);
+        }
+        foreach ((Hexagon hexagon, Compound construction) in activity.ConstructionOrders)
+        {
+            commands.Construct(hexagon, construction);
+        }
+        foreach ((Hexagon hexagon, ResearchOrderReport research) in activity.ResearchOrders)
+        {
+            commands.Research(hexagon, research.Upgrade);
+        }
+        foreach (MovementReport movement in activity.Movements)
+        {
+            commands.Move(movement.Origin, movement.Destination, movement.Army);
+        }
+        return commands.ToImmutable();
+    }
 
     /// <summary>
     /// Plays the map with one bot of the catalog per seat, named in seat order. The seed of the map

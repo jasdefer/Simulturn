@@ -42,6 +42,10 @@
                 <p>Grid paper</p>
                 <span class="muted">the page of a turn</span>
             </div>
+            <div class="sheet-sample sheet note-paper">
+                <p>A note</p>
+                <span class="muted">--note, the numbers of the turn</span>
+            </div>
             <div class="sheet-sample sheet lifted plain-paper">
                 <p>A sheet lifted or held</p>
                 <span class="muted">--shadow-lifted</span>
@@ -425,7 +429,7 @@
 
     private static readonly (string Name, string Variable)[] _colours =
     [
-        ("Paper", "--paper"), ("Slip", "--slip"), ("Wood", "--wood"),
+        ("Paper", "--paper"), ("Slip", "--slip"), ("Note", "--note"), ("Wood", "--wood"),
         ("Pad: glue", "--pad-glue"), ("Pad: a sheet beneath", "--pad-sheet"), ("Pad: the next one", "--pad-sheet-again"), ("Pad: between sheets", "--pad-sheet-edge"),
         ("Ink", "--ink"), ("Pencil", "--pencil"), ("Muted", "--muted"),
         ("Your pen", "--pen-own"), ("Second pen", "--pen-second"), ("Third pen", "--pen-third"), ("Fourth pen", "--pen-fourth"), ("Neutral", "--pen-neutral"),

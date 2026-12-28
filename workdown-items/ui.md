@@ -41,7 +41,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 
 1. [[ui-table-sample-game]]: das Beispielspiel auf dem Tisch, die Ecken des Blocks blättern.
 2. [[ui-table-field-slip]]: der Zettel eines Feldes, zum Lesen. Zusammen damit gebaut am 2026-12-23: die Nahansicht (5.), an der sich der Zettel hochheben lässt.
-3. [[ui-table-turn-note]]: das Post-it mit Zug, Matter, Einkommen und Platz.
+3. [[ui-table-turn-note]]: das Post-it mit Zug, Matter, Einkommen und Platz. Erledigt am 2026-12-28.
 4. [[ui-table-player-cards]]: die Spielerkarten.
 5. [[ui-table-closeup]]: die Nahansicht.
 6. [[ui-table-logbook]]: das Logbuch.

@@ -1,5 +1,7 @@
 @page "/game"
 @using System.Collections.Immutable
+@using Simulturn.Core.Rules.Engine
+@using Simulturn.Core.Rules.Model.Commands
 @using Simulturn.Core.Rules.Model.Report
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
@@ -11,13 +13,31 @@
     The table of a game (work item ui-table). No game runs yet: on the pad lies a game between
     bots that was played to its end, one sheet per turn. The address says which one
     (SampleGameChoice). Until it is played the pad shows its start.
+    Left of the pad lies the note of the turn on top: the numbers of the player on the first seat,
+    as if you sat there.
     Beside the pad lies the slip of the chosen field, a blank one without a choice; it stays while the pad is leafed and shows
     the field of the turn on top.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
-    <nav class="way-back sheet plain-paper" aria-label="Leave">
-        <a href="">‹ Desk</a>
-    </nav>
+    <div class="left-side">
+        <nav class="way-back sheet plain-paper" aria-label="Leave">
+            <a href="">‹ Desk</a>
+        </nav>
+        @if (_start is not null)
+        {
+            TurnNumbers numbers = TurnNumbers.Of(View, Orders);
+            <Closeup Label="the note of the turn" Paper="note-paper">
+                <Small>
+                    <div class="note">
+                        <TurnNote Numbers="numbers" />
+                    </div>
+                </Small>
+                <Large>
+                    <TurnNoteDetails Numbers="numbers" History="PlayerHistory.Of(Turns, _turn, Seat)" />
+                </Large>
+            </Closeup>
+        }
+    </div>
 
     <div class="pad-place">
         <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
@@ -76,6 +96,13 @@
     private int LastTurn => _game?.LastTurn ?? 0;
 
     private GameState State => Turns[_turn].State;
+
+    // The seat the note is written for.
+    private string Seat => _start!.PlayerIds[0];
+
+    private PlayerGameState View => _game?.View(_turn, Seat) ?? FogOfWar.GetPlayerGameState(_start!, Seat);
+
+    private ImmutableDictionary<Hexagon, Command> Orders => _game?.Commands(_turn, Seat) ?? ImmutableDictionary<Hexagon, Command>.Empty;
 
     // Until the game is played it consists of its start.
     private ImmutableArray<TurnResult> Turns => _game?.Turns ?? [new TurnResult(_start!, TurnReport.Empty)];

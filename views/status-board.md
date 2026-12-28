@@ -17,7 +17,6 @@ Cards grouped into columns by `status`.
 - [Niemand sieht, wer schon abgegeben hat](../workdown-items/ui-table-chess-clock.md)
 - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md)
 - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md)
-- [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md)
 - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
 - [Es gibt nur drei gleichartige Upgrades](../workdown-items/upgrade-variety.md)
@@ -60,6 +59,7 @@ Cards grouped into columns by `status`.
 - [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md)
 - [Tisch und Papier sehen wie Material aus](../workdown-items/ui-table-material.md)
 - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md)
+- [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md)
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md)
 - [Regressionstests für Validate mit Warteschlangen auf anderen Hexagons](../workdown-items/validate-regression-tests.md)
 

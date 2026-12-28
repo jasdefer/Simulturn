@@ -11,14 +11,14 @@
 
     The movement and the way back are in Closeup.razor.js, the look and the times in style.css.
 *@
-<div class="closeup-small sheet plain-paper" @ref="_small" @onclick="Lift">
+<div class="closeup-small sheet @Paper" @ref="_small" @onclick="Lift">
     @Small
     <button type="button" class="closeup-corner" aria-label="@($"Look at {Label} closely")"></button>
 </div>
 <dialog class="closeup-table" aria-label="@Label" @ref="_table" @onkeydown:stopPropagation>
     @if (_lifted)
     {
-        <div class="closeup-large sheet lifted plain-paper">
+        <div class="closeup-large sheet lifted @Paper">
             <div class="closeup-scroll">
                 @Large
             </div>
@@ -37,6 +37,10 @@
     /// <summary>What the thing is called, for whoever does not see it.</summary>
     [Parameter, EditorRequired]
     public string Label { get; set; } = "";
+
+    /// <summary>The class of the paper it is on.</summary>
+    [Parameter]
+    public string Paper { get; set; } = "plain-paper";
 
     /// <summary>What it shows as it lies on the table.</summary>
     [Parameter, EditorRequired]

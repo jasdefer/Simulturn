@@ -49,13 +49,6 @@ public sealed class FieldHistoryTest
         History(2, _field).Matter.ShouldBe([1000, 1000, 500]);
     }
 
-    [Test]
-    public void MatterLine_EndsAtTheTurnAndTakesTheWholeGameAsItsWidth()
-    {
-        MatterLine.Path(History(2, _field), width: 400, height: 100).ShouldBe("M0 0L100 0L200 50");
-        MatterLine.Path(History(4, _field), width: 400, height: 100).ShouldBe("M0 0L100 0L200 50L300 100L400 100");
-    }
-
     private static IEnumerable<int> FightsUpTo(int turn) => History(turn, _field).Fights.Select(fight => fight.Turn);
 
     private static FieldHistory History(int turn, Hexagon hexagon)

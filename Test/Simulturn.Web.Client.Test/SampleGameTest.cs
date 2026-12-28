@@ -1,4 +1,6 @@
 using Shouldly;
+using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Web.Client.Sample;
@@ -30,6 +32,30 @@ public sealed class SampleGameTest
 
         view.PlayerId.ShouldBe("Player01");
         view.Turn.ShouldBe(_game.Turns[^1].State.Turn);
+    }
+
+    [Test]
+    public void Commands_LeadToTheNextTurn()
+    {
+        for (int turn = 0; turn < _game.LastTurn; turn++)
+        {
+            GameState state = _game.Turns[turn].State;
+            TurnResult resolved = TurnResolution.Resolve(state, state.PlayerIds.ToDictionary(playerId => playerId, playerId => _game.Commands(turn, playerId)));
+
+            GameState next = _game.Turns[turn + 1].State;
+            foreach (string playerId in state.PlayerIds)
+            {
+                resolved.State.PlayerStates[playerId].Matter.ShouldBe(next.PlayerStates[playerId].Matter, $"turn {turn}");
+                resolved.State.PlayerStates[playerId].UsedSpace.ShouldBe(next.PlayerStates[playerId].UsedSpace, $"turn {turn}");
+                resolved.State.PlayerStates[playerId].Armies.ShouldBe(next.PlayerStates[playerId].Armies, ignoreOrder: true, $"turn {turn}");
+            }
+        }
+    }
+
+    [Test]
+    public void Commands_OfTheLastTurn_AreEmpty()
+    {
+        _game.Commands(_game.LastTurn, "Player01").ShouldBeEmpty();
     }
 
     [Test]
