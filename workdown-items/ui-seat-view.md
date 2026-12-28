@@ -1,8 +1,10 @@
 ---
 id: ui-seat-view
 title: Der Tisch zeigt immer den vollen Zustand
-status: todo
+status: done
+completed: 2026-12-28
 created: 2026-12-22
+updated: 2026-12-28
 parent: ui
 depends_on:
 - ui-table-sample-game
@@ -10,24 +12,28 @@ depends_on:
 ---
 ## Problem
 
-Karte und Zettel werden aus dem vollen Zustand gefüllt. Wer spielt, sieht aber nur, was seine Einheiten sehen. Solange es diese Sicht nicht gibt, ist jeder Gegenstand nur für das Zuschauen gebaut, und für ein Spiel müsste man ihn noch einmal anfassen.
-
-## Idee
-
-Jeder Gegenstand bekommt eine zweite Funktion, die ihn aus der Sicht eines Sitzes füllt (`PlayerGameState`), neben der aus dem vollen Zustand. Am Beispielspiel wählt man, von wo man schaut: von keinem Sitz oder von einem. Was nicht mehr in Sicht ist, zeigt die Karte als Erinnerung, schraffiert und mit dem Zug der Sichtung.
+Karte und Zettel wurden aus dem vollen Zustand gefüllt. Wer spielt, sieht aber nur, was seine Einheiten sehen, und im PvP bekommt ein Client den vollen Zustand gar nicht. Jeder Gegenstand war so nur für das Zuschauen gebaut, und für ein Spiel hätte man ihn noch einmal anfassen müssen.
 
 Geschnitten am 2026-12-22 aus [[ui-first-game]].
 
-## Was heute ist
+## Entschieden und gebaut (2026-12-28)
 
-`Overview.Of(state, players)` füllt die Karte aus einem vollen Zustand, `FieldContents.Of` und `FieldHistory.Of` den Zettel eines Feldes, `PlayerLabels.Watching` gibt die Namen und Stifte für einen Zuschauer. Die Engine schneidet die Sicht (`FogOfWar.GetPlayerGameState`) und führt die Erinnerungen weiter (`FogOfWar.UpdateMemories`, `Knowledge.After`); aufheben muss sie der Client.
+Vorgezogen und zusammen mit [[ui-table-turn-note]] gebaut.
+
+- `/game` ist die Spielsicht, gebaut für den PvP-Fall. Der Tisch bekommt pro Zug ein Blatt (`PlayerSheet`): die Sicht des Spielers, seine Befehle und was er bis dahin weiß (`Knowledge`). Einen `GameState` bekommt er nie.
+- Wer das Spiel hält, gibt pro Zug die Sicht des Spielers und seine Befehle heraus: heute das Beispielspiel, später ein lokales `Game` oder ein Server. Die Blätter setzt der Client daraus zusammen (`PlayerSheet.After`), sein Wissen führt er also selbst. Gespeichert werden Settings und die Befehle aller Spieler; daraus rechnet der, der das Spiel hält, alle Züge nach ([[game-persistence]]). Ein Client kann das nicht, die Befehle des Gegners sind geheim.
+- Der eigene Sitz zeichnet immer mit `Pen.Own`, die Gegner bekommen die anderen Stifte in der Reihenfolge der Sitze (`PlayerLabels.SeenBy`). Der Name bleibt der des Sitzes („Player 2“).
+- Was nicht mehr in Sicht ist, zeichnet die Karte schraffiert statt gefüllt, mit dem Alter darunter (`t−4`), wie es die Legende in [[ui-concept]] vorsieht. Das Alter gehört zu der Zahl, die das Feld zeigt.
+- Was die Karte am Anfang zeigt (Matter, Wachen, die Starts der Gegner), gilt als gewusst seit Zug 0: Zug 0 ist ganz ohne Schraffur, danach altert, was man nicht sieht. Ein Feld, auf dem nach diesem Wissen nichts ist, bleibt leeres Papier.
+- Der Zettel eines Feldes sagt oben, wann das Feld zuletzt gesehen wurde, und eigens die Einheiten, wenn das ein anderer Zug war. Von einem Gegner zeigt er die Zahl der Einheiten ohne Typ und die Gebäude. Bei einer Wache stehen die Typen, solange sie noch keine Einheit verloren hat: Womit sie anfängt, steht offen in den Settings.
+- Was von einem Feld bekannt ist, steht an einer Stelle: `KnownField` legt das Eigene und das Gesehene zusammen, Karte und Zettel lesen beide daraus. Weitere Ansichten der Karte tun das auch.
+- Kämpfe zeigt der Zettel nur, wenn man selbst dabei war. Die Matter eines Feldes über die Züge ist die, die man jeweils kannte.
 
 ## Offen
 
-- Wo man am Tisch die Perspektive wählt. Im Spiel wählt man sie nicht, im Replay schon ([[ui-concept]]).
-- Wie ein Feld aussieht, das man nie gesehen hat, und eines, das man früher gesehen hat. Die Schraffur zeichnet bisher nur `/style`.
-- Was der Zettel eines Feldes von einem Gegner zeigt: nur die Zahl der Einheiten, nach einem Kampf mehr.
-- Die Stifte: Der eigene Sitz zeichnet immer mit `Pen.Own`.
+- Leere Felder sehen erkundet und unerkundet gleich aus, und das Alter ist auf dem Handy zu klein zum Lesen: [[ui-map-unseen]].
+- Nach dem Spielende soll alles offen sein ([[ui-first-game]]). Heute bleibt der Tisch bei der Sicht des Spielers.
+- Die Wahl der Perspektive gibt es im Spiel nicht, sie kommt mit dem Replay.
 
 ## Nicht Teil
 

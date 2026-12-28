@@ -1,0 +1,19 @@
+@using Simulturn.Web.Client.Sheets
+@* When something was last seen; never seen, it is told as the map started. What is current says nothing. *@
+@switch (Seen.Value)
+{
+    case SeenBefore before:
+        <p class="muted">@What last seen on turn <span class="number">@before.Turn</span></p>
+        break;
+    case NeverSeen { Age: > 0 }:
+        <p class="muted">@What never seen, as at the start</p>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string What { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public Sight Seen { get; set; }
+}

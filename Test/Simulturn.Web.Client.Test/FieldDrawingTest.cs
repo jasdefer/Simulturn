@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Shouldly;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Signs;
 
@@ -98,6 +99,21 @@ public sealed partial class FieldDrawingTest
         pencilBorder.Width.ShouldBeGreaterThan(solid.Border.ShouldNotBeNull().Width);
         pencilBorder.Pen.ShouldBe(Pen.Own);
         pencilBorder.Kind.ShouldBe(LineKind.Pencil);
+    }
+
+    [Test]
+    public void Of_ARememberedField_IsHatchedInsteadOfFilledAndTellsItsAge()
+    {
+        FieldChannels seen = new(_hexagon) { Center = new FieldNumber("9", Pen.Second), Area = Pen.Second };
+
+        DrawnField field = FieldDrawing.Of(seen with { Age = 4 });
+
+        field.Area.ShouldBeNull();
+        DrawnMemory memory = field.Memory.ShouldNotBeNull();
+        memory.Pen.ShouldBe(Pen.Second);
+        memory.Age.ShouldBe("t−4");
+        field.Number.ShouldNotBeNull().Center.Y.ShouldBeLessThan(memory.AgeCenter.Y);
+        FieldDrawing.Of(seen).Memory.ShouldBeNull();
     }
 
     [Test]

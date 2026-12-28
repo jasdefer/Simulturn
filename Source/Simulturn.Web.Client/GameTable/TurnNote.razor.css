@@ -1,0 +1,17 @@
+.turn-note {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.line-of-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--gap-small);
+}
+
+.ordered {
+    margin-left: 0.25rem;
+}

@@ -1,6 +1,6 @@
 /*
     The pad takes the height, and of the width what the two sides leave. Left of it lies what
-    you do, right of it what you look at; both sides are still nearly bare table.
+    you do, right of it what you look at.
 */
 .game-table {
     box-sizing: border-box;
@@ -15,6 +15,13 @@
 /* The table holds the focus for its keys and shows no ring for it. */
 .game-table:focus {
     outline: none;
+}
+
+.left-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-width: 0;
 }
 
 .pad-place {
@@ -32,7 +39,8 @@
     padding: 0 4px 6px 0;
 }
 
-.field-slip {
+.field-slip,
+.note {
     padding: var(--gap-small) var(--gap) var(--gap);
 }
 
@@ -43,7 +51,7 @@
 }
 
 .way-back {
-    justify-self: start;
+    align-self: flex-start;
     padding: 0 var(--gap);
 }
 
@@ -94,8 +102,7 @@
         margin: 0 var(--gap);
     }
 
-    .way-back {
-        align-self: flex-start;
+    .left-side {
         margin: 0 var(--gap);
     }
 }

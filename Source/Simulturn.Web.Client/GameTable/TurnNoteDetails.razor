@@ -1,0 +1,31 @@
+@* The note of a turn seen closely: the note itself, and beside it how its numbers came about over the game. *@
+<div class="closeup-columns pen-own">
+    <div class="closeup-column">
+        <TurnNote Numbers="Numbers" />
+    </div>
+    <div class="closeup-column">
+        <section>
+            <h3>Matter</h3>
+            <p class="muted">At the start of each turn, at most <span class="number">@History.Matter.Max()</span></p>
+            <TurnChart Values="History.Matter" Top="History.Matter.Max()" />
+        </section>
+        <section>
+            <h3>Income</h3>
+            <p class="muted"><span class="number">+@History.Income[^1]</span> last turn, at most <span class="number">+@History.Income.Max()</span></p>
+            <TurnChart Values="History.Income" Top="History.Income.Max()" />
+        </section>
+        <section>
+            <h3>Space</h3>
+            <p class="muted">The line is all there is, the area is used</p>
+            <TurnChart Values="History.UsedSpace" Limit="History.AvailableSpace" Top="Math.Max(History.UsedSpace.Max(), History.AvailableSpace.Max())" />
+        </section>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public TurnNumbers Numbers { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public PlayerHistory History { get; set; } = null!;
+}

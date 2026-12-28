@@ -9,7 +9,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Kampfausgang vorab berechnen können](../workdown-items/combat-forecast-core.md) — status: done · created: 2026-10-14 · updated: 2026-11-13 · completed: 2026-11-13
 - [Auf die nächste .NET-Version wechseln und neue Sprachfeatures nutzen](../workdown-items/dotnet-upgrade-and-union-types.md) — status: done · created: 2026-11-09 · updated: 2026-11-10 · completed: 2026-11-10
 - [Ein Client muss Regeln der Engine nachbauen](../workdown-items/engine-rules-for-clients.md) — status: done · created: 2026-11-14 · updated: 2026-11-15 · completed: 2026-11-15
-- [Was ein Kampf über ein Feld verrät, geht verloren](../workdown-items/fight-knowledge-is-lost.md) — status: todo · created: 2026-12-27
+- [Was ein Kampf über ein Feld verrät, geht verloren](../workdown-items/fight-knowledge-is-lost.md) — status: todo · created: 2026-12-27 · updated: 2026-12-28
 - [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md) — status: done · created: 2026-11-27 · updated: 2026-12-05 · completed: 2026-12-05
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md) — status: done · created: 2026-11-10 · completed: 2026-11-12
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-10
@@ -28,29 +28,30 @@ Hierarchical outline following `parent` upward to roots.
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md) — status: done · created: 2026-11-08 · updated: 2026-11-09 · completed: 2026-11-09
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-11
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
-- [Neue UI](../workdown-items/ui.md) — status: in_progress · created: 2026-10-14 · updated: 2026-12-22
-  - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14 · updated: 2026-12-15
+- [Neue UI](../workdown-items/ui.md) — status: in_progress · created: 2026-10-14 · updated: 2026-12-28
+  - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14 · updated: 2026-12-28
   - [Ein Spieler kann seine Befehle nicht allein abgeben](../workdown-items/games-coordinator.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
   - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: done · created: 2026-10-14 · updated: 2026-12-20 · completed: 2026-12-15
-  - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15 · updated: 2026-12-22
+  - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15 · updated: 2026-12-28
   - [Die Karte zeigt keinen Spielzustand](../workdown-items/ui-map-overview.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
+  - [Ein leeres Feld sieht erkundet und unerkundet gleich aus](../workdown-items/ui-map-unseen.md) — status: todo · created: 2026-12-28
   - [Die Karte hat nur eine Ansicht](../workdown-items/ui-map-views.md) — status: todo · created: 2026-12-22
   - [Einheiten lassen sich nicht bewegen](../workdown-items/ui-movement.md) — status: todo · created: 2026-12-22
   - [Auf dem Zettel eines Feldes lässt sich nichts bestellen](../workdown-items/ui-orders.md) — status: todo · created: 2026-12-22
   - [Vor dem Abgeben sieht man nicht, was bestellt und was offen ist](../workdown-items/ui-orders-overview.md) — status: todo · created: 2026-12-22
   - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15
-  - [Der Tisch zeigt immer den vollen Zustand](../workdown-items/ui-seat-view.md) — status: todo · created: 2026-12-22
+  - [Der Tisch zeigt immer den vollen Zustand](../workdown-items/ui-seat-view.md) — status: done · created: 2026-12-22 · updated: 2026-12-28 · completed: 2026-12-28
   - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
   - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
   - [Auf dem Tisch liegt kein Block für die Karte](../workdown-items/ui-table-block.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
   - [Niemand sieht, wer schon abgegeben hat](../workdown-items/ui-table-chess-clock.md) — status: todo · created: 2026-12-21 · updated: 2026-12-22
   - [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md) — status: done · created: 2026-12-21 · updated: 2026-12-23 · completed: 2026-12-23
   - [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md) — status: done · created: 2026-12-20 · updated: 2026-12-23 · completed: 2026-12-23
-  - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
+  - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-28
   - [Tisch und Papier sehen wie Material aus](../workdown-items/ui-table-material.md) — status: done · created: 2026-12-20 · updated: 2026-12-21 · completed: 2026-12-21
-  - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md) — status: todo · created: 2026-12-22
+  - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md) — status: todo · created: 2026-12-22 · updated: 2026-12-28
   - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md) — status: done · created: 2026-12-22 · updated: 2026-12-22 · completed: 2026-12-22
-  - [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md) — status: todo · created: 2026-12-20 · updated: 2026-12-22
+  - [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md) — status: done · created: 2026-12-20 · updated: 2026-12-28 · completed: 2026-12-28
   - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md) — status: todo · created: 2026-12-15 · updated: 2026-12-22
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md) — status: done · created: 2026-11-13 · updated: 2026-11-15 · completed: 2026-11-15
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md) — status: todo · created: 2026-11-15

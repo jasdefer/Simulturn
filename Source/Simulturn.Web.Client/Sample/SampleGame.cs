@@ -3,25 +3,45 @@ using Simulturn.Bots;
 using Simulturn.Bots.Catalog;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Sample;
 
 /// <summary>
 /// A game between bots, played to its end to have turns to look at, the placeholder for every
-/// later game: <paramref name="Turns"/> holds the full state and the report of every turn, the
-/// start first, so the place of a turn is its number.
+/// later game. It holds the whole game; a table gets the <see cref="Sheets"/> of one player.
 /// </summary>
-public sealed record SampleGame(ImmutableArray<TurnResult> Turns, MatchResult Result)
+/// <param name="Turns">The full state and the report of every turn, the start first, so the place of a turn is its number.</param>
+/// <param name="Submissions">
+/// The commands every player handed in, by turn. The last turn has none: the game was over. Neither
+/// has a player who is defeated.
+/// </param>
+public sealed record SampleGame(
+    ImmutableArray<TurnResult> Turns,
+    ImmutableDictionary<(ushort Turn, string PlayerId), ImmutableDictionary<Hexagon, Command>> Submissions,
+    MatchResult Result)
 {
     public int LastTurn => Turns.Length - 1;
 
     /// <summary>
-    /// What the player sees of a turn: the cut of its state and its report.
+    /// The game as the player has it, one sheet per turn.
     /// </summary>
-    public PlayerGameState View(int turn, string playerId) => FogOfWar.GetPlayerGameState(Turns[turn], playerId);
+    public ImmutableArray<PlayerSheet> Sheets(string playerId)
+    {
+        ImmutableArray<PlayerSheet>.Builder sheets = ImmutableArray.CreateBuilder<PlayerSheet>(Turns.Length);
+        PlayerSheet? previous = null;
+        foreach (TurnResult turn in Turns)
+        {
+            PlayerGameState view = FogOfWar.GetPlayerGameState(turn, playerId);
+            previous = PlayerSheet.After(previous, view, Submissions.GetValueOrDefault((view.Turn, playerId), ImmutableDictionary<Hexagon, Command>.Empty));
+            sheets.Add(previous);
+        }
+        return sheets.MoveToImmutable();
+    }
 
     /// <summary>
     /// Plays the map with one bot of the catalog per seat, named in seat order. The seed of the map
@@ -31,11 +51,15 @@ public sealed record SampleGame(ImmutableArray<TurnResult> Turns, MatchResult Re
     public static SampleGame Play(MapGeneratorOptions map, IReadOnlyList<string> botNames)
     {
         GameSettings settings = DefaultSettings.Create(map);
-        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.PlayerIds, [.. botNames.Select(BotCatalog.Find)]);
+        var submissions = ImmutableDictionary.CreateBuilder<(ushort Turn, string PlayerId), ImmutableDictionary<Hexagon, Command>>();
+        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.PlayerIds, [.. botNames.Select(BotCatalog.Find)])
+            .ToImmutableDictionary(
+                seat => seat.Key,
+                seat => (IBot)new RecordingBot(seat.Value, (view, commands) => submissions.Add((view.Turn, view.PlayerId), commands)));
 
         ImmutableArray<TurnResult>.Builder turns = ImmutableArray.CreateBuilder<TurnResult>();
         MatchResult result = Match.Play(settings, bots, new MatchLimits(), turns.Add);
-        return new SampleGame(turns.ToImmutable(), result);
+        return new SampleGame(turns.ToImmutable(), submissions.ToImmutable(), result);
     }
 
     /// <summary>

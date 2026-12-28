@@ -1,5 +1,7 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Map;
@@ -27,11 +29,19 @@ public static class FieldDrawing
     private const double HighlightOverhang = 0.8;
     private const double HighlightHeight = 1.05;
 
+    // A remembered field, in parts of the size: its hatching, and its number that moves up to make room for the age.
+    private const double HatchingShare = 0.8;
+    private const double HatchingSpacing = 0.17;
+    private const double NumberRise = 0.07;
+    private const double AgeDrop = 0.36;
+    private const int AgeTextSize = 10;
+
     // The dice of a field, one layer per thing drawn: the six edges of the grid take the layers 0 to 5.
     private const int AreaLayer = 6;
     private const int BorderLayer = 7;
     private const int MarkerLayer = 8;
     private const int ChoiceLayer = 9;
+    private const int HatchingLayer = 10;
 
     /// <summary>
     /// The size of a number of a field.
@@ -62,9 +72,10 @@ public static class FieldDrawing
     /// </summary>
     public static DrawnField Of(FieldChannels field, ScreenPoint center)
     {
+        // The hatching stands in for the wash: what is remembered is not filled.
         return new DrawnField(center)
         {
-            Area = field.Area is { } pen
+            Area = field.Area is { } pen && field.Age is null
                 ? new DrawnArea(Sketch.Area(HexLayout.CornerPoints(center, Size * AreaShare), SketchRandom.Of(field.Hexagon, AreaLayer)), pen)
                 : null,
             Border = field.Border is { } border
@@ -74,7 +85,17 @@ public static class FieldDrawing
                     border.Kind,
                     BorderWidth(border.Kind))
                 : null,
-            Number = field.Center is { } number ? Number(field.Hexagon, number, center) : null
+            Number = field.Center is { } number
+                ? Number(field.Hexagon, number, field.Age is null ? center : new ScreenPoint(center.X, center.Y - Size * NumberRise))
+                : null,
+            Memory = field.Age is { } age
+                ? new DrawnMemory(
+                    Sketch.Hatching(center, Size * HatchingShare, Size * HatchingSpacing, SketchRandom.Of(field.Hexagon, HatchingLayer)),
+                    field.Area ?? Pen.Ink,
+                    string.Create(CultureInfo.InvariantCulture, $"t−{age}"),
+                    new ScreenPoint(center.X, center.Y + Size * AgeDrop),
+                    AgeTextSize)
+                : null
         };
     }
 
@@ -149,6 +170,7 @@ public static class FieldDrawing
         return new DrawnNumber(
             number.Text,
             number.Pen,
+            center,
             size,
             number.Marker is { } marker ? new DrawnMarker(Highlight(hexagon, number.Text, center, size), marker) : null);
     }
@@ -169,6 +191,7 @@ public sealed record DrawnField(ScreenPoint Center)
     public DrawnArea? Area { get; init; }
     public DrawnBorder? Border { get; init; }
     public DrawnNumber? Number { get; init; }
+    public DrawnMemory? Memory { get; init; }
 }
 
 /// <summary>
@@ -182,9 +205,15 @@ public readonly record struct DrawnArea(string Path, Pen Pen);
 public readonly record struct DrawnBorder(string Path, Pen Pen, LineKind Kind, double Width);
 
 /// <summary>
-/// The number of a field with its pen and size, and the highlighter behind it if it has one.
+/// The number of a field with its pen, its center and size, and the highlighter behind it if it has one.
 /// </summary>
-public readonly record struct DrawnNumber(string Text, Pen Pen, int Size, DrawnMarker? Marker);
+public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker);
+
+/// <summary>
+/// What marks a field as remembered: the <c>d</c> of its hatching with the pen of whoever is
+/// remembered there, and its age as a number with its center and size.
+/// </summary>
+public readonly record struct DrawnMemory(string Path, Pen Pen, string Age, ScreenPoint AgeCenter, int AgeSize);
 
 /// <summary>
 /// The stroke of a highlighter: the <c>d</c> of its shape and which highlighter it is.

@@ -1,7 +1,11 @@
+using System.Collections.Immutable;
 using Shouldly;
+using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Test.Common;
 using Simulturn.Web.Client.Sample;
+using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Test;
 
@@ -24,12 +28,31 @@ public sealed class SampleGameTest
     }
 
     [Test]
-    public void View_IsTheCutOfThePlayerOfThatTurn()
+    public void Sheets_AreTheGameOfOnePlayerTurnByTurn()
     {
-        PlayerGameState view = _game.View(_game.LastTurn, "Player01");
+        ImmutableArray<PlayerSheet> sheets = _game.Sheets("Player02");
 
-        view.PlayerId.ShouldBe("Player01");
-        view.Turn.ShouldBe(_game.Turns[^1].State.Turn);
+        sheets.Select(sheet => (int)sheet.View.Turn).ShouldBe(Enumerable.Range(0, _game.Turns.Length));
+        sheets.ShouldAllBe(sheet => sheet.View.PlayerId == "Player02");
+    }
+
+    [Test]
+    public void Sheets_HoldTheCommandsThatLedToTheNextTurn()
+    {
+        Dictionary<string, ImmutableArray<PlayerSheet>> sheets = _game.Turns[0].State.PlayerIds.ToDictionary(playerId => playerId, _game.Sheets);
+
+        for (int turn = 0; turn < _game.LastTurn; turn++)
+        {
+            GameState resolved = TurnResolution.Resolve(_game.Turns[turn].State, sheets.ToDictionary(player => player.Key, player => player.Value[turn].Commands)).State;
+
+            GameStateSnapshot.Of(resolved).ShouldBe(GameStateSnapshot.Of(_game.Turns[turn + 1].State), $"turn {turn}");
+        }
+    }
+
+    [Test]
+    public void Sheets_TheLastOne_HasNoCommands()
+    {
+        _game.Sheets("Player01")[^1].Commands.ShouldBeEmpty();
     }
 
     [Test]

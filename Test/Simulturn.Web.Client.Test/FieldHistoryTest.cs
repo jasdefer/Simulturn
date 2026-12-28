@@ -5,73 +5,90 @@ using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Web.Client.GameTable;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
 
 public sealed class FieldHistoryTest
 {
+    private const string Player = "Player01";
+    private const string Opponent = "Player02";
+
     private static readonly Hexagon _field = new(1, 0);
 
-    private static readonly FightReport _fight = new()
-    {
-        Armies = ImmutableDictionary<string, Army>.Empty,
-        Losses = ImmutableDictionary<string, Army>.Empty,
-        UpgradeLevels = ImmutableDictionary<string, ImmutableDictionary<Upgrade, byte>>.Empty
-    };
+    // Too far from the start of the player to be seen from there.
+    private static readonly Hexagon _far = new(9, 0);
 
-    private static readonly ImmutableArray<TurnResult> _turns =
-    [
-        Turn(matter: 1000),
-        Turn(matter: 1000),
-        Turn(matter: 500, _fight),
-        Turn(matter: 0),
-        Turn(matter: 0, _fight)
-    ];
+    private static readonly GameState _start = new(DefaultSettings.Create(Maps.Line(0, 10, matter: 1000)
+        .SetItem(new Hexagon(0, 0), Maps.Start(Player))
+        .SetItem(new Hexagon(10, 0), Maps.Start(Opponent))));
+
+    private static readonly ImmutableArray<PlayerSheet> _sheets = TestSheets.Of(
+        Player,
+        Turn(0, matter: 1000),
+        Turn(1, matter: 1000),
+        Turn(2, matter: 500, _field, Player, Opponent),
+        Turn(3, matter: 0),
+        Turn(4, matter: 0, _field, Player, Opponent),
+        Turn(5, matter: 0, _far, Opponent, Neutral.Id));
 
     [Test]
     public void Fights_CarryTheTurnWhoseSheetShowsThemFirstTheLastOneFirst()
     {
-        FightsUpTo(1).ShouldBeEmpty();
-        FightsUpTo(2).ShouldBe([2]);
-        FightsUpTo(4).ShouldBe([4, 2]);
+        History(_sheets[..2], _field).Fights.ShouldBeEmpty();
+        History(_sheets[..3], _field).Fights.Select(fight => fight.Turn).ShouldBe([2]);
+        History(_sheets, _field).Fights.Select(fight => fight.Turn).ShouldBe([4, 2]);
     }
 
     [Test]
     public void Fights_OnAnotherField_AreNotShown()
     {
-        History(4, new Hexagon(0, 0)).Fights.ShouldBeEmpty();
+        History(_sheets, new Hexagon(0, 0)).Fights.ShouldBeEmpty();
     }
 
     [Test]
-    public void Matter_HoldsNothingAfterTheTurn()
+    public void Fights_ThePlayerTookNoPartIn_AreNotShown()
     {
-        History(2, _field).Matter.ShouldBe([1000, 1000, 500]);
+        History(_sheets, _far).Fights.ShouldBeEmpty();
     }
 
     [Test]
-    public void MatterLine_EndsAtTheTurnAndTakesTheWholeGameAsItsWidth()
+    public void Matter_OfAFieldInSight_IsWhatItHadOnEverySheet()
     {
-        MatterLine.Path(History(2, _field), width: 400, height: 100).ShouldBe("M0 0L100 0L200 50");
-        MatterLine.Path(History(4, _field), width: 400, height: 100).ShouldBe("M0 0L100 0L200 50L300 100L400 100");
+        History(_sheets[..4], _field).Matter.ShouldBe([1000, 1000, 500, 0]);
     }
 
-    private static IEnumerable<int> FightsUpTo(int turn) => History(turn, _field).Fights.Select(fight => fight.Turn);
-
-    private static FieldHistory History(int turn, Hexagon hexagon)
+    [Test]
+    public void Matter_OfAFieldOutOfSight_StaysAsItWasKnown()
     {
-        return FieldHistory.Of(_turns, turn, PlayerLabels.Watching(_turns[0].State.GameSettings), hexagon);
+        History(_sheets[..4], _far).Matter.ShouldBe([1000, 1000, 1000, 1000]);
     }
 
-    private static TurnResult Turn(int matter, FightReport? fight = null)
+    private static FieldHistory History(IReadOnlyList<PlayerSheet> sheets, Hexagon hexagon)
     {
-        GameState start = new(DefaultSettings.Create(Maps.Line(0, 2)
-            .SetItem(new Hexagon(0, 0), Maps.Start("Player01"))
-            .SetItem(new Hexagon(2, 0), Maps.Start("Player02"))));
-        GameState state = start with { RemainingMatter = start.RemainingMatter.SetItem(_field, matter) };
-        TurnReport report = fight is null
-            ? TurnReport.Empty
-            : TurnReport.Empty with { Fights = TurnReport.Empty.Fights.Add(_field, fight) };
-        return new TurnResult(state, report);
+        return FieldHistory.Of(sheets, PlayerLabels.SeenBy(_start.GameSettings, Player), hexagon);
+    }
+
+    private static TurnResult Turn(ushort turn, int matter, Hexagon? fightOn = null, params string[] sides)
+    {
+        GameState state = _start with
+        {
+            Turn = turn,
+            RemainingMatter = _start.RemainingMatter.SetItem(_field, matter).SetItem(_far, matter)
+        };
+        if (fightOn is not { } hexagon)
+        {
+            return new TurnResult(state, TurnReport.Empty);
+        }
+
+        ImmutableDictionary<string, Army> armies = sides.ToImmutableDictionary(side => side, _ => new Army() { Square = 1 });
+        FightReport fight = new()
+        {
+            Armies = armies,
+            Losses = armies,
+            UpgradeLevels = sides.ToImmutableDictionary(side => side, _ => ImmutableDictionary<Upgrade, byte>.Empty)
+        };
+        return new TurnResult(state, TurnReport.Empty with { Fights = TurnReport.Empty.Fights.Add(hexagon, fight) });
     }
 }

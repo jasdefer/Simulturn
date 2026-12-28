@@ -1,8 +1,12 @@
-@* One field as FieldDrawing draws it: wash, border, highlighter and number, in this order from the bottom. *@
+@* One field as FieldDrawing draws it: wash or hatching, border, highlighter, number and age, in this order from the bottom. *@
 <g>
     @if (Field.Area is { } area)
     {
         <path class="wash @area.Pen.CssClass" d="@area.Path" />
+    }
+    @if (Field.Memory is { } hatched)
+    {
+        <path class="hatching @hatched.Pen.CssClass" d="@hatched.Path" />
     }
     @if (Field.Border is { } border)
     {
@@ -16,7 +20,11 @@
         {
             <path class="@marker.Kind.CssClass" d="@marker.Path" />
         }
-        <g><text class="map-text @number.Pen.CssClass" x="@Sketch.Number(Field.Center.X)" y="@Sketch.Number(Field.Center.Y)" font-size="@number.Size">@number.Text</text></g>
+        <g><text class="map-text @number.Pen.CssClass @(Field.Memory is null ? "" : "remembered")" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
+    }
+    @if (Field.Memory is { } memory)
+    {
+        <g><text class="map-text map-text-muted" x="@Sketch.Number(memory.AgeCenter.X)" y="@Sketch.Number(memory.AgeCenter.Y)" font-size="@memory.AgeSize">@memory.Age</text></g>
     }
 </g>
 

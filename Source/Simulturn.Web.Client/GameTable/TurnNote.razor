@@ -1,0 +1,37 @@
+@* The note of a turn: which one lies on top and what you have in it. What the orders of the turn change stands in your pen. *@
+<div class="turn-note pen-own">
+    <h3>Turn <span class="number">@Numbers.Turn</span></h3>
+    <div class="line-of-note">
+        <span>Matter</span>
+        <span class="number">
+            @Numbers.Matter
+            @if (Numbers.MatterAfterOrders != Numbers.Matter)
+            {
+                <span class="ordered pen-text">→ @Numbers.MatterAfterOrders</span>
+            }
+        </span>
+    </div>
+    @if (Numbers.Income is int income)
+    {
+        <div class="line-of-note">
+            <span>Income</span>
+            <span class="number">+@income</span>
+        </div>
+    }
+    <div class="line-of-note">
+        <span>Space</span>
+        <span class="number">
+            @Numbers.UsedSpace
+            @if (Numbers.OrderedSpace > 0)
+            {
+                <span class="ordered pen-text">+@Numbers.OrderedSpace</span>
+            }
+            / @Numbers.AvailableSpace
+        </span>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public TurnNumbers Numbers { get; set; } = null!;
+}

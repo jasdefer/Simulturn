@@ -22,7 +22,7 @@ public sealed partial class StyleContrastTest
     [Arguments("muted")]
     public void WhatWrites_IsReadableOnEverySurface(string colour)
     {
-        foreach (string surface in (string[])["paper", "slip"])
+        foreach (string surface in (string[])["paper", "slip", "note"])
         {
             Contrast(_colours[colour].Light, _colours[surface].Light).ShouldBeGreaterThanOrEqualTo(Required, $"{colour} on {surface}, light");
             Contrast(_colours[colour].Dark, _colours[surface].Dark).ShouldBeGreaterThanOrEqualTo(Required, $"{colour} on {surface}, dark");
@@ -40,6 +40,13 @@ public sealed partial class StyleContrastTest
                 Contrast(_colours[pen].Dark, _colours[surface].Dark).ShouldBeGreaterThanOrEqualTo(Required, $"{pen} on {surface}, dark");
             }
         }
+    }
+
+    [Test]
+    public void YourPen_IsReadableOnTheNote()
+    {
+        Contrast(_colours["pen-own"].Light, _colours["note"].Light).ShouldBeGreaterThanOrEqualTo(Required);
+        Contrast(_colours["pen-own"].Dark, _colours["note"].Dark).ShouldBeGreaterThanOrEqualTo(Required);
     }
 
     [Test]

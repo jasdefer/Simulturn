@@ -1,0 +1,33 @@
+@*
+    A value over the turns of a game, from the start at the left edge to the last value at the
+    right one. With a Limit the value is an area, and the line above it is what it can reach.
+*@
+<svg class="turn-chart" viewBox="-2 -2 @(Width + 4) @(Height + 4)" aria-hidden="true">
+    <path class="field-line" d="M0 @(Height)H@(Width)" />
+    @if (Limit is not null)
+    {
+        <path class="wash" d="@(Line(Values))V@(Height)H0Z" />
+        <g class="pen-ink">
+            <path class="line" stroke-width="1.5" d="@Line(Limit)" />
+        </g>
+    }
+    <path class="line" stroke-width="2.5" d="@Line(Values)" />
+</svg>
+
+@code {
+    private const int Width = 300;
+    private const int Height = 50;
+
+    /// <summary>One value per turn, the start first.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<int> Values { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<int>? Limit { get; set; }
+
+    /// <summary>The value the whole height stands for.</summary>
+    [Parameter, EditorRequired]
+    public int Top { get; set; }
+
+    private string Line(IReadOnlyList<int> values) => TurnLine.Path(values, Top, Width, Height);
+}
