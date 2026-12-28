@@ -71,6 +71,13 @@
     padding: var(--gap-small) var(--gap) var(--gap);
 }
 
+/* A key is told only where there is a keyboard. */
+@media (max-width: 720px), (hover: none) {
+    .key-hint {
+        display: none;
+    }
+}
+
 .way-back {
     align-self: flex-start;
     padding: 0 var(--gap);

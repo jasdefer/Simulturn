@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Shouldly;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
@@ -300,6 +301,43 @@ public sealed class OverviewTest
         SheetFieldOf(First, _rich, state).Border.ShouldBeNull();
     }
 
+    [Test]
+    public void Of_AnOrderedTraining_IsAPencilPartOfTheRing()
+    {
+        FieldChannels field = OrderedFieldOf(StartState(), _firstStart, new CommandsBuilder().Train(_firstStart, new Army() { Dot = 1 }));
+
+        field.Center.ShouldBe(new FieldNumber("5", Pen.Own), "what is ordered is not there yet");
+        field.Ring.ShouldNotBeNull().Parts.ShouldBe([new RingPart(Unit.Dot, 5, LineKind.Solid), new RingPart(Unit.Dot, 1, LineKind.Pencil)]);
+    }
+
+    [Test]
+    public void Of_ATypeInTrainingAndOrdered_IsOnePartOfTheRing()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with
+        {
+            Trainings = player.Trainings.Add(new TurnHexagon(2, _firstStart), new Army() { Circle = 2 })
+        });
+
+        OrderedFieldOf(state, _firstStart, new CommandsBuilder().Train(_firstStart, new Army() { Circle = 1 })).Ring.ShouldNotBeNull()
+            .Parts.ShouldBe([new RingPart(Unit.Dot, 5, LineKind.Solid), new RingPart(Unit.Circle, 3, LineKind.Dashed)]);
+    }
+
+    [Test]
+    public void Of_TheFirstBuildingOrdered_HasAPencilBorder()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
+
+        OrderedFieldOf(state, _bare, new CommandsBuilder().Construct(_bare, new Compound() { Axis = 1 }))
+            .Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Pencil));
+    }
+
+    [Test]
+    public void Of_ABuildingOrderedWhereYouHaveOne_KeepsTheSolidBorder()
+    {
+        OrderedFieldOf(StartState(), _firstStart, new CommandsBuilder().Construct(_firstStart, new Compound() { Axis = 1 }))
+            .Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
+    }
+
     private static GameState StartState()
     {
         ImmutableDictionary<Hexagon, HexagonSettings> map = Maps.Line(0, 4)
@@ -312,11 +350,19 @@ public sealed class OverviewTest
 
     private static FieldChannels SheetFieldOf(string playerId, Hexagon hexagon, params GameState[] states)
     {
-        return Overview.Of(KnownField.Of(TestSheets.Last(playerId, states), hexagon), PlayerLabels.SeenBy(states[0].GameSettings, playerId));
+        return Overview.Of(KnownField.Of(TestSheets.Last(playerId, states), hexagon), PlayerLabels.SeenBy(states[0].GameSettings, playerId), FieldOrders.None);
+    }
+
+    // Through the view, which picks the orders of the field out of all of them.
+    private static FieldChannels OrderedFieldOf(GameState state, Hexagon hexagon, CommandsBuilder commands)
+    {
+        PlayerSheet sheet = TestSheets.Last(First, state) with { Commands = commands.ToImmutable() };
+        return MapView.Overview.Fields(KnownField.All(sheet), PlayerLabels.SeenBy(state.GameSettings, First), FieldOrders.All(sheet))
+            .Single(field => field.Hexagon == hexagon);
     }
 
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)
     {
-        return Overview.Of(KnownField.Of(state, hexagon), PlayerLabels.Watching(state.GameSettings));
+        return Overview.Of(KnownField.Of(state, hexagon), PlayerLabels.Watching(state.GameSettings), FieldOrders.None);
     }
 }

@@ -3,6 +3,7 @@ id: ui-orders-overview
 title: Vor dem Abgeben sieht man nicht, was bestellt und was offen ist
 status: todo
 created: 2026-12-22
+updated: 2026-12-28
 parent: ui
 depends_on:
 - ui-orders
@@ -26,7 +27,6 @@ Zwei Teile aus [[ui-table]] und [[ui-concept]]:
 
 - Was „offen“ heißt: ein freier Trainingsplatz, eine Armee, die steht, Matter, die für etwas reicht. Das ist eine Einschätzung der UI und keine Regel.
 - Ob beide Teile zusammengehören oder zwei Items sind. Das zeigt sich, wenn [[ui-orders]] steht.
-- „Same as last turn“.
 
 ## Nicht Teil
 

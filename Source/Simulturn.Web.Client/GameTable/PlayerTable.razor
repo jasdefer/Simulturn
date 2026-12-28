@@ -1,11 +1,16 @@
 @using System.Collections.Immutable
 @using Simulturn.Web.Client.Sheets
+@implements IDisposable
+@inject IJSRuntime Js
+
 @*
     The table of one player in a game (work item ui-table). It gets the sheets of the player and
     never the state of the game, so nothing on it can show what the player does not know.
     On the pad lies one sheet per turn, the tabs on its edge change the view of the map. Left of it
     lies the note of the turn on top, right of it the slip of the chosen field, a blank one without a
-    choice; it stays while the pad is leafed and shows the field of the turn on top.
+    choice; it stays while the pad is leafed and shows the field of the turn on top. While a turn is
+    open its sheet is the last one, and on it orders are entered: with the strip on the slip or with
+    a key. Every sheet before it is only read.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
     <div class="left-side">
@@ -33,7 +38,7 @@
         </div>
         <div class="pad-itself">
             <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
-                <MapDrawing Fields="_view.Fields(KnownField.All(Sheet), _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
+                <MapDrawing Fields="_view.Fields(KnownField.All(Sheet), _players, FieldOrders.All(Sheet))" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
             </Pad>
         </div>
     </div>
@@ -43,14 +48,17 @@
             @if (_chosen is { } hexagon)
             {
                 KnownField field = KnownField.Of(Sheet, hexagon);
+                FieldOrders orders = FieldOrders.Of(Sheet, hexagon);
+                RenderFragment? strip = StripOf(hexagon);
+                EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
                 <Closeup Label="the field">
                     <Small>
                         <div class="field-slip">
-                            <FieldSlip Field="field" Players="_players" />
+                            <FieldSlip Field="field" Players="_players" Orders="orders" Strip="strip" OnTakeBack="onTakeBack" />
                         </div>
                     </Small>
                     <Large>
-                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" />
+                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Orders="orders" Strip="strip" OnTakeBack="onTakeBack" />
                     </Large>
                 </Closeup>
             }
@@ -58,6 +66,10 @@
             {
                 <div class="blank-slip sheet plain-paper">
                     <p class="muted">Choose a field</p>
+                    @if (IsOpen)
+                    {
+                        <p class="muted key-hint">Space: the next one that can order something</p>
+                    }
                 </div>
             }
         </SlipPile>
@@ -71,10 +83,20 @@
     private MapView _view = MapView.Overview;
     private Hexagon? _chosen;
     private bool _focus = true;
+    private int _sheetCount;
+    private OrderKeyPress? _pressed;
+    private TableScript? _script;
 
     /// <summary>The game as its player has it, one sheet per turn and at least the start. The place of a sheet is its turn.</summary>
     [Parameter, EditorRequired]
     public ImmutableArray<PlayerSheet> Sheets { get; set; } = [];
+
+    /// <summary>
+    /// An order was entered or taken back: the last sheet as it is now. Whoever holds the sheets puts
+    /// it in the place of the old one. Without it no turn is open, and all sheets are only read.
+    /// </summary>
+    [Parameter]
+    public EventCallback<PlayerSheet> OnEntered { get; set; }
 
     private int LastTurn => Sheets.Length - 1;
 
@@ -85,13 +107,30 @@
 
     private TurnNumbers Numbers => TurnNumbers.Of(Sheet.View, Sheet.Commands);
 
+    // Whether orders can be entered on the sheet on top.
+    private bool IsOpen => OnEntered.HasDelegate && _turn == LastTurn && Ordering.IsOpen(Sheet);
+
+    public void Dispose() => _script?.Dispose();
+
     protected override void OnParametersSet()
     {
         _players = PlayerLabels.SeenBy(Sheets[0].View.GameSettings, Sheets[0].View.PlayerId);
+        // Whoever looks at the open turn goes on to the next one; whoever has leafed back stays there.
+        if (OnEntered.HasDelegate && _turn == _sheetCount - 1)
+        {
+            _turn = LastTurn;
+        }
+        _sheetCount = Sheets.Length;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            _script = await TableScript.Load(Js, nameof(PlayerTable), "GameTable");
+            _script.Call("listen", _table);
+        }
+
         // The keys reach the table only while the focus is inside it.
         if (_focus)
         {
@@ -100,7 +139,7 @@
         }
     }
 
-    private void OnKey(KeyboardEventArgs key)
+    private async Task OnKey(KeyboardEventArgs key)
     {
         if (key.Key == "Escape")
         {
@@ -108,22 +147,81 @@
             return;
         }
 
-        // With another key held a digit belongs to the browser: Ctrl+1 is its first tab.
-        if (!key.CtrlKey && !key.AltKey && !key.MetaKey && MapViews.OfKey(key.Key) is { } view)
+        // With another key held a digit or a letter belongs to the browser: Ctrl+1 is its first tab.
+        if (!key.CtrlKey && !key.AltKey && !key.MetaKey)
         {
-            _view = view;
-            return;
+            if (MapViews.OfKey(key.Key) is { } view)
+            {
+                _view = view;
+                return;
+            }
+            if (OrderStrip.OfKey(key.Code) is { } what)
+            {
+                // A key that is held orders once.
+                if (!key.Repeat)
+                {
+                    await Press(what, takeBack: key.ShiftKey);
+                }
+                return;
+            }
+            if (key.Code == "Space")
+            {
+                if (!key.Repeat)
+                {
+                    ChooseNext();
+                }
+                return;
+            }
         }
 
         LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
+    }
+
+    private async Task Press(Orderable what, bool takeBack)
+    {
+        if (!IsOpen || _chosen is null)
+        {
+            return;
+        }
+
+        _pressed = new OrderKeyPress(what);
+        await (takeBack ? TakeBack(what) : Order(what));
+    }
+
+    private Task Order(Orderable what) => Enter(Ordering.Order(Sheet, _chosen!.Value, what));
+
+    private Task TakeBack(Orderable what)
+    {
+        // The line of the order may have held the focus and be gone.
+        _focus = true;
+        return Enter(Ordering.TakeBack(Sheet, _chosen!.Value, what));
+    }
+
+    private Task Enter(PlayerSheet sheet) => ReferenceEquals(sheet, Sheet) ? Task.CompletedTask : OnEntered.InvokeAsync(sheet);
+
+    private RenderFragment? StripOf(Hexagon hexagon)
+    {
+        return IsOpen && OrderStrip.Of(Sheet, hexagon) is { } strip
+            ? @<OrderStripView Strip="strip" Pressed="_pressed" OnOrder="Order" />
+            : null;
     }
 
     // A second click on the chosen field takes its slip away.
     private void Choose(Hexagon? hexagon)
     {
         _chosen = hexagon == _chosen ? null : hexagon;
+        _pressed = null;
         // The slip may have held the focus.
         _focus = _chosen is null;
+    }
+
+    // Stays where it is if no field can order anything any more.
+    private void ChooseNext()
+    {
+        if (IsOpen && Ordering.Next(Sheet, _chosen) is { } next && next != _chosen)
+        {
+            Choose(next);
+        }
     }
 
     private void LeafTo(int turn)

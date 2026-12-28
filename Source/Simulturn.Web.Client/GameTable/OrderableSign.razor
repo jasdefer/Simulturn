@@ -1,0 +1,24 @@
+@* The sign of what can be ordered, a unit or a building. *@
+@switch (What)
+{
+    case Unit unit:
+        <UnitSign Unit="unit" Pen="Pen" Size="Size" OnItsWay="OnItsWay" />
+        break;
+    case Building building:
+        <BuildingSign Building="building" Pen="Pen" Size="Size" OnItsWay="OnItsWay" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Orderable What { get; set; }
+
+    [Parameter]
+    public Pen Pen { get; set; } = Pen.Ink;
+
+    [Parameter]
+    public int Size { get; set; } = 22;
+
+    [Parameter]
+    public bool OnItsWay { get; set; }
+}

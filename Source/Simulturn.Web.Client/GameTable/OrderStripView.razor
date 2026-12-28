@@ -1,0 +1,79 @@
+@*
+    The strip of a field: one sign for everything that can be ordered, a click orders one. What
+    cannot be ordered stays at its place, grey and with its reason. The line below tells more about
+    one sign: the one the mouse or the focus came to or a key was pressed for, whichever was last.
+*@
+<div class="order-strip" role="group" aria-label="Order" @onclick:stopPropagation>
+    <div class="order-signs">
+        @foreach (OrderSign sign in Strip.Units)
+        {
+            @Sign(sign)
+        }
+    </div>
+    <div class="order-signs">
+        @foreach (OrderSign sign in Strip.Buildings)
+        {
+            @Sign(sign)
+        }
+    </div>
+    <p class="order-told muted" aria-live="polite">@(Told is { } told ? Strip.Sentence(told) : "")</p>
+</div>
+
+@code {
+    private Orderable? _told;
+    private OrderKeyPress? _lastPress;
+
+    [Parameter, EditorRequired]
+    public OrderStrip Strip { get; set; } = null!;
+
+    /// <summary>The last press of a key on this field.</summary>
+    [Parameter]
+    public OrderKeyPress? Pressed { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Orderable> OnOrder { get; set; }
+
+    private OrderSign? Told => _told is { } what
+        ? Strip.Units.Concat(Strip.Buildings).First(sign => sign.What.Equals(what))
+        : null;
+
+    protected override void OnParametersSet()
+    {
+        if (Pressed != _lastPress)
+        {
+            _lastPress = Pressed;
+            _told = Pressed?.What;
+        }
+    }
+
+    private RenderFragment Sign(OrderSign sign) =>
+        @<button type="button" class="order-sign @(sign == Told ? "order-sign-told" : "")" aria-label="@($"{sign.What}, {sign.Price.Matter} matter")" aria-disabled="@(sign.Refusal is null ? "false" : "true")" aria-keyshortcuts="@sign.Key"
+                 @onclick="() => Order(sign)" @onmouseenter="() => _told = sign.What" @onmouseleave="() => _told = null" @onfocus="() => _told = sign.What" @onblur="() => _told = null">
+            <span class="order-key" aria-hidden="true">@sign.Key</span>
+            <OrderableSign What="sign.What" Pen="@(sign.Refusal is null ? Pen.Own : Pen.Ink)" Size="24" />
+            @if (sign.Reason is { } reason)
+            {
+                <span class="order-reason">
+                    @reason
+                    @if (sign.Lacks is { } building)
+                    {
+                        <BuildingSign Building="building" Size="15" />
+                    }
+                </span>
+            }
+            else
+            {
+                <span class="number">@sign.Price.Matter</span>
+            }
+        </button>;
+
+    // A grey sign orders nothing, but a tap on it has its line tell why.
+    private async Task Order(OrderSign sign)
+    {
+        _told = sign.What;
+        if (sign.Refusal is null)
+        {
+            await OnOrder.InvokeAsync(sign.What);
+        }
+    }
+}

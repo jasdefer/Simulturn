@@ -114,7 +114,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
                    from unit in Enum.GetValues<Unit>()
                    where entry.Value[unit] > 0
                    orderby entry.Key.Turn, unit
-                   select Pending(turn, unit, entry.Value[unit], entry.Key.Turn, settings.TrainingDuration[unit])
+                   select PendingOrder.Of(turn, unit, entry.Value[unit], entry.Key.Turn, settings.TrainingDuration[unit])
             ],
             Constructions =
             [
@@ -123,10 +123,10 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
                    from building in Enum.GetValues<Building>()
                    where entry.Value[building] > 0
                    orderby entry.Key.Turn, building
-                   select Pending(turn, building, entry.Value[building], entry.Key.Turn, settings.ConstructionDuration[building])
+                   select PendingOrder.Of(turn, building, entry.Value[building], entry.Key.Turn, settings.ConstructionDuration[building])
             ],
             Research = player.Researches.TryGetValue(hexagon, out Research research)
-                ? Pending(turn, research.Upgrade, 1, research.CompletionTurn, ResearchDuration(settings, player, research.Upgrade))
+                ? PendingOrder.Of(turn, research.Upgrade, 1, research.CompletionTurn, ResearchDuration(settings, player, research.Upgrade))
                 : null
         };
     }
@@ -135,12 +135,6 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
     {
         return settings.NextUpgradeLevel(upgrade, player.UpgradeLevels.GetValueOrDefault(upgrade))?.Duration
             ?? throw new InvalidOperationException($"{upgrade} is researched beyond its last level.");
-    }
-
-    private static PendingOrder<T> Pending<T>(ushort turn, T type, int count, ushort completionTurn, int duration)
-    {
-        int left = Schedule.TurnsLeft(turn, completionTurn);
-        return new PendingOrder<T>(type, count, turn + left, duration - left, duration);
     }
 }
 
@@ -182,3 +176,14 @@ public sealed record FieldOwner(string PlayerId)
 /// <param name="TurnsPassed">How many turns of its duration are over.</param>
 /// <param name="Duration">How many turns it takes from its order on.</param>
 public sealed record PendingOrder<T>(T Type, int Count, int ReadyOn, int TurnsPassed, int Duration);
+
+internal static class PendingOrder
+{
+    /// <param name="turn">The turn it is looked at.</param>
+    /// <param name="completionTurn">The last turn of its duration.</param>
+    public static PendingOrder<T> Of<T>(ushort turn, T type, int count, ushort completionTurn, int duration)
+    {
+        int left = Schedule.TurnsLeft(turn, completionTurn);
+        return new PendingOrder<T>(type, count, turn + left, duration - left, duration);
+    }
+}

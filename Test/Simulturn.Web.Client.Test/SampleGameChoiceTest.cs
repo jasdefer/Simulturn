@@ -22,6 +22,18 @@ public sealed class SampleGameChoiceTest
 
         choice.Map.ShouldBe(MapGeneratorOptions.Expansions with { Seed = 7 });
         choice.BotNames.ShouldBe(["idle", "rules-scout"]);
+        choice.OpenTurn.ShouldBeNull();
+    }
+
+    [Test]
+    [Arguments("45", 45)]
+    [Arguments("0", 0)]
+    [Arguments("-1", null)]
+    [Arguments("last", null)]
+    [Arguments("", null)]
+    public void Of_ATurn_IsOpen(string turn, int? expected)
+    {
+        SampleGameChoice.Of(null, null, null, turn).OpenTurn.ShouldBe(expected);
     }
 
     [Test]

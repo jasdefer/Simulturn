@@ -158,6 +158,44 @@
                 <span class="bar-coming bar-sample"></span>
                 <span class="muted">An amount: filled is there, dashed on its way.</span>
             </div>
+            <div class="described">
+                <button type="button" class="slip-order"><UnitSign Unit="Unit.Square" Pen="Pen.Own" OnItsWay="true" /><span><span class="number">+1</span> Square</span><span></span><span class="slip-order-rubber">×</span></button>
+                <span class="muted">An order you can still rub out.</span>
+            </div>
+            <div class="described">
+                <div class="slip-order"><UnitSign Unit="Unit.Square" Pen="Pen.Own" OnItsWay="true" /><span><span class="number">+1</span> Square</span></div>
+                <span class="muted">An order of an earlier turn.</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>The strip that orders</h2>
+        <div class="row">
+            <div class="described">
+                <div class="order-sample">
+                    <button type="button" class="order-sign"><span class="order-key">Q</span><UnitSign Unit="Unit.Dot" Pen="Pen.Own" Size="24" /><span class="number">75</span></button>
+                </div>
+                <span class="muted">One click orders one: its key, its sign, its price.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <button type="button" class="order-sign order-sign-told"><span class="order-key">R</span><UnitSign Unit="Unit.Square" Pen="Pen.Own" Size="24" /><span class="number">200</span></button>
+                </div>
+                <span class="muted">The one the line below the strip tells about.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <button type="button" class="order-sign" aria-disabled="true"><span class="order-key">E</span><UnitSign Unit="Unit.Circle" Size="24" /><span class="number">200</span></button>
+                </div>
+                <span class="muted">Too little matter: grey, and the price says how much it takes.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <button type="button" class="order-sign" aria-disabled="true"><span class="order-key">W</span><UnitSign Unit="Unit.Triangle" Size="24" /><span class="order-reason">no <BuildingSign Building="Building.Pyramid" Size="15" /></span></button>
+                </div>
+                <span class="muted">Anything else that is missing stands in place of the price.</span>
+            </div>
         </div>
     </section>
 

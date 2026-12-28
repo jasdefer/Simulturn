@@ -24,6 +24,8 @@ Die Spielerkarten aus [[ui-table]]: Jeder Spieler hat eine kleine Karte in seine
 - Wie ein besiegter Spieler aussieht (`Standing`).
 - Der Platz: Die linke Spalte ist laut [[ui-table]] mit zwei Karten voll, eine dritte nähme die letzte Lücke.
 
+- Forschen als Eingabe gehört hierher und nicht auf den Zettel eines Feldes (entschieden am 2026-12-28 mit [[ui-orders]]): Ein Upgrade gehört dem Spieler. Ob es mit den Karten zusammen kommt oder als eigenes Item danach, ist offen.
+
 ## Nicht Teil
 
-Forschen als Eingabe. Die Matter eines Spielers ([[ui-table-turn-note]]).
+Die Matter eines Spielers ([[ui-table-turn-note]]).

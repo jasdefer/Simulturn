@@ -235,4 +235,51 @@ public sealed class OrdersTest
         command.Research.ShouldBe(Upgrade.CircleExponent);
         command.Movements.ShouldBeEmpty();
     }
+
+    [Test]
+    public void TakeBack_LeavesTheOtherOrdersOfTheHexagon()
+    {
+        var commands = new CommandsBuilder()
+            .Train(_start, new Army() { Dot = 2, Circle = 1 })
+            .Construct(_start, new Compound() { Axis = 2 })
+            .TakeBackTraining(_start, new Army() { Dot = 1 })
+            .TakeBackConstruction(_start, new Compound() { Axis = 1 })
+            .ToImmutable();
+
+        Command command = commands.ShouldHaveSingleItem().Value;
+        command.Training.ShouldBe(new Army() { Dot = 1, Circle = 1 });
+        command.Construction.ShouldBe(new Compound() { Axis = 1 });
+    }
+
+    [Test]
+    public void TakeBack_TheLastOrder_LeavesNoCommand()
+    {
+        new CommandsBuilder()
+            .Train(_start, new Army() { Dot = 1 })
+            .Construct(_center, new Compound() { Axis = 1 })
+            .TakeBackTraining(_start, new Army() { Dot = 1 })
+            .TakeBackConstruction(_center, new Compound() { Axis = 1 })
+            .Commands.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void TakeBack_KeepsAMovementOfTheHexagon()
+    {
+        var commands = new CommandsBuilder()
+            .Train(_start, new Army() { Dot = 1 })
+            .Move(_start, _center, new Army() { Dot = 1 })
+            .TakeBackTraining(_start, new Army() { Dot = 1 })
+            .ToImmutable();
+
+        commands[_start].Movements.ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public void TakeBack_MoreThanIsOrdered_Throws()
+    {
+        var commands = new CommandsBuilder().Train(_start, new Army() { Dot = 1 });
+
+        Should.Throw<ArgumentException>(() => commands.TakeBackTraining(_start, new Army() { Dot = 2 }));
+        Should.Throw<ArgumentException>(() => commands.TakeBackConstruction(_start, new Compound() { Axis = 1 }));
+    }
 }

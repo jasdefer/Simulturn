@@ -1,6 +1,10 @@
-@using Simulturn.Core.Rules.Extensions
 @using Simulturn.Web.Client.Sheets
-@* The slip of a field, to read: how old the knowledge of it is, who has what on it, what is on its way, and the matter left. What there is nothing of is left out. *@
+@*
+    The slip of a field: how old the knowledge of it is, who has what on it, what is on its way, and
+    the matter left. What there is nothing of is left out. Your own part starts with the strip that
+    orders, if the turn is open, and directly below stands what comes, so an order appears where it
+    was given.
+*@
 <div class="slip-content">
     <SeenLast What="Field" Seen="Field.Seen" />
     @if (!Field.UnitsSeen.Equals(Field.Seen))
@@ -14,27 +18,21 @@
     @foreach (FieldOwner owner in Field.Owners)
     {
         PlayerLabel player = Players[owner.PlayerId];
+        bool own = Field.Viewer.Owns(owner);
+        FieldOrders orders = own ? Orders : FieldOrders.None;
         <section class="owner @player.Pen.CssClass">
             <h3 class="pen-text">@player.Name</h3>
-            @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
+            @if (own)
             {
-                <div class="line-of-slip">
-                    <UnitSign Unit="unit" Pen="player.Pen" />
-                    <span>@unit</span>
-                    <span class="number">@owner.Units[unit]</span>
-                </div>
+                @Strip
             }
-            @if (owner.UnitsOfUnknownType > 0)
-            {
-                <div class="line-of-slip">
-                    <span></span>
-                    <span>Units</span>
-                    <span class="number">@owner.UnitsOfUnknownType</span>
-                </div>
-            }
-            @if (!owner.Trainings.IsEmpty)
+            @if (!owner.Trainings.IsEmpty || !orders.Trainings.IsEmpty)
             {
                 <h4 class="slip-heading">In training</h4>
+                @foreach (PendingOrder<Unit> training in orders.Trainings)
+                {
+                    <OrderLine What="training.Type" Count="training.Count" ReadyOn="training.ReadyOn" Duration="training.Duration" OnTakeBack="OnTakeBack" />
+                }
                 @foreach (PendingOrder<Unit> training in owner.Trainings)
                 {
                     <div class="line-of-slip">
@@ -43,6 +41,50 @@
                         <PendingTime ReadyOn="training.ReadyOn" TurnsPassed="training.TurnsPassed" Duration="training.Duration" />
                     </div>
                 }
+            }
+            @if (!owner.Constructions.IsEmpty || !orders.Constructions.IsEmpty)
+            {
+                <h4 class="slip-heading">Under construction</h4>
+                @foreach (PendingOrder<Building> construction in orders.Constructions)
+                {
+                    <OrderLine What="construction.Type" Count="construction.Count" ReadyOn="construction.ReadyOn" Duration="construction.Duration" OnTakeBack="OnTakeBack" />
+                }
+                @foreach (PendingOrder<Building> construction in owner.Constructions)
+                {
+                    <div class="line-of-slip">
+                        <BuildingSign Building="construction.Type" Pen="player.Pen" OnItsWay="true" />
+                        <span><span class="number">+@construction.Count</span> @construction.Type</span>
+                        <PendingTime ReadyOn="construction.ReadyOn" TurnsPassed="construction.TurnsPassed" Duration="construction.Duration" />
+                    </div>
+                }
+            }
+            @if ((owner.Research ?? orders.Research) is { } research)
+            {
+                <h4 class="slip-heading">Research</h4>
+                <div class="research">
+                    <span>@UpgradeName.Of(research.Type)</span>
+                    <PendingTime ReadyOn="research.ReadyOn" TurnsPassed="research.TurnsPassed" Duration="research.Duration" />
+                </div>
+            }
+            @if (!owner.Units.IsEmpty)
+            {
+                <h4 class="slip-heading">Units</h4>
+                @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
+                {
+                    <div class="line-of-slip">
+                        <UnitSign Unit="unit" Pen="player.Pen" />
+                        <span>@unit</span>
+                        <span class="number">@owner.Units[unit]</span>
+                    </div>
+                }
+            }
+            @if (owner.UnitsOfUnknownType > 0)
+            {
+                <div class="line-of-slip">
+                    <span></span>
+                    <span>Units</span>
+                    <span class="number">@owner.UnitsOfUnknownType</span>
+                </div>
             }
             @if (!owner.Buildings.IsEmpty)
             {
@@ -55,26 +97,6 @@
                         <span class="number">@owner.Buildings[building]</span>
                     </div>
                 }
-            }
-            @if (!owner.Constructions.IsEmpty)
-            {
-                <h4 class="slip-heading">Under construction</h4>
-                @foreach (PendingOrder<Building> construction in owner.Constructions)
-                {
-                    <div class="line-of-slip">
-                        <BuildingSign Building="construction.Type" Pen="player.Pen" OnItsWay="true" />
-                        <span><span class="number">+@construction.Count</span> @construction.Type</span>
-                        <PendingTime ReadyOn="construction.ReadyOn" TurnsPassed="construction.TurnsPassed" Duration="construction.Duration" />
-                    </div>
-                }
-            }
-            @if (owner.Research is { } research)
-            {
-                <h4 class="slip-heading">Research</h4>
-                <div class="research">
-                    <span>@UpgradeName.Of(research.Type)</span>
-                    <PendingTime ReadyOn="research.ReadyOn" TurnsPassed="research.TurnsPassed" Duration="research.Duration" />
-                </div>
             }
         </section>
     }
@@ -93,4 +115,16 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
+
+    /// <summary>What was ordered on the field in the turn of the sheet.</summary>
+    [Parameter]
+    public FieldOrders Orders { get; set; } = FieldOrders.None;
+
+    /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
+    [Parameter]
+    public RenderFragment? Strip { get; set; }
+
+    /// <summary>One of an order is taken back. Without it the orders are only read.</summary>
+    [Parameter]
+    public EventCallback<Orderable> OnTakeBack { get; set; }
 }

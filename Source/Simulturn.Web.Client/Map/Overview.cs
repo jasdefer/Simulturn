@@ -7,14 +7,15 @@ namespace Simulturn.Web.Client.Map;
 /// <summary>
 /// The view Overview of the legend: the view Matter with the units on top. The center holds the
 /// units of a field, else its matter, quiet and on the highlighter of matter. The ring is the mix of
-/// the units with what is in training, where the types are known; the foot the matter your own units
-/// stand on. The area is the colour of whoever stands there, the border of whoever built there,
-/// dashed while nothing is finished. Where several players stand or build on one field, the field
-/// shows the one with the most; the others are left to the detail of a field.
+/// the units with what is in training or ordered, where the types are known; the foot the matter your
+/// own units stand on. The area is the colour of whoever stands there, the border of whoever built
+/// there, dashed while nothing is finished and in pencil while the first building is an order. Where
+/// several players stand or build on one field, the field shows the one with the most; the others are
+/// left to the detail of a field.
 /// </summary>
 public static class Overview
 {
-    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
+    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players, FieldOrders orders)
     {
         FieldNumber? center = null;
         FootNumber? foot = null;
@@ -33,15 +34,15 @@ public static class Overview
             center = new FieldNumber(FieldNumber.MatterText(field.Matter), Pen.Ink, NumberWeight.Quiet, Marker.Matter);
         }
 
-        // Where nobody stands, the ring tells what is in training there.
-        FieldOwner? mixed = army ?? SharedChannels.Most(field, owner => owner.UnitsInTraining.Total);
+        // Where nobody stands, the ring tells what is in training or ordered there.
+        FieldOwner? mixed = army ?? SharedChannels.Most(field, owner => orders.UnitsComingTo(field, owner).Total);
         return new FieldChannels(field.Hexagon)
         {
             Center = center,
             Foot = foot,
-            Ring = mixed is null ? null : SharedChannels.Ring(field, mixed, players[mixed.PlayerId].Pen),
+            Ring = mixed is null ? null : SharedChannels.Ring(field, mixed, players[mixed.PlayerId].Pen, orders),
             Area = area,
-            Border = SharedChannels.Border(field, players),
+            Border = SharedChannels.Border(field, players, orders),
             Age = SharedChannels.Age(field, center, army is null ? field.Seen : field.UnitsSeen)
         };
     }

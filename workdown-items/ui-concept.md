@@ -26,6 +26,7 @@ Alle Zeichenflächen liegen in einem Artifact: https://claude.ai/artifact/LHurpz
 - „Desk: a game is a notebook“ (2026-12-20): der Tisch als Startbildschirm auf Desktop und Handy, der Baum der Wege, das leere Heft als Formular.
 - „Block: how a pad shows its sheets“ (2026-12-21): drei Arten, dem Block die Blätter darunter anzusehen, in voller Größe, im Dark Mode und auf dem Handy ([[ui-table-block]]).
 - „Matter: how much is left“ (2026-12-28): drei Arten, in der Ansicht Matter neben dem, was übrig ist, auch die volle Länge zu zeigen, im Vergleich mit dem Strich von vorher, im Dark Mode und auf dem Handy. Gewählt ist A, der Kasten um die Zahl ([[ui-map-views]]).
+- „Orders on the slip“ (2026-12-28): Ausbilden und Bauen mit einer Leiste aus Zeichen auf dem Zettel eines Feldes, auf dem Tisch, im Dark Mode und auf dem Handy, dazu die Tasten und was auf der Karte erscheint. Zum Vergleich die Zeilen mit − / +. Gewählt ist A, die Leiste ([[ui-orders]]). Sie überholt den Teil „Ausbilden und Bauen“ von „Detail panel and bar“.
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -164,10 +165,15 @@ Daraus:
 - Ein zweites Ziehen vom selben Feld nimmt den Rest. So teilt man eine Armee.
 - Stehen auf dem Feld nur Dots, bewegt Ziehen einen Dot, den Pionier.
 - Das Etikett zurück aufs Feld ziehen oder Entf nimmt die Bewegung zurück.
-- Tastatur: Sechs Tasten für die sechs Nachbarn, nach ihrer Lage (W E / A D / Y X).
+- Tastatur: Sechs Tasten für die sechs Nachbarn, nach ihrer Lage. Vorgesehen sind U I / H K / N M; W E / A D / Y X sind seit dem 2026-12-28 zum Teil mit Ausbilden und Bauen belegt ([[ui-orders]]).
 - Handy: Tippen wählt ein Feld und zeigt seine Details, auch bei einem Nachbarn. Ein zweites Tippen auf das gewählte eigene Feld (oder ein Knopf) greift die Armee, dann erst setzt Tippen auf ein Ziel sie ab. Gezogen wird nicht, Ziehen verschiebt die Karte. Statt der Ringabschnitte gibt es Knöpfe pro Typ im Panel.
 
-**Ausbilden und Bauen** (Zeichenfläche „Detail panel and bar“):
+**Ausbilden und Bauen** (Zeichenfläche „Orders on the slip“). Neu entschieden am 2026-12-28, die Einzelheiten stehen in [[ui-orders]]:
+
+- Eine Leiste mit einem Zeichen pro Typ und seinem Preis. Ein Klick oder eine Taste bestellt eins, ein Klick auf das Bestellte nimmt es zurück.
+- Die Tasten liegen wie die Zeichen: Q W E R bilden aus, A S D F G bauen, Shift nimmt zurück, die Leertaste springt zum nächsten Feld.
+
+Vorher vorgesehen und damit überholt:
 
 - Eine Zeile pro Typ mit − / +, der Zahl und „max n“, dazu Preis und Dauer. Eine bestellte Zahl ist Bleistift.
 - Ein Tipper bestellt die übliche Menge: „Same as last turn“ oder „All to max“, jeweils begrenzt durch `Orders.Possible`.
@@ -182,7 +188,7 @@ Daraus:
 - Was nur die Detailansicht zeigt: bei Matter Abbau, Reichweite in Zügen und Auslastung (`Harvest.Of`, `Harvest.Capacity`); bei Buildings freie Plätze (`Occupancy`); den letzten Kampf auf dem Feld aus dem `FightReport`.
 - Auf einem Feld eines Gegners gibt es nichts zu bestellen, nur Wissen mit seinem Alter und die Wegdauer der eigenen Armee (`Movement.Turns`). Auf einer neutralen Wache steht das Ergebnis der Bewegung dieses Zugs (`Combat.Fight`).
 - Die Leiste zeigt die Wirkung der Befehle dieses Zugs, nicht nur den Stand: Matter jetzt, nach den Befehlen und das Einkommen, etwa `760 → 160 (+38)` (`Costs.Budget`, `Harvest.Forecast`); den Platz (`Costs.Budget`, für einen späteren Zug `Outlook.At`); die laufende Forschung; den Zug und das Abgeben.
-- „To do“ in der Leiste zählt die Felder, auf denen noch etwas offen ist (freier Ausbildungsplatz, unbewegte Armee, freier Dot). Eine Taste springt zum nächsten.
+- „To do“ in der Leiste zählt die Felder, auf denen noch etwas offen ist (freier Ausbildungsplatz, unbewegte Armee, freier Dot). Eine Taste springt zum nächsten: die Leertaste ([[ui-orders]]).
 
 ### Ablauf eines Zugs
 
@@ -274,7 +280,7 @@ Logisch ist es immer Client und Server. Wo der Server physisch läuft, hängt vo
 - Projekte: `Core` ← `Bots` ← `Games` (neu: Spiel, Sitze, Phasen, Koordinator, Sitz-Verbindung, Ablage, DTOs) ← `Web` (Server) und `Web.Client` (WebAssembly), dazu `AppHost` und `ServiceDefaults` von Aspire. Die nicht eingecheckten Reste der alten UI unter `Source/` (`Simulturn.AI`, `.AppHost`, `.Runner`, `.Web`, nur `bin`/`obj`) werden vorher gelöscht.
 - `Games` bleibt reines .NET ohne ASP.NET, Dateisystem oder Annahmen über Threads, damit es auf dem Server und im Browser läuft.
 - Feature-Folders in der UI. Kein MediatR, kein Clean Architecture.
-- Für den Zustand der UI eher MVU ohne Bibliothek: ein `record` als UI-Zustand, ein `union` als Nachrichten, eine reine Funktion `Update`. Komponenten zeigen nur an und schicken Nachrichten.
+- Für den Zustand der UI eher MVU ohne Bibliothek: ein `record` als UI-Zustand, ein `union` als Nachrichten, eine reine Funktion `Update`. Komponenten zeigen nur an und schicken Nachrichten. Für die Befehle eines Zugs nicht nötig, sie liegen auf seinem Blatt (seit [[ui-orders]]).
 - Quellen und Ansichten als reine Funktionen von Sicht und Wissen auf die Kanäle eines Feldes.
 - Tests: der Hauptteil in einem `Games.Test`, dazu Tests der UI-Logik (`Update`, Ansichten, Hex-Geometrie), wenige Komponententests mit bUnit, kein End-to-End.
 

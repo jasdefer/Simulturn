@@ -3,6 +3,7 @@ id: ui-movement
 title: Einheiten lassen sich nicht bewegen
 status: todo
 created: 2026-12-22
+updated: 2026-12-28
 parent: ui
 depends_on:
 - ui-orders
@@ -27,7 +28,8 @@ Geschnitten am 2026-12-22 aus [[ui-first-game]].
 
 - Ob „kein Modus“ ([[ui-table]]) mit Greifen und Ziel wählen zusammengeht: Zwischen den beiden Klicks ist die Karte in einem anderen Zustand.
 - Wie die Ziele auf der Karte markiert sind.
-- Wie man ein Feld mit der Tastatur wählt: Die Pfeiltasten blättern schon (aus [[ui-table-field-slip]]).
+- Wie man ein Feld mit der Tastatur wählt: Die Pfeiltasten blättern schon (aus [[ui-table-field-slip]]). Zum nächsten Feld, das noch etwas bestellen kann, springt seit [[ui-orders]] die Leertaste.
+- Die Tasten für die sechs Nachbarn. Q W E R und A S D F G bilden aus und bauen ([[ui-orders]]), W E / A D / Y X aus [[ui-concept]] geht deshalb nicht mehr. Vorschlag: U I / H K / N M, sie liegen genauso im Sechseck und auf einer englischen Tastatur an derselben Stelle.
 - Mehrere Bewegungen von einem Feld und eine Bewegung zurücknehmen.
 
 ## Nicht Teil

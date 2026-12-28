@@ -49,7 +49,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 8. [[ui-map-views]]: der Ring und die Matter unter den Einheiten auf der Karte, dazu die Ansicht Matter an Klebezetteln. Erledigt am 2026-12-28, die Ansicht Units entfällt.
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
 10. [[ui-map-unseen]]: auch leere und nie gesehene Felder schraffieren. Angelegt am 2026-12-28.
-11. [[ui-orders]]: bestellen auf dem Zettel.
+11. [[ui-orders]]: bestellen auf dem Zettel, mit einer Leiste aus Zeichen und mit Tasten. Vorgezogen und erledigt am 2026-12-28; Forschen kommt mit den Spielerkarten (4.).
 12. [[ui-movement]]: bewegen.
 13. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
 

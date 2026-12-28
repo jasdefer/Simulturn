@@ -11,11 +11,12 @@ internal sealed class TableScript(IJSInProcessObjectReference? module) : IDispos
     /// <summary>
     /// Loads the script that lies beside the component.
     /// </summary>
-    public static async Task<TableScript> Load(IJSRuntime js, string component)
+    /// <param name="folder">The folder of the component.</param>
+    public static async Task<TableScript> Load(IJSRuntime js, string component, string folder = "Table")
     {
         try
         {
-            return new TableScript(await js.InvokeAsync<IJSInProcessObjectReference>("import", $"./Table/{component}.razor.js"));
+            return new TableScript(await js.InvokeAsync<IJSInProcessObjectReference>("import", $"./{folder}/{component}.razor.js"));
         }
         catch (JSException)
         {

@@ -86,5 +86,5 @@ public sealed class MatterViewTest
         return new KnownField(_hexagon, [.. owners], matter, StartMatter: 8000, new InSight(), new InSight(), new SeatedPlayer(You));
     }
 
-    private static FieldChannels ViewOf(KnownField field) => MatterView.Of(field, _players);
+    private static FieldChannels ViewOf(KnownField field) => MatterView.Of(field, _players, FieldOrders.None);
 }

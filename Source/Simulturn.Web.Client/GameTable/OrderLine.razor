@@ -1,0 +1,41 @@
+@using Simulturn.Web.Client.Sheets
+@*
+    What was ordered in the turn of the sheet, as a line of a slip: like what is on its way, but in
+    your pen. While the turn is open a click rubs one out.
+*@
+@if (OnTakeBack.HasDelegate)
+{
+    <button type="button" class="slip-order" aria-label="@($"Take back one {What}")" @onclick="() => OnTakeBack.InvokeAsync(What)" @onclick:stopPropagation>
+        @Told
+        <span class="slip-order-rubber" aria-hidden="true">×</span>
+    </button>
+}
+else
+{
+    <div class="slip-order">@Told</div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Orderable What { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Count { get; set; }
+
+    [Parameter, EditorRequired]
+    public int ReadyOn { get; set; }
+
+    [Parameter, EditorRequired]
+    public int Duration { get; set; }
+
+    /// <summary>One of it is taken back. Without it the line is only read.</summary>
+    [Parameter]
+    public EventCallback<Orderable> OnTakeBack { get; set; }
+
+    private RenderFragment Told =>
+        @<text>
+            <OrderableSign What="What" Pen="Pen.Own" OnItsWay="true" />
+            <span><span class="number">+@Count</span> @What</span>
+            <PendingTime ReadyOn="ReadyOn" TurnsPassed="0" Duration="Duration" />
+        </text>;
+}
