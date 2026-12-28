@@ -25,15 +25,9 @@ internal static class SharedChannels
     /// </summary>
     public static FieldBorder? Border(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
-        if (Most(field, owner => owner.Buildings.Sum()) is { } built)
-        {
-            return new FieldBorder(players[built.PlayerId].Pen, LineKind.Solid);
-        }
-        if (Most(field, owner => owner.BuildingsInConstruction.Sum()) is { } building)
-        {
-            return new FieldBorder(players[building.PlayerId].Pen, LineKind.Dashed);
-        }
-        return null;
+        return Builder(field) is { } builder
+            ? new FieldBorder(players[builder.PlayerId].Pen, builder.Buildings.IsEmpty ? LineKind.Dashed : LineKind.Solid)
+            : null;
     }
 
     /// <summary>
@@ -53,19 +47,22 @@ internal static class SharedChannels
     /// How old what the field shows is, or null for what is seen now. What is your own is always
     /// seen now, and a field that shows nothing has no age.
     /// </summary>
+    /// <param name="center">The number the view shows in the middle, if it shows one.</param>
     /// <param name="sight">How current the center is, or without one the border.</param>
-    public static int? Age(FieldNumber? center, FieldBorder? border, Sight sight)
+    public static int? Age(KnownField field, FieldNumber? center, Sight sight)
     {
-        bool showsWhatIsNotYours = center is not null || border is { } shown && shown.Pen != Pen.Own;
+        bool showsWhatIsNotYours = center is not null || Builder(field) is { } builder && !field.Viewer.Owns(builder);
         return showsWhatIsNotYours && sight.Age > 0 ? sight.Age : null;
+    }
+
+    // Whoever has the most buildings, or where none is finished the most under construction.
+    private static FieldOwner? Builder(KnownField field)
+    {
+        return Most(field, owner => owner.Buildings.Sum()) ?? Most(field, owner => owner.BuildingsInConstruction.Sum());
     }
 
     private static IEnumerable<RingPart> Parts(Army army, LineKind kind)
     {
-        // The fighting units first: they are what a mix is about.
-        return Enum.GetValues<Unit>()
-            .Where(unit => army[unit] > 0)
-            .OrderBy(unit => unit == Unit.Dot)
-            .Select(unit => new RingPart(unit, army[unit], kind));
+        return Enum.GetValues<Unit>().Where(unit => army[unit] > 0).Select(unit => new RingPart(unit, army[unit], kind));
     }
 }

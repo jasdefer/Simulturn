@@ -6,6 +6,7 @@ using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
@@ -122,29 +123,19 @@ public sealed class OverviewTest
     }
 
     [Test]
-    public void Of_GivesTheFieldsSortedByHexagon()
-    {
-        GameState state = StartState();
-
-        Overview.Of(state, PlayerLabels.Watching(state.GameSettings))
-            .Select(field => field.Hexagon)
-            .ShouldBe([_firstStart, _rich, _bare, _guarded, _secondStart]);
-    }
-
-    [Test]
     public void Of_ASheetOfTheStart_ShowsTheWholeMapAsSeenNow()
     {
         GameState state = StartState();
 
-        WithoutMix(Overview.Of(TestSheets.Last(First, state), PlayerLabels.SeenBy(state.GameSettings, First)))
-            .ShouldBe(WithoutMix(Overview.Of(state, PlayerLabels.Watching(state.GameSettings))));
+        WithoutMix(MapView.Overview.Fields(KnownField.All(TestSheets.Last(First, state)), PlayerLabels.SeenBy(state.GameSettings, First)))
+            .ShouldBe(WithoutMix(MapView.Overview.Fields(KnownField.All(state), PlayerLabels.Watching(state.GameSettings))));
 
         // The one thing a watcher has more: what the units of an opponent are, and what they stand on.
         static IEnumerable<FieldChannels> WithoutMix(IEnumerable<FieldChannels> fields) => fields.Select(field => field with { Ring = null, Foot = null });
     }
 
     [Test]
-    public void Of_AnArmy_HasARingWithItsFightingUnitsFirstAndTheTrainingsAtTheEnd()
+    public void Of_AnArmy_HasARingWithTheTrainingsAtTheEnd()
     {
         GameState state = StartState().WithPlayer(First, player => player with
         {
@@ -157,9 +148,9 @@ public sealed class OverviewTest
         ring.Pen.ShouldBe(Pen.Own);
         ring.Parts.ShouldBe(
         [
+            new RingPart(Unit.Dot, 3, LineKind.Solid),
             new RingPart(Unit.Triangle, 2, LineKind.Solid),
             new RingPart(Unit.Square, 1, LineKind.Solid),
-            new RingPart(Unit.Dot, 3, LineKind.Solid),
             new RingPart(Unit.Circle, 4, LineKind.Dashed)
         ]);
     }
@@ -208,7 +199,7 @@ public sealed class OverviewTest
         FieldChannels field = SheetFieldOf(First, _rich, state);
 
         field.Center.ShouldBe(new FieldNumber("1", Pen.Own));
-        field.Foot.ShouldBe(new FieldNumber("7.3k", Pen.Ink, NumberWeight.Quiet, Marker.Matter));
+        field.Foot.ShouldBe(new FootNumber("7.3k", Pen.Ink, Marker.Matter));
     }
 
     [Test]
@@ -297,11 +288,11 @@ public sealed class OverviewTest
 
     private static FieldChannels SheetFieldOf(string playerId, Hexagon hexagon, params GameState[] states)
     {
-        return Overview.Of(TestSheets.Last(playerId, states), PlayerLabels.SeenBy(states[0].GameSettings, playerId)).Single(field => field.Hexagon == hexagon);
+        return Overview.Of(KnownField.Of(TestSheets.Last(playerId, states), hexagon), PlayerLabels.SeenBy(states[0].GameSettings, playerId));
     }
 
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)
     {
-        return Overview.Of(state, PlayerLabels.Watching(state.GameSettings)).Single(field => field.Hexagon == hexagon);
+        return Overview.Of(KnownField.Of(state, hexagon), PlayerLabels.Watching(state.GameSettings));
     }
 }

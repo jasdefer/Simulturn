@@ -15,11 +15,8 @@ public sealed record FieldChannels(Hexagon Hexagon)
     /// <summary>The one number of the field.</summary>
     public FieldNumber? Center { get; init; }
 
-    /// <summary>
-    /// A second number, small below the center. Whether it is strong or quiet makes no difference
-    /// there. The age of a field takes its place.
-    /// </summary>
-    public FieldNumber? Foot { get; init; }
+    /// <summary>A second number, small below the center. The age of a field takes its place.</summary>
+    public FootNumber? Foot { get; init; }
 
     /// <summary>The mix of what the field is about, around its numbers.</summary>
     public FieldRing? Ring { get; init; }
@@ -70,7 +67,12 @@ public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Wei
 }
 
 /// <summary>
-/// How strong a number stands on its field.
+/// The number at the foot of a field: always small, so it has no weight.
+/// </summary>
+public readonly record struct FootNumber(string Text, Pen Pen, Marker? Marker = null);
+
+/// <summary>
+/// How strong the number in the center stands on its field.
 /// </summary>
 public enum NumberWeight
 {

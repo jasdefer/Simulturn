@@ -1,12 +1,12 @@
 using System.Collections.Immutable;
-using Simulturn.Core.Rules.Model.State;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Map;
 
 /// <summary>
-/// What the map shows of the game. Every view is a function that fills the channels of the fields.
+/// What the map shows of the game. Every view is a function that fills the channels of a field from
+/// what is known of it.
 /// </summary>
 public enum MapView
 {
@@ -50,22 +50,27 @@ public static class MapViews
         };
 
         /// <summary>
-        /// The fields as the player of the sheet knows them.
+        /// The class of the paper its tab is made of: the colour of its highlighter, if it has one.
         /// </summary>
-        public ImmutableArray<FieldChannels> Fields(PlayerSheet sheet, IReadOnlyDictionary<string, PlayerLabel> players) => view switch
+        public string Paper => view switch
         {
-            MapView.Overview => Overview.Of(sheet, players),
-            MapView.Matter => MatterView.Of(sheet, players),
+            MapView.Overview => "plain-paper",
+            MapView.Matter => "matter-paper",
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, "Unknown view.")
         };
 
         /// <summary>
-        /// The fields of a full state, for a watcher.
+        /// What the view shows of the fields, in their order.
         /// </summary>
-        public ImmutableArray<FieldChannels> Fields(GameState state, IReadOnlyDictionary<string, PlayerLabel> players) => view switch
+        public ImmutableArray<FieldChannels> Fields(IEnumerable<KnownField> fields, IReadOnlyDictionary<string, PlayerLabel> players)
         {
-            MapView.Overview => Overview.Of(state, players),
-            MapView.Matter => MatterView.Of(state, players),
+            return [.. fields.Select(field => view.Field(field, players))];
+        }
+
+        private FieldChannels Field(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players) => view switch
+        {
+            MapView.Overview => Overview.Of(field, players),
+            MapView.Matter => MatterView.Of(field, players),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, "Unknown view.")
         };
     }

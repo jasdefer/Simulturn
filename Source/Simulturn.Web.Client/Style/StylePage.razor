@@ -56,9 +56,11 @@
                     <span class="muted">--pad-glue, --pad-sheet, --shadow-pad. A corner is turned up where a sheet lies beneath.</span>
                 </Pad>
             </div>
-            <div class="note-samples">
-                <StickyNote Label="Map" Chosen="_note == 0" OnChoose="() => _note = 0" />
-                <StickyNote Label="Matter" Paper="matter-paper" Chosen="_note == 1" OnChoose="() => _note = 1" />
+            <div class="tab-samples">
+                @foreach (MapView view in Enum.GetValues<MapView>())
+                {
+                    <PadTab Label="@view.Label" Paper="@view.Paper" Chosen="view == _view" OnChoose="() => _view = view" />
+                }
             </div>
             <div class="closeup-sample">
                 <Closeup Label="the sample">
@@ -166,24 +168,24 @@
             <div class="meaning">
                 <h3>Shape</h3>
                 <p>The type.</p>
-                <p class="muted">A unit is flat and filled, a building is a solid drawn as an outline. Every building is told by its outline alone, the lines inside are extra: in a ring a sign is about 10 px.</p>
+                <p class="muted">A unit is flat and filled, and hollow while it is in training. A building is a solid drawn as an outline. Every building is told by its outline alone, the lines inside are extra: in a ring a sign is about 10 px.</p>
             </div>
             <div class="row">
-                @foreach (Unit unit in _units)
+                @foreach (Unit unit in Enum.GetValues<Unit>())
                 {
                     <figure class="sign">
                         <UnitSign Unit="unit" Size="56" />
                         <figcaption class="muted">@unit</figcaption>
                     </figure>
                 }
-                @foreach (Building building in _buildings)
+                @foreach (Building building in Enum.GetValues<Building>())
                 {
                     <figure class="sign">
                         <BuildingSign Building="building" Size="56" />
                         <figcaption class="muted">@building</figcaption>
                     </figure>
                 }
-                @foreach (Unit unit in _units)
+                @foreach (Unit unit in Enum.GetValues<Unit>())
                 {
                     <figure class="sign">
                         <UnitSign Unit="unit" Size="12" />
@@ -201,6 +203,10 @@
                 <figure class="sign">
                     <UnitSign Unit="Unit.Dot" Size="32" Stacked="true" Lost="true" />
                     <figcaption class="muted">a stack lost</figcaption>
+                </figure>
+                <figure class="sign">
+                    <UnitSign Unit="Unit.Triangle" Size="32" OnItsWay="true" />
+                    <figcaption class="muted">in training</figcaption>
                 </figure>
                 <figure class="sign">
                     <BuildingSign Building="Building.Cube" Size="32" OnItsWay="true" />
@@ -276,7 +282,7 @@
                     @* The field as the map draws it, enlarged: its lines grow with it. *@
                     <g transform="@_anatomyTransform">
                         <path class="field-line" d="@FieldDrawing.Outline(_anatomyField, SketchRandom.Of("anatomy:field"))" />
-                        <MapField Field="@Field(60, _anatomyField, new FieldNumber("12", Pen.Own), Pen.Own, new FieldBorder(Pen.Own, LineKind.Solid), _ring, new FieldNumber("3.4k", Pen.Ink, NumberWeight.Quiet, Marker.Matter))" />
+                        <MapField Field="@Field(60, _anatomyField, new FieldNumber("40", Pen.Own), Pen.Own, new FieldBorder(Pen.Own, LineKind.Solid), _ring, new FootNumber("3.4k", Pen.Ink, Marker.Matter))" />
                     </g>
                     @foreach (CornerMark mark in Enum.GetValues<CornerMark>())
                     {
@@ -353,7 +359,7 @@
                 </SampleField>
                 <SampleField Caption="the circles are held" Pen="Pen.Own">
                     <path class="line held" d="@_held" stroke-width="12" />
-                    <MapField Field="@Field(40, new FieldNumber("12", Pen.Own), Pen.Own, ring: _ring)" />
+                    <MapField Field="@Field(40, new FieldNumber("40", Pen.Own), Pen.Own, ring: _ring)" />
                 </SampleField>
             </div>
         </div>
@@ -362,7 +368,7 @@
             <div class="meaning">
                 <h3>Highlighter</h3>
                 <p>The scale of a view.</p>
-                <p class="muted">Yellow for matter, later green for vision. A stroke across the number, never a whole field: a filled field belongs to a player. Never used for the interface. There is no threat view: it would be a guess.</p>
+                <p class="muted">Yellow for matter, later green for vision. A stroke across the number, never a whole field: a filled field belongs to a player. In the interface it only marks the tab of its own view. There is no threat view: it would be a guess.</p>
             </div>
             <div class="row">
                 <SampleField Caption="Matter">
@@ -412,10 +418,11 @@
     // On the hexagon in the origin, so it lies around the origin of its sample.
     private static readonly FieldChannels _selected = new(new Hexagon(0, 0)) { Center = new FieldNumber("12", Pen.Own), Area = Pen.Own };
 
+    // Mixed so that no corner mark covers a sign of the ring.
     private static readonly FieldRing _ring = new(Pen.Own,
     [
-        new RingPart(Unit.Triangle, 5, LineKind.Solid), new RingPart(Unit.Circle, 4, LineKind.Solid),
-        new RingPart(Unit.Square, 1, LineKind.Solid), new RingPart(Unit.Dot, 2, LineKind.Solid)
+        new RingPart(Unit.Dot, 13, LineKind.Solid), new RingPart(Unit.Triangle, 1, LineKind.Solid),
+        new RingPart(Unit.Circle, 5, LineKind.Solid), new RingPart(Unit.Square, 21, LineKind.Solid)
     ]);
     private static readonly FieldRing _trainingRing = new(Pen.Own,
     [
@@ -433,9 +440,6 @@
     private static readonly ScreenPoint _pairTo = new(58 + Math.Sqrt(3) * Radius, 52);
 
     private static readonly (string Name, string Scheme)[] _schemes = [("As the system", ""), ("Light", "light"), ("Dark", "dark")];
-
-    private static readonly Unit[] _units = [Unit.Triangle, Unit.Circle, Unit.Square, Unit.Dot];
-    private static readonly Building[] _buildings = [Building.Pyramid, Building.Dome, Building.Cube, Building.Plane, Building.Axis];
 
     private static readonly (Pen Pen, string Caption)[] _owners =
     [
@@ -466,7 +470,7 @@
 
     private string _scheme = "";
     private int _slip = 1;
-    private int _note;
+    private MapView _view = MapView.Overview;
 
     // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.
     private static DrawnField Field(int sample, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null)
@@ -474,7 +478,7 @@
         return Field(sample, _center, center, area, border, ring);
     }
 
-    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null, FieldNumber? foot = null)
+    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null, FootNumber? foot = null)
     {
         return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Foot = foot, Ring = ring, Area = area, Border = border }, place);
     }

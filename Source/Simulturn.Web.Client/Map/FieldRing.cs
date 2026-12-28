@@ -30,7 +30,7 @@ public readonly record struct RingSpan(RingPart Part, double From, double To)
 public static class RingLayout
 {
     /// <summary>
-    /// The least a part takes. All types there and all of them in training still fit.
+    /// The least a part takes: the room of its sign. All types there and all of them in training still fit.
     /// </summary>
     public const double LeastDegrees = 32;
 

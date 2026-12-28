@@ -25,6 +25,7 @@ Alle Zeichenflächen liegen in einem Artifact: https://claude.ai/artifact/LHurpz
 - „App: the whole screen, cover, states“: der ganze Spielbildschirm auf Desktop und Handy, der Umschlag mit „New game“ und der Liste der Spiele, die Zustände Warten, Fehler und Spielende. Der Abschnitt „The cover“ ist durch „Desk“ überholt.
 - „Desk: a game is a notebook“ (2026-12-20): der Tisch als Startbildschirm auf Desktop und Handy, der Baum der Wege, das leere Heft als Formular.
 - „Block: how a pad shows its sheets“ (2026-12-21): drei Arten, dem Block die Blätter darunter anzusehen, in voller Größe, im Dark Mode und auf dem Handy ([[ui-table-block]]).
+- „Matter: how much is left“ (2026-12-28): drei Arten, in der Ansicht Matter neben dem, was übrig ist, auch die volle Länge zu zeigen, im Vergleich mit dem Strich von heute, im Dark Mode und auf dem Handy. Noch nicht entschieden ([[ui-map-views]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -81,14 +82,14 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 | Eigenschaft | Bedeutet | Werte |
 |---|---|---|
-| Form | Typ | Eine Einheit ist flach und gefüllt, ein Gebäude ein Körper im Umriss |
+| Form | Typ | Eine Einheit ist flach und gefüllt (hohl, solange sie in Ausbildung ist), ein Gebäude ein Körper im Umriss |
 | Farbe | Besitzer | Ein Stift pro Spieler, bis zu vier, Neutral Graphit-Violett |
 | Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl dieses Zugs |
 | Schraffur | Erinnert | Ein einziges Aussehen, das Alter steht als Zahl daneben (`t−4`) |
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
 | Zwischen zwei Feldern | Befehl oder Ereignis | Pfeil mit Etikett, nie ein Zustand |
 | Tinte ohne Spielerfarbe | Bedienung | Auswahl, mögliche Ziele, Gegriffenes |
-| Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; nie Bedienung |
+| Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; in der Bedienung nur am Klebezettel der eigenen Ansicht |
 
 - Die Einheiten sind Triangle, Circle, Square und Dot, die Gebäude Pyramid, Dome, Cube, Plane (ein Parallelogramm mit Gitterlinien) und Axis (ein Koordinatenkreuz). Jedes Gebäude ist schon am Umriss erkennbar, die Linien im Inneren sind Zugabe: Im Ring ist ein Zeichen etwa 10 px groß.
 - Helligkeit trägt keine Bedeutung. Erinnerungen verblassen nicht in Stufen; der Bleistift ist nur heller, weil er Bleistift ist (in der Farbe des Spielers, mit doppeltem, versetztem Strich).
@@ -128,7 +129,7 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Marke | Research | – | – | Research |
 
 - Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, sieht aus wie in der Ansicht Matter, die Gebäude liegen als Rand obenauf. Der Textmarker gehört zur Zahl der Mitte: ein Strich hinter ihr, wie ein angestrichenes Wort, nie eine Fläche, denn eine gefüllte Fläche gehört einem Spieler. Die Matter steht leiser als die Einheiten. In der Overview hat der Marker vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
-- Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie, das Zeichen einer Einheit ist dort hohl. Die Zeichen sitzen auf dem Ring, innerhalb des Rands. Steht niemand auf einem Feld, das ausbildet, liegt der Ring um die Matter.
+- Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie, das Zeichen einer Einheit ist dort hohl, wie auf dem Zettel. Die Zeichen sitzen auf dem Ring, innerhalb des Rands. Steht niemand auf einem Feld, das ausbildet, liegt der Ring um die Matter.
 - Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.
 - Die eigenen Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.

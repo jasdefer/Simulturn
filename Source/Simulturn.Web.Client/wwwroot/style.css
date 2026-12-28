@@ -39,7 +39,7 @@
     /* Surfaces */
     --paper: light-dark(#fbf9f1, #141414);
     --slip: light-dark(#fdfcf7, #1b1b1b);
-    /* The note of the turn: the one coloured paper, so it is found at a glance */
+    /* The note of the turn: a colour of its own, so it is found at a glance */
     --note: light-dark(#e2efcd, #1d2a1b);
 
     /*
@@ -77,9 +77,9 @@
     --pad-corner: 2rem;
     --shadow-pad: 3px 12px 6px var(--shadow);
 
-    /* A sticky note on the edge of the pad: how much of it is under the pad, and how much further the chosen one sticks out */
-    --note-tucked: 8px;
-    --note-pull: 8px;
+    /* A tab on the edge of the pad: how much of it is under the pad, and how much further the chosen one sticks out */
+    --tab-tucked: 8px;
+    --tab-pull: 8px;
 
     /* Leafing the pad: how long a sheet is in the air, and from how far above the table it is seen */
     --leaf-time: 0.18s;
@@ -239,7 +239,7 @@ a {
     background-color: var(--note);
 }
 
-/* Yellow like its highlighter. */
+/* The tab of the view of matter: yellow like its highlighter. */
 .matter-paper {
     background-color: var(--slip);
     background-image: linear-gradient(var(--marker-matter), var(--marker-matter));
@@ -307,29 +307,29 @@ a {
 }
 
 /*
-    A sticky note on the edge of a pad. A part of it lies under the pad (--note-tucked), the chosen
-    one sticks out further by --note-pull. It stands on the right edge; a page that puts it on
-    another one sets --note-writing, --note-out and --note-padding: which way it is written and
+    A tab on the edge of a pad. A part of it lies under the pad (--tab-tucked), the chosen
+    one sticks out further by --tab-pull. It stands on the right edge; a page that puts it on
+    another one sets --tab-writing, --tab-out and --tab-padding: which way it is written and
     pulled, and where the room for the part under the pad is.
 */
-.sticky-note {
+.pad-tab {
     box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-width: calc(var(--touch) + var(--note-tucked));
-    min-height: calc(var(--touch) + var(--note-tucked));
-    padding: var(--note-padding, var(--gap) var(--gap-small) var(--gap) calc(var(--gap-small) + var(--note-tucked)));
+    min-width: calc(var(--touch) + var(--tab-tucked));
+    min-height: calc(var(--touch) + var(--tab-tucked));
+    padding: var(--tab-padding, var(--gap) var(--gap-small) var(--gap) calc(var(--gap-small) + var(--tab-tucked)));
     color: var(--ink);
     cursor: pointer;
     font-family: var(--hand);
     font-size: var(--text);
     line-height: 1;
-    writing-mode: var(--note-writing, vertical-rl);
+    writing-mode: var(--tab-writing, vertical-rl);
 }
 
-.sticky-note[aria-pressed="true"] {
-    transform: var(--note-out, translateX(var(--note-pull)));
+.pad-tab[aria-pressed="true"] {
+    transform: var(--tab-out, translateX(var(--tab-pull)));
 }
 
 /* A corner of the top sheet that leafs to another sheet: it is turned up and names the sheet. */
@@ -560,14 +560,13 @@ a {
     color: var(--pen, var(--ink));
 }
 
-/* A unit is flat and filled, a building a solid drawn as an outline. */
+/* A unit is flat and filled, a building a solid drawn as an outline. A unit in training is not there yet: hollow until it is. */
 
 .sign-unit {
     fill: var(--pen, var(--ink));
     stroke: none;
 }
 
-/* A unit in training is not there yet: hollow until it is. */
 .sign-unit-coming {
     fill: none;
     stroke: var(--pen, var(--ink));

@@ -1,31 +1,29 @@
-using System.Collections.Immutable;
 using Shouldly;
 using Simulturn.Core.Rules.Model;
-using Simulturn.Core.Rules.Model.State;
-using Simulturn.Core.Setup;
-using Simulturn.Test.Common;
 using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
 
 public sealed class MatterViewTest
 {
-    private const string First = "Player01";
-    private const string Second = "Player02";
+    private const string You = "Player01";
+    private const string Opponent = "Player02";
 
-    private static readonly Hexagon _firstStart = new(0, 0);
-    private static readonly Hexagon _rich = new(1, 0);
-    private static readonly Hexagon _bare = new(2, 0);
-    private static readonly Hexagon _secondStart = new(4, 0);
+    private static readonly Hexagon _hexagon = new(1, 0);
+
+    private static readonly Dictionary<string, PlayerLabel> _players = new()
+    {
+        [You] = new PlayerLabel("Player 1", Pen.Own),
+        [Opponent] = new PlayerLabel("Player 2", Pen.Second)
+    };
 
     [Test]
     public void Of_AFieldWithUnits_ShowsItsMatterAndNothingOfTheUnits()
     {
-        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_rich, new Army() { Dot = 3 }) });
-
-        FieldChannels field = SheetFieldOf(First, _rich, state);
+        FieldChannels field = ViewOf(Field(matter: 8000, new FieldOwner(You) { Units = new Army() { Dot = 3 } }));
 
         field.Center.ShouldBe(new FieldNumber("8k", Pen.Ink, Marker: Marker.Matter) { MarkedShare = 1 });
         field.Area.ShouldBeNull();
@@ -36,13 +34,13 @@ public sealed class MatterViewTest
     [Test]
     public void Of_AHarvestedField_MarksTheShareThatIsLeft()
     {
-        SheetFieldOf(First, _rich, WithMatter(2000)).Center.ShouldBe(new FieldNumber("2k", Pen.Ink, Marker: Marker.Matter) { MarkedShare = 0.25 });
+        ViewOf(Field(matter: 2000)).Center.ShouldBe(new FieldNumber("2k", Pen.Ink, Marker: Marker.Matter) { MarkedShare = 0.25 });
     }
 
     [Test]
     public void Of_AFieldThatIsUsedUp_ShowsZeroWithoutAMarker()
     {
-        FieldNumber center = SheetFieldOf(First, _rich, WithMatter(0)).Center.ShouldNotBeNull();
+        FieldNumber center = ViewOf(Field(matter: 0)).Center.ShouldNotBeNull();
 
         center.Text.ShouldBe("0");
         center.Marker.ShouldBeNull();
@@ -51,58 +49,38 @@ public sealed class MatterViewTest
     [Test]
     public void Of_AFieldThatNeverHadMatter_StaysEmpty()
     {
-        SheetFieldOf(First, _bare, StartState()).ShouldBe(new FieldChannels(_bare));
+        ViewOf(Field(matter: 0) with { StartMatter = 0 }).ShouldBe(new FieldChannels(_hexagon));
     }
 
     [Test]
     public void Of_AFieldWithBuildings_HasTheirBorder()
     {
-        SheetFieldOf(First, _firstStart, StartState()).Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
+        ViewOf(Field(matter: 8000, new FieldOwner(Opponent) { Buildings = new Compound() { Plane = 1 } }))
+            .Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
     }
 
     [Test]
-    public void Of_MatterOutOfSight_ShowsWhatWasSeenLastAndHowOldThatIs()
+    public void Of_MatterOutOfSight_TellsHowOldItIs()
     {
-        // On turn 1 a scout stands on the field, on turn 4 nobody sees it and it was harvested.
-        GameState scouting = (WithMatter(6000) with { Turn = 1 })
-            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_rich, new Army() { Dot = 1 }) });
-        GameState gone = (WithMatter(1000) with { Turn = 4 })
-            .WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
-
-        FieldChannels field = SheetFieldOf(First, _rich, scouting, gone);
+        FieldChannels field = ViewOf(Field(matter: 6000) with { Seen = new SeenBefore(1, Age: 3) });
 
         field.Center.ShouldNotBeNull().Text.ShouldBe("6k");
         field.Age.ShouldBe(3);
     }
 
     [Test]
-    public void Of_AFullState_ShowsTheMatterUnderEverybody()
+    public void Of_AFieldWithoutMatterAndYourBuildingsAlone_HasNoAge()
     {
-        GameState state = StartState();
+        KnownField yours = Field(matter: 0, new FieldOwner(You) { Buildings = new Compound() { Plane = 1 } }) with { StartMatter = 0, Seen = new SeenBefore(1, Age: 3) };
 
-        MatterView.Of(state, PlayerLabels.Watching(state.GameSettings))
-            .Where(field => field.Center is not null)
-            .Select(field => field.Hexagon)
-            .ShouldBe(state.Hexagons.Where(hexagon => state.GameSettings.HexagonSettings[hexagon].Matter > 0));
+        ViewOf(yours).Age.ShouldBeNull();
+        ViewOf(yours with { Viewer = new SeatedPlayer(Opponent) }).Age.ShouldBe(3);
     }
 
-    private static GameState StartState()
+    private static KnownField Field(int matter, params FieldOwner[] owners)
     {
-        ImmutableDictionary<Hexagon, HexagonSettings> map = Maps.Line(0, 4)
-            .SetItem(_firstStart, Maps.Start(First))
-            .SetItem(_rich, Maps.Hexagon(8000))
-            .SetItem(_secondStart, Maps.Start(Second));
-        return new GameState(DefaultSettings.Create(map));
+        return new KnownField(_hexagon, [.. owners], matter, StartMatter: 8000, new InSight(), new InSight(), new SeatedPlayer(You));
     }
 
-    private static GameState WithMatter(int matter)
-    {
-        GameState state = StartState();
-        return state with { RemainingMatter = state.RemainingMatter.SetItem(_rich, matter) };
-    }
-
-    private static FieldChannels SheetFieldOf(string playerId, Hexagon hexagon, params GameState[] states)
-    {
-        return MatterView.Of(TestSheets.Last(playerId, states), PlayerLabels.SeenBy(states[0].GameSettings, playerId)).Single(field => field.Hexagon == hexagon);
-    }
+    private static FieldChannels ViewOf(KnownField field) => MatterView.Of(field, _players);
 }

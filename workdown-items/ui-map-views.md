@@ -17,7 +17,7 @@ Die Karte zeigte nur die Overview: pro Feld die Zahl der Einheiten oder die Matt
 
 Entschieden an Bildern desselben Zugs, mit dem echten Kartencode gezeichnet.
 
-- **Der Ring liegt auf der Hauptkarte.** Er zeigt die Aufteilung nach Typ, die Kämpfer zuerst. [[ui-concept]] sah ihn nur in einer eigenen Ansicht Units vor.
+- **Der Ring liegt auf der Hauptkarte.** Er zeigt die Aufteilung nach Typ, in derselben Reihenfolge wie der Zettel eines Feldes (Dots zuerst). [[ui-concept]] sah ihn nur in einer eigenen Ansicht Units vor.
 - **Die Ansicht Units entfällt.** Mit dem Ring auf der Hauptkarte bliebe ihr nur, was in Ausbildung ist, und das hängt jetzt als gestrichelter Abschnitt mit hohlem Zeichen am Ring. Bildet ein Feld ohne Einheiten aus, liegt der Ring um die Matter.
 - **Die Zeichen sitzen auf dem Ring**, nicht außen daneben wie vorher auf `/style`: Dort lagen sie auf dem Rand der Gebäude.
 - **Jeder Typ hat mindestens die Länge seines Zeichens.** Ein Quadrat unter 50 Einheiten ist so zu sehen, aber größer gezeichnet, als es ist.
@@ -31,6 +31,7 @@ Entschieden an Bildern desselben Zugs, mit dem echten Kartencode gezeichnet.
 
 ## Offen
 
+- In der Ansicht Matter sieht man nicht, wie lang der volle Strich wäre. Sie bekommt einen Balken mit sichtbarer voller Länge; drei Arten liegen auf der Zeichenfläche „Matter: how much is left“ ([[ui-concept]]). Auf der Hauptkarte bleibt der Strich, wie er ist: Er sagt dort nur, dass die Zahl Matter ist.
 - Auf dem Handy (390 px) hängen die Klebezettel unter dem Block, der Ring ist erkennbar, die Fußnote zu klein zum Lesen. Das gehört in den Entwurf des Tischs auf dem Handy ([[ui-table]]).
 - Eine einzelne Einheit bekommt denselben vollen Ring wie eine große Armee. Ob das bei vielen einzelnen Einheiten zu laut ist, zeigt das Spielen.
 - Die Marken in den Ecken zeichnet weiterhin nur `/style`. Sie überdecken dort Teile des Rings; ihr Platz ist neu zu prüfen, wenn die Karte sie bekommt.

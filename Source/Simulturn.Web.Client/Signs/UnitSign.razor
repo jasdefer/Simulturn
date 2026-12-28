@@ -1,12 +1,13 @@
 @*
     A unit of the legend as a sign of its own, for a line of text or a row of a slip. Stacked it
-    stands for several units, how many is said beside it. Lost it is pale and struck out in red.
+    stands for several units, how many is said beside it. Lost it is pale and struck out in red, in
+    training it is hollow.
 *@
 <svg class="@Pen.CssClass" width="@Width" height="@Height" viewBox="0 0 @Width @Height" role="img" aria-label="@Unit">
     <g class="@(Lost ? "sign-lost" : null)">
         @for (int behind = Stacked ? 2 : 0; behind >= 0; behind--)
         {
-            <path class="sign-unit @(Stacked ? "sign-stacked" : "")" d="@SignPaths.Of(Unit, new ScreenPoint(Size / 2.0 + behind * StepRight, Height - Size / 2.0 - behind * StepUp), Size)" />
+            <path class="@(OnItsWay ? "sign-unit-coming" : "sign-unit") @(Stacked ? "sign-stacked" : "")" d="@SignPaths.Of(Unit, new ScreenPoint(Size / 2.0 + behind * StepRight, Height - Size / 2.0 - behind * StepUp), Size)" />
         }
     </g>
     @if (Lost)
@@ -31,6 +32,10 @@
 
     [Parameter]
     public bool Lost { get; set; }
+
+    /// <summary>Still in training: drawn hollow.</summary>
+    [Parameter]
+    public bool OnItsWay { get; set; }
 
     private int StepRight => Size * 2 / 5;
 

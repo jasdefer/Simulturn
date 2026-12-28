@@ -169,7 +169,7 @@ public sealed partial class FieldDrawingTest
         DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon)
         {
             Center = new FieldNumber("12", Pen.Own),
-            Foot = new FieldNumber("3.4k", Pen.Ink, NumberWeight.Quiet, Marker.Matter)
+            Foot = new FootNumber("3.4k", Pen.Ink, Marker.Matter)
         });
 
         DrawnNumber number = field.Number.ShouldNotBeNull();
@@ -182,7 +182,7 @@ public sealed partial class FieldDrawingTest
     [Test]
     public void Of_ARememberedFieldWithAFoot_TellsItsAgeInstead()
     {
-        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("12", Pen.Second), Foot = new FieldNumber("3.4k", Pen.Ink), Age = 2 });
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("12", Pen.Second), Foot = new FootNumber("3.4k", Pen.Ink), Age = 2 });
 
         field.Foot.ShouldBeNull();
         field.Memory.ShouldNotBeNull().Age.ShouldBe("t−2");

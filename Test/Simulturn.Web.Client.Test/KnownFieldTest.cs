@@ -115,6 +115,31 @@ public sealed class KnownFieldTest
     }
 
     [Test]
+    public void All_OfASheetAndOfAState_HoldsTheMapSortedByHexagonForItsViewer()
+    {
+        GameState state = StartState();
+
+        ImmutableArray<KnownField> known = KnownField.All(TestSheets.Last(First, state));
+        ImmutableArray<KnownField> watched = KnownField.All(state);
+
+        known.Select(field => field.Hexagon).ShouldBe([_firstStart, _bare, _guarded, _secondStart]);
+        watched.Select(field => field.Hexagon).ShouldBe([_firstStart, _bare, _guarded, _secondStart]);
+        known.ShouldAllBe(field => field.Viewer.Equals(new Viewer(new SeatedPlayer(First))));
+        watched.ShouldAllBe(field => field.Viewer.Equals(new Viewer(new Watcher())));
+    }
+
+    [Test]
+    public void Owns_IsTrueForTheThingsOfThePlayerAlone()
+    {
+        Viewer player = new SeatedPlayer(First);
+        Viewer watcher = new Watcher();
+
+        player.Owns(new FieldOwner(First)).ShouldBeTrue();
+        player.Owns(new FieldOwner(Second)).ShouldBeFalse();
+        watcher.Owns(new FieldOwner(First)).ShouldBeFalse();
+    }
+
+    [Test]
     public void Seen_OfAFieldInSight_IsInSight()
     {
         KnownField field = FieldOf(StartState() with { Turn = 5 }, _firstStart);

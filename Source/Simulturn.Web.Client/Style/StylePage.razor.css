@@ -155,7 +155,7 @@ section {
     font-size: var(--text-small);
 }
 
-.note-samples {
+.tab-samples {
     display: flex;
     flex-direction: column;
     align-items: flex-start;

@@ -1,6 +1,4 @@
-using System.Collections.Immutable;
 using System.Globalization;
-using Simulturn.Core.Rules.Model.State;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
@@ -16,59 +14,42 @@ namespace Simulturn.Web.Client.Map;
 /// </summary>
 public static class Overview
 {
-    /// <summary>
-    /// The fields of a full state, sorted by hexagon. A watcher is on no side: the matter stands
-    /// under the units of everybody.
-    /// </summary>
-    public static ImmutableArray<FieldChannels> Of(GameState state, IReadOnlyDictionary<string, PlayerLabel> players)
-    {
-        return [.. state.Hexagons.Select(hexagon => Field(KnownField.Of(state, hexagon), players, _ => true))];
-    }
-
-    /// <summary>
-    /// The fields as the player of the sheet knows them, sorted by hexagon: what it sees, and with its
-    /// age what it saw before or what the map started with.
-    /// </summary>
-    public static ImmutableArray<FieldChannels> Of(PlayerSheet sheet, IReadOnlyDictionary<string, PlayerLabel> players)
-    {
-        return [.. sheet.View.GameSettings.Hexagons.Select(hexagon => Field(KnownField.Of(sheet, hexagon), players, owner => owner.PlayerId == sheet.View.PlayerId))];
-    }
-
-    private static FieldChannels Field(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players, Func<FieldOwner, bool> standsOnMatter)
+    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         FieldNumber? center = null;
-        FieldNumber? foot = null;
+        FootNumber? foot = null;
         Pen? area = null;
         FieldOwner? army = SharedChannels.Most(field, owner => owner.UnitCount);
         if (army is not null)
         {
             area = players[army.PlayerId].Pen;
             center = new FieldNumber(army.UnitCount.ToString(CultureInfo.InvariantCulture), area.Value);
-            foot = standsOnMatter(army) ? Matter(field) : null;
+            foot = field.Matter > 0 && ShowsWhatItStandsOn(army, field.Viewer)
+                ? new FootNumber(FieldNumber.MatterText(field.Matter), Pen.Ink, Marker.Matter)
+                : null;
         }
-        else
+        else if (field.Matter > 0)
         {
-            center = Matter(field);
+            center = new FieldNumber(FieldNumber.MatterText(field.Matter), Pen.Ink, NumberWeight.Quiet, Marker.Matter);
         }
 
         // Where nobody stands, the ring tells what is in training there.
         FieldOwner? mixed = army ?? SharedChannels.Most(field, owner => owner.UnitsInTraining.Total);
-        FieldBorder? border = SharedChannels.Border(field, players);
         return new FieldChannels(field.Hexagon)
         {
             Center = center,
             Foot = foot,
             Ring = mixed is null ? null : SharedChannels.Ring(mixed, players[mixed.PlayerId].Pen),
             Area = area,
-            Border = border,
-            Age = SharedChannels.Age(center, border, army is null ? field.Seen : field.UnitsSeen)
+            Border = SharedChannels.Border(field, players),
+            Age = SharedChannels.Age(field, center, army is null ? field.Seen : field.UnitsSeen)
         };
     }
 
-    private static FieldNumber? Matter(KnownField field)
+    // A watcher is on no side: the matter stands under the units of everybody.
+    private static bool ShowsWhatItStandsOn(FieldOwner army, Viewer viewer) => viewer switch
     {
-        return field.Matter > 0
-            ? new FieldNumber(FieldNumber.MatterText(field.Matter), Pen.Ink, NumberWeight.Quiet, Marker.Matter)
-            : null;
-    }
+        SeatedPlayer => viewer.Owns(army),
+        Watcher => true
+    };
 }

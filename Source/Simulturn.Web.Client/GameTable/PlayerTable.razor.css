@@ -24,11 +24,11 @@
     min-width: 0;
 }
 
-/* The sticky notes stick out on the right, where the map has width to spare: above or below the pad they would cost it height. */
+/* The tabs stick out on the right, where the map has width to spare: above or below the pad they would cost it height. */
 .pad-place {
     align-self: stretch;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(var(--touch) + var(--note-pull));
+    grid-template-columns: minmax(0, 1fr) calc(var(--touch) + var(--tab-pull));
     min-width: 0;
     min-height: 0;
 }
@@ -47,7 +47,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--gap-small);
-    margin-left: calc(-1 * var(--note-tucked));
+    margin-left: calc(-1 * var(--tab-tucked));
     padding-top: var(--gap-large);
 }
 
@@ -113,16 +113,16 @@
         padding: 0 0 var(--gap-large);
     }
 
-    /* The notes hang below the pad here, side by side. */
+    /* The tabs hang below the pad here, side by side. */
     .pad-place {
         order: -1;
         display: flex;
         flex-direction: column;
-        --note-writing: horizontal-tb;
-        --note-out: translateY(var(--note-pull));
-        /* The sheets beneath the top one cover the notes too. */
-        --note-tucked: 18px;
-        --note-padding: calc(var(--gap-small) + var(--note-tucked)) var(--gap) var(--gap-small);
+        --tab-writing: horizontal-tb;
+        --tab-out: translateY(var(--tab-pull));
+        /* The sheets beneath the top one cover the tabs too. */
+        --tab-tucked: 18px;
+        --tab-padding: calc(var(--gap-small) + var(--tab-tucked)) var(--gap) var(--gap-small);
     }
 
     .pad-itself {
@@ -132,7 +132,7 @@
     .views {
         order: 1;
         flex-direction: row;
-        margin: calc(-1 * var(--note-tucked)) var(--gap) 0;
+        margin: calc(-1 * var(--tab-tucked)) var(--gap) 0;
         padding-top: 0;
     }
 

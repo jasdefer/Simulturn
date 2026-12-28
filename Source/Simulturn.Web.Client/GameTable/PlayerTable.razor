@@ -3,9 +3,9 @@
 @*
     The table of one player in a game (work item ui-table). It gets the sheets of the player and
     never the state of the game, so nothing on it can show what the player does not know.
-    On the pad lies one sheet per turn, the sticky notes on its edge change the view of the map. Left of it lies the note of the turn on top, right of it the
-    slip of the chosen field, a blank one without a choice; it stays while the pad is leafed and
-    shows the field of the turn on top.
+    On the pad lies one sheet per turn, the tabs on its edge change the view of the map. Left of it
+    lies the note of the turn on top, right of it the slip of the chosen field, a blank one without a
+    choice; it stays while the pad is leafed and shows the field of the turn on top.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
     <div class="left-side">
@@ -28,12 +28,12 @@
         <div class="views" role="group" aria-label="Views of the map">
             @foreach (MapView view in Enum.GetValues<MapView>())
             {
-                <StickyNote Label="@view.Label" Paper="@Paper(view)" ShortcutKey="@view.Key" Chosen="view == _view" OnChoose="() => _view = view" />
+                <PadTab Label="@view.Label" Paper="@view.Paper" ShortcutKey="@view.Key" Chosen="view == _view" OnChoose="() => _view = view" />
             }
         </div>
         <div class="pad-itself">
             <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
-                <MapDrawing Fields="_view.Fields(Sheet, _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
+                <MapDrawing Fields="_view.Fields(KnownField.All(Sheet), _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
             </Pad>
         </div>
     </div>
@@ -117,8 +117,6 @@
 
         LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
     }
-
-    private static string Paper(MapView view) => view == MapView.Matter ? "matter-paper" : "plain-paper";
 
     // A second click on the chosen field takes its slip away.
     private void Choose(Hexagon? hexagon)

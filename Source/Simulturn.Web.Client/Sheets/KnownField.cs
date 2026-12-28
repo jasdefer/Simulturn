@@ -21,8 +21,25 @@ namespace Simulturn.Web.Client.Sheets;
 /// <param name="StartMatter">The matter the field had at the start; zero for a field that never had any.</param>
 /// <param name="Seen">How current the matter and the buildings are.</param>
 /// <param name="UnitsSeen">How current the units are: they are seen less far than the rest.</param>
-public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owners, int Matter, int StartMatter, Sight Seen, Sight UnitsSeen)
+/// <param name="Viewer">Who knows this of the field.</param>
+public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owners, int Matter, int StartMatter, Sight Seen, Sight UnitsSeen, Viewer Viewer)
 {
+    /// <summary>
+    /// The whole map as the player of the sheet knows it, sorted by hexagon.
+    /// </summary>
+    public static ImmutableArray<KnownField> All(PlayerSheet sheet)
+    {
+        return [.. sheet.View.GameSettings.Hexagons.Select(hexagon => Of(sheet, hexagon))];
+    }
+
+    /// <summary>
+    /// The whole map of a full state, for a watcher, sorted by hexagon.
+    /// </summary>
+    public static ImmutableArray<KnownField> All(GameState state)
+    {
+        return [.. state.Hexagons.Select(hexagon => Of(state, hexagon))];
+    }
+
     /// <summary>
     /// The field as the player of the sheet knows it. Its own things it knows entirely, of the
     /// others it knows what it last saw.
@@ -50,7 +67,8 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             matter.Value,
             start.Matter,
             Sight.Of(matter, view.Turn),
-            Sight.Of(units, view.Turn));
+            Sight.Of(units, view.Turn),
+            new SeatedPlayer(view.PlayerId));
     }
 
     /// <summary>
@@ -68,7 +86,8 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             state.RemainingMatter.GetValueOrDefault(hexagon),
             state.GameSettings.HexagonSettings[hexagon].Matter,
             new InSight(),
-            new InSight());
+            new InSight(),
+            new Watcher());
     }
 
     private static ImmutableArray<FieldOwner> Present(IEnumerable<FieldOwner> owners) => [.. owners.Where(owner => !owner.IsEmpty)];

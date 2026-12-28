@@ -4,6 +4,7 @@
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
 @using Simulturn.Web.Client.Sample
+@using Simulturn.Web.Client.Sheets
 
 <PageTitle>Map</PageTitle>
 
@@ -78,7 +79,7 @@
         </div>
 
         <div class="frame" style="width: @(_width)px">
-            <MapDrawing Fields="_view.Fields(State, _players)" />
+            <MapDrawing Fields="_view.Fields(KnownField.All(State), _players)" />
         </div>
     }
 </div>

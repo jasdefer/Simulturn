@@ -44,11 +44,12 @@ public static class FieldDrawing
     private const double FootDropInRing = 0.22;
     private const int FootTextSize = 10;
 
-    // The ring, in parts of the size. It stays inside the border and its signs stand on its line, in a gap given in degrees.
+    // The ring, in parts of the size. It stays inside the border and its signs stand on its line, in a gap as long as the
+    // least a part takes. The gaps are given in degrees.
     private const double RingWidth = 0.07;
     private const double RingSignSize = 0.24;
     private const double RingDotSize = 0.29;
-    private const double RingSignGap = 32;
+    private const double RingSignGap = RingLayout.LeastDegrees;
     private const double RingPartGap = 8;
     private const double RingShortest = 3;
 
@@ -120,10 +121,10 @@ public static class FieldDrawing
                 ? Ring(ring, center, SketchRandom.Of(field.Hexagon, RingLayer))
                 : null,
             Number = field.Center is { } number
-                ? Number(number, middle, TextSize(number.Weight, inRing), SketchRandom.Of(field.Hexagon, MarkerLayer), Sketch.Wobble)
+                ? Center(number, middle, TextSize(number.Weight, inRing), SketchRandom.Of(field.Hexagon, MarkerLayer))
                 : null,
             Foot = field.Foot is { } second && field.Age is null
-                ? Number(second, foot, FootTextSize, SketchRandom.Of(field.Hexagon, FootMarkerLayer), SmallWobble)
+                ? Foot(second, foot, SketchRandom.Of(field.Hexagon, FootMarkerLayer))
                 : null,
             Memory = field.Age is { } age
                 ? new DrawnMemory(
@@ -201,28 +202,38 @@ public static class FieldDrawing
         }
     }
 
-    private static DrawnNumber Number(FieldNumber number, ScreenPoint center, int size, SketchRandom random, double wobble)
+    private static DrawnNumber Center(FieldNumber number, ScreenPoint center, int size, SketchRandom random)
+    {
+        string Stroke() => number.MarkedShare is { } share
+            ? ShareStroke(share, center, size, random)
+            : Highlight(number.Text, center, size, random, Sketch.Wobble);
+
+        return new DrawnNumber(number.Text, number.Pen, center, size, number.Marker is { } marker ? new DrawnMarker(Stroke(), marker) : null);
+    }
+
+    private static DrawnNumber Foot(FootNumber number, ScreenPoint center, SketchRandom random)
     {
         return new DrawnNumber(
             number.Text,
             number.Pen,
             center,
-            size,
-            number.Marker is { } marker ? new DrawnMarker(Highlight(number, center, size, random, wobble), marker) : null);
+            FootTextSize,
+            number.Marker is { } marker ? new DrawnMarker(Highlight(number.Text, center, FootTextSize, random, SmallWobble), marker) : null);
     }
 
-    // A highlighter marks the number, as a highlighter marks a word. The stroke that tells a share starts
-    // where the full one would.
-    private static string Highlight(FieldNumber number, ScreenPoint center, int textSize, SketchRandom random, double wobble)
+    // A highlighter marks the number, as a highlighter marks a word.
+    private static string Highlight(string text, ScreenPoint center, int textSize, SketchRandom random, double wobble)
     {
-        double length = number.Text.Length * textSize * DigitWidth + textSize * HighlightOverhang;
-        if (number.MarkedShare is { } share)
-        {
-            double full = Size * FullStroke;
-            length = Math.Max(LeastStroke, full * share);
-            center = new ScreenPoint(center.X - (full - length) / 2, center.Y);
-        }
+        double length = text.Length * textSize * DigitWidth + textSize * HighlightOverhang;
         return Sketch.Highlight(center, length, textSize * HighlightHeight, random, wobble);
+    }
+
+    // The stroke that tells a share starts where the full one would.
+    private static string ShareStroke(double share, ScreenPoint center, int textSize, SketchRandom random)
+    {
+        double full = Size * FullStroke;
+        double length = Math.Max(LeastStroke, full * share);
+        return Sketch.Highlight(new ScreenPoint(center.X - (full - length) / 2, center.Y), length, textSize * HighlightHeight, random);
     }
 
     private static DrawnRing Ring(FieldRing ring, ScreenPoint center, SketchRandom random)
