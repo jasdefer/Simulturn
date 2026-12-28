@@ -25,25 +25,29 @@ public sealed class MatterViewTest
     {
         FieldChannels field = ViewOf(Field(matter: 8000, new FieldOwner(You) { Units = new Army() { Dot = 3 } }));
 
-        field.Center.ShouldBe(new FieldNumber("8k", Pen.Ink, Marker: Marker.Matter) { MarkedShare = 1 });
+        field.Center.ShouldBe(new FieldNumber("8k", Pen.Ink));
+        field.Bar.ShouldBe(new FieldBar(Marker.Matter, 1));
         field.Area.ShouldBeNull();
         field.Ring.ShouldBeNull();
         field.Foot.ShouldBeNull();
     }
 
     [Test]
-    public void Of_AHarvestedField_MarksTheShareThatIsLeft()
+    public void Of_AHarvestedField_FillsItsBarWithTheShareThatIsLeft()
     {
-        ViewOf(Field(matter: 2000)).Center.ShouldBe(new FieldNumber("2k", Pen.Ink, Marker: Marker.Matter) { MarkedShare = 0.25 });
+        FieldChannels field = ViewOf(Field(matter: 2000));
+
+        field.Center.ShouldBe(new FieldNumber("2k", Pen.Ink));
+        field.Bar.ShouldBe(new FieldBar(Marker.Matter, 0.25));
     }
 
     [Test]
-    public void Of_AFieldThatIsUsedUp_ShowsZeroWithoutAMarker()
+    public void Of_AFieldThatIsUsedUp_ShowsZeroInAnEmptyBar()
     {
-        FieldNumber center = ViewOf(Field(matter: 0)).Center.ShouldNotBeNull();
+        FieldChannels field = ViewOf(Field(matter: 0));
 
-        center.Text.ShouldBe("0");
-        center.Marker.ShouldBeNull();
+        field.Center.ShouldBe(new FieldNumber("0", Pen.Ink));
+        field.Bar.ShouldBe(new FieldBar(Marker.Matter, 0));
     }
 
     [Test]

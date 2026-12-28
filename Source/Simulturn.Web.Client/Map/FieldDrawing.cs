@@ -29,9 +29,11 @@ public static class FieldDrawing
     private const double HighlightOverhang = 0.8;
     private const double HighlightHeight = 1.05;
 
-    // The stroke that tells a share, in parts of the size: its full length, and in units the least that is still seen.
-    private const double FullStroke = 1.2;
-    private const double LeastStroke = 5;
+    // The bar, in parts of the size: it frames the number in the center. Its line and the least filling still seen, in units.
+    private const double BarLength = 1.2;
+    private const double BarHeight = 0.57;
+    private const double BarLineWidth = 1.2;
+    private const double BarLeastFilling = 3;
 
     // The hatching of a remembered field, in parts of the size.
     private const double HatchingShare = 0.8;
@@ -64,6 +66,7 @@ public static class FieldDrawing
     private const int HatchingLayer = 10;
     private const int RingLayer = 11;
     private const int FootMarkerLayer = 12;
+    private const int BarLayer = 13;
 
     /// <summary>
     /// The distance of the ring from the center of its field.
@@ -119,6 +122,9 @@ public static class FieldDrawing
                 : null,
             Ring = field.Ring is { } ring
                 ? Ring(ring, center, SketchRandom.Of(field.Hexagon, RingLayer))
+                : null,
+            Bar = field.Bar is { } bar
+                ? Bar(bar, middle, SketchRandom.Of(field.Hexagon, BarLayer))
                 : null,
             Number = field.Center is { } number
                 ? Center(number, middle, TextSize(number.Weight, inRing), SketchRandom.Of(field.Hexagon, MarkerLayer))
@@ -204,11 +210,12 @@ public static class FieldDrawing
 
     private static DrawnNumber Center(FieldNumber number, ScreenPoint center, int size, SketchRandom random)
     {
-        string Stroke() => number.MarkedShare is { } share
-            ? ShareStroke(share, center, size, random)
-            : Highlight(number.Text, center, size, random, Sketch.Wobble);
-
-        return new DrawnNumber(number.Text, number.Pen, center, size, number.Marker is { } marker ? new DrawnMarker(Stroke(), marker) : null);
+        return new DrawnNumber(
+            number.Text,
+            number.Pen,
+            center,
+            size,
+            number.Marker is { } marker ? new DrawnMarker(Highlight(number.Text, center, size, random, Sketch.Wobble), marker) : null);
     }
 
     private static DrawnNumber Foot(FootNumber number, ScreenPoint center, SketchRandom random)
@@ -228,12 +235,23 @@ public static class FieldDrawing
         return Sketch.Highlight(center, length, textSize * HighlightHeight, random, wobble);
     }
 
-    // The stroke that tells a share starts where the full one would.
-    private static string ShareStroke(double share, ScreenPoint center, int textSize, SketchRandom random)
+    private static DrawnBar Bar(FieldBar bar, ScreenPoint center, SketchRandom random)
     {
-        double full = Size * FullStroke;
-        double length = Math.Max(LeastStroke, full * share);
-        return Sketch.Highlight(new ScreenPoint(center.X - (full - length) / 2, center.Y), length, textSize * HighlightHeight, random);
+        double full = Size * BarLength;
+        string outline = Sketch.Outline(Box(full), random, SmallWobble);
+        return new DrawnBar(
+            outline,
+            BarLineWidth,
+            bar.Share > 0 ? new DrawnMarker(Sketch.Area(Box(Math.Max(BarLeastFilling, full * bar.Share)), random, SmallWobble), bar.Marker) : null);
+
+        // From the left end of the bar on.
+        ScreenPoint[] Box(double length)
+        {
+            double left = center.X - full / 2;
+            double top = center.Y - Size * BarHeight / 2;
+            double bottom = center.Y + Size * BarHeight / 2;
+            return [new(left, top), new(left + length, top), new(left + length, bottom), new(left, bottom)];
+        }
     }
 
     private static DrawnRing Ring(FieldRing ring, ScreenPoint center, SketchRandom random)
@@ -264,6 +282,7 @@ public sealed record DrawnField(ScreenPoint Center)
     public DrawnArea? Area { get; init; }
     public DrawnBorder? Border { get; init; }
     public DrawnRing? Ring { get; init; }
+    public DrawnBar? Bar { get; init; }
     public DrawnNumber? Number { get; init; }
     public DrawnNumber? Foot { get; init; }
     public DrawnMemory? Memory { get; init; }
@@ -291,6 +310,12 @@ public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPa
 public readonly record struct DrawnRingPart(string Line, string Sign, LineKind Kind);
 
 /// <summary>
+/// The bar of a field: the <c>d</c> of its outline, the width of that line, and the highlighter that
+/// fills it, null where nothing is left.
+/// </summary>
+public readonly record struct DrawnBar(string Outline, double Width, DrawnMarker? Filling);
+
+/// <summary>
 /// A number of a field with its pen, its center and size, and the highlighter behind it if it has one.
 /// </summary>
 public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker);
@@ -302,6 +327,6 @@ public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Cent
 public readonly record struct DrawnMemory(string Path, Pen Pen, string Age, ScreenPoint AgeCenter, int AgeSize);
 
 /// <summary>
-/// The stroke of a highlighter: the <c>d</c> of its shape and which highlighter it is.
+/// What a highlighter fills: the <c>d</c> of the shape and which highlighter it is.
 /// </summary>
 public readonly record struct DrawnMarker(string Path, Marker Kind);

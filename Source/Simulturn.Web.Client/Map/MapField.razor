@@ -1,4 +1,4 @@
-@* One field as FieldDrawing draws it: wash or hatching, border, ring, highlighter and number, and the foot or the age, in this order from the bottom. *@
+@* One field as FieldDrawing draws it: wash or hatching, border, ring, bar, highlighter and number, and the foot or the age, in this order from the bottom. *@
 <g>
     @if (Field.Area is { } area)
     {
@@ -26,6 +26,14 @@
                 <path class="@(part.Kind == LineKind.Solid ? "sign-unit" : "sign-unit-coming")" d="@part.Sign" />
             }
         </g>
+    }
+    @if (Field.Bar is { } bar)
+    {
+        @if (bar.Filling is { } filling)
+        {
+            <path class="@filling.Kind.CssClass" d="@filling.Path" />
+        }
+        <Stroke Path="@bar.Outline" Width="bar.Width" />
     }
     @foreach (DrawnNumber number in Numbers)
     {

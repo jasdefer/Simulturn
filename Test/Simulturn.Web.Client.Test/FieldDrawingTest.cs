@@ -119,18 +119,41 @@ public sealed partial class FieldDrawingTest
     [Test]
     [Arguments(1.0)]
     [Arguments(0.5)]
-    [Arguments(0.0)]
-    public void Of_AMarkedShare_IsTheLengthOfTheStrokeWhateverTheNumber(double share)
+    [Arguments(0.25)]
+    public void Of_ABar_IsFilledFromItsLeftEndByTheShare(double share)
     {
-        double few = Width(MarkerOf(Marked("7")));
-        double many = Width(MarkerOf(Marked("7.3k")));
-        double full = FieldDrawing.Size * 1.2;
+        DrawnBar bar = BarOf(share);
 
-        few.ShouldBe(many, tolerance: 0.2);
-        // The slanted ends and the shake come on top, and even nothing is a stroke that is seen.
-        few.ShouldBeInRange(Math.Max(5, full * share), Math.Max(5, full * share) + 15);
+        DrawnMarker filling = bar.Filling.ShouldNotBeNull();
+        filling.Kind.ShouldBe(Marker.Matter);
+        // Both shake a little.
+        Width(filling.Path).ShouldBe(Width(bar.Outline) * share, tolerance: 3);
+        Points(filling.Path).Min(point => point.X).ShouldBe(Points(bar.Outline).Min(point => point.X), tolerance: 3);
+    }
 
-        DrawnField Marked(string text) => FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber(text, Pen.Ink, Marker: Marker.Matter) { MarkedShare = share } });
+    [Test]
+    public void Of_ABarWithNothingLeft_IsItsOutlineAlone()
+    {
+        BarOf(share: 0).Filling.ShouldBeNull();
+        BarOf(share: 0).Outline.ShouldBe(BarOf(share: 1).Outline);
+    }
+
+    [Test]
+    public void Of_ABarWithHardlyAnythingLeft_StillShowsIt()
+    {
+        Width(BarOf(share: 0.001).Filling.ShouldNotBeNull().Path).ShouldBeGreaterThan(1);
+    }
+
+    [Test]
+    public void Of_ABar_StaysInsideTheBorder()
+    {
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, 1), Age = 4 }, new ScreenPoint(0, 0));
+
+        // The sides of the border on the left and the right are this far from the center, and as high as half of its size each.
+        double border = FieldDrawing.Size * 0.8;
+        ScreenPoint[] outline = [.. Points(field.Bar.ShouldNotBeNull().Outline)];
+        outline.Max(point => Math.Abs(point.X)).ShouldBeLessThan(border * Math.Sqrt(3) / 2);
+        outline.Max(point => Math.Abs(point.Y)).ShouldBeLessThan(border / 2);
     }
 
     [Test]
@@ -212,6 +235,11 @@ public sealed partial class FieldDrawingTest
         ScreenPoint center = new(52, 52);
 
         FieldDrawing.Outline(center, SketchRandom.Of("field")).ShouldBe(FieldDrawing.Outline(center, SketchRandom.Of("field")));
+    }
+
+    private static DrawnBar BarOf(double share)
+    {
+        return FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, share) }).Bar.ShouldNotBeNull();
     }
 
     private static string MarkerOf(DrawnField field) => field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Path;

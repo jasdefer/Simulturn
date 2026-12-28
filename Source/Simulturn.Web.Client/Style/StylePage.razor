@@ -368,14 +368,14 @@
             <div class="meaning">
                 <h3>Highlighter</h3>
                 <p>The scale of a view.</p>
-                <p class="muted">Yellow for matter, later green for vision. A stroke across the number, never a whole field: a filled field belongs to a player. In the interface it only marks the tab of its own view. There is no threat view: it would be a guess.</p>
+                <p class="muted">Yellow for matter, later green for vision. A stroke across the number says what it counts, a bar around it how much is left. Never a whole field: a filled field belongs to a player. In the interface it only marks the tab of its own view. There is no threat view: it would be a guess.</p>
             </div>
             <div class="row">
                 <SampleField Caption="Matter">
                     <MapField Field="@Field(50, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Matter))" />
                 </SampleField>
-                <SampleField Caption="The view Matter: the stroke is as long as what is left of the start, here a third" BoxWidth="190">
-                    <MapField Field="@Field(52, new FieldNumber("1.7k", Pen.Ink, Marker: Marker.Matter) { MarkedShare = 1 / 3.0 })" />
+                <SampleField Caption="The view Matter: the bar is the start, yellow what is left of it, here a third" BoxWidth="190">
+                    <MapField Field="@FieldDrawing.Of(new FieldChannels(new Hexagon(52, 0)) { Center = new FieldNumber("1.7k", Pen.Ink), Bar = new FieldBar(Marker.Matter, 1 / 3.0) }, _center)" />
                 </SampleField>
                 <SampleField Caption="Vision">
                     <MapField Field="@Field(51, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Vision))" />

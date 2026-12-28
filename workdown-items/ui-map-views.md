@@ -23,7 +23,7 @@ Entschieden an Bildern desselben Zugs, mit dem echten Kartencode gezeichnet.
 - **Jeder Typ hat mindestens die Länge seines Zeichens.** Ein Quadrat unter 50 Einheiten ist so zu sehen, aber größer gezeichnet, als es ist.
 - **Einen Ring gibt es nur, wo die Typen bekannt sind:** bei den eigenen Einheiten und bei einer Wache, die noch niemand geschwächt hat. Bei einem Gegner zählt man nur. Was ein Kampf verrät, ist [[fight-knowledge-is-lost]].
 - **Fußnote:** Unter den eigenen Einheiten steht klein die Matter des Feldes, mit dem gelben Marker. Beim Zuschauen steht sie unter allen.
-- **Die Ansicht Matter** zeigt den Vorrat jedes Feldes, das je welchen hatte, egal wer darauf steht. Der gelbe Strich ist so lang wie der Rest vom Startvorrat; ein leeres Feld zeigt eine 0 ohne Strich. Verschieden kräftiges Gelb hätte der Legende widersprochen: Helligkeit trägt keine Bedeutung.
+- **Die Ansicht Matter** zeigt den Vorrat jedes Feldes, das je welchen hatte, egal wer darauf steht. Um die Zahl liegt ein Balken, so lang wie der Startvorrat und gelb gefüllt mit dem, was übrig ist; ein leeres Feld zeigt eine 0 im leeren Balken. Zuerst war es nur ein gelber Strich in der Länge des Rests, aber ihm sah man nicht an, wie lang der volle wäre. Aus drei Arten auf der Zeichenfläche „Matter: how much is left“ ([[ui-concept]]) ist der Kasten um die Zahl gewählt: Die Zahl bleibt an ihrem Platz, und er ist auch auf dem Handy zu erkennen. Auf der Hauptkarte bleibt der Strich so lang wie die Zahl, er sagt dort nur, dass sie Matter ist. Verschieden kräftiges Gelb hätte der Legende widersprochen: Helligkeit trägt keine Bedeutung.
 - **Die Klebezettel liegen rechts am Block.** Gemessen bei 1376 × 774: Am rechten oder linken Rand bleibt die Karte 759 px breit, oben oder unten schrumpft sie auf 710, weil dort die Höhe fehlt. Rechts ist es wie bei den Registern in einem Buch, links drängen sie sich neben das Post-it. Der gewählte ragt weiter heraus, der für Matter ist gelb.
 - **Tasten:** 1 ist die Karte, 2 ist Matter, 3 bleibt für Orders. Das Mausrad wechselt vorerst nichts.
 - Wechseln zeichnet die Karte neu, wie Blättern auch. Alle Ansichten einmal zu zeichnen und per CSS zu wechseln ist nicht nötig.
@@ -31,7 +31,6 @@ Entschieden an Bildern desselben Zugs, mit dem echten Kartencode gezeichnet.
 
 ## Offen
 
-- In der Ansicht Matter sieht man nicht, wie lang der volle Strich wäre. Sie bekommt einen Balken mit sichtbarer voller Länge; drei Arten liegen auf der Zeichenfläche „Matter: how much is left“ ([[ui-concept]]). Auf der Hauptkarte bleibt der Strich, wie er ist: Er sagt dort nur, dass die Zahl Matter ist.
 - Auf dem Handy (390 px) hängen die Klebezettel unter dem Block, der Ring ist erkennbar, die Fußnote zu klein zum Lesen. Das gehört in den Entwurf des Tischs auf dem Handy ([[ui-table]]).
 - Eine einzelne Einheit bekommt denselben vollen Ring wie eine große Armee. Ob das bei vielen einzelnen Einheiten zu laut ist, zeigt das Spielen.
 - Die Marken in den Ecken zeichnet weiterhin nur `/style`. Sie überdecken dort Teile des Rings; ihr Platz ist neu zu prüfen, wenn die Karte sie bekommt.
