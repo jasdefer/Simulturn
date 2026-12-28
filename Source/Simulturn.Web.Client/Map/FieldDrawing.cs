@@ -29,12 +29,31 @@ public static class FieldDrawing
     private const double HighlightOverhang = 0.8;
     private const double HighlightHeight = 1.05;
 
-    // A remembered field, in parts of the size: its hatching, and its number that moves up to make room for the age.
+    // The stroke that tells a share, in parts of the size: its full length, and in units the least that is still seen.
+    private const double FullStroke = 1.2;
+    private const double LeastStroke = 5;
+
+    // The hatching of a remembered field, in parts of the size.
     private const double HatchingShare = 0.8;
     private const double HatchingSpacing = 0.17;
+
+    // The foot, a second number or the age, in parts of the size: the number above it moves up. In a ring the two are closer.
     private const double NumberRise = 0.07;
-    private const double AgeDrop = 0.36;
-    private const int AgeTextSize = 10;
+    private const double NumberRiseInRing = 0.1;
+    private const double FootDrop = 0.36;
+    private const double FootDropInRing = 0.22;
+    private const int FootTextSize = 10;
+
+    // The ring, in parts of the size. It stays inside the border and its signs stand on its line, in a gap given in degrees.
+    private const double RingWidth = 0.07;
+    private const double RingSignSize = 0.24;
+    private const double RingDotSize = 0.29;
+    private const double RingSignGap = 32;
+    private const double RingPartGap = 8;
+    private const double RingShortest = 3;
+
+    // Small things shake less, or they lose their shape.
+    private const double SmallWobble = Sketch.Wobble / 2;
 
     // The dice of a field, one layer per thing drawn: the six edges of the grid take the layers 0 to 5.
     private const int AreaLayer = 6;
@@ -42,14 +61,21 @@ public static class FieldDrawing
     private const int MarkerLayer = 8;
     private const int ChoiceLayer = 9;
     private const int HatchingLayer = 10;
+    private const int RingLayer = 11;
+    private const int FootMarkerLayer = 12;
 
     /// <summary>
-    /// The size of a number of a field.
+    /// The distance of the ring from the center of its field.
     /// </summary>
-    public static int TextSize(NumberWeight weight) => weight switch
+    public const double RingRadius = Size * 0.52;
+
+    /// <summary>
+    /// The size of the number in the center of a field. A ring around it leaves it less room.
+    /// </summary>
+    public static int TextSize(NumberWeight weight, bool inRing = false) => weight switch
     {
-        NumberWeight.Strong => 22,
-        NumberWeight.Quiet => 18,
+        NumberWeight.Strong => inRing ? 20 : 22,
+        NumberWeight.Quiet => inRing ? 12 : 18,
         _ => throw new ArgumentOutOfRangeException(nameof(weight), weight, "Unknown weight.")
     };
 
@@ -72,6 +98,11 @@ public static class FieldDrawing
     /// </summary>
     public static DrawnField Of(FieldChannels field, ScreenPoint center)
     {
+        bool inRing = field.Ring is not null;
+        bool hasFoot = field.Foot is not null || field.Age is not null;
+        ScreenPoint middle = hasFoot ? new ScreenPoint(center.X, center.Y - Size * (inRing ? NumberRiseInRing : NumberRise)) : center;
+        ScreenPoint foot = new(center.X, center.Y + Size * (inRing ? FootDropInRing : FootDrop));
+
         // The hatching stands in for the wash: what is remembered is not filled.
         return new DrawnField(center)
         {
@@ -85,16 +116,22 @@ public static class FieldDrawing
                     border.Kind,
                     BorderWidth(border.Kind))
                 : null,
+            Ring = field.Ring is { } ring
+                ? Ring(ring, center, SketchRandom.Of(field.Hexagon, RingLayer))
+                : null,
             Number = field.Center is { } number
-                ? Number(field.Hexagon, number, field.Age is null ? center : new ScreenPoint(center.X, center.Y - Size * NumberRise))
+                ? Number(number, middle, TextSize(number.Weight, inRing), SketchRandom.Of(field.Hexagon, MarkerLayer), Sketch.Wobble)
+                : null,
+            Foot = field.Foot is { } second && field.Age is null
+                ? Number(second, foot, FootTextSize, SketchRandom.Of(field.Hexagon, FootMarkerLayer), SmallWobble)
                 : null,
             Memory = field.Age is { } age
                 ? new DrawnMemory(
                     Sketch.Hatching(center, Size * HatchingShare, Size * HatchingSpacing, SketchRandom.Of(field.Hexagon, HatchingLayer)),
                     field.Area ?? Pen.Ink,
                     string.Create(CultureInfo.InvariantCulture, $"t−{age}"),
-                    new ScreenPoint(center.X, center.Y + Size * AgeDrop),
-                    AgeTextSize)
+                    foot,
+                    FootTextSize)
                 : null
         };
     }
@@ -164,23 +201,48 @@ public static class FieldDrawing
         }
     }
 
-    private static DrawnNumber Number(Hexagon hexagon, FieldNumber number, ScreenPoint center)
+    private static DrawnNumber Number(FieldNumber number, ScreenPoint center, int size, SketchRandom random, double wobble)
     {
-        int size = TextSize(number.Weight);
         return new DrawnNumber(
             number.Text,
             number.Pen,
             center,
             size,
-            number.Marker is { } marker ? new DrawnMarker(Highlight(hexagon, number.Text, center, size), marker) : null);
+            number.Marker is { } marker ? new DrawnMarker(Highlight(number, center, size, random, wobble), marker) : null);
     }
 
-    // A highlighter marks the number, as a highlighter marks a word.
-    private static string Highlight(Hexagon hexagon, string text, ScreenPoint center, int textSize) => Sketch.Highlight(
-        center,
-        text.Length * textSize * DigitWidth + textSize * HighlightOverhang,
-        textSize * HighlightHeight,
-        SketchRandom.Of(hexagon, MarkerLayer));
+    // A highlighter marks the number, as a highlighter marks a word. The stroke that tells a share starts
+    // where the full one would.
+    private static string Highlight(FieldNumber number, ScreenPoint center, int textSize, SketchRandom random, double wobble)
+    {
+        double length = number.Text.Length * textSize * DigitWidth + textSize * HighlightOverhang;
+        if (number.MarkedShare is { } share)
+        {
+            double full = Size * FullStroke;
+            length = Math.Max(LeastStroke, full * share);
+            center = new ScreenPoint(center.X - (full - length) / 2, center.Y);
+        }
+        return Sketch.Highlight(center, length, textSize * HighlightHeight, random, wobble);
+    }
+
+    private static DrawnRing Ring(FieldRing ring, ScreenPoint center, SketchRandom random)
+    {
+        return new DrawnRing(ring.Pen, Size * RingWidth, [.. RingLayout.Of(ring.Parts).Select(span => RingPart(span, center, random))]);
+    }
+
+    private static DrawnRingPart RingPart(RingSpan span, ScreenPoint center, SketchRandom random)
+    {
+        double size = Size * (span.Part.Unit == Unit.Dot ? RingDotSize : RingSignSize);
+        string line = RingLine(center, span.From + RingPartGap / 2, span.Middle - RingSignGap / 2, random)
+            + RingLine(center, span.Middle + RingSignGap / 2, span.To - RingPartGap / 2, random);
+        return new DrawnRingPart(line, SignPaths.Of(span.Part.Unit, center.Polar(span.Middle, RingRadius), size), span.Part.Kind);
+    }
+
+    // The smallest parts have no room for a line beside their sign.
+    private static string RingLine(ScreenPoint center, double from, double to, SketchRandom random)
+    {
+        return to - from < RingShortest ? "" : Sketch.Arc(center, RingRadius, from, to, random, SmallWobble);
+    }
 }
 
 /// <summary>
@@ -190,7 +252,9 @@ public sealed record DrawnField(ScreenPoint Center)
 {
     public DrawnArea? Area { get; init; }
     public DrawnBorder? Border { get; init; }
+    public DrawnRing? Ring { get; init; }
     public DrawnNumber? Number { get; init; }
+    public DrawnNumber? Foot { get; init; }
     public DrawnMemory? Memory { get; init; }
 }
 
@@ -205,7 +269,18 @@ public readonly record struct DrawnArea(string Path, Pen Pen);
 public readonly record struct DrawnBorder(string Path, Pen Pen, LineKind Kind, double Width);
 
 /// <summary>
-/// The number of a field with its pen, its center and size, and the highlighter behind it if it has one.
+/// The ring of a field: its pen, the width of its line and its parts.
+/// </summary>
+public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPart> Parts);
+
+/// <summary>
+/// One part of a ring: the <c>d</c> of its line, empty where only its sign has room, the <c>d</c> of
+/// the sign of its type, and its kind.
+/// </summary>
+public readonly record struct DrawnRingPart(string Line, string Sign, LineKind Kind);
+
+/// <summary>
+/// A number of a field with its pen, its center and size, and the highlighter behind it if it has one.
 /// </summary>
 public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker);
 

@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-20
+updated: 2026-12-28
 completed: 2026-12-15
 parent: ui
 ---
@@ -71,7 +71,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 - Während des Spiels zeigt die UI nur, was aus den eigenen Sichten folgt (`Engine`, `Assessment`). Was den vollen Zustand braucht (`Analysis`), kommt erst nach dem Spielende. Das ist dieselbe Grenze wie im Core.
 - Die UI schätzt nichts für den Spieler. Sie zeigt Fakten (was man jetzt sieht), Erinnerungen (was man zuletzt sah, mit dem Zug) und was aus einer Regel und bekannten Fakten folgt (Budget, Einkommen, Platz, Wegdauer). Was der Gegner seitdem gebaut hat, ist die Entscheidung des Spielers.
 - Eine Kampfprognose gibt es nur, wo alle Armeen bekannt sind: gegen eine neutrale Wache, deren Startarmee in den Settings steht. Hat die Wache gekämpft und man sieht nur noch eine kleinere Zahl, gibt es keine. Gegen einen Gegner gibt es nie eine.
-- Die Ansicht Threat ist gestrichen, sie wäre eine Schätzung aus erinnerten Positionen. Wo Gegner stehen oder zuletzt standen, zeigt die Ansicht Units.
+- Die Ansicht Threat ist gestrichen, sie wäre eine Schätzung aus erinnerten Positionen. Wo Gegner stehen oder zuletzt standen, zeigt die Overview.
 - Keine Analysen, Zugbewertungen oder Metadaten, die mehr verraten als die eigene Sicht (etwa der Seed des Bots).
 
 ### Stil und Zeichen
@@ -112,28 +112,28 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Trainings | `+n` in Ausbildung | Mix, gestrichelt | – | – | – |
 | Buildings | Anzahl | Mix nach Typ | – | Besitzerfarbe, durchgezogen | – |
 | Constructions | `+n` im Bau | Mix, gestrichelt | – | gestrichelt | – |
-| Matter | Restvorrat, darunter der Anteil vom Start, mit Textmarker nach Reichtum | – | – | – | – |
+| Matter | Restvorrat, mit einem Textmarker so lang wie der Anteil vom Start | – | – | – | – |
 | Research | – | – | – | – | Form mit ↑ |
 | Vision (später) | full, partial, `t−6`, undiscovered, mit Textmarker | – | – | – | – |
 
-**Ansichten.** Die erste UI hat Overview, Matter, Units und Orders; Buildings und Vision kommen später. Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
+**Ansichten.** Die erste UI hat Overview, Matter und Orders; Buildings und Vision kommen später. Die Ansicht Units ist am 2026-12-28 gestrichen: Ihr Ring liegt auf der Overview ([[ui-map-views]]). Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
 
-| Kanal | Overview | Matter | Units | Buildings | Orders |
-|---|---|---|---|---|---|
-| Mitte | Units, sonst Matter mit Textmarker | Matter mit Textmarker | Units | Buildings | Trainings, sonst Constructions |
-| Fußnote | Matter unter eigenen Einheiten | – | Trainings (`+n`) | Constructions (`+n`) | – |
-| Ring | – | – | Units + Trainings | Buildings + Constructions | Trainings, Constructions |
-| Fläche | Units | – | Units | – | – |
-| Rand | Buildings, sonst Constructions | Buildings | – | – | Constructions |
-| Marke | Research | – | – | – | Research |
+| Kanal | Overview | Matter | Buildings | Orders |
+|---|---|---|---|---|
+| Mitte | Units, sonst Matter mit Textmarker | Matter mit Textmarker | Buildings | Trainings, sonst Constructions |
+| Fußnote | Matter unter eigenen Einheiten | – | Constructions (`+n`) | – |
+| Ring | Units + Trainings | – | Buildings + Constructions | Trainings, Constructions |
+| Fläche | Units | – | – | – |
+| Rand | Buildings, sonst Constructions | Buildings, sonst Constructions | – | Constructions |
+| Marke | Research | – | – | Research |
 
 - Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, sieht aus wie in der Ansicht Matter, die Gebäude liegen als Rand obenauf. Der Textmarker gehört zur Zahl der Mitte: ein Strich hinter ihr, wie ein angestrichenes Wort, nie eine Fläche, denn eine gefüllte Fläche gehört einem Spieler. Die Matter steht leiser als die Einheiten. In der Overview hat der Marker vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
-- Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie.
+- Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie, das Zeichen einer Einheit ist dort hohl. Die Zeichen sitzen auf dem Ring, innerhalb des Rands. Steht niemand auf einem Feld, das ausbildet, liegt der Ring um die Matter.
 - Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.
 - Die eigenen Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.
-- Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Ein ausgewähltes eigenes Feld zeigt in jeder Ansicht seinen Einheiten-Ring, damit Bewegen überall geht.
-- Auf dem Desktop wechselt das Mausrad die Ansichten (mit einer Schwelle), Strg+Rad zoomt. Dazu je eine Taste und eine Leiste am Rand. Auf dem Handy zoomen zwei Finger.
+- Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Ein ausgewähltes eigenes Feld zeigt in jeder Ansicht seinen Einheiten-Ring, damit Bewegen überall geht (noch nicht gebaut, [[ui-movement]]).
+- Die Ansichten wechselt man an den Klebezetteln am rechten Rand des Blocks oder mit den Tasten 1, 2 und später 3. Das Mausrad (mit einer Schwelle, Strg+Rad zoomt) ist zurückgestellt. Auf dem Handy zoomen zwei Finger.
 
 ### Befehle eingeben
 

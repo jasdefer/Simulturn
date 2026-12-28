@@ -136,8 +136,95 @@ public sealed class OverviewTest
     {
         GameState state = StartState();
 
-        Overview.Of(TestSheets.Last(First, state), PlayerLabels.SeenBy(state.GameSettings, First))
-            .ShouldBe(Overview.Of(state, PlayerLabels.Watching(state.GameSettings)));
+        WithoutMix(Overview.Of(TestSheets.Last(First, state), PlayerLabels.SeenBy(state.GameSettings, First)))
+            .ShouldBe(WithoutMix(Overview.Of(state, PlayerLabels.Watching(state.GameSettings))));
+
+        // The one thing a watcher has more: what the units of an opponent are, and what they stand on.
+        static IEnumerable<FieldChannels> WithoutMix(IEnumerable<FieldChannels> fields) => fields.Select(field => field with { Ring = null, Foot = null });
+    }
+
+    [Test]
+    public void Of_AnArmy_HasARingWithItsFightingUnitsFirstAndTheTrainingsAtTheEnd()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with
+        {
+            Armies = player.Armies.SetItem(_firstStart, new Army() { Dot = 3, Triangle = 2, Square = 1 }),
+            Trainings = player.Trainings.Add(new TurnHexagon(2, _firstStart), new Army() { Circle = 4 })
+        });
+
+        FieldRing ring = SheetFieldOf(First, _firstStart, state).Ring.ShouldNotBeNull();
+
+        ring.Pen.ShouldBe(Pen.Own);
+        ring.Parts.ShouldBe(
+        [
+            new RingPart(Unit.Triangle, 2, LineKind.Solid),
+            new RingPart(Unit.Square, 1, LineKind.Solid),
+            new RingPart(Unit.Dot, 3, LineKind.Solid),
+            new RingPart(Unit.Circle, 4, LineKind.Dashed)
+        ]);
+    }
+
+    [Test]
+    public void Of_ATrainingWhereNobodyStands_HasARingAroundTheMatter()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with
+        {
+            Trainings = player.Trainings.Add(new TurnHexagon(2, _rich), new Army() { Circle = 4 })
+        });
+
+        FieldChannels field = SheetFieldOf(First, _rich, state);
+
+        field.Center.ShouldBe(new FieldNumber("7.3k", Pen.Ink, NumberWeight.Quiet, Marker.Matter));
+        field.Area.ShouldBeNull();
+        field.Ring.ShouldNotBeNull().Parts.ShouldBe([new RingPart(Unit.Circle, 4, LineKind.Dashed)]);
+    }
+
+    [Test]
+    public void Of_ASheetWithAnOpponentInSight_HasNoRingSinceItsUnitsAreOnlyCounted()
+    {
+        GameState state = StartState()
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) })
+            .WithPlayer(Second, player => player with { Trainings = player.Trainings.Add(new TurnHexagon(2, _secondStart), new Army() { Circle = 4 }) });
+
+        FieldChannels field = SheetFieldOf(First, _secondStart, state);
+
+        field.Center.ShouldBe(new FieldNumber("5", Pen.Second));
+        field.Ring.ShouldBeNull();
+        field.Foot.ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_ASheetWithAnUntouchedGuard_HasItsRing()
+    {
+        SheetFieldOf(First, _guarded, StartState()).Ring.ShouldNotBeNull().Parts
+            .ShouldBe([new RingPart(Unit.Triangle, 4, LineKind.Solid), new RingPart(Unit.Circle, 3, LineKind.Solid)]);
+    }
+
+    [Test]
+    public void Of_YourUnitsOnMatter_ShowItAtTheFoot()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_rich, new Army() { Dot = 1 }) });
+
+        FieldChannels field = SheetFieldOf(First, _rich, state);
+
+        field.Center.ShouldBe(new FieldNumber("1", Pen.Own));
+        field.Foot.ShouldBe(new FieldNumber("7.3k", Pen.Ink, NumberWeight.Quiet, Marker.Matter));
+    }
+
+    [Test]
+    public void Of_YourUnitsWithoutMatter_HaveNoFoot()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
+
+        SheetFieldOf(First, _bare, state).Foot.ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_AFullState_ShowsTheMatterUnderEverybody()
+    {
+        GameState state = StartState().WithPlayer(Second, player => player with { Armies = player.Armies.Add(_rich, new Army() { Dot = 1 }) });
+
+        FieldOf(state, _rich).Foot.ShouldNotBeNull().Text.ShouldBe("7.3k");
     }
 
     [Test]

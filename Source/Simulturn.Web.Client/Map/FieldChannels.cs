@@ -7,13 +7,22 @@ namespace Simulturn.Web.Client.Map;
 
 /// <summary>
 /// What one field of the map shows, channel by channel. A view fills the channels from the game
-/// (<see cref="Overview"/>), the map draws them and knows nothing of the game. A channel that is
+/// (<see cref="MapView"/>), the map draws them and knows nothing of the game. A channel that is
 /// not set stays empty paper.
 /// </summary>
 public sealed record FieldChannels(Hexagon Hexagon)
 {
     /// <summary>The one number of the field.</summary>
     public FieldNumber? Center { get; init; }
+
+    /// <summary>
+    /// A second number, small below the center. Whether it is strong or quiet makes no difference
+    /// there. The age of a field takes its place.
+    /// </summary>
+    public FieldNumber? Foot { get; init; }
+
+    /// <summary>The mix of what the field is about, around its numbers.</summary>
+    public FieldRing? Ring { get; init; }
 
     /// <summary>The colour of a player washed over the field.</summary>
     public Pen? Area { get; init; }
@@ -34,6 +43,12 @@ public sealed record FieldChannels(Hexagon Hexagon)
 /// </summary>
 public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Weight = NumberWeight.Strong, Marker? Marker = null)
 {
+    /// <summary>
+    /// How much of its full length the stroke of the highlighter has, from 0 to 1, where it tells a
+    /// share. Without it the stroke is as long as the number.
+    /// </summary>
+    public double? MarkedShare { get; init; }
+
     /// <summary>
     /// An amount of matter short enough for a field: whole below a thousand, then in thousands,
     /// with one decimal below ten thousand. It is cut and never rounded up, so a field never

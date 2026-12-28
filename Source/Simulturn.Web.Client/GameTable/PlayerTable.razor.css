@@ -24,10 +24,31 @@
     min-width: 0;
 }
 
+/* The sticky notes stick out on the right, where the map has width to spare: above or below the pad they would cost it height. */
 .pad-place {
     align-self: stretch;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--touch) + var(--note-pull));
     min-width: 0;
     min-height: 0;
+}
+
+.pad-itself {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    min-height: 0;
+}
+
+.views {
+    grid-area: 1 / 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-small);
+    margin-left: calc(-1 * var(--note-tucked));
+    padding-top: var(--gap-large);
 }
 
 /* A slip longer than the table scrolls on its place. */
@@ -92,9 +113,27 @@
         padding: 0 0 var(--gap-large);
     }
 
+    /* The notes hang below the pad here, side by side. */
     .pad-place {
         order: -1;
+        display: flex;
+        flex-direction: column;
+        --note-writing: horizontal-tb;
+        --note-out: translateY(var(--note-pull));
+        /* The sheets beneath the top one cover the notes too. */
+        --note-tucked: 18px;
+        --note-padding: calc(var(--gap-small) + var(--note-tucked)) var(--gap) var(--gap-small);
+    }
+
+    .pad-itself {
         aspect-ratio: 1;
+    }
+
+    .views {
+        order: 1;
+        flex-direction: row;
+        margin: calc(-1 * var(--note-tucked)) var(--gap) 0;
+        padding-top: 0;
     }
 
     .slip-place {

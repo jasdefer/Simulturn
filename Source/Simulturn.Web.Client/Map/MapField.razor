@@ -1,4 +1,4 @@
-@* One field as FieldDrawing draws it: wash or hatching, border, highlighter, number and age, in this order from the bottom. *@
+@* One field as FieldDrawing draws it: wash or hatching, border, ring, highlighter and number, and the foot or the age, in this order from the bottom. *@
 <g>
     @if (Field.Area is { } area)
     {
@@ -14,13 +14,26 @@
             <Stroke Path="@border.Path" Kind="border.Kind" Width="border.Width" />
         </g>
     }
-    @if (Field.Number is { } number)
+    @if (Field.Ring is { } ring)
+    {
+        <g class="ring @ring.Pen.CssClass @Remembered">
+            @foreach (DrawnRingPart part in ring.Parts)
+            {
+                @if (part.Line.Length > 0)
+                {
+                    <Stroke Path="@part.Line" Kind="part.Kind" Width="ring.Width" />
+                }
+                <path class="@(part.Kind == LineKind.Solid ? "sign-unit" : "sign-unit-coming")" d="@part.Sign" />
+            }
+        </g>
+    }
+    @foreach (DrawnNumber number in Numbers)
     {
         @if (number.Marker is { } marker)
         {
             <path class="@marker.Kind.CssClass" d="@marker.Path" />
         }
-        <g><text class="map-text @number.Pen.CssClass @(Field.Memory is null ? "" : "remembered")" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
+        <g><text class="map-text @number.Pen.CssClass @Remembered" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
     }
     @if (Field.Memory is { } memory)
     {
@@ -31,4 +44,8 @@
 @code {
     [Parameter, EditorRequired]
     public DrawnField Field { get; set; } = null!;
+
+    private string Remembered => Field.Memory is null ? "" : "remembered";
+
+    private IEnumerable<DrawnNumber> Numbers => new[] { Field.Number, Field.Foot }.OfType<DrawnNumber>();
 }
