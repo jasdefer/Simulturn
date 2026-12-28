@@ -130,6 +130,73 @@ public sealed class OverviewTest
             .ShouldBe([_firstStart, _rich, _bare, _guarded, _secondStart]);
     }
 
+    [Test]
+    public void Of_ASheetOfTheStart_ShowsTheWholeMapAsSeenNow()
+    {
+        GameState state = StartState();
+
+        Overview.Of(TestSheets.Last(First, state), PlayerLabels.SeenBy(state.GameSettings, First))
+            .ShouldBe(Overview.Of(state, PlayerLabels.Watching(state.GameSettings)));
+    }
+
+    [Test]
+    public void Of_ASheet_DrawsItsPlayerWithTheOwnPen()
+    {
+        FieldChannels field = SheetFieldOf(Second, _secondStart, StartState());
+
+        field.Center.ShouldBe(new FieldNumber("5", Pen.Own));
+        field.Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
+        field.Age.ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_ASheetWithAnOpponentOutOfSight_ShowsItsStartAndHowOldThatIs()
+    {
+        GameState later = StartState() with { Turn = 6 };
+        later = later.WithPlayer(Second, player => player with { Armies = player.Armies.SetItem(_secondStart, new Army() { Square = 40 }) });
+
+        FieldChannels field = SheetFieldOf(First, _secondStart, later);
+
+        field.Center.ShouldBe(new FieldNumber("5", Pen.Second));
+        field.Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
+        field.Age.ShouldBe(6);
+    }
+
+    [Test]
+    public void Of_ASheetWithAFieldThatWentOutOfSight_ShowsWhatWasSeenLast()
+    {
+        // On turn 1 a scout stands beside the opponent, on turn 4 it is gone and the opponent has grown.
+        GameState scouting = (StartState() with { Turn = 1 })
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) })
+            .WithPlayer(Second, player => player with { Armies = player.Armies.SetItem(_secondStart, new Army() { Square = 8 }) });
+        GameState gone = (StartState() with { Turn = 4 })
+            .WithPlayer(Second, player => player with { Armies = player.Armies.SetItem(_secondStart, new Army() { Square = 40 }) });
+
+        FieldChannels field = SheetFieldOf(First, _secondStart, scouting, gone);
+
+        field.Center.ShouldBe(new FieldNumber("8", Pen.Second));
+        field.Age.ShouldBe(3);
+    }
+
+    [Test]
+    public void Of_ASheetWithABareFieldOutOfSight_LeavesItEmpty()
+    {
+        GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
+
+        SheetFieldOf(First, _bare, state).ShouldBe(new FieldChannels(_bare));
+    }
+
+    [Test]
+    public void Of_ASheetWithAConstructionOfAnOpponent_DoesNotShowIt()
+    {
+        GameState state = StartState().WithPlayer(Second, player => player with
+        {
+            Constructions = player.Constructions.Add(new TurnHexagon(3, _rich), new Compound() { Plane = 1 })
+        });
+
+        SheetFieldOf(First, _rich, state).Border.ShouldBeNull();
+    }
+
     private static GameState StartState()
     {
         ImmutableDictionary<Hexagon, HexagonSettings> map = Maps.Line(0, 4)
@@ -138,6 +205,11 @@ public sealed class OverviewTest
             .SetItem(_guarded, Maps.Hexagon(5000).WithGuard(new Army() { Triangle = 4, Circle = 3 }))
             .SetItem(_secondStart, Maps.Start(Second));
         return new GameState(DefaultSettings.Create(map));
+    }
+
+    private static FieldChannels SheetFieldOf(string playerId, Hexagon hexagon, params GameState[] states)
+    {
+        return Overview.Of(TestSheets.Last(playerId, states), PlayerLabels.SeenBy(states[0].GameSettings, playerId)).Single(field => field.Hexagon == hexagon);
     }
 
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)

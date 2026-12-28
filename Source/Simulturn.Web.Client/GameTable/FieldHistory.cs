@@ -1,36 +1,31 @@
 using System.Collections.Immutable;
-using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Report;
-using Simulturn.Core.Rules.Model.State;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>
-/// What happened on one field up to the turn that is looked at; nothing after it is in here.
+/// What the player at the table knows of the past of one field.
 /// </summary>
-/// <param name="Fights">The fights on the field, the last one first.</param>
-/// <param name="Matter">The matter of the field on every sheet, the start first.</param>
+/// <param name="Fights">The fights on the field the player took part in, the last one first.</param>
+/// <param name="Matter">The matter of the field as it was known on every sheet, the start first.</param>
 public sealed record FieldHistory(ImmutableArray<FieldFight> Fights, ImmutableArray<int> Matter)
 {
-    /// <summary>
-    /// The history out of the full states of a game, the start first, so the place of a turn is its number.
-    /// </summary>
-    public static FieldHistory Of(IReadOnlyList<TurnResult> turns, int turn, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
+    /// <param name="sheets">The sheets up to the one that is looked at.</param>
+    public static FieldHistory Of(IReadOnlyList<PlayerSheet> sheets, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
     {
         ImmutableArray<FieldFight>.Builder fights = ImmutableArray.CreateBuilder<FieldFight>();
-        for (int sheet = turn; sheet > 0; sheet--)
+        foreach (PlayerSheet sheet in sheets.Reverse())
         {
-            if (turns[sheet].Report.Fights.TryGetValue(hexagon, out FightReport? fight))
+            if (sheet.View.Report.Fights.TryGetValue(hexagon, out FightReport? fight))
             {
-                fights.Add(new FieldFight(sheet, FightSummary.Of(fight, players)));
+                fights.Add(new FieldFight(sheet.View.Turn, FightSummary.Of(fight, players)));
             }
         }
 
-        return new FieldHistory(
-            fights.ToImmutable(),
-            [.. turns.Take(turn + 1).Select(result => result.State.RemainingMatter.GetValueOrDefault(hexagon))]);
+        return new FieldHistory(fights.ToImmutable(), [.. sheets.Select(sheet => sheet.Knowledge.Matter(hexagon).Value)]);
     }
 }
 

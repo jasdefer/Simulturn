@@ -35,6 +35,8 @@ Geschnitten am 2026-12-22 aus [[ui-watch]]: Das Blättern kommt hierher, das Spi
 - Bis das Spiel gespielt ist, zeigt der Block seinen Start mit flachen Ecken. Einen Text dazu gibt es nicht.
 - Kein Zeitstrahl im Spiel: Einen bestimmten Zug findet man über das Logbuch ([[ui-table-logbook]]), das sagt, was passiert ist. Ein Zeitstrahl dient dem Durchfahren und gehört zum Replay; die Idee dazu (ein Lineal) steht in [[ui-table]].
 
+Geändert am 2026-12-28 mit [[ui-seat-view]]: `View(turn, playerId)` gibt es nicht mehr. `Sheets(playerId)` gibt das Spiel, wie ein Spieler es hat, und `SampleGame` hebt dafür auch die Befehle aller Spieler auf.
+
 ## Offen
 
 Nichts davon hält dieses Item auf; jeder Punkt zeigt sich an den nächsten Gegenständen.

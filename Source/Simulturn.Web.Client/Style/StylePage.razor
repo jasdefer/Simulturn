@@ -253,11 +253,7 @@
                     <MapField Field="@Field(30, new FieldNumber("9", Pen.Second), area: Pen.Second)" />
                 </SampleField>
                 <SampleField Caption="remembered, seen 4 turns ago" Pen="Pen.Second" BoxWidth="170">
-                    <g>
-                        <path class="hatching" d="@Sketch.Hatching(_center, Radius * 0.8, Radius * 0.17, SketchRandom.Of("hatching"))" />
-                        <text class="map-text remembered" x="@X" y="@Sketch.Number(_center.Y - Radius * 0.07)" font-size="@FieldDrawing.TextSize(NumberWeight.Strong)">9</text>
-                        <text class="map-text map-text-muted" x="@X" y="@Sketch.Number(_center.Y + Radius * 0.36)" font-size="10">t−4</text>
-                    </g>
+                    <MapField Field="@FieldDrawing.Of(new FieldChannels(new Hexagon(31, 0)) { Center = new FieldNumber("9", Pen.Second), Area = Pen.Second, Age = 4 }, _center)" />
                 </SampleField>
             </div>
         </div>
@@ -451,10 +447,6 @@
 
     private string _scheme = "";
     private int _slip = 1;
-
-    private static string X => Sketch.Number(_center.X);
-
-    private static string Y => Sketch.Number(_center.Y);
 
     // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.
     private static DrawnField Field(int sample, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)

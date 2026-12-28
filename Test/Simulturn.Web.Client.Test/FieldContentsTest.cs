@@ -5,6 +5,7 @@ using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
@@ -59,15 +60,74 @@ public sealed class FieldContentsTest
     [Test]
     public void Of_AnArmyOnTheBuildingsOfAnotherPlayer_ShowsBothInSeatOrder()
     {
-        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Remove(_firstStart) });
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Remove(_firstStart).Add(_bare, new Army() { Dot = 1 }) });
         state = state.WithPlayer(Second, player => player with { Armies = player.Armies.Add(_firstStart, new Army() { Square = 3 }) });
 
         FieldContents contents = ContentsOf(state, _firstStart);
 
+        // The player has another unit beside the field, or it would not see the opponent on it.
         contents.Owners.Select(owner => owner.Player.Pen).ShouldBe([Pen.Own, Pen.Second]);
         contents.Owners[0].Units.ShouldBe(Army.Empty);
-        contents.Owners[1].Units.ShouldBe(new Army() { Square = 3 });
+        contents.Owners[1].UnitsOfUnknownType.ShouldBe(3);
         contents.Owners[1].Buildings.ShouldBe(Compound.Empty);
+    }
+
+    [Test]
+    public void Of_AnOpponentInSight_CountsItsUnitsAndHidesWhatIsOnItsWay()
+    {
+        GameState state = StartState()
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) })
+            .WithPlayer(Second, player => player with { Trainings = player.Trainings.Add(new TurnHexagon(3, _secondStart), new Army() { Square = 2 }) });
+
+        FieldOwner opponent = ContentsOf(state, _secondStart).Owners.ShouldHaveSingleItem();
+
+        opponent.Units.ShouldBe(Army.Empty);
+        opponent.UnitsOfUnknownType.ShouldBe(state.PlayerStates[Second].Armies[_secondStart].Total);
+        opponent.Buildings.ShouldBe(state.PlayerStates[Second].Compounds[_secondStart]);
+        opponent.Trainings.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void Of_AGuardThatLostUnits_IsOnlyCounted()
+    {
+        GameState state = StartState();
+        state = state with { NeutralArmies = state.NeutralArmies.SetItem(_guarded, new Army() { Triangle = 1 }) };
+        state = state.WithPlayer(First, player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
+
+        FieldOwner guard = ContentsOf(state, _guarded).Owners.ShouldHaveSingleItem();
+
+        guard.Units.ShouldBe(Army.Empty);
+        guard.UnitsOfUnknownType.ShouldBe(1);
+    }
+
+    [Test]
+    public void LastSeen_InSightOrOnTheStart_IsNothing()
+    {
+        ContentsOf(StartState() with { Turn = 5 }, _firstStart).LastSeen.ShouldBeNull();
+        ContentsOf(StartState(), _secondStart).LastSeen.ShouldBeNull();
+    }
+
+    [Test]
+    public void LastSeen_OfAFieldNeverSeen_HasNoTurn()
+    {
+        GameState state = StartState() with { Turn = 5 };
+        state = state.WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
+
+        FieldContents contents = ContentsOf(state, _secondStart);
+
+        contents.LastSeen.ShouldBe(new Sighting(null));
+        contents.UnitsLastSeen.ShouldBeNull();
+    }
+
+    [Test]
+    public void LastSeen_OfAFieldOutOfSight_IsTheTurnOfTheSighting()
+    {
+        GameState gone = (StartState() with { Turn = 5 }).WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
+
+        FieldContents contents = ContentsOf(TestSheets.Last(First, StartState() with { Turn = 2 }, gone), _firstStart);
+
+        contents.LastSeen.ShouldBe(new Sighting(2));
+        contents.UnitsLastSeen.ShouldBeNull();
     }
 
     [Test]
@@ -134,8 +194,10 @@ public sealed class FieldContentsTest
         return new GameState(DefaultSettings.Create(map));
     }
 
-    private static FieldContents ContentsOf(GameState state, Hexagon hexagon)
+    private static FieldContents ContentsOf(GameState state, Hexagon hexagon) => ContentsOf(TestSheets.Last(First, state), hexagon);
+
+    private static FieldContents ContentsOf(PlayerSheet sheet, Hexagon hexagon)
     {
-        return FieldContents.Of(state, PlayerLabels.Watching(state.GameSettings), hexagon);
+        return FieldContents.Of(sheet, PlayerLabels.SeenBy(sheet.View.GameSettings, First), hexagon);
     }
 }

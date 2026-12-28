@@ -1,9 +1,11 @@
+using System.Collections.Immutable;
 using Shouldly;
 using Simulturn.Core.Rules.Engine;
-using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Test.Common;
 using Simulturn.Web.Client.Sample;
+using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Test;
 
@@ -26,36 +28,31 @@ public sealed class SampleGameTest
     }
 
     [Test]
-    public void View_IsTheCutOfThePlayerOfThatTurn()
+    public void Sheets_AreTheGameOfOnePlayerTurnByTurn()
     {
-        PlayerGameState view = _game.View(_game.LastTurn, "Player01");
+        ImmutableArray<PlayerSheet> sheets = _game.Sheets("Player02");
 
-        view.PlayerId.ShouldBe("Player01");
-        view.Turn.ShouldBe(_game.Turns[^1].State.Turn);
+        sheets.Select(sheet => (int)sheet.View.Turn).ShouldBe(Enumerable.Range(0, _game.Turns.Length));
+        sheets.ShouldAllBe(sheet => sheet.View.PlayerId == "Player02");
     }
 
     [Test]
-    public void Commands_LeadToTheNextTurn()
+    public void Sheets_HoldTheCommandsThatLedToTheNextTurn()
     {
+        Dictionary<string, ImmutableArray<PlayerSheet>> sheets = _game.Turns[0].State.PlayerIds.ToDictionary(playerId => playerId, _game.Sheets);
+
         for (int turn = 0; turn < _game.LastTurn; turn++)
         {
-            GameState state = _game.Turns[turn].State;
-            TurnResult resolved = TurnResolution.Resolve(state, state.PlayerIds.ToDictionary(playerId => playerId, playerId => _game.Commands(turn, playerId)));
+            GameState resolved = TurnResolution.Resolve(_game.Turns[turn].State, sheets.ToDictionary(player => player.Key, player => player.Value[turn].Commands)).State;
 
-            GameState next = _game.Turns[turn + 1].State;
-            foreach (string playerId in state.PlayerIds)
-            {
-                resolved.State.PlayerStates[playerId].Matter.ShouldBe(next.PlayerStates[playerId].Matter, $"turn {turn}");
-                resolved.State.PlayerStates[playerId].UsedSpace.ShouldBe(next.PlayerStates[playerId].UsedSpace, $"turn {turn}");
-                resolved.State.PlayerStates[playerId].Armies.ShouldBe(next.PlayerStates[playerId].Armies, ignoreOrder: true, $"turn {turn}");
-            }
+            GameStateSnapshot.Of(resolved).ShouldBe(GameStateSnapshot.Of(_game.Turns[turn + 1].State), $"turn {turn}");
         }
     }
 
     [Test]
-    public void Commands_OfTheLastTurn_AreEmpty()
+    public void Sheets_TheLastOne_HasNoCommands()
     {
-        _game.Commands(_game.LastTurn, "Player01").ShouldBeEmpty();
+        _game.Sheets("Player01")[^1].Commands.ShouldBeEmpty();
     }
 
     [Test]

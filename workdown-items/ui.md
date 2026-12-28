@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: in_progress
 created: 2026-10-14
-updated: 2026-12-22
+updated: 2026-12-28
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -34,7 +34,7 @@ Jetzt entstehen zuerst alle Gegenstände des Tischs, jeder in einem kleinen Item
 
 Zwei Dinge gelten dabei:
 
-- Ein Gegenstand weiß nichts vom Spiel und bekommt seinen Inhalt gereicht, wie der Block und die Karte. Gefüllt wird er von einer Funktion aus dem vollen Zustand und einer aus der Sicht eines Sitzes. So sind Zuschauen, Replay und Spiel derselbe Tisch, und kein Gegenstand wird zweimal gebaut. Nur die Schachuhr und das Bestellen gibt es allein im Spiel.
+- Ein Gegenstand weiß nichts vom Spiel und bekommt seinen Inhalt gereicht, wie der Block und die Karte. Gefüllt wird er aus den Blättern des Spielers am Tisch, nie aus dem vollen Zustand (geändert am 2026-12-28 mit [[ui-seat-view]]): Im PvP hat ein Client nichts anderes. Zuschauen und Replay füllen dieselben Gegenstände später mit einer eigenen Funktion aus dem vollen Zustand. Nur die Schachuhr und das Bestellen gibt es allein im Spiel.
 - Ob ein Zettel gut aussieht, zeigt der Platzhalter. Ob sich ein Zug gut eingibt, merkt man erst beim Spielen. [[ui-first-game]] kann deshalb vorgezogen werden, sobald Bestellen und Bewegen stehen.
 
 Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge frei, soweit `depends_on` nichts anderes sagt:
@@ -47,7 +47,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 6. [[ui-table-logbook]]: das Logbuch.
 7. [[ui-table-chess-clock]]: die Schachuhr.
 8. [[ui-map-views]]: die Ansichten Matter und Units mit den fehlenden Kanälen der Karte.
-9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen.
+9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
 10. [[ui-orders]]: bestellen auf dem Zettel.
 11. [[ui-movement]]: bewegen.
 12. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.

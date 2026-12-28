@@ -17,7 +17,7 @@ Die Ansichten Matter und Units kommen dazu, gewechselt an Klebezetteln am Rand d
 
 ## Was heute ist
 
-`FieldChannels` hat Mitte, Fläche und Rand. Fußnote, Ring, Marken in den Ecken und Schraffur zeichnet nur `/style`; sie ziehen in `FieldDrawing` und `MapField`, wenn die Karte sie bekommt (AGENTS.md).
+`FieldChannels` hat Mitte, Fläche, Rand und das Alter des Wissens (Schraffur). Fußnote, Ring und Marken in den Ecken zeichnet nur `/style`; sie ziehen in `FieldDrawing` und `MapField`, wenn die Karte sie bekommt (AGENTS.md).
 
 ## Offen
 

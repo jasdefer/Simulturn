@@ -1,6 +1,14 @@
 @using Simulturn.Core.Rules.Extensions
-@* The slip of a field, to read: who has what on it, what is on its way, and the matter left. What there is nothing of is left out. *@
+@* The slip of a field, to read: how old the knowledge of it is, who has what on it, what is on its way, and the matter left. What there is nothing of is left out. *@
 <div class="slip-content">
+    @if (Contents.LastSeen is { } field)
+    {
+        <SeenLast What="Field" Seen="field" />
+    }
+    @if (Contents.UnitsLastSeen is { } units)
+    {
+        <SeenLast What="Units" Seen="units" />
+    }
     @if (Contents.Owners.IsEmpty && Contents.StartMatter == 0)
     {
         <p class="muted">Empty</p>
@@ -15,6 +23,14 @@
                     <UnitSign Unit="unit" Pen="owner.Player.Pen" />
                     <span>@unit</span>
                     <span class="number">@owner.Units[unit]</span>
+                </div>
+            }
+            @if (owner.UnitsOfUnknownType > 0)
+            {
+                <div class="line-of-slip">
+                    <span></span>
+                    <span>Units</span>
+                    <span class="number">@owner.UnitsOfUnknownType</span>
                 </div>
             }
             @if (!owner.Trainings.IsEmpty)

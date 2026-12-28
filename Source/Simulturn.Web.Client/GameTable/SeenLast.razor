@@ -1,0 +1,19 @@
+@* When something that is out of sight was last seen; never seen, it is told as the map started. *@
+<p class="muted">
+    @if (Seen.Turn is int turn)
+    {
+        <text>@What last seen on turn <span class="number">@turn</span></text>
+    }
+    else
+    {
+        <text>@What never seen, as at the start</text>
+    }
+</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public string What { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public Sighting Seen { get; set; }
+}

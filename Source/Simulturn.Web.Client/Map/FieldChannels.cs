@@ -19,6 +19,12 @@ public sealed record FieldChannels(Hexagon Hexagon)
 
     /// <summary>The outline drawn inside the field.</summary>
     public FieldBorder? Border { get; init; }
+
+    /// <summary>
+    /// How many turns ago the player saw what the field shows; null for what is seen now. It is
+    /// told by the hatching, one look for every memory, and by the number at the foot.
+    /// </summary>
+    public int? Age { get; init; }
 }
 
 /// <summary>

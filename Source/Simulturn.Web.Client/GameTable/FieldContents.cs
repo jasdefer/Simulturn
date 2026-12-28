@@ -1,21 +1,28 @@
 using System.Collections.Immutable;
+using Simulturn.Core.Assessment;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.State;
-using Simulturn.Core.Rules.Model.Upgrades;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>
-/// What is on one field and what is on its way there: the content of its slip. A field has at most
+/// What the player at the table knows of one field: the content of its slip. A field has at most
 /// one army, but the buildings of one player can stand beside the army or the buildings of another,
 /// so everything is told per owner.
 /// </summary>
 /// <param name="StartMatter">The matter the field had at the start; zero for a field that never had any.</param>
 public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter, int StartMatter)
 {
+    /// <summary>When the field was last seen, null while it is in sight.</summary>
+    public Sighting? LastSeen { get; init; }
+
+    /// <summary>When its units were last seen, null while they are in sight or if it is no other turn than <see cref="LastSeen"/>.</summary>
+    public Sighting? UnitsLastSeen { get; init; }
+
     /// <summary>
     /// The most units one type can reach on the field once the trainings are done: the scale the
     /// bars of all types and owners share.
@@ -23,27 +30,48 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
     public int MostUnitsOfAType => Owners.SelectMany(owner => Enum.GetValues<Unit>().Select(unit => owner.Units[unit] + owner.UnitsInTraining[unit])).DefaultIfEmpty().Max();
 
     /// <summary>
-    /// The field in a full state: the guard, then the players in seat order.
+    /// The field on a sheet: the guard, then the players in seat order. Of its own things the
+    /// player knows everything, of the others what it last saw.
     /// </summary>
-    public static FieldContents Of(GameState state, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
+    public static FieldContents Of(PlayerSheet sheet, IReadOnlyDictionary<string, PlayerLabel> players, Hexagon hexagon)
     {
-        Army guard = state.NeutralArmies.GetValueOrDefault(hexagon, Army.Empty);
+        PlayerGameState view = sheet.View;
+        Known<int> matter = sheet.Knowledge.Matter(hexagon);
+        Known<ImmutableDictionary<string, int>> units = sheet.Knowledge.Units(hexagon);
+        ImmutableDictionary<string, Compound> buildings = sheet.Knowledge.Buildings(hexagon).Value;
+        HexagonSettings start = view.GameSettings.HexagonSettings[hexagon];
         ImmutableArray<FieldOwner> owners =
         [
-            new FieldOwner(players[Neutral.Id]) { Units = guard },
-            .. state.PlayerIds.Select(seat => Owner(state, seat, players[seat], hexagon))
+            Guard(start.NeutralArmy, units.Value.GetValueOrDefault(Neutral.Id), players[Neutral.Id]),
+            .. view.PlayerIds.Select(seat => seat == view.PlayerId
+                ? You(view, players[seat], hexagon)
+                : new FieldOwner(players[seat])
+                {
+                    UnitsOfUnknownType = units.Value.GetValueOrDefault(seat),
+                    Buildings = buildings.GetValueOrDefault(seat, Compound.Empty)
+                })
         ];
 
-        return new FieldContents(
-            [.. owners.Where(owner => !owner.IsEmpty)],
-            state.RemainingMatter.GetValueOrDefault(hexagon),
-            state.GameSettings.HexagonSettings[hexagon].Matter);
+        return new FieldContents([.. owners.Where(owner => !owner.IsEmpty)], matter.Value, start.Matter)
+        {
+            LastSeen = sheet.Age(matter.SeenIn) > 0 ? new Sighting(matter.SeenIn) : null,
+            UnitsLastSeen = sheet.Age(units.SeenIn) > 0 && units.SeenIn != matter.SeenIn ? new Sighting(units.SeenIn) : null
+        };
     }
 
-    private static FieldOwner Owner(GameState state, string playerId, PlayerLabel label, Hexagon hexagon)
+    // The settings tell every player what a guard starts with, and it only ever loses units: as
+    // long as none is missing, its types are known.
+    private static FieldOwner Guard(Army start, int units, PlayerLabel label)
     {
-        GameSettings settings = state.GameSettings;
-        PlayerState player = state.PlayerStates[playerId];
+        return units == start.Total
+            ? new FieldOwner(label) { Units = start }
+            : new FieldOwner(label) { UnitsOfUnknownType = units };
+    }
+
+    private static FieldOwner You(PlayerGameState view, PlayerLabel label, Hexagon hexagon)
+    {
+        GameSettings settings = view.GameSettings;
+        PlayerState player = view.PlayerState;
         return new FieldOwner(label)
         {
             Units = player.Armies.GetValueOrDefault(hexagon, Army.Empty),
@@ -55,7 +83,7 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
                    from unit in Enum.GetValues<Unit>()
                    where entry.Value[unit] > 0
                    orderby entry.Key.Turn, unit
-                   select Pending(state, unit, entry.Value[unit], entry.Key.Turn, settings.TrainingDuration[unit])
+                   select Pending(view, unit, entry.Value[unit], entry.Key.Turn, settings.TrainingDuration[unit])
             ],
             Constructions =
             [
@@ -64,10 +92,10 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
                    from building in Enum.GetValues<Building>()
                    where entry.Value[building] > 0
                    orderby entry.Key.Turn, building
-                   select Pending(state, building, entry.Value[building], entry.Key.Turn, settings.ConstructionDuration[building])
+                   select Pending(view, building, entry.Value[building], entry.Key.Turn, settings.ConstructionDuration[building])
             ],
             Research = player.Researches.TryGetValue(hexagon, out Research research)
-                ? Pending(state, research.Upgrade, 1, research.CompletionTurn, ResearchDuration(settings, player, research.Upgrade))
+                ? Pending(view, research.Upgrade, 1, research.CompletionTurn, ResearchDuration(settings, player, research.Upgrade))
                 : null
         };
     }
@@ -78,19 +106,28 @@ public sealed record FieldContents(ImmutableArray<FieldOwner> Owners, int Matter
             ?? throw new InvalidOperationException($"{upgrade} is researched beyond its last level.");
     }
 
-    private static PendingOrder<T> Pending<T>(GameState state, T type, int count, ushort completionTurn, int duration)
+    private static PendingOrder<T> Pending<T>(PlayerGameState view, T type, int count, ushort completionTurn, int duration)
     {
-        int left = Schedule.TurnsLeft(state.Turn, completionTurn);
-        return new PendingOrder<T>(type, count, state.Turn + left, duration - left, duration);
+        int left = Schedule.TurnsLeft(view.Turn, completionTurn);
+        return new PendingOrder<T>(type, count, view.Turn + left, duration - left, duration);
     }
 }
 
 /// <summary>
-/// What one player, or the neutral guard, has on a field.
+/// The turn something was last seen in, or null if it was never seen and is known from the start of the map.
+/// </summary>
+public readonly record struct Sighting(int? Turn);
+
+/// <summary>
+/// What one player, or the neutral guard, has on a field. What an opponent has on its way is never seen.
 /// </summary>
 public sealed record FieldOwner(PlayerLabel Player)
 {
     public Army Units { get; init; } = Army.Empty;
+
+    /// <summary>The units that were only counted: the sight tells no types.</summary>
+    public int UnitsOfUnknownType { get; init; }
+
     public Compound Buildings { get; init; } = Compound.Empty;
 
     /// <summary>The trainings, the next to be done first.</summary>
@@ -101,7 +138,7 @@ public sealed record FieldOwner(PlayerLabel Player)
 
     public PendingOrder<Upgrade>? Research { get; init; }
 
-    public bool IsEmpty => Units.IsEmpty && Buildings.IsEmpty && Trainings.IsEmpty && Constructions.IsEmpty && Research is null;
+    public bool IsEmpty => Units.IsEmpty && UnitsOfUnknownType == 0 && Buildings.IsEmpty && Trainings.IsEmpty && Constructions.IsEmpty && Research is null;
 
     public Army UnitsInTraining => Trainings.Select(training => Army.FromUnit(training.Type, (short)training.Count)).Sum();
 

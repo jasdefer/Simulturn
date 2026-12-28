@@ -1,88 +1,24 @@
 @page "/game"
 @using System.Collections.Immutable
-@using Simulturn.Core.Rules.Engine
+@using Simulturn.Core.Play
 @using Simulturn.Core.Rules.Model.Commands
-@using Simulturn.Core.Rules.Model.Report
-@using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
 @using Simulturn.Web.Client.Sample
+@using Simulturn.Web.Client.Sheets
 
 <PageTitle>Game</PageTitle>
 
 @*
-    The table of a game (work item ui-table). No game runs yet: on the pad lies a game between
-    bots that was played to its end, one sheet per turn. The address says which one
-    (SampleGameChoice). Until it is played the pad shows its start.
-    Left of the pad lies the note of the turn on top: the numbers of the player on the first seat,
-    as if you sat there.
-    Beside the pad lies the slip of the chosen field, a blank one without a choice; it stays while the pad is leafed and shows
-    the field of the turn on top.
+    Holds the game and hands the table the sheets of its player, nothing else. No game runs yet: it
+    is a game between bots that was played to its end, and the address says which one
+    (SampleGameChoice). You sit on the first seat. Until the game is played there is only the sheet
+    of its start.
 *@
-<main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
-    <div class="left-side">
-        <nav class="way-back sheet plain-paper" aria-label="Leave">
-            <a href="">‹ Desk</a>
-        </nav>
-        @if (_start is not null)
-        {
-            TurnNumbers numbers = TurnNumbers.Of(View, Orders);
-            <Closeup Label="the note of the turn" Paper="note-paper">
-                <Small>
-                    <div class="note">
-                        <TurnNote Numbers="numbers" />
-                    </div>
-                </Small>
-                <Large>
-                    <TurnNoteDetails Numbers="numbers" History="PlayerHistory.Of(Turns, _turn, Seat)" />
-                </Large>
-            </Closeup>
-        }
-    </div>
-
-    <div class="pad-place">
-        <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
-            @if (_start is not null)
-            {
-                <MapDrawing Fields="Overview.Of(State, _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
-            }
-        </Pad>
-    </div>
-
-    <div class="slip-place">
-        <SlipPile Slip="_chosen">
-            @if (_chosen is { } hexagon)
-            {
-                FieldContents contents = FieldContents.Of(State, _players, hexagon);
-                <Closeup Label="the field">
-                    <Small>
-                        <div class="field-slip">
-                            <FieldSlip Contents="contents" />
-                        </div>
-                    </Small>
-                    <Large>
-                        <FieldDetails Contents="contents" History="FieldHistory.Of(Turns, _turn, _players, hexagon)" />
-                    </Large>
-                </Closeup>
-            }
-            else
-            {
-                <div class="blank-slip sheet plain-paper">
-                    <p class="muted">Choose a field</p>
-                </div>
-            }
-        </SlipPile>
-    </div>
-</main>
+<PlayerTable @key="_asked" Sheets="_sheets" />
 
 @code {
-    private ElementReference _table;
     private (string? Map, string? Seed, string? Bots)? _asked;
-    private GameState? _start;
-    private IReadOnlyDictionary<string, PlayerLabel> _players = new Dictionary<string, PlayerLabel>();
-    private SampleGame? _game;
-    private int _turn;
-    private Hexagon? _chosen;
-    private bool _focus = true;
+    private ImmutableArray<PlayerSheet> _sheets = [];
 
     [SupplyParameterFromQuery(Name = "map")]
     public string? MapName { get; set; }
@@ -92,20 +28,6 @@
 
     [SupplyParameterFromQuery(Name = "bots")]
     public string? BotNames { get; set; }
-
-    private int LastTurn => _game?.LastTurn ?? 0;
-
-    private GameState State => Turns[_turn].State;
-
-    // The seat the note is written for.
-    private string Seat => _start!.PlayerIds[0];
-
-    private PlayerGameState View => _game?.View(_turn, Seat) ?? FogOfWar.GetPlayerGameState(_start!, Seat);
-
-    private ImmutableDictionary<Hexagon, Command> Orders => _game?.Commands(_turn, Seat) ?? ImmutableDictionary<Hexagon, Command>.Empty;
-
-    // Until the game is played it consists of its start.
-    private ImmutableArray<TurnResult> Turns => _game?.Turns ?? [new TurnResult(_start!, TurnReport.Empty)];
 
     protected override async Task OnParametersSetAsync()
     {
@@ -117,48 +39,10 @@
         _asked = (MapName, Seed, BotNames);
         SampleGameChoice choice = SampleGameChoice.Of(MapName, Seed, BotNames);
         GameSettings settings = DefaultSettings.Create(choice.Map);
-        _game = null;
-        _turn = 0;
-        _chosen = null;
-        _start = new GameState(settings);
-        _players = PlayerLabels.Watching(settings);
+        string seat = settings.PlayerIds[0];
+        _sheets = [PlayerSheet.After(null, Game.Start(settings).View(seat), ImmutableDictionary<Hexagon, Command>.Empty)];
 
-        _game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        // The keys reach the table only while the focus is inside it.
-        if (_focus)
-        {
-            _focus = false;
-            await _table.FocusAsync(preventScroll: true);
-        }
-    }
-
-    private void OnKey(KeyboardEventArgs key)
-    {
-        if (key.Key == "Escape")
-        {
-            Choose(null);
-            return;
-        }
-
-        LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
-    }
-
-    // A second click on the chosen field takes its slip away.
-    private void Choose(Hexagon? hexagon)
-    {
-        _chosen = hexagon == _chosen ? null : hexagon;
-        // The slip may have held the focus.
-        _focus = _chosen is null;
-    }
-
-    private void LeafTo(int turn)
-    {
-        _turn = turn;
-        // A corner that held the focus is gone on the first and on the last turn.
-        _focus = turn == 0 || turn == LastTurn;
+        SampleGame game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
+        _sheets = game.Sheets(seat);
     }
 }

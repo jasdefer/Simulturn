@@ -7,53 +7,40 @@ using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Sample;
 
 /// <summary>
 /// A game between bots, played to its end to have turns to look at, the placeholder for every
-/// later game: <paramref name="Turns"/> holds the full state and the report of every turn, the
-/// start first, so the place of a turn is its number.
+/// later game. It holds the whole game; a table gets the <see cref="Sheets"/> of one player.
 /// </summary>
-public sealed record SampleGame(ImmutableArray<TurnResult> Turns, MatchResult Result)
+/// <param name="Turns">The full state and the report of every turn, the start first, so the place of a turn is its number.</param>
+/// <param name="Submissions">
+/// The commands every player handed in, by turn. The last turn has none: the game was over. Neither
+/// has a player who is defeated.
+/// </param>
+public sealed record SampleGame(
+    ImmutableArray<TurnResult> Turns,
+    ImmutableDictionary<(ushort Turn, string PlayerId), ImmutableDictionary<Hexagon, Command>> Submissions,
+    MatchResult Result)
 {
     public int LastTurn => Turns.Length - 1;
 
     /// <summary>
-    /// What the player sees of a turn: the cut of its state and its report.
+    /// The game as the player has it, one sheet per turn.
     /// </summary>
-    public PlayerGameState View(int turn, string playerId) => FogOfWar.GetPlayerGameState(Turns[turn], playerId);
-
-    /// <summary>
-    /// What the player ordered on the sheet of a turn, read from the report of the next one. The
-    /// last turn has no orders: the game was over.
-    /// </summary>
-    public ImmutableDictionary<Hexagon, Command> Commands(int turn, string playerId)
+    public ImmutableArray<PlayerSheet> Sheets(string playerId)
     {
-        CommandsBuilder commands = new();
-        if (turn == LastTurn)
+        ImmutableArray<PlayerSheet>.Builder sheets = ImmutableArray.CreateBuilder<PlayerSheet>(Turns.Length);
+        PlayerSheet? previous = null;
+        foreach (TurnResult turn in Turns)
         {
-            return commands.ToImmutable();
+            PlayerGameState view = FogOfWar.GetPlayerGameState(turn, playerId);
+            previous = PlayerSheet.After(previous, view, Submissions.GetValueOrDefault((view.Turn, playerId), ImmutableDictionary<Hexagon, Command>.Empty));
+            sheets.Add(previous);
         }
-
-        PlayerActivityReport activity = Turns[turn + 1].Report.Activities[playerId];
-        foreach ((Hexagon hexagon, Army training) in activity.TrainingOrders)
-        {
-            commands.Train(hexagon, training);
-        }
-        foreach ((Hexagon hexagon, Compound construction) in activity.ConstructionOrders)
-        {
-            commands.Construct(hexagon, construction);
-        }
-        foreach ((Hexagon hexagon, ResearchOrderReport research) in activity.ResearchOrders)
-        {
-            commands.Research(hexagon, research.Upgrade);
-        }
-        foreach (MovementReport movement in activity.Movements)
-        {
-            commands.Move(movement.Origin, movement.Destination, movement.Army);
-        }
-        return commands.ToImmutable();
+        return sheets.MoveToImmutable();
     }
 
     /// <summary>
@@ -64,11 +51,15 @@ public sealed record SampleGame(ImmutableArray<TurnResult> Turns, MatchResult Re
     public static SampleGame Play(MapGeneratorOptions map, IReadOnlyList<string> botNames)
     {
         GameSettings settings = DefaultSettings.Create(map);
-        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.PlayerIds, [.. botNames.Select(BotCatalog.Find)]);
+        var submissions = ImmutableDictionary.CreateBuilder<(ushort Turn, string PlayerId), ImmutableDictionary<Hexagon, Command>>();
+        ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.PlayerIds, [.. botNames.Select(BotCatalog.Find)])
+            .ToImmutableDictionary(
+                seat => seat.Key,
+                seat => (IBot)new RecordingBot(seat.Value, (view, commands) => submissions.Add((view.Turn, view.PlayerId), commands)));
 
         ImmutableArray<TurnResult>.Builder turns = ImmutableArray.CreateBuilder<TurnResult>();
         MatchResult result = Match.Play(settings, bots, new MatchLimits(), turns.Add);
-        return new SampleGame(turns.ToImmutable(), result);
+        return new SampleGame(turns.ToImmutable(), submissions.ToImmutable(), result);
     }
 
     /// <summary>
