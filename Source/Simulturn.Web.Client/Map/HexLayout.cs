@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
 
 namespace Simulturn.Web.Client.Map;
 

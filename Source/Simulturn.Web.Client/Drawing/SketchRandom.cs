@@ -1,6 +1,6 @@
 using Simulturn.Core.Rules.Model;
 
-namespace Simulturn.Web.Client.Map;
+namespace Simulturn.Web.Client.Drawing;
 
 /// <summary>
 /// The dice of a hand-drawn line. They follow from their seed alone, so a field drawn again looks

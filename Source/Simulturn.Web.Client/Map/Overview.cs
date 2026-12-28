@@ -4,6 +4,7 @@ using Simulturn.Core.Assessment;
 using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.State;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 

@@ -1,4 +1,4 @@
-namespace Simulturn.Web.Client.Map;
+namespace Simulturn.Web.Client.Drawing;
 
 /// <summary>
 /// How far something is, told by its line. The same three lines draw a border, a ring and an arrow.

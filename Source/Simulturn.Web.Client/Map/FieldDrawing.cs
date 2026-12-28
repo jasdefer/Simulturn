@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Map;

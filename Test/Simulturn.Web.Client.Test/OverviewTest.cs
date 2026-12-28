@@ -4,6 +4,7 @@ using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Signs;
 

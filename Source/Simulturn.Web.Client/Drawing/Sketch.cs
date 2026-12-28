@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Simulturn.Web.Client.Map;
+namespace Simulturn.Web.Client.Drawing;
 
 /// <summary>
 /// The lines of a hand: every function gives the <c>d</c> of an SVG path. The shake comes from the

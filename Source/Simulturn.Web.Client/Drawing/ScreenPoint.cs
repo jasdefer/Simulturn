@@ -1,4 +1,4 @@
-namespace Simulturn.Web.Client.Map;
+namespace Simulturn.Web.Client.Drawing;
 
 /// <summary>
 /// A point on the screen, in the units of the drawing it belongs to.

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Shouldly;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Signs;
 

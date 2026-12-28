@@ -1,5 +1,6 @@
 using Shouldly;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
 
 namespace Simulturn.Web.Client.Test;

@@ -1,4 +1,4 @@
-using Simulturn.Web.Client.Map;
+using Simulturn.Web.Client.Drawing;
 
 namespace Simulturn.Web.Client.GameTable;
 
