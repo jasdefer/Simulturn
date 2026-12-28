@@ -1,0 +1,69 @@
+using System.Collections.Immutable;
+using Simulturn.Core.Rules.Extensions;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Web.Client.Drawing;
+using Simulturn.Web.Client.Sheets;
+using Simulturn.Web.Client.Signs;
+
+namespace Simulturn.Web.Client.Map;
+
+/// <summary>
+/// The channels that mean the same in every view that fills them.
+/// </summary>
+internal static class SharedChannels
+{
+    /// <summary>
+    /// The owner with the most of something, or null if nobody has any.
+    /// </summary>
+    public static FieldOwner? Most(KnownField field, Func<FieldOwner, int> count)
+    {
+        return field.Owners.Where(owner => count(owner) > 0).MaxBy(count);
+    }
+
+    /// <summary>
+    /// The border of whoever built on the field, dashed while nothing is finished.
+    /// </summary>
+    public static FieldBorder? Border(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
+    {
+        return Builder(field) is { } builder
+            ? new FieldBorder(players[builder.PlayerId].Pen, builder.Buildings.IsEmpty ? LineKind.Dashed : LineKind.Solid)
+            : null;
+    }
+
+    /// <summary>
+    /// The mix of the units of an owner with what it trains there, or null where the units were only counted.
+    /// What is your own is always seen now.
+    /// </summary>
+    public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen)
+    {
+        if (owner.UnitsOfUnknownType > 0)
+        {
+            return null;
+        }
+        ImmutableArray<RingPart> parts = [.. Parts(owner.Units, LineKind.Solid), .. Parts(owner.UnitsInTraining, LineKind.Dashed)];
+        return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen.Age > 0);
+    }
+
+    /// <summary>
+    /// How old what the field shows is, or null for what is seen now. What is your own is always
+    /// seen now, and a field that shows nothing has no age.
+    /// </summary>
+    /// <param name="center">The number the view shows in the middle, if it shows one.</param>
+    /// <param name="sight">How current the center is, or without one the border.</param>
+    public static int? Age(KnownField field, FieldNumber? center, Sight sight)
+    {
+        bool showsWhatIsNotYours = center is not null || Builder(field) is { } builder && !field.Viewer.Owns(builder);
+        return showsWhatIsNotYours && sight.Age > 0 ? sight.Age : null;
+    }
+
+    // Whoever has the most buildings, or where none is finished the most under construction.
+    private static FieldOwner? Builder(KnownField field)
+    {
+        return Most(field, owner => owner.Buildings.Sum()) ?? Most(field, owner => owner.BuildingsInConstruction.Sum());
+    }
+
+    private static IEnumerable<RingPart> Parts(Army army, LineKind kind)
+    {
+        return Enum.GetValues<Unit>().Where(unit => army[unit] > 0).Select(unit => new RingPart(unit, army[unit], kind));
+    }
+}

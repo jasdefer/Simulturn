@@ -38,7 +38,7 @@
                 @foreach (PendingOrder<Unit> training in owner.Trainings)
                 {
                     <div class="line-of-slip">
-                        <UnitSign Unit="training.Type" Pen="player.Pen" />
+                        <UnitSign Unit="training.Type" Pen="player.Pen" OnItsWay="true" />
                         <span><span class="number">+@training.Count</span> @training.Type</span>
                         <PendingTime ReadyOn="training.ReadyOn" TurnsPassed="training.TurnsPassed" Duration="training.Duration" />
                     </div>

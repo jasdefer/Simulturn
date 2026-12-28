@@ -5,8 +5,8 @@ namespace Simulturn.Web.Client.Signs;
 
 /// <summary>
 /// The shapes of the legend as the <c>d</c> of an SVG path, around a center and in a box of the
-/// given size. A shape tells the type and nothing else: a unit is flat and filled, a building a
-/// solid drawn as an outline that is told by its outline alone.
+/// given size. A shape tells the type and nothing else: a unit is flat and filled (hollow while it is
+/// in training), a building a solid drawn as an outline that is told by its outline alone.
 /// </summary>
 public static class SignPaths
 {

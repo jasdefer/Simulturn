@@ -25,7 +25,7 @@ Was die Karte vom Start her zeigt und man nie gesehen hat, behält seine Zahl un
 
 ## Was heute ist
 
-`Overview.Of(sheet, players)` setzt `FieldChannels.Age` nur, wenn das Feld etwas zeigt, das nicht einem selbst gehört. `KnownField` sagt für Gebäude und Matter und eigens für die Einheiten, ob sie in Sicht sind, früher gesehen wurden oder nie (`Sight`). Die Overview nimmt davon nur das Alter, und das zählt bei „nie gesehen“ seit Zug 0.
+`SharedChannels.Age` setzt das Alter eines Feldes (`FieldChannels.Age`) für alle Ansichten, und nur, wenn das Feld etwas zeigt, das nicht einem selbst gehört. `KnownField` sagt für Gebäude und Matter und eigens für die Einheiten, ob sie in Sicht sind, früher gesehen wurden oder nie (`Sight`). Die Ansichten nehmen davon nur das Alter, und das zählt bei „nie gesehen“ seit Zug 0.
 
 ## Offen
 

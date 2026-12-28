@@ -117,6 +117,101 @@ public sealed partial class FieldDrawingTest
     }
 
     [Test]
+    [Arguments(1.0)]
+    [Arguments(0.5)]
+    [Arguments(0.25)]
+    public void Of_ABar_IsFilledFromItsLeftEndByTheShare(double share)
+    {
+        DrawnBar bar = BarOf(share);
+
+        DrawnMarker filling = bar.Filling.ShouldNotBeNull();
+        filling.Kind.ShouldBe(Marker.Matter);
+        // Both shake a little.
+        Width(filling.Path).ShouldBe(Width(bar.Outline) * share, tolerance: 3);
+        Points(filling.Path).Min(point => point.X).ShouldBe(Points(bar.Outline).Min(point => point.X), tolerance: 3);
+    }
+
+    [Test]
+    public void Of_ABarWithNothingLeft_IsItsOutlineAlone()
+    {
+        BarOf(share: 0).Filling.ShouldBeNull();
+        BarOf(share: 0).Outline.ShouldBe(BarOf(share: 1).Outline);
+    }
+
+    [Test]
+    public void Of_ABarWithHardlyAnythingLeft_StillShowsIt()
+    {
+        Width(BarOf(share: 0.001).Filling.ShouldNotBeNull().Path).ShouldBeGreaterThan(1);
+    }
+
+    [Test]
+    public void Of_ABar_StaysInsideTheBorder()
+    {
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, 1), Age = 4 }, new ScreenPoint(0, 0));
+
+        // The sides of the border on the left and the right are this far from the center, and as high as half of its size each.
+        double border = FieldDrawing.Size * 0.8;
+        ScreenPoint[] outline = [.. Points(field.Bar.ShouldNotBeNull().Outline)];
+        outline.Max(point => Math.Abs(point.X)).ShouldBeLessThan(border * Math.Sqrt(3) / 2);
+        outline.Max(point => Math.Abs(point.Y)).ShouldBeLessThan(border / 2);
+    }
+
+    [Test]
+    public void Of_ARing_StaysInsideTheBorderWithItsSigns()
+    {
+        FieldRing ring = new(Pen.Own, [new RingPart(Unit.Triangle, 5, LineKind.Solid), new RingPart(Unit.Square, 1, LineKind.Dashed), new RingPart(Unit.Dot, 40, LineKind.Solid)]);
+
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Ring = ring }, new ScreenPoint(0, 0));
+
+        DrawnRing drawn = field.Ring.ShouldNotBeNull();
+        drawn.Pen.ShouldBe(Pen.Own);
+        drawn.Parts.Select(part => part.Kind).ShouldBe([LineKind.Solid, LineKind.Dashed, LineKind.Solid]);
+        // A side of the border is this far from the center.
+        double border = FieldDrawing.Size * 0.8 * Math.Sqrt(3) / 2;
+        foreach (string line in drawn.Parts.Select(part => part.Line).Where(line => line.Length > 0))
+        {
+            Points(line).Max(point => point.DistanceTo(field.Center)).ShouldBeLessThan(border - drawn.Width / 2);
+        }
+    }
+
+    [Test]
+    public void Of_ARingPartWithHardlyAnyUnits_IsItsSignAlone()
+    {
+        FieldRing ring = new(Pen.Own, [new RingPart(Unit.Triangle, 1000, LineKind.Solid), new RingPart(Unit.Square, 1, LineKind.Solid)]);
+
+        DrawnRing drawn = FieldDrawing.Of(new FieldChannels(_hexagon) { Ring = ring }).Ring.ShouldNotBeNull();
+
+        drawn.Parts[0].Line.ShouldNotBeEmpty();
+        drawn.Parts[1].Line.ShouldBeEmpty();
+        drawn.Parts[1].Sign.ShouldNotBeEmpty();
+    }
+
+    [Test]
+    public void Of_AFoot_StandsSmallBelowTheNumber()
+    {
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon)
+        {
+            Center = new FieldNumber("12", Pen.Own),
+            Foot = new FootNumber("3.4k", Pen.Ink, Marker.Matter)
+        });
+
+        DrawnNumber number = field.Number.ShouldNotBeNull();
+        DrawnNumber foot = field.Foot.ShouldNotBeNull();
+        foot.Size.ShouldBeLessThan(number.Size);
+        foot.Center.Y.ShouldBeGreaterThan(number.Center.Y);
+        foot.Marker.ShouldNotBeNull().Kind.ShouldBe(Marker.Matter);
+    }
+
+    [Test]
+    public void Of_ARememberedFieldWithAFoot_TellsItsAgeInstead()
+    {
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("12", Pen.Second), Foot = new FootNumber("3.4k", Pen.Ink), Age = 2 });
+
+        field.Foot.ShouldBeNull();
+        field.Memory.ShouldNotBeNull().Age.ShouldBe("t−2");
+    }
+
+    [Test]
     public void Grid_TwoNeighbors_ShareOneEdge()
     {
         FieldDrawing.Grid(new HashSet<Hexagon> { Hexagon.Origin, new(1, 0) }).Length.ShouldBe(11);
@@ -142,13 +237,25 @@ public sealed partial class FieldDrawingTest
         FieldDrawing.Outline(center, SketchRandom.Of("field")).ShouldBe(FieldDrawing.Outline(center, SketchRandom.Of("field")));
     }
 
+    private static DrawnBar BarOf(double share)
+    {
+        return FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, share) }).Bar.ShouldNotBeNull();
+    }
+
     private static string MarkerOf(DrawnField field) => field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Path;
 
     // The width of a path: from the leftmost to the rightmost of its points.
     private static double Width(string path)
     {
-        double[] xs = [.. Pairs().Matches(path).Select(match => double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))];
+        double[] xs = [.. Points(path).Select(point => point.X)];
         return xs.Max() - xs.Min();
+    }
+
+    private static IEnumerable<ScreenPoint> Points(string path)
+    {
+        return Pairs().Matches(path).Select(match => new ScreenPoint(
+            double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture),
+            double.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture)));
     }
 
     [GeneratedRegex(@"(-?[\d.]+) (-?[\d.]+)")]

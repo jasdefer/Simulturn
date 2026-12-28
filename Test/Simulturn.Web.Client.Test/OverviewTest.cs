@@ -6,6 +6,7 @@ using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
@@ -122,22 +123,123 @@ public sealed class OverviewTest
     }
 
     [Test]
-    public void Of_GivesTheFieldsSortedByHexagon()
-    {
-        GameState state = StartState();
-
-        Overview.Of(state, PlayerLabels.Watching(state.GameSettings))
-            .Select(field => field.Hexagon)
-            .ShouldBe([_firstStart, _rich, _bare, _guarded, _secondStart]);
-    }
-
-    [Test]
     public void Of_ASheetOfTheStart_ShowsTheWholeMapAsSeenNow()
     {
         GameState state = StartState();
 
-        Overview.Of(TestSheets.Last(First, state), PlayerLabels.SeenBy(state.GameSettings, First))
-            .ShouldBe(Overview.Of(state, PlayerLabels.Watching(state.GameSettings)));
+        WithoutMix(MapView.Overview.Fields(KnownField.All(TestSheets.Last(First, state)), PlayerLabels.SeenBy(state.GameSettings, First)))
+            .ShouldBe(WithoutMix(MapView.Overview.Fields(KnownField.All(state), PlayerLabels.Watching(state.GameSettings))));
+
+        // The one thing a watcher has more: what the units of an opponent are, and what they stand on.
+        static IEnumerable<FieldChannels> WithoutMix(IEnumerable<FieldChannels> fields) => fields.Select(field => field with { Ring = null, Foot = null });
+    }
+
+    [Test]
+    public void Of_AnArmy_HasARingWithTheTrainingsAtTheEnd()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with
+        {
+            Armies = player.Armies.SetItem(_firstStart, new Army() { Dot = 3, Triangle = 2, Square = 1 }),
+            Trainings = player.Trainings.Add(new TurnHexagon(2, _firstStart), new Army() { Circle = 4 })
+        });
+
+        FieldRing ring = SheetFieldOf(First, _firstStart, state).Ring.ShouldNotBeNull();
+
+        ring.Pen.ShouldBe(Pen.Own);
+        ring.Parts.ShouldBe(
+        [
+            new RingPart(Unit.Dot, 3, LineKind.Solid),
+            new RingPart(Unit.Triangle, 2, LineKind.Solid),
+            new RingPart(Unit.Square, 1, LineKind.Solid),
+            new RingPart(Unit.Circle, 4, LineKind.Dashed)
+        ]);
+    }
+
+    [Test]
+    public void Of_ATrainingWhereNobodyStands_HasARingAroundTheMatter()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with
+        {
+            Trainings = player.Trainings.Add(new TurnHexagon(2, _rich), new Army() { Circle = 4 })
+        });
+
+        FieldChannels field = SheetFieldOf(First, _rich, state);
+
+        field.Center.ShouldBe(new FieldNumber("7.3k", Pen.Ink, NumberWeight.Quiet, Marker.Matter));
+        field.Area.ShouldBeNull();
+        field.Ring.ShouldNotBeNull().Parts.ShouldBe([new RingPart(Unit.Circle, 4, LineKind.Dashed)]);
+    }
+
+    [Test]
+    public void Of_ATrainingOnMatterOutOfSight_IsSeenNowWhileTheMatterIsRemembered()
+    {
+        GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with
+        {
+            Armies = player.Armies.Clear(),
+            Trainings = player.Trainings.Add(new TurnHexagon(8, _rich), new Army() { Circle = 4 })
+        });
+
+        FieldChannels field = SheetFieldOf(First, _rich, state);
+
+        field.Age.ShouldBe(6);
+        field.Ring.ShouldNotBeNull().Remembered.ShouldBeFalse();
+    }
+
+    [Test]
+    public void Of_AGuardOutOfSight_HasARememberedRing()
+    {
+        GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
+
+        SheetFieldOf(First, _guarded, state).Ring.ShouldNotBeNull().Remembered.ShouldBeTrue();
+        FieldOf(state, _guarded).Ring.ShouldNotBeNull().Remembered.ShouldBeFalse();
+    }
+
+    [Test]
+    public void Of_ASheetWithAnOpponentInSight_HasNoRingSinceItsUnitsAreOnlyCounted()
+    {
+        GameState state = StartState()
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) })
+            .WithPlayer(Second, player => player with { Trainings = player.Trainings.Add(new TurnHexagon(2, _secondStart), new Army() { Circle = 4 }) });
+
+        FieldChannels field = SheetFieldOf(First, _secondStart, state);
+
+        field.Center.ShouldBe(new FieldNumber("5", Pen.Second));
+        field.Ring.ShouldBeNull();
+        field.Foot.ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_ASheetWithAnUntouchedGuard_HasItsRing()
+    {
+        SheetFieldOf(First, _guarded, StartState()).Ring.ShouldNotBeNull().Parts
+            .ShouldBe([new RingPart(Unit.Triangle, 4, LineKind.Solid), new RingPart(Unit.Circle, 3, LineKind.Solid)]);
+    }
+
+    [Test]
+    public void Of_YourUnitsOnMatter_ShowItAtTheFoot()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_rich, new Army() { Dot = 1 }) });
+
+        FieldChannels field = SheetFieldOf(First, _rich, state);
+
+        field.Center.ShouldBe(new FieldNumber("1", Pen.Own));
+        field.Foot.ShouldBe(new FootNumber("7.3k", Pen.Ink, Marker.Matter));
+    }
+
+    [Test]
+    public void Of_YourUnitsWithoutMatter_HaveNoFoot()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
+
+        SheetFieldOf(First, _bare, state).Foot.ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_AFullState_ShowsTheMatterUnderEverybody()
+    {
+        GameState state = StartState().WithPlayer(Second, player => player with { Armies = player.Armies.Add(_rich, new Army() { Dot = 1 }) });
+
+        FieldOf(state, _rich).Foot.ShouldNotBeNull().Text.ShouldBe("7.3k");
     }
 
     [Test]
@@ -210,11 +312,11 @@ public sealed class OverviewTest
 
     private static FieldChannels SheetFieldOf(string playerId, Hexagon hexagon, params GameState[] states)
     {
-        return Overview.Of(TestSheets.Last(playerId, states), PlayerLabels.SeenBy(states[0].GameSettings, playerId)).Single(field => field.Hexagon == hexagon);
+        return Overview.Of(KnownField.Of(TestSheets.Last(playerId, states), hexagon), PlayerLabels.SeenBy(states[0].GameSettings, playerId));
     }
 
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)
     {
-        return Overview.Of(state, PlayerLabels.Watching(state.GameSettings)).Single(field => field.Hexagon == hexagon);
+        return Overview.Of(KnownField.Of(state, hexagon), PlayerLabels.Watching(state.GameSettings));
     }
 }

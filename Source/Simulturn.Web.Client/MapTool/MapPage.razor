@@ -4,6 +4,7 @@
 @using Simulturn.Core.Rules.Model.State
 @using Simulturn.Core.Setup
 @using Simulturn.Web.Client.Sample
+@using Simulturn.Web.Client.Sheets
 
 <PageTitle>Map</PageTitle>
 
@@ -12,7 +13,7 @@
     <header>
         <a href="">‹ Desk</a>
         <h1>Map</h1>
-        <p class="muted">The view Overview of a full state: the units of a field in the colour of whoever stands there, or else its matter on the yellow highlighter, the border of whoever built there.</p>
+        <p class="muted">The views of a full state. Map: the units of a field in the colour of whoever stands there with their mix around them, or else its matter on the yellow highlighter, the border of whoever built there. Matter: what is left on every field, in a bar as long as the start.</p>
     </header>
 
     <div class="row">
@@ -43,6 +44,15 @@
             </label>
         }
         <label>
+            View
+            <select @bind="_view">
+                @foreach (MapView view in Enum.GetValues<MapView>())
+                {
+                    <option value="@view">@view.Label</option>
+                }
+            </select>
+        </label>
+        <label>
             Width
             <input class="number" type="number" min="120" step="20" @bind="_width" @bind:event="oninput" /> px
         </label>
@@ -69,7 +79,7 @@
         </div>
 
         <div class="frame" style="width: @(_width)px">
-            <MapDrawing Fields="Overview.Of(State, _players)" />
+            <MapDrawing Fields="_view.Fields(KnownField.All(State), _players)" />
         </div>
     }
 </div>
@@ -78,6 +88,7 @@
     private static readonly (string Name, string Scheme)[] _schemes = [("System", ""), ("Light", "light"), ("Dark", "dark")];
 
     private string _scheme = "";
+    private MapView _view = MapView.Overview;
     private MapType _mapType = MapType.HomeOnly;
     private int _seed = 1;
     private readonly string[] _botNames = ["rules", "random"];

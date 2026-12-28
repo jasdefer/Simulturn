@@ -39,7 +39,7 @@
     /* Surfaces */
     --paper: light-dark(#fbf9f1, #141414);
     --slip: light-dark(#fdfcf7, #1b1b1b);
-    /* The note of the turn: the one coloured paper, so it is found at a glance */
+    /* The note of the turn: a colour of its own, so it is found at a glance */
     --note: light-dark(#e2efcd, #1d2a1b);
 
     /*
@@ -76,6 +76,10 @@
     --pad-sheet-edge: light-dark(#b9b2a2, #55555b);
     --pad-corner: 2rem;
     --shadow-pad: 3px 12px 6px var(--shadow);
+
+    /* A tab on the edge of the pad: how much of it is under the pad, and how much further the chosen one sticks out */
+    --tab-tucked: 8px;
+    --tab-pull: 8px;
 
     /* Leafing the pad: how long a sheet is in the air, and from how far above the table it is seen */
     --leaf-time: 0.18s;
@@ -235,6 +239,12 @@ a {
     background-color: var(--note);
 }
 
+/* The tab of the view of matter: yellow like its highlighter. */
+.matter-paper {
+    background-color: var(--slip);
+    background-image: linear-gradient(var(--marker-matter), var(--marker-matter));
+}
+
 /*
     Material: the table and what lies on it. Only what is on the paper is drawn; wood and paper
     are not. The wood is a photo, the grain of the paper a tile used as a mask, so its colour
@@ -294,6 +304,32 @@ a {
         repeating-linear-gradient(var(--pad-glue-weave) 0 1px, transparent 1px 3px);
     box-shadow: 0 1px 2px var(--pad-glue-shade);
     border-radius: var(--sheet-corners) var(--sheet-corners) 0 0;
+}
+
+/*
+    A tab on the edge of a pad. A part of it lies under the pad (--tab-tucked), the chosen
+    one sticks out further by --tab-pull. It stands on the right edge; a page that puts it on
+    another one sets --tab-writing, --tab-out and --tab-padding: which way it is written and
+    pulled, and where the room for the part under the pad is.
+*/
+.pad-tab {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--touch) + var(--tab-tucked));
+    min-height: calc(var(--touch) + var(--tab-tucked));
+    padding: var(--tab-padding, var(--gap) var(--gap-small) var(--gap) calc(var(--gap-small) + var(--tab-tucked)));
+    color: var(--ink);
+    cursor: pointer;
+    font-family: var(--hand);
+    font-size: var(--text);
+    line-height: 1;
+    writing-mode: var(--tab-writing, vertical-rl);
+}
+
+.pad-tab[aria-pressed="true"] {
+    transform: var(--tab-out, translateX(var(--tab-pull)));
 }
 
 /* A corner of the top sheet that leafs to another sheet: it is turned up and names the sheet. */
@@ -524,11 +560,18 @@ a {
     color: var(--pen, var(--ink));
 }
 
-/* A unit is flat and filled, a building a solid drawn as an outline. */
+/* A unit is flat and filled, a building a solid drawn as an outline. A unit in training is not there yet: hollow until it is. */
 
 .sign-unit {
     fill: var(--pen, var(--ink));
     stroke: none;
+}
+
+.sign-unit-coming {
+    fill: none;
+    stroke: var(--pen, var(--ink));
+    stroke-width: 1.2;
+    stroke-linejoin: round;
 }
 
 /* In a stack every sign keeps an edge of paper, so the ones behind stay apart. What is lost is pale and struck out. */
@@ -566,6 +609,11 @@ a {
 
 .line-dashed {
     stroke-dasharray: 5 5;
+}
+
+/* The parts of a ring are short, so its dashes are too. */
+.ring .line-dashed {
+    stroke-dasharray: 3 4;
 }
 
 .line-pencil {

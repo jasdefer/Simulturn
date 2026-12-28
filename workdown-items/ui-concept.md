@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-20
+updated: 2026-12-28
 completed: 2026-12-15
 parent: ui
 ---
@@ -25,6 +25,7 @@ Alle Zeichenflächen liegen in einem Artifact: https://claude.ai/artifact/LHurpz
 - „App: the whole screen, cover, states“: der ganze Spielbildschirm auf Desktop und Handy, der Umschlag mit „New game“ und der Liste der Spiele, die Zustände Warten, Fehler und Spielende. Der Abschnitt „The cover“ ist durch „Desk“ überholt.
 - „Desk: a game is a notebook“ (2026-12-20): der Tisch als Startbildschirm auf Desktop und Handy, der Baum der Wege, das leere Heft als Formular.
 - „Block: how a pad shows its sheets“ (2026-12-21): drei Arten, dem Block die Blätter darunter anzusehen, in voller Größe, im Dark Mode und auf dem Handy ([[ui-table-block]]).
+- „Matter: how much is left“ (2026-12-28): drei Arten, in der Ansicht Matter neben dem, was übrig ist, auch die volle Länge zu zeigen, im Vergleich mit dem Strich von vorher, im Dark Mode und auf dem Handy. Gewählt ist A, der Kasten um die Zahl ([[ui-map-views]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -71,7 +72,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 - Während des Spiels zeigt die UI nur, was aus den eigenen Sichten folgt (`Engine`, `Assessment`). Was den vollen Zustand braucht (`Analysis`), kommt erst nach dem Spielende. Das ist dieselbe Grenze wie im Core.
 - Die UI schätzt nichts für den Spieler. Sie zeigt Fakten (was man jetzt sieht), Erinnerungen (was man zuletzt sah, mit dem Zug) und was aus einer Regel und bekannten Fakten folgt (Budget, Einkommen, Platz, Wegdauer). Was der Gegner seitdem gebaut hat, ist die Entscheidung des Spielers.
 - Eine Kampfprognose gibt es nur, wo alle Armeen bekannt sind: gegen eine neutrale Wache, deren Startarmee in den Settings steht. Hat die Wache gekämpft und man sieht nur noch eine kleinere Zahl, gibt es keine. Gegen einen Gegner gibt es nie eine.
-- Die Ansicht Threat ist gestrichen, sie wäre eine Schätzung aus erinnerten Positionen. Wo Gegner stehen oder zuletzt standen, zeigt die Ansicht Units.
+- Die Ansicht Threat ist gestrichen, sie wäre eine Schätzung aus erinnerten Positionen. Wo Gegner stehen oder zuletzt standen, zeigt die Overview.
 - Keine Analysen, Zugbewertungen oder Metadaten, die mehr verraten als die eigene Sicht (etwa der Seed des Bots).
 
 ### Stil und Zeichen
@@ -81,14 +82,14 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 | Eigenschaft | Bedeutet | Werte |
 |---|---|---|
-| Form | Typ | Eine Einheit ist flach und gefüllt, ein Gebäude ein Körper im Umriss |
+| Form | Typ | Eine Einheit ist flach und gefüllt (hohl, solange sie in Ausbildung ist), ein Gebäude ein Körper im Umriss |
 | Farbe | Besitzer | Ein Stift pro Spieler, bis zu vier, Neutral Graphit-Violett |
 | Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl dieses Zugs |
 | Schraffur | Erinnert | Ein einziges Aussehen, das Alter steht als Zahl daneben (`t−4`) |
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
 | Zwischen zwei Feldern | Befehl oder Ereignis | Pfeil mit Etikett, nie ein Zustand |
 | Tinte ohne Spielerfarbe | Bedienung | Auswahl, mögliche Ziele, Gegriffenes |
-| Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; nie Bedienung |
+| Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; in der Bedienung nur am Klebezettel der eigenen Ansicht |
 
 - Die Einheiten sind Triangle, Circle, Square und Dot, die Gebäude Pyramid, Dome, Cube, Plane (ein Parallelogramm mit Gitterlinien) und Axis (ein Koordinatenkreuz). Jedes Gebäude ist schon am Umriss erkennbar, die Linien im Inneren sind Zugabe: Im Ring ist ein Zeichen etwa 10 px groß.
 - Helligkeit trägt keine Bedeutung. Erinnerungen verblassen nicht in Stufen; der Bleistift ist nur heller, weil er Bleistift ist (in der Farbe des Spielers, mit doppeltem, versetztem Strich).
@@ -102,7 +103,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder ein Zeichen. Deshalb legt eine Ansicht pro Kanal fest, welche Quelle ihn füllt. So gibt es keine Konflikte und keine Mischfarben.
 
-**Kanäle eines Feldes:** Mitte (eine Zahl oder ein Wort, angestrichen mit einem Textmarker, wo eine Ansicht eine Skala zeigt), Fußnote (eine zweite, kleine Zahl darunter), Ring (eine Aufteilung), Fläche (die Füllung in Besitzerfarbe), Rand (der eingerückte Umriss), Marke (ein Zeichen in einer Ecke). Dazu Pfeile zwischen den Feldern. Das Raster ist eine dünne gemeinsame Linie, jedes Feld zeichnet seinen Rand nach innen versetzt.
+**Kanäle eines Feldes:** Mitte (eine Zahl oder ein Wort, angestrichen mit einem Textmarker, wo eine Ansicht eine Skala zeigt), Balken (ein Kasten um die Zahl der Mitte, so lang wie der volle Vorrat, mit dem Textmarker gefüllt, soweit noch etwas da ist), Fußnote (eine zweite, kleine Zahl darunter), Ring (eine Aufteilung), Fläche (die Füllung in Besitzerfarbe), Rand (der eingerückte Umriss), Marke (ein Zeichen in einer Ecke). Dazu Pfeile zwischen den Feldern. Das Raster ist eine dünne gemeinsame Linie, jedes Feld zeichnet seinen Rand nach innen versetzt.
 
 **Quellen** sind die Sachen des Spiels:
 
@@ -112,28 +113,28 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Trainings | `+n` in Ausbildung | Mix, gestrichelt | – | – | – |
 | Buildings | Anzahl | Mix nach Typ | – | Besitzerfarbe, durchgezogen | – |
 | Constructions | `+n` im Bau | Mix, gestrichelt | – | gestrichelt | – |
-| Matter | Restvorrat, darunter der Anteil vom Start, mit Textmarker nach Reichtum | – | – | – | – |
+| Matter | Restvorrat, mit Textmarker; in der Ansicht Matter im Balken, gefüllt mit dem Anteil vom Start | – | – | – | – |
 | Research | – | – | – | – | Form mit ↑ |
 | Vision (später) | full, partial, `t−6`, undiscovered, mit Textmarker | – | – | – | – |
 
-**Ansichten.** Die erste UI hat Overview, Matter, Units und Orders; Buildings und Vision kommen später. Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
+**Ansichten.** Die erste UI hat Overview, Matter und Orders; Buildings und Vision kommen später. Die Ansicht Units ist am 2026-12-28 gestrichen: Ihr Ring liegt auf der Overview ([[ui-map-views]]). Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
 
-| Kanal | Overview | Matter | Units | Buildings | Orders |
-|---|---|---|---|---|---|
-| Mitte | Units, sonst Matter mit Textmarker | Matter mit Textmarker | Units | Buildings | Trainings, sonst Constructions |
-| Fußnote | Matter unter eigenen Einheiten | – | Trainings (`+n`) | Constructions (`+n`) | – |
-| Ring | – | – | Units + Trainings | Buildings + Constructions | Trainings, Constructions |
-| Fläche | Units | – | Units | – | – |
-| Rand | Buildings, sonst Constructions | Buildings | – | – | Constructions |
-| Marke | Research | – | – | – | Research |
+| Kanal | Overview | Matter | Buildings | Orders |
+|---|---|---|---|---|
+| Mitte | Units, sonst Matter mit Textmarker | Matter im Balken | Buildings | Trainings, sonst Constructions |
+| Fußnote | Matter unter eigenen Einheiten | – | Constructions (`+n`) | – |
+| Ring | Units + Trainings | – | Buildings + Constructions | Trainings, Constructions |
+| Fläche | Units | – | – | – |
+| Rand | Buildings, sonst Constructions | Buildings, sonst Constructions | – | Constructions |
+| Marke | Research | – | – | Research |
 
-- Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, sieht aus wie in der Ansicht Matter, die Gebäude liegen als Rand obenauf. Der Textmarker gehört zur Zahl der Mitte: ein Strich hinter ihr, wie ein angestrichenes Wort, nie eine Fläche, denn eine gefüllte Fläche gehört einem Spieler. Die Matter steht leiser als die Einheiten. In der Overview hat der Marker vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
-- Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie.
+- Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, ist die Matter wie dort, nur ohne den Balken, die Gebäude liegen als Rand obenauf. Der Textmarker gehört zur Zahl der Mitte: ein Strich hinter ihr, wie ein angestrichenes Wort, der nur sagt, was sie zählt, oder die Füllung ihres Balkens. Er ist nie eine Fläche, denn eine gefüllte Fläche gehört einem Spieler. Die Matter steht leiser als die Einheiten. In der Overview hat der Marker vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
+- Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie, das Zeichen einer Einheit ist dort hohl, wie auf dem Zettel. Die Zeichen sitzen auf dem Ring, innerhalb des Rands. Steht niemand auf einem Feld, das ausbildet, liegt der Ring um die Matter.
 - Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.
 - Die eigenen Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.
-- Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Ein ausgewähltes eigenes Feld zeigt in jeder Ansicht seinen Einheiten-Ring, damit Bewegen überall geht.
-- Auf dem Desktop wechselt das Mausrad die Ansichten (mit einer Schwelle), Strg+Rad zoomt. Dazu je eine Taste und eine Leiste am Rand. Auf dem Handy zoomen zwei Finger.
+- Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Ein ausgewähltes eigenes Feld zeigt in jeder Ansicht seinen Einheiten-Ring, damit Bewegen überall geht (noch nicht gebaut, [[ui-movement]]).
+- Die Ansichten wechselt man an den Klebezetteln am rechten Rand des Blocks oder mit den Tasten 1, 2 und später 3. Das Mausrad (mit einer Schwelle, Strg+Rad zoomt) ist zurückgestellt. Auf dem Handy zoomen zwei Finger.
 
 ### Befehle eingeben
 

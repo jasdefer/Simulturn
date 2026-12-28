@@ -56,6 +56,12 @@
                     <span class="muted">--pad-glue, --pad-sheet, --shadow-pad. A corner is turned up where a sheet lies beneath.</span>
                 </Pad>
             </div>
+            <div class="tab-samples">
+                @foreach (MapView view in Enum.GetValues<MapView>())
+                {
+                    <PadTab Label="@view.Label" Paper="@view.Paper" Chosen="view == _view" OnChoose="() => _view = view" />
+                }
+            </div>
             <div class="closeup-sample">
                 <Closeup Label="the sample">
                     <Small>
@@ -162,24 +168,24 @@
             <div class="meaning">
                 <h3>Shape</h3>
                 <p>The type.</p>
-                <p class="muted">A unit is flat and filled, a building is a solid drawn as an outline. Every building is told by its outline alone, the lines inside are extra: in a ring a sign is about 10 px.</p>
+                <p class="muted">A unit is flat and filled, and hollow while it is in training. A building is a solid drawn as an outline. Every building is told by its outline alone, the lines inside are extra: in a ring a sign is about 10 px.</p>
             </div>
             <div class="row">
-                @foreach (Unit unit in _units)
+                @foreach (Unit unit in Enum.GetValues<Unit>())
                 {
                     <figure class="sign">
                         <UnitSign Unit="unit" Size="56" />
                         <figcaption class="muted">@unit</figcaption>
                     </figure>
                 }
-                @foreach (Building building in _buildings)
+                @foreach (Building building in Enum.GetValues<Building>())
                 {
                     <figure class="sign">
                         <BuildingSign Building="building" Size="56" />
                         <figcaption class="muted">@building</figcaption>
                     </figure>
                 }
-                @foreach (Unit unit in _units)
+                @foreach (Unit unit in Enum.GetValues<Unit>())
                 {
                     <figure class="sign">
                         <UnitSign Unit="unit" Size="12" />
@@ -197,6 +203,10 @@
                 <figure class="sign">
                     <UnitSign Unit="Unit.Dot" Size="32" Stacked="true" Lost="true" />
                     <figcaption class="muted">a stack lost</figcaption>
+                </figure>
+                <figure class="sign">
+                    <UnitSign Unit="Unit.Triangle" Size="32" OnItsWay="true" />
+                    <figcaption class="muted">in training</figcaption>
                 </figure>
                 <figure class="sign">
                     <BuildingSign Building="Building.Cube" Size="32" OnItsWay="true" />
@@ -239,6 +249,9 @@
                 <SampleField Caption="pencil: ordered this turn" Pen="Pen.Own" BoxWidth="150">
                     <MapField Field="@Field(22, border: new FieldBorder(Pen.Own, LineKind.Pencil))" />
                 </SampleField>
+                <SampleField Caption="a ring: squares in training, hollow and dashed until they are there" Pen="Pen.Own" BoxWidth="170">
+                    <MapField Field="@Field(23, new FieldNumber("12", Pen.Own), Pen.Own, ring: _trainingRing)" />
+                </SampleField>
             </div>
         </div>
 
@@ -262,19 +275,14 @@
             <div class="meaning">
                 <h3>Place in the field</h3>
                 <p>The channel.</p>
-                <p class="muted">Every kind of sign has its place and never moves: research top right, a fight top left, cancelled bottom left, done bottom right. The foot holds a second number, chosen by the view: +n in training, or the matter under your own units.</p>
+                <p class="muted">Every kind of sign has its place and never moves: research top right, a fight top left, cancelled bottom left, done bottom right. The foot holds a second, small number: the matter under your own units, or the age of what is remembered. The ring is the mix of an army. Every type is at least as long as its sign, however few there are.</p>
             </div>
             <div class="row">
                 <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Field="false" BoxWidth="700">
                     @* The field as the map draws it, enlarged: its lines grow with it. *@
                     <g transform="@_anatomyTransform">
                         <path class="field-line" d="@FieldDrawing.Outline(_anatomyField, SketchRandom.Of("anatomy:field"))" />
-                        <MapField Field="@Field(60, _anatomyField, area: Pen.Own, border: new FieldBorder(Pen.Own, LineKind.Solid))" />
-                    </g>
-                    <g>
-                        <SampleRing Name="anatomy" Center="_anatomy" Radius="AnatomyRadius" />
-                        <text class="map-text" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y - AnatomyRadius * 0.05)" font-size="40">12</text>
-                        <text class="map-text map-text-muted" x="@Sketch.Number(_anatomy.X)" y="@Sketch.Number(_anatomy.Y + AnatomyRadius * 0.2)" font-size="19">+3</text>
+                        <MapField Field="@Field(60, _anatomyField, new FieldNumber("40", Pen.Own), Pen.Own, new FieldBorder(Pen.Own, LineKind.Solid), _ring, new FootNumber("3.4k", Pen.Ink, Marker.Matter))" />
                     </g>
                     @foreach (CornerMark mark in Enum.GetValues<CornerMark>())
                     {
@@ -350,8 +358,8 @@
                     <path class="line line-dotted" d="@Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.9), SketchRandom.Of("destination"), Sketch.Wobble * 0.8)" stroke-width="1.6" />
                 </SampleField>
                 <SampleField Caption="the circles are held" Pen="Pen.Own">
-                    <MapField Field="@Field(40, new FieldNumber("12", Pen.Own), area: Pen.Own)" />
-                    <SampleRing Name="held" Center="_center" Radius="Radius" Held="Unit.Circle" />
+                    <path class="line held" d="@_held" stroke-width="12" />
+                    <MapField Field="@Field(40, new FieldNumber("40", Pen.Own), Pen.Own, ring: _ring)" />
                 </SampleField>
             </div>
         </div>
@@ -360,11 +368,14 @@
             <div class="meaning">
                 <h3>Highlighter</h3>
                 <p>The scale of a view.</p>
-                <p class="muted">Yellow for matter, later green for vision. A stroke across the number, never a whole field: a filled field belongs to a player. Never used for the interface. There is no threat view: it would be a guess.</p>
+                <p class="muted">Yellow for matter, later green for vision. A stroke across the number says what it counts, a bar around it how much is left. Never a whole field: a filled field belongs to a player. In the interface it only marks the tab of its own view. There is no threat view: it would be a guess.</p>
             </div>
             <div class="row">
                 <SampleField Caption="Matter">
                     <MapField Field="@Field(50, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Matter))" />
+                </SampleField>
+                <SampleField Caption="The view Matter: the bar is the start, yellow what is left of it, here a third" BoxWidth="190">
+                    <MapField Field="@FieldDrawing.Of(new FieldChannels(new Hexagon(52, 0)) { Center = new FieldNumber("1.7k", Pen.Ink), Bar = new FieldBar(Marker.Matter, 1 / 3.0) }, _center)" />
                 </SampleField>
                 <SampleField Caption="Vision">
                     <MapField Field="@Field(51, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Vision))" />
@@ -407,6 +418,21 @@
     // On the hexagon in the origin, so it lies around the origin of its sample.
     private static readonly FieldChannels _selected = new(new Hexagon(0, 0)) { Center = new FieldNumber("12", Pen.Own), Area = Pen.Own };
 
+    // Mixed so that no corner mark covers a sign of the ring.
+    private static readonly FieldRing _ring = new(Pen.Own,
+    [
+        new RingPart(Unit.Dot, 13, LineKind.Solid), new RingPart(Unit.Triangle, 1, LineKind.Solid),
+        new RingPart(Unit.Circle, 5, LineKind.Solid), new RingPart(Unit.Square, 21, LineKind.Solid)
+    ]);
+    private static readonly FieldRing _trainingRing = new(Pen.Own,
+    [
+        new RingPart(Unit.Triangle, 8, LineKind.Solid), new RingPart(Unit.Circle, 4, LineKind.Solid), new RingPart(Unit.Square, 5, LineKind.Dashed)
+    ]);
+
+    // The circles of the ring as they are held: a band beneath their part. The map does not draw it yet.
+    private static readonly RingSpan _heldSpan = RingLayout.Of(_ring.Parts).Single(span => span.Part.Unit == Unit.Circle);
+    private static readonly string _held = Sketch.Arc(_center, FieldDrawing.RingRadius, _heldSpan.From, _heldSpan.To, SketchRandom.Of("held"));
+
     private static readonly ScreenPoint _anatomy = new(350, 165);
     private static readonly ScreenPoint _anatomyField = new(_anatomy.X / AnatomyScale, _anatomy.Y / AnatomyScale);
     private static readonly string _anatomyTransform = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"scale({AnatomyScale})");
@@ -414,9 +440,6 @@
     private static readonly ScreenPoint _pairTo = new(58 + Math.Sqrt(3) * Radius, 52);
 
     private static readonly (string Name, string Scheme)[] _schemes = [("As the system", ""), ("Light", "light"), ("Dark", "dark")];
-
-    private static readonly Unit[] _units = [Unit.Triangle, Unit.Circle, Unit.Square, Unit.Dot];
-    private static readonly Building[] _buildings = [Building.Pyramid, Building.Dome, Building.Cube, Building.Plane, Building.Axis];
 
     private static readonly (Pen Pen, string Caption)[] _owners =
     [
@@ -440,23 +463,24 @@
         new("Corner: cancelled", SignPaths.Place(CornerMark.Cancelled, _anatomy, AnatomyRadius), 110, 290),
         new("Corner: research", SignPaths.Place(CornerMark.Research, _anatomy, AnatomyRadius), 590, 40),
         new("Middle: one number", _anatomy.Polar(0, AnatomyRadius * 0.18), 600, 125),
-        new("Ring: the mix", _anatomy.Polar(40, AnatomyRadius * 0.55), 600, 200),
-        new("Foot: a second number", _anatomy.Polar(80, AnatomyRadius * 0.3), 595, 250),
+        new("Ring: the mix", _anatomy.Polar(25, FieldDrawing.RingRadius * AnatomyScale), 600, 200),
+        new("Foot: a second number", _anatomy.Polar(60, AnatomyRadius * 0.28), 595, 250),
         new("Corner: done", SignPaths.Place(CornerMark.Done, _anatomy, AnatomyRadius), 590, 300)
     ];
 
     private string _scheme = "";
     private int _slip = 1;
+    private MapView _view = MapView.Overview;
 
     // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.
-    private static DrawnField Field(int sample, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)
+    private static DrawnField Field(int sample, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null)
     {
-        return Field(sample, _center, center, area, border);
+        return Field(sample, _center, center, area, border, ring);
     }
 
-    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null)
+    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null, FootNumber? foot = null)
     {
-        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Area = area, Border = border }, place);
+        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Foot = foot, Ring = ring, Area = area, Border = border }, place);
     }
 
     private static string PairOutline(ScreenPoint center, string name) => FieldDrawing.Outline(center, SketchRandom.Of("pair:" + name));

@@ -7,13 +7,22 @@ namespace Simulturn.Web.Client.Map;
 
 /// <summary>
 /// What one field of the map shows, channel by channel. A view fills the channels from the game
-/// (<see cref="Overview"/>), the map draws them and knows nothing of the game. A channel that is
+/// (<see cref="MapView"/>), the map draws them and knows nothing of the game. A channel that is
 /// not set stays empty paper.
 /// </summary>
 public sealed record FieldChannels(Hexagon Hexagon)
 {
     /// <summary>The one number of the field.</summary>
     public FieldNumber? Center { get; init; }
+
+    /// <summary>How much is left of what there was, behind the number in the center. It is wider than a ring.</summary>
+    public FieldBar? Bar { get; init; }
+
+    /// <summary>A second number, small below the center. The age of a field takes its place.</summary>
+    public FootNumber? Foot { get; init; }
+
+    /// <summary>The mix of what the field is about, around its numbers.</summary>
+    public FieldRing? Ring { get; init; }
 
     /// <summary>The colour of a player washed over the field.</summary>
     public Pen? Area { get; init; }
@@ -55,7 +64,18 @@ public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Wei
 }
 
 /// <summary>
-/// How strong a number stands on its field.
+/// The number at the foot of a field: always small, so it has no weight.
+/// </summary>
+public readonly record struct FootNumber(string Text, Pen Pen, Marker? Marker = null);
+
+/// <summary>
+/// A bar as long as all there was, filled by a highlighter as far as something is left: a share from
+/// 0, an empty bar, to 1.
+/// </summary>
+public readonly record struct FieldBar(Marker Marker, double Share);
+
+/// <summary>
+/// How strong the number in the center stands on its field.
 /// </summary>
 public enum NumberWeight
 {
@@ -67,8 +87,8 @@ public enum NumberWeight
 }
 
 /// <summary>
-/// A highlighter across the number, as a highlighter marks a word: the scale of a view. It is never
-/// an area, a filled field belongs to a player.
+/// A highlighter: across a number, as a highlighter marks a word, it says what the number counts, in a
+/// bar how much of it is left. It is never an area, a filled field belongs to a player.
 /// </summary>
 public enum Marker
 {

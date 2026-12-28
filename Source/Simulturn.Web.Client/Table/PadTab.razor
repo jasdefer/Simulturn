@@ -1,0 +1,27 @@
+@*
+    A tab on the edge of a pad, like the ones in a law book: what is written on it is what the pad
+    shows once it is clicked. The chosen one sticks out further. It knows nothing of what it
+    changes. Where the tabs stick and which way they stand is laid out by the page.
+*@
+<button type="button" class="sheet pad-tab @Paper" aria-pressed="@(Chosen ? "true" : "false")" aria-keyshortcuts="@ShortcutKey" title="@(ShortcutKey is null ? null : $"Key {ShortcutKey}")" @onclick="OnChoose">
+    @Label
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = "";
+
+    /// <summary>The class of its paper.</summary>
+    [Parameter]
+    public string Paper { get; set; } = "plain-paper";
+
+    [Parameter]
+    public bool Chosen { get; set; }
+
+    /// <summary>The key that does the same as a click, if there is one. The tab only names it.</summary>
+    [Parameter]
+    public string? ShortcutKey { get; set; }
+
+    [Parameter]
+    public EventCallback OnChoose { get; set; }
+}
