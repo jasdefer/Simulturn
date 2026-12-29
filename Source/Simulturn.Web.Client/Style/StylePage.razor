@@ -460,7 +460,7 @@
                     </g>
                 </SampleField>
                 <SampleField Caption="a possible destination of what you pull with the mouse">
-                    <path class="line line-dotted" d="@Sketch.Outline(HexLayout.CornerPoints(_center, Radius * 0.9), SketchRandom.Of("destination"), Sketch.Wobble * 0.8)" stroke-width="1.6" />
+                    <path class="line line-dotted" d="@FieldDrawing.Destination(_field, _center)" stroke-width="1.8" />
                 </SampleField>
                 <SampleField Caption="the circles are held" Pen="Pen.Own">
                     <path class="line held" d="@_held" stroke-width="12" />

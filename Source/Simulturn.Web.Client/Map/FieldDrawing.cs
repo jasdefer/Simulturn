@@ -206,11 +206,11 @@ public static class FieldDrawing
     }
 
     /// <summary>
-    /// The outline of a field that something pulled over the map can be dropped on.
+    /// The outline of a field that something pulled over the map can be dropped on, just inside of it.
     /// </summary>
-    public static string Destination(Hexagon hexagon)
+    public static string Destination(Hexagon hexagon, ScreenPoint center)
     {
-        return Sketch.Outline(HexLayout.CornerPoints(hexagon, Size * 0.9), SketchRandom.Of(hexagon, DestinationLayer), Sketch.Wobble * 0.8);
+        return Sketch.Outline(HexLayout.CornerPoints(center, Size * 0.9), SketchRandom.Of(hexagon, DestinationLayer), Sketch.Wobble * 0.8);
     }
 
     /// <summary>

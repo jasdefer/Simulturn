@@ -22,7 +22,7 @@
     {
         @foreach (Hexagon destination in pulled.Destinations)
         {
-            <path class="line line-dotted" d="@FieldDrawing.Destination(destination)" stroke-width="1.8" />
+            <path class="line line-dotted" d="@FieldDrawing.Destination(destination, HexLayout.Center(destination, FieldDrawing.Size))" stroke-width="1.8" />
         }
     }
     @if (OnChoose.HasDelegate)
