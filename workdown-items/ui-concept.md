@@ -17,6 +17,8 @@ Stand 2026-12-15, abgeschlossen. Das Item bleibt das Nachschlagewerk für die Um
 
 Alle Zeichenflächen liegen in einem Artifact: https://claude.ai/artifact/LHurpz2qqqrUmS2J49BsDr
 
+Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu bauen ist), „Built“ und „Overtaken“. Wird etwas gebaut, wandert seine Fläche auf „Built“.
+
 - „Legend: one property, one meaning“: das Regelwerk für alles, was auf der Karte gezeichnet wird. An ihr messen sich die anderen.
 - „Map: one source per channel“: die Ansichten auf einer kleinen Karte, jeweils mit der Belegung der Kanäle.
 - „Detail panel and bar“: die Detailansicht mit Ausbilden, Bauen und Forschen, die Leiste, ein Feld des Gegners, eine neutrale Wache.

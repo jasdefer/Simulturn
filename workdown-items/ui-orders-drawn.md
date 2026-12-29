@@ -13,7 +13,7 @@ Ein Klick auf ein Zeichen ändert vier Stellen auf einmal, weit über den Tisch 
 
 Zu hören ist auch nichts, obwohl Blättern und Anheben schon Töne haben.
 
-Alles hier ist ein Vorschlag, entschieden ist noch nichts.
+Alles hier ist ein Vorschlag, entschieden ist noch nichts. Ein bewegtes Muster mit Ton zum Ausprobieren: https://claude.ai/artifact/VMVApvqW7au2cBRsuhhRif
 
 ## Vorschlag: Bestellen ist Zeichnen, Zurücknehmen ist Radieren
 
@@ -31,7 +31,7 @@ Grenzen dafür:
 
 ## Aufnahmen
 
-Gesucht am 2026-12-29 auf Freesound, wo auch die bisherigen Töne her sind. Alle sind CC0, die Lizenz ist auf der Seite jeder Aufnahme geprüft. Angehört hat sie noch niemand.
+Gesucht am 2026-12-29 auf Freesound, wo auch die bisherigen Töne her sind. Alle sind CC0, die Lizenz ist auf der Seite jeder Aufnahme geprüft. Das Muster nimmt die erste jeder Zeile, die übrigen sind Ersatz, wenn der Klang nicht gefällt.
 
 | Wofür | Aufnahme |
 |---|---|
@@ -40,7 +40,7 @@ Gesucht am 2026-12-29 auf Freesound, wo auch die bisherigen Töne her sind. Alle
 
 ## Offen
 
-- Ob das Zeichnen gefällt, zeigt erst ein bewegtes Muster.
+- Ob das Zeichnen gefällt und ob das Tempo stimmt. Das zeigt das Muster.
 - Bleistift, Kugelschreiber oder Filzstift: Die eigenen Sachen sind blau, das klingt eher nach Kugelschreiber.
 - Ob auch das Post-it und die Karte einen Ton haben. Vorschlag: nein, ein Klick ist ein Ton.
 - Töne abstellen und leiser stellen. Es gibt noch keine Einstellungen ([[ui-table-sample-game]]); mit mehr Tönen wird das dringender.
