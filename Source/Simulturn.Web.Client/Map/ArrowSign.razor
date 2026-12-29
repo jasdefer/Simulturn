@@ -1,0 +1,23 @@
+@* The arrow of the map in small, as it stands on a slip: it points where the one on the map goes. *@
+<svg width="@Size" height="@Size" viewBox="0 0 @Size @Size" aria-hidden="true">
+    <path class="line" d="@_path" stroke-width="2" />
+</svg>
+
+@code {
+    private const int Size = 22;
+
+    private string _path = "";
+
+    [Parameter, EditorRequired]
+    public Hexagon From { get; set; }
+
+    [Parameter, EditorRequired]
+    public Hexagon To { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        double degrees = HexLayout.Degrees(From, To);
+        ScreenPoint middle = new(Size / 2.0, Size / 2.0);
+        _path = Sketch.Arrow(middle.Polar(degrees + 180, Size * 0.36), middle.Polar(degrees, Size * 0.36), Size * 0.27, SketchRandom.Of($"arrow-sign:{Math.Round(degrees)}"), Sketch.Wobble * 0.3);
+    }
+}

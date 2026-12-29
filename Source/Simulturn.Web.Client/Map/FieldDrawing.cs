@@ -55,6 +55,33 @@ public static class FieldDrawing
     private const double RingPartGap = 8;
     private const double RingShortest = 3;
 
+    // An arrow between two fields, in parts of the size: how far from the two centers it starts and ends, of the
+    // chosen field, which is lifted and covers more, and of any other. It keeps to the right of the line between
+    // the centers, so two armies that change places do not cross. Its label stands further out on the same side.
+    private const double ArrowFrom = 0.59;
+    private const double ArrowFromLifted = 0.83;
+    private const double ArrowTo = 0.49;
+    private const double ArrowToLifted = 0.3;
+    private const double ArrowAside = 0.11;
+    private const double ArrowHead = 0.2;
+    private const double ArrowLabelAside = 0.37;
+    private const double ArrowLabelAheadLifted = 0.15;
+    private const double ArrowWidth = 3.6;
+    private const double ArrowWobble = Sketch.Wobble * 0.55;
+    private const int ArrowTextSize = 13;
+
+    // A tip on the edge of the chosen field, in parts of the size: where its base and its point lie, half its base, and its key.
+    private const double TipBase = 1.065;
+    private const double TipPoint = 1.48;
+    private const double TipHalfWidth = 0.283;
+    private const double TipKey = 1.21;
+    private const int TipTextSize = 11;
+
+    /// <summary>
+    /// How much larger the chosen field is drawn, as in style.css (.field-raised).
+    /// </summary>
+    private const double Raised = 1.16;
+
     // Small things shake less, or they lose their shape.
     private const double SmallWobble = Sketch.Wobble / 2;
 
@@ -67,6 +94,8 @@ public static class FieldDrawing
     private const int RingLayer = 11;
     private const int FootMarkerLayer = 12;
     private const int BarLayer = 13;
+    private const int DestinationLayer = 14;
+    private const int ArrowLayers = 15;
 
     /// <summary>
     /// The distance of the ring from the center of its field.
@@ -177,6 +206,63 @@ public static class FieldDrawing
     }
 
     /// <summary>
+    /// The outline of a field that something pulled over the map can be dropped on.
+    /// </summary>
+    public static string Destination(Hexagon hexagon)
+    {
+        return Sketch.Outline(HexLayout.CornerPoints(hexagon, Size * 0.9), SketchRandom.Of(hexagon, DestinationLayer), Sketch.Wobble * 0.8);
+    }
+
+    /// <summary>
+    /// An arrow from one field to another with the number of its units.
+    /// </summary>
+    /// <param name="lifted">Whether it starts on the chosen field.</param>
+    public static DrawnArrow Of(FieldArrow arrow, bool lifted)
+    {
+        Way way = new(arrow.From, arrow.To);
+        double from = Size * (lifted ? ArrowFromLifted : ArrowFrom);
+        double to = way.Length - Size * (lifted ? ArrowToLifted : ArrowTo);
+        // The direction is part of the dice: two arrows of a field are two lines.
+        SketchRandom random = SketchRandom.Of(arrow.From, ArrowLayers + (int)Math.Round(HexLayout.Degrees(arrow.From, arrow.To)));
+        string text = arrow.Count.ToString(CultureInfo.InvariantCulture);
+        return new DrawnArrow(
+            Sketch.Arrow(way.At(from, Size * ArrowAside), way.At(to, Size * ArrowAside), Size * ArrowHead, random, ArrowWobble),
+            ArrowWidth,
+            way.At((from + to) / 2 + (lifted ? Size * ArrowLabelAheadLifted : 0), Size * ArrowLabelAside),
+            text,
+            ArrowTextSize,
+            Math.Max(ArrowTextSize * 0.58, text.Length * ArrowTextSize * 0.35));
+    }
+
+    /// <summary>
+    /// The tip on the edge of the chosen field that points to a neighbor.
+    /// </summary>
+    public static DrawnTip Tip(Hexagon chosen, Hexagon neighbor)
+    {
+        Way way = new(chosen, neighbor);
+        string shape = "M" + string.Join('L', new[]
+        {
+            way.At(Size * TipBase, Size * TipHalfWidth),
+            way.At(Size * TipPoint, 0),
+            way.At(Size * TipBase, -Size * TipHalfWidth)
+        }.Select(Sketch.Point)) + "Z";
+        return new DrawnTip(shape, way.At(Size * TipKey, 0), TipTextSize);
+    }
+
+    /// <summary>
+    /// Where the signs of the ring are that can be pulled off the chosen field: the units that stand there.
+    /// </summary>
+    public static ImmutableArray<RingGrip> Grips(FieldChannels chosen)
+    {
+        ScreenPoint center = HexLayout.Center(chosen.Hexagon, Size);
+        return chosen.Ring is not { } ring
+            ? []
+            : [.. RingLayout.Of(ring.Parts)
+                .Where(span => span.Part.Kind == LineKind.Solid)
+                .Select(span => new RingGrip(span.Part.Unit, center.Polar(span.Middle, RingRadius * Raised), Size * RingSignSize * Raised))];
+    }
+
+    /// <summary>
     /// The <c>viewBox</c> of an SVG that holds the fields with a small margin.
     /// </summary>
     public static string ViewBox(IReadOnlyCollection<Hexagon> hexagons)
@@ -215,7 +301,8 @@ public static class FieldDrawing
             number.Pen,
             center,
             size,
-            number.Marker is { } marker ? new DrawnMarker(Highlight(number.Text, center, size, random, Sketch.Wobble), marker) : null);
+            number.Marker is { } marker ? new DrawnMarker(Highlight(number.Text, center, size, random, Sketch.Wobble), marker) : null,
+            number.Leaving);
     }
 
     private static DrawnNumber Foot(FootNumber number, ScreenPoint center, SketchRandom random)
@@ -264,13 +351,38 @@ public static class FieldDrawing
         double size = Size * (span.Part.Unit == Unit.Dot ? RingDotSize : RingSignSize);
         string line = RingLine(center, span.From + RingPartGap / 2, span.Middle - RingSignGap / 2, random)
             + RingLine(center, span.Middle + RingSignGap / 2, span.To - RingPartGap / 2, random);
-        return new DrawnRingPart(span.Part.Unit, line, SignPaths.Of(span.Part.Unit, center.Polar(span.Middle, RingRadius), size), span.Part.Kind);
+        return new DrawnRingPart(span.Part.Unit, line, SignPaths.Of(span.Part.Unit, center.Polar(span.Middle, RingRadius), size), span.Part.Kind, span.Part.Leaving);
     }
 
     // The smallest parts have no room for a line beside their sign.
     private static string RingLine(ScreenPoint center, double from, double to, SketchRandom random)
     {
         return to - from < RingShortest ? "" : Sketch.Arc(center, RingRadius, from, to, random, SmallWobble);
+    }
+
+    // The line from the center of one field to the center of another.
+    private readonly struct Way
+    {
+        private readonly ScreenPoint _start;
+        private readonly double _alongX;
+        private readonly double _alongY;
+
+        public Way(Hexagon from, Hexagon to)
+        {
+            _start = HexLayout.Center(from, Size);
+            ScreenPoint end = HexLayout.Center(to, Size);
+            Length = _start.DistanceTo(end);
+            _alongX = (end.X - _start.X) / Length;
+            _alongY = (end.Y - _start.Y) / Length;
+        }
+
+        public double Length { get; }
+
+        // So far along the way and so far to the right of it.
+        public ScreenPoint At(double along, double aside)
+        {
+            return new ScreenPoint(_start.X + _alongX * along - _alongY * aside, _start.Y + _alongY * along + _alongX * aside);
+        }
     }
 }
 
@@ -305,9 +417,9 @@ public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPa
 
 /// <summary>
 /// One part of a ring: its type, the <c>d</c> of its line, empty where only its sign has room, the
-/// <c>d</c> of the sign of its type, and its kind.
+/// <c>d</c> of the sign of its type, its kind, and whether some of it leave.
 /// </summary>
-public readonly record struct DrawnRingPart(Unit Unit, string Line, string Sign, LineKind Kind);
+public readonly record struct DrawnRingPart(Unit Unit, string Line, string Sign, LineKind Kind, bool Leaving);
 
 /// <summary>
 /// The bar of a field: the <c>d</c> of its outline, the width of that line, and the highlighter that
@@ -316,15 +428,32 @@ public readonly record struct DrawnRingPart(Unit Unit, string Line, string Sign,
 public readonly record struct DrawnBar(string Outline, double Width, DrawnMarker? Filling);
 
 /// <summary>
-/// A number of a field with its pen, its center and size, and the highlighter behind it if it has one.
+/// A number of a field with its pen, its center and size, the highlighter behind it if it has one, and
+/// whether everybody it counts leaves.
 /// </summary>
-public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker);
+public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker, bool Leaving = false);
 
 /// <summary>
 /// What marks a field as remembered: the <c>d</c> of its hatching with the pen of whoever is
 /// remembered there, and its age as a number with its center and size.
 /// </summary>
 public readonly record struct DrawnMemory(string Path, Pen Pen, string Age, ScreenPoint AgeCenter, int AgeSize);
+
+/// <summary>
+/// An arrow between two fields: the <c>d</c> of its line and head, the width of its line, and its
+/// label with its center, its size and the radius of the paper beneath it.
+/// </summary>
+public readonly record struct DrawnArrow(string Path, double Width, ScreenPoint LabelCenter, string Label, int LabelSize, double LabelRadius);
+
+/// <summary>
+/// A tip on the edge of the chosen field: the <c>d</c> of its shape, and the center and size of its key.
+/// </summary>
+public readonly record struct DrawnTip(string Path, ScreenPoint KeyCenter, int KeySize);
+
+/// <summary>
+/// The sign of a type on the ring of the chosen field, as the circle that is grabbed to pull it.
+/// </summary>
+public readonly record struct RingGrip(Unit Unit, ScreenPoint Center, double Radius);
 
 /// <summary>
 /// What a highlighter fills: the <c>d</c> of the shape and which highlighter it is.

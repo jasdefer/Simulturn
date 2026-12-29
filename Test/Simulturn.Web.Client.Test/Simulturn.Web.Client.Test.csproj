@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <None Include="..\..\Source\Simulturn.Web.Client\wwwroot\style.css" Link="style.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Source\Simulturn.Web.Client\wwwroot\drawn-order.js" Link="drawn-order.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Source\Simulturn.Web.Client\**\*.razor" Exclude="..\..\Source\Simulturn.Web.Client\bin\**;..\..\Source\Simulturn.Web.Client\obj\**" LinkBase="components" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,23 @@
+@* A tip on the edge of the chosen field, in ink like everything that is the interface, with the key that does the same. *@
+<g class="map-tip" role="button" aria-label="@($"Send them to the {HexLayout.DirectionName(Chosen, Tip.To)}")" aria-keyshortcuts="@Tip.Key" @onclick="() => OnClick.InvokeAsync()">
+    <path class="map-tip-paper" d="@_drawn.Path" />
+    <g><text class="map-tip-key" x="@Sketch.Number(_drawn.KeyCenter.X)" y="@Sketch.Number(_drawn.KeyCenter.Y)" font-size="@_drawn.KeySize">@Tip.Key</text></g>
+</g>
+
+@code {
+    private DrawnTip _drawn;
+
+    [Parameter, EditorRequired]
+    public Hexagon Chosen { get; set; }
+
+    [Parameter, EditorRequired]
+    public MapTip Tip { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _drawn = FieldDrawing.Tip(Chosen, Tip.To);
+    }
+}

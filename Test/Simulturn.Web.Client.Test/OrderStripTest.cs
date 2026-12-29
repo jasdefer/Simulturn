@@ -157,7 +157,7 @@ public sealed class OrderStripTest
         OrderStrip something = Strip(Ordering.Order(Sheet(), _home, Unit.Dot));
 
         nothing.Hint(rubbing: false).ShouldBeEmpty();
-        nothing.Hint(rubbing: true).ShouldBe("Nothing ordered here yet");
+        nothing.Hint(rubbing: true).ShouldBe("No training or construction to take back");
         something.Hint(rubbing: false).ShouldBe("Shift: take back");
         something.Hint(rubbing: true).ShouldBe("Take back: press its key or click it");
     }

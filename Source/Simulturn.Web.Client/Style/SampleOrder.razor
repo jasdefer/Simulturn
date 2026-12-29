@@ -15,7 +15,7 @@
     <div class="sheet plain-paper lines">
         @if (_ordered.Count > 0)
         {
-            <h4 class="slip-heading">Ordered</h4>
+            <h4 class="slip-heading" data-pen="heading">Ordered</h4>
         }
         @foreach (Orderable what in Orderable.All.Where(_ordered.ContainsKey))
         {

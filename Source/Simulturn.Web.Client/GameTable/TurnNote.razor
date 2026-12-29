@@ -1,13 +1,13 @@
-@* The note of a turn: which one lies on top and what you have in it. What the orders of the turn change stands in your pen (data-changes: the pen comes to it last, drawn-order.js). *@
+@* The note of a turn: which one lies on top and what you have in it. What the orders of the turn change stands in your pen, and the pen comes to it last (data-pen, drawn-order.js). *@
 <div class="turn-note pen-own">
     <h3>Turn <span class="number">@Numbers.Turn</span></h3>
     <div class="line-of-note">
         <span>Matter</span>
-        <span class="number" data-changes>
+        <span class="number" data-pen="value">
             @Numbers.Matter
             @if (Numbers.MatterAfterOrders != Numbers.Matter)
             {
-                <span class="ordered pen-text">→ @Numbers.MatterAfterOrders</span>
+                <span class="ordered pen-text" data-pen="ordered">→ @Numbers.MatterAfterOrders</span>
             }
         </span>
     </div>
@@ -20,11 +20,11 @@
     }
     <div class="line-of-note">
         <span>Space</span>
-        <span class="number" data-changes>
+        <span class="number" data-pen="value">
             @Numbers.UsedSpace
             @if (Numbers.OrderedSpace > 0)
             {
-                <span class="ordered pen-text">+@Numbers.OrderedSpace</span>
+                <span class="ordered pen-text" data-pen="ordered">+@Numbers.OrderedSpace</span>
             }
             / @Numbers.AvailableSpace
         </span>

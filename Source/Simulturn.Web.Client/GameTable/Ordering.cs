@@ -10,7 +10,8 @@ using Simulturn.Web.Client.Slips;
 namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>
-/// Entering the orders of a turn on its sheet, one at a time. Every function gives the sheet as it
+/// Entering what is trained and constructed on the sheet of a turn, one at a time; the movements are
+/// entered with <see cref="Moving"/>. Every function gives the sheet as it
 /// is afterwards; what the engine refuses leaves it as it was. So the commands on a sheet are valid
 /// at any time.
 /// </summary>
@@ -64,8 +65,10 @@ public static class Ordering
     }
 
     /// <summary>
-    /// The next field on which something can still be trained or constructed, in the order of the map
-    /// and around it once; the field itself if it is the only one, null if there is none.
+    /// The next field on which something can still be trained or constructed, or on which units that can
+    /// fight stand without an order, in the order of the map and around it once; the field itself if it is
+    /// the only one, null if there is none. A field somebody is sent from is done with moving: who stays
+    /// there does so on purpose.
     /// </summary>
     /// <param name="after">The field to go on from; without one it is the first of the map.</param>
     public static Hexagon? Next(PlayerSheet sheet, Hexagon? after)
@@ -74,8 +77,11 @@ public static class Ordering
         ImmutableArray<Hexagon> hexagons = sheet.View.GameSettings.Hexagons;
         int start = after is { } hexagon ? hexagons.IndexOf(hexagon) + 1 : 0;
         return hexagons[start..].Concat(hexagons[..start])
-            .Where(candidate => possible.On(candidate) is { } orders && !(orders.Training.IsEmpty && orders.Construction.IsEmpty))
+            .Where(candidate => possible.On(candidate) is { } orders &&
+                (!orders.Training.IsEmpty || !orders.Construction.IsEmpty || !(orders.Movable with { Dot = 0 }).IsEmpty && !IsMoving(candidate)))
             .Cast<Hexagon?>()
             .FirstOrDefault();
+
+        bool IsMoving(Hexagon candidate) => sheet.Commands.TryGetValue(candidate, out Command? command) && !command.Movements.IsEmpty;
     }
 }

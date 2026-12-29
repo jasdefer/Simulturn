@@ -601,6 +601,81 @@ button.slip-order:hover {
     font-size: var(--text-key);
 }
 
+/*
+    Who of a field goes where: a column for who stays and one per arrow, whose numbers are orders in
+    your pen. While the turn is open (.move-table-open) a number is a button that brings one more there.
+*/
+.move-table {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(22px, 1fr) repeat(calc(var(--arrows) + 1), minmax(0, 3rem));
+    align-items: center;
+    gap: 2px 4px;
+    margin-top: var(--gap-small);
+}
+
+.move-table > .slip-heading {
+    margin: 0;
+}
+
+.move-unit {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-small);
+}
+
+.move-cell {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 1.875rem;
+    padding: 0;
+    background: none;
+    border: none;
+    border-bottom: var(--stroke) solid transparent;
+    color: inherit;
+    font-size: var(--text);
+}
+
+.move-cell.slip-heading {
+    color: var(--muted);
+    font-size: var(--text-small);
+}
+
+.move-goes {
+    border-bottom: var(--stroke) dashed var(--pen);
+    color: var(--pen);
+}
+
+/* The arrow heads its column. */
+.move-goes:not(.number) {
+    border-bottom-color: transparent;
+}
+
+.move-none {
+    color: var(--muted);
+}
+
+button.move-cell:enabled {
+    cursor: pointer;
+    /* Two quick taps bring two and do not zoom. */
+    touch-action: manipulation;
+}
+
+button.move-cell:enabled:hover {
+    background-color: var(--paper-grain);
+}
+
+/* Its place is kept, so nothing jumps when it speaks. */
+.move-told {
+    margin-top: 4px;
+    min-height: 1.25rem;
+    font-size: var(--text-small);
+    line-height: 1.25rem;
+}
+
 /* What is lifted hears no keys, and a phone has none. */
 .closeup-large .order-key,
 .closeup-large .key-hint {
@@ -609,11 +684,13 @@ button.slip-order:hover {
 
 @media (max-width: 720px), (hover: none) {
     .order-key,
-    .key-hint {
+    .key-hint,
+    .map-tip-key {
         display: none;
     }
 
-    button.slip-order {
+    button.slip-order,
+    button.move-cell {
         min-height: var(--touch);
     }
 }
@@ -811,6 +888,99 @@ button.slip-order:hover {
 
 .remembered {
     opacity: 0.6;
+}
+
+/* Who is ordered to leave is still there, but pale. */
+.ring g,
+.map-text {
+    transition: opacity 0.15s;
+}
+
+.leaving {
+    opacity: 0.35;
+}
+
+/* An arrow between two fields: an edge of paper keeps it apart from what lies beneath. What is clicked is wider than its line. */
+.arrow-ground {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.arrow-label {
+    fill: var(--paper);
+    pointer-events: none;
+}
+
+/* What is still being pulled is no order yet. */
+.arrow-preview {
+    opacity: 0.6;
+}
+
+.arrow-target {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 16;
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+/* The tips on the edge of the chosen field, in ink. While Shift is held they step back like the strip. */
+.map-tip {
+    cursor: pointer;
+}
+
+.map-tip-paper {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+}
+
+.map-tip:hover .map-tip-paper {
+    fill: var(--ink);
+}
+
+.map-tip-key {
+    fill: var(--ink);
+    font-family: var(--hand);
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+.map-tip:hover .map-tip-key {
+    fill: var(--paper);
+}
+
+.map-tips-resting {
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+/* A sign on the ring of the chosen field: pulled, it takes only its type along. */
+.field-grip {
+    fill: transparent;
+    cursor: grab;
+}
+
+.field-grip:hover {
+    fill: var(--ink);
+    fill-opacity: 0.12;
+}
+
+/* While something is pulled over the map only its fields count, not what lies on them. */
+.map-pulling,
+.map-pulling .field-target {
+    cursor: grabbing;
+}
+
+.map-pulling .field-grip,
+.map-pulling .map-tip,
+.map-pulling .arrow-target {
+    pointer-events: none;
 }
 
 /* Inside a part with a fixed scheme the text takes the ink of that scheme. */

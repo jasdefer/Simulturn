@@ -1,0 +1,92 @@
+@using System.Collections.Immutable
+@using Simulturn.Core.Rules.Model.Commands
+@*
+    Who of a field goes where: a row per type, a column for who stays and one per arrow. While the
+    turn is open a click on a number brings one more there, and a click on an arrow takes all of it
+    back. While Shift is held (Rubbing) the arrows are red, as everything that a key takes back then.
+*@
+<div class="move-table @Pen.CssClass @(IsOpen ? "move-table-open" : "")" style="--arrows: @Movements.Length" role="group" aria-label="Who goes where" @onclick:stopPropagation>
+    <h4 class="slip-heading">Units</h4>
+    <span class="slip-heading move-cell">stay</span>
+    @foreach (MovementOrder movement in Movements)
+    {
+        @if (IsOpen)
+        {
+            <button @key="movement.Destination" type="button" class="move-cell move-goes" aria-label="@($"Take back who goes to the {DirectionOf(movement)}")" @onclick="() => OnTakeBack.InvokeAsync(movement.Destination)">
+                <ArrowSign From="Hexagon" To="movement.Destination" /><span class="slip-order-rubber" aria-hidden="true">×</span>
+            </button>
+        }
+        else
+        {
+            <span @key="movement.Destination" class="move-cell move-goes"><ArrowSign From="Hexagon" To="movement.Destination" /></span>
+        }
+    }
+    @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => Units[unit] > 0))
+    {
+        <span class="move-unit">
+            <UnitSign Unit="unit" Pen="@Pen.Own" />
+            @* With two arrows there is no room for the name beside the numbers. *@
+            @if (Movements.Length == 1)
+            {
+                <span>@unit</span>
+            }
+        </span>
+        @Cell(unit, Units[unit] - Movements.Sum(movement => movement.Army[unit]), null)
+        @foreach (MovementOrder movement in Movements)
+        {
+            @Cell(unit, movement.Army[unit], movement)
+        }
+    }
+</div>
+@if (IsOpen)
+{
+    <p class="move-told muted" aria-live="polite">@(Rubbing ? "Take back: press its key or click it" : Told ?? "A click on a number brings one more there")</p>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Hexagon Hexagon { get; set; }
+
+    /// <summary>Everybody who stands on the field until the turn is over.</summary>
+    [Parameter, EditorRequired]
+    public Army Units { get; set; }
+
+    [Parameter, EditorRequired]
+    public ImmutableArray<MovementOrder> Movements { get; set; }
+
+    /// <summary>Whether the keys take back now instead of sending.</summary>
+    [Parameter]
+    public bool Rubbing { get; set; }
+
+    /// <summary>Why the last click or key changed nothing.</summary>
+    [Parameter]
+    public string? Told { get; set; }
+
+    /// <summary>One more unit of a type goes to a field, or stays without one. Without it the table is only read.</summary>
+    [Parameter]
+    public EventCallback<(Unit Unit, Hexagon? Destination)> OnBring { get; set; }
+
+    /// <summary>Everybody who goes to the field stays after all.</summary>
+    [Parameter]
+    public EventCallback<Hexagon> OnTakeBack { get; set; }
+
+    private bool IsOpen => OnBring.HasDelegate;
+
+    private Pen Pen => Rubbing ? Pen.Red : Pen.Own;
+
+    private string DirectionOf(MovementOrder movement) => HexLayout.DirectionName(Hexagon, movement.Destination);
+
+    // Where all of a type are already, no more can be brought. While Shift is held a click means the whole arrow.
+    private RenderFragment Cell(Unit unit, int count, MovementOrder? movement)
+    {
+        string look = $"move-cell number {(movement is null ? "" : "move-goes")} {(count == 0 ? "move-none" : "")}";
+        bool clickable = IsOpen && (Rubbing ? movement is not null : count < Units[unit]);
+        string label = Rubbing ? $"Take back who goes to the {(movement is null ? "" : DirectionOf(movement))}" : movement is null ? $"One more {unit} stays" : $"One more {unit} goes to the {DirectionOf(movement)}";
+        return @<button @key="(unit, movement?.Destination)" type="button" class="@look" aria-label="@($"{count}: {label}")" disabled="@(!clickable)" data-pen="value" @onclick="() => Click(unit, movement)">@count</button>;
+    }
+
+    private Task Click(Unit unit, MovementOrder? movement)
+    {
+        return Rubbing && movement is not null ? OnTakeBack.InvokeAsync(movement.Destination) : OnBring.InvokeAsync((unit, movement?.Destination));
+    }
+}

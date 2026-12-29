@@ -3,7 +3,7 @@
     The slip of a field: how old the knowledge of it is, who has what on it, what is on its way, and
     the matter left. What there is nothing of is left out. Your own part starts with the strip that
     orders, if the turn is open, and directly below stands what comes, so an order appears where it
-    was given.
+    was given. Once some of your units leave, a table of who goes where takes the place of their list.
 *@
 <div class="slip-content">
     <SeenLast What="Field" Seen="Field.Seen" />
@@ -27,7 +27,7 @@
             }
             @if (!owner.Trainings.IsEmpty || !owner.Orders.Trainings.IsEmpty)
             {
-                <h4 class="slip-heading">In training</h4>
+                <h4 class="slip-heading" data-pen="heading">In training</h4>
                 @foreach (PendingOrder<Unit> training in owner.Orders.Trainings)
                 {
                     <OrderLine @key="training.Type" What="training.Type" Count="training.Count" ReadyOn="training.ReadyOn" Duration="training.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
@@ -43,7 +43,7 @@
             }
             @if (!owner.Constructions.IsEmpty || !owner.Orders.Constructions.IsEmpty)
             {
-                <h4 class="slip-heading">Under construction</h4>
+                <h4 class="slip-heading" data-pen="heading">Under construction</h4>
                 @foreach (PendingOrder<Building> construction in owner.Orders.Constructions)
                 {
                     <OrderLine @key="construction.Type" What="construction.Type" Count="construction.Count" ReadyOn="construction.ReadyOn" Duration="construction.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
@@ -65,7 +65,11 @@
                     <PendingTime ReadyOn="research.ReadyOn" TurnsPassed="research.TurnsPassed" Duration="research.Duration" />
                 </div>
             }
-            @if (!owner.Units.IsEmpty)
+            @if (own && Moves is not null)
+            {
+                @Moves
+            }
+            else if (!owner.Units.IsEmpty)
             {
                 <h4 class="slip-heading">Units</h4>
                 @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
@@ -118,6 +122,10 @@
     /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
     [Parameter]
     public RenderFragment? Strip { get; set; }
+
+    /// <summary>Who of your units goes where (<see cref="MoveTable"/>), if somebody goes.</summary>
+    [Parameter]
+    public RenderFragment? Moves { get; set; }
 
     /// <summary>One of an order is taken back. Without it the orders are only read.</summary>
     [Parameter]

@@ -118,6 +118,27 @@ public sealed class CommandsBuilder
     }
 
     /// <summary>
+    /// Takes back units on their way from the origin to the destination, as if they had never been
+    /// ordered to go. A movement without units is gone.
+    /// </summary>
+    /// <exception cref="ArgumentException">More units than are ordered to go there.</exception>
+    public CommandsBuilder TakeBackMovement(Hexagon origin, Hexagon destination, Army army)
+    {
+        Command command = On(origin);
+        MovementOrder? movement = command.Movements.FirstOrDefault(x => x.Destination == destination);
+        Army ordered = movement?.Army ?? Army.Empty;
+        Army left = ordered - army;
+        if (movement is null || EnumValues.Units.Any(unit => left[unit] < 0))
+        {
+            throw new ArgumentException($"{army} cannot be taken back from {origin} to {destination}, only {ordered} is ordered.", nameof(army));
+        }
+        return Replace(origin, command with
+        {
+            Movements = left.IsEmpty ? command.Movements.Remove(movement) : command.Movements.Replace(movement, movement with { Army = left })
+        });
+    }
+
+    /// <summary>
     /// The commands as they are handed in.
     /// </summary>
     public ImmutableDictionary<Hexagon, Command> ToImmutable()

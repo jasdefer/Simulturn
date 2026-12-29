@@ -8,6 +8,7 @@ using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
+using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Sample;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Slips;
@@ -107,8 +108,8 @@ public sealed class OrderingTest
     }
 
     /// <summary>
-    /// The promise of the strip: whatever is clicked in whatever order, the commands stay valid, and
-    /// what cannot be ordered always says why.
+    /// The promise of the slip and the map: whatever is clicked and sent in whatever order, the
+    /// commands stay valid, and what cannot be ordered always says why.
     /// </summary>
     [Test]
     [Arguments(MapType.HomeOnly)]
@@ -133,12 +134,38 @@ public sealed class OrderingTest
             {
                 Hexagon hexagon = hexagons[random.Next(hexagons.Length)];
                 Orderable what = Orderable.All[random.Next(Orderable.All.Length)];
-                sheet = random.Next(4) == 0 ? Ordering.TakeBack(sheet, hexagon, what) : Ordering.Order(sheet, hexagon, what);
+                sheet = random.Next(4) switch
+                {
+                    0 => Ordering.TakeBack(sheet, hexagon, what),
+                    1 => Ordering.Order(sheet, hexagon, what),
+                    _ => AnyMove(sheet, hexagon, random)
+                };
 
                 CommandValidator.Validate(sheet.View, sheet.Commands).ShouldBeEmpty($"turn {turn}, {what} on {hexagon}");
                 CheckStrip(sheet, hexagon);
             }
         }
+    }
+
+    private static PlayerSheet AnyMove(PlayerSheet sheet, Hexagon hexagon, Random random)
+    {
+        Hexagon neighbor = hexagon + Hexagon.Directions[random.Next(6)];
+        Unit unit = Enum.GetValues<Unit>()[random.Next(4)];
+        Moved moved = random.Next(6) switch
+        {
+            0 => Moving.TakeBack(sheet, hexagon, neighbor),
+            1 => Moving.Bring(sheet, hexagon, unit, null),
+            2 => Moving.Bring(sheet, hexagon, unit, neighbor),
+            3 => Moving.Pull(sheet, new FieldPull(hexagon, neighbor, unit)),
+            _ => Moving.Send(sheet, hexagon, neighbor)
+        };
+
+        if (moved.Refusal is { } refusal)
+        {
+            moved.Sheet.ShouldBeSameAs(sheet);
+            Moving.Sentence(refusal).ShouldNotBeNullOrWhiteSpace();
+        }
+        return moved.Sheet;
     }
 
     // The strip offers what the engine says is possible, and has a word and a sentence for the rest.

@@ -8,14 +8,18 @@ namespace Simulturn.Web.Client.Sheets;
 
 /// <summary>
 /// What the player of a sheet ordered on one field in the turn of the sheet, told like what is
-/// already on its way. It belongs to the <see cref="FieldOwner"/> who ordered. The movements are not
-/// in it: they belong between two fields.
+/// already on its way. It belongs to the <see cref="FieldOwner"/> who ordered.
 /// </summary>
-public sealed record FieldOrders(ImmutableArray<PendingOrder<Unit>> Trainings, ImmutableArray<PendingOrder<Building>> Constructions, PendingOrder<Upgrade>? Research)
+/// <param name="Movements">Who leaves the field and where to, one entry per destination.</param>
+public sealed record FieldOrders(
+    ImmutableArray<PendingOrder<Unit>> Trainings,
+    ImmutableArray<PendingOrder<Building>> Constructions,
+    PendingOrder<Upgrade>? Research,
+    ImmutableArray<MovementOrder> Movements)
 {
-    public static FieldOrders None { get; } = new([], [], null);
+    public static FieldOrders None { get; } = new([], [], null, []);
 
-    public bool IsEmpty => Trainings.IsEmpty && Constructions.IsEmpty && Research is null;
+    public bool IsEmpty => Trainings.IsEmpty && Constructions.IsEmpty && Research is null && Movements.IsEmpty;
 
     public static FieldOrders Of(PlayerSheet sheet, Hexagon hexagon)
     {
@@ -39,6 +43,7 @@ public sealed record FieldOrders(ImmutableArray<PendingOrder<Unit>> Trainings, I
             ],
             command.Research is Upgrade upgrade && settings.NextUpgradeLevel(upgrade, view.PlayerState.UpgradeLevels.GetValueOrDefault(upgrade)) is { } level
                 ? PendingOrder.Of(turn, upgrade, 1, Schedule.ResearchCompletion(turn, level), level.Duration)
-                : null);
+                : null,
+            [.. command.Movements.Where(movement => !movement.Army.IsEmpty)]);
     }
 }

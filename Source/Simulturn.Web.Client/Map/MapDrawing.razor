@@ -1,6 +1,13 @@
 @using System.Collections.Immutable
-@* The map of a game as one drawing. It draws the channels of its fields and fills the place it is given. The chosen field is lifted off it. *@
-<svg class="map-drawing" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg">
+@*
+    The map of a game as one drawing. It draws the channels of its fields and the arrows between them,
+    and fills the place it is given. The chosen field is lifted off it, with a tip on every edge its
+    units can leave over. With the mouse something can be pulled from one field to another: the map
+    shows where it can go and what would come of it (Preview), and tells once it is dropped. What that
+    means is up to whoever uses it.
+*@
+<svg class="map-drawing @(_pull is { Away: true } ? "map-pulling" : "")" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg"
+     @onpointerup="WhilePulling(Drop)" @onpointerleave="WhilePulling(Lose)" @onpointercancel="WhilePulling(Lose)">
     <g>
         @foreach (string edge in _grid)
         {
@@ -11,16 +18,42 @@
     {
         <MapField Field="field" />
     }
+    @if (_pull is { Away: true } pulled)
+    {
+        @foreach (Hexagon destination in pulled.Destinations)
+        {
+            <path class="line line-dotted" d="@FieldDrawing.Destination(destination)" stroke-width="1.8" />
+        }
+    }
     @if (OnChoose.HasDelegate)
     {
         @foreach (FieldChannels field in Fields)
         {
-            <path class="field-target" d="@FieldDrawing.Shape(HexLayout.Center(field.Hexagon, FieldDrawing.Size))" @onclick="() => OnChoose.InvokeAsync(field.Hexagon)" />
+            <path class="field-target" d="@FieldDrawing.Shape(HexLayout.Center(field.Hexagon, FieldDrawing.Size))" @onclick="() => Click(field.Hexagon)"
+                  @onpointerdown="press => Grab(press, field.Hexagon, null)" @onpointerenter="WhilePulling(() => Enter(field.Hexagon))" @onpointerleave="WhilePulling(Leave)" />
         }
     }
-    @if (Fields.FirstOrDefault(field => field.Hexagon == Chosen) is { } chosen)
+    @if (_chosen is { } chosen)
     {
         <LiftedField @key="chosen.Hexagon" Field="chosen" />
+        @if (Destinations is not null)
+        {
+            @foreach (RingGrip grip in FieldDrawing.Grips(chosen))
+            {
+                <circle class="field-grip" cx="@Sketch.Number(grip.Center.X)" cy="@Sketch.Number(grip.Center.Y)" r="@Sketch.Number(grip.Radius)" @onclick="() => Click(chosen.Hexagon)"
+                        @onpointerdown="press => Grab(press, chosen.Hexagon, grip.Unit)" @onpointerleave="WhilePulling(Leave)" />
+            }
+        }
+        <g class="map-tips @(Rubbing ? "map-tips-resting" : "")">
+            @foreach (MapTip tip in Tips)
+            {
+                <MapTipSign @key="tip.To" Chosen="chosen.Hexagon" Tip="tip" OnClick="() => OnTip.InvokeAsync(tip.To)" />
+            }
+        </g>
+    }
+    @foreach (FieldArrow arrow in ShownArrows)
+    {
+        <MapArrow @key="(arrow.From, arrow.To)" Arrow="arrow" Lifted="arrow.From == Chosen" IsPreview="!Arrows.Contains(arrow)" OnTakeBack="@(arrow.From == Chosen ? OnTakeBack : default)" />
     }
 </svg>
 
@@ -28,9 +61,15 @@
     private string _viewBox = "0 0 0 0";
     private ImmutableArray<string> _grid = [];
     private ImmutableArray<DrawnField> _fields = [];
+    private FieldChannels? _chosen;
+    private HeldPull? _pull;
+    private bool _ignoresClick;
 
     [Parameter, EditorRequired]
     public IReadOnlyList<FieldChannels> Fields { get; set; } = [];
+
+    [Parameter]
+    public IReadOnlyList<FieldArrow> Arrows { get; set; } = [];
 
     /// <summary>The field that is lifted off the map, if one is chosen.</summary>
     [Parameter]
@@ -40,11 +79,114 @@
     [Parameter]
     public EventCallback<Hexagon> OnChoose { get; set; }
 
+    /// <summary>The tips on the edge of the chosen field.</summary>
+    [Parameter]
+    public IReadOnlyList<MapTip> Tips { get; set; } = [];
+
+    /// <summary>A tip was clicked: the neighbor it points to.</summary>
+    [Parameter]
+    public EventCallback<Hexagon> OnTip { get; set; }
+
+    /// <summary>An arrow of the chosen field was clicked. Without it the arrows are only looked at.</summary>
+    [Parameter]
+    public EventCallback<FieldArrow> OnTakeBack { get; set; }
+
+    /// <summary>Whether the keys take back now instead of ordering: the tips step back.</summary>
+    [Parameter]
+    public bool Rubbing { get; set; }
+
+    /// <summary>
+    /// Where something pulled off a field, or the units of one type off the ring of the chosen one, can
+    /// be dropped; nowhere if nothing can be pulled there. Without it nothing can be pulled at all.
+    /// </summary>
+    [Parameter]
+    public Func<Hexagon, Unit?, ImmutableArray<Hexagon>>? Destinations { get; set; }
+
+    /// <summary>The arrows as they would be if it was dropped there, shown while the mouse is on the field.</summary>
+    [Parameter]
+    public Func<FieldPull, IReadOnlyList<FieldArrow>>? Preview { get; set; }
+
+    /// <summary>Something was pulled onto one of its destinations and dropped there.</summary>
+    [Parameter]
+    public EventCallback<FieldPull> OnPull { get; set; }
+
+    private IReadOnlyList<FieldArrow> ShownArrows => _pull?.Target is { } target && Preview is not null ? Preview(target) : Arrows;
+
+    /// <summary>
+    /// Lets go of what is being pulled, and nothing happens. Says whether something was.
+    /// </summary>
+    public bool LetGo()
+    {
+        bool held = _pull is not null;
+        _pull = null;
+        return held;
+    }
+
     protected override void OnParametersSet()
     {
         HashSet<Hexagon> hexagons = [.. Fields.Select(field => field.Hexagon)];
         _grid = FieldDrawing.Grid(hexagons);
         _fields = [.. Fields.Select(FieldDrawing.Of)];
+        _chosen = Fields.FirstOrDefault(field => field.Hexagon == Chosen);
         _viewBox = FieldDrawing.ViewBox(hexagons);
+    }
+
+    // The mouse is followed only while it pulls something: every event draws the map again.
+    private EventCallback<PointerEventArgs> WhilePulling(Func<Task> follow)
+    {
+        return _pull is null ? default : EventCallback.Factory.Create<PointerEventArgs>(this, follow);
+    }
+
+    private EventCallback<PointerEventArgs> WhilePulling(Action follow)
+    {
+        return _pull is null ? default : EventCallback.Factory.Create<PointerEventArgs>(this, follow);
+    }
+
+    // With a finger the page is scrolled, so only a mouse or a pen pulls.
+    private void Grab(PointerEventArgs press, Hexagon hexagon, Unit? only)
+    {
+        _ignoresClick = false;
+        if (Destinations is null || press.Button != 0 || press.PointerType == "touch")
+        {
+            return;
+        }
+
+        ImmutableArray<Hexagon> destinations = Destinations(hexagon, only);
+        _pull = destinations.IsEmpty ? null : new HeldPull(hexagon, only, destinations, Over: null, Away: false);
+    }
+
+    private void Enter(Hexagon hexagon) => _pull = _pull! with { Over = hexagon };
+
+    private void Lose() => LetGo();
+
+    // Only once it has left the place where it was pressed is it a pull and no click any more.
+    private void Leave() => _pull = _pull! with { Over = null, Away = true };
+
+    private async Task Drop()
+    {
+        HeldPull pull = _pull!;
+        _pull = null;
+        // Back on the field it came from: the browser takes that for a click.
+        _ignoresClick = pull.Away;
+        if (pull.Target is { } target)
+        {
+            await OnPull.InvokeAsync(target);
+        }
+    }
+
+    private async Task Click(Hexagon hexagon)
+    {
+        if (!_ignoresClick)
+        {
+            await OnChoose.InvokeAsync(hexagon);
+        }
+        _ignoresClick = false;
+    }
+
+    /// <param name="Over">The field the mouse is on.</param>
+    /// <param name="Away">Whether the mouse has left the place where it was pressed.</param>
+    private sealed record HeldPull(Hexagon From, Unit? Only, ImmutableArray<Hexagon> Destinations, Hexagon? Over, bool Away)
+    {
+        public FieldPull? Target => Over is { } over && Destinations.Contains(over) ? new FieldPull(From, over, Only) : null;
     }
 }

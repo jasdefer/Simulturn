@@ -1,4 +1,4 @@
-@* One field as FieldDrawing draws it: wash or hatching, border, ring, bar, highlighter and number, and the foot or the age, in this order from the bottom. A sign on its way tells its type, so that a script finds the one that was ordered. *@
+@* One field as FieldDrawing draws it: wash or hatching, border, ring, bar, highlighter and number, and the foot or the age, in this order from the bottom. What an order changes tells the pen what it is (data-pen, drawn-order.js), a part of the ring on its way also its type. *@
 <g>
     @if (Field.Area is { } area)
     {
@@ -10,22 +10,22 @@
     }
     @if (Field.Border is { } border)
     {
-        <g class="border @border.Pen.CssClass">
+        <g class="border @border.Pen.CssClass" data-pen="border">
             <Stroke Path="@border.Path" Kind="border.Kind" Width="border.Width" />
         </g>
     }
     @if (Field.Ring is { } ring)
     {
-        <g class="ring @ring.Pen.CssClass @Remembered(ring.Remembered)">
+        <g class="ring @ring.Pen.CssClass @Remembered(ring.Remembered)" data-pen="ring">
             @foreach (DrawnRingPart part in ring.Parts)
             {
                 bool coming = part.Kind != LineKind.Solid;
-                <g data-coming="@(coming ? part.Unit.ToString() : null)">
+                <g class="@Leaving(part.Leaving)" data-order="@(coming ? part.Unit.ToString() : null)">
                     @if (part.Line.Length > 0)
                     {
                         <Stroke Path="@part.Line" Kind="part.Kind" Width="ring.Width" />
                     }
-                    <path class="@(coming ? "sign-unit-coming" : "sign-unit")" d="@part.Sign" />
+                    <path class="@(coming ? "sign-unit-coming" : "sign-unit")" data-pen="@(coming ? "sign" : null)" d="@part.Sign" />
                 </g>
             }
         </g>
@@ -44,7 +44,7 @@
         {
             <path class="@marker.Kind.CssClass" d="@marker.Path" />
         }
-        <g><text class="map-text @number.Pen.CssClass @Remembered(Field.Memory is not null)" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
+        <g><text class="map-text @number.Pen.CssClass @Remembered(Field.Memory is not null) @Leaving(number.Leaving)" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
     }
     @if (Field.Memory is { } memory)
     {
@@ -57,6 +57,8 @@
     public DrawnField Field { get; set; } = null!;
 
     private static string Remembered(bool remembered) => remembered ? "remembered" : "";
+
+    private static string Leaving(bool leaving) => leaving ? "leaving" : "";
 
     private IEnumerable<DrawnNumber> Numbers => new[] { Field.Number, Field.Foot }.OfType<DrawnNumber>();
 }
