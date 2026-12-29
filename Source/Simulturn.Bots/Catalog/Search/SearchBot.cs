@@ -39,7 +39,7 @@ public sealed class SearchBot : IBot
     /// What all strategies of the bot have in common. It is a measure for other bots and so keeps
     /// playing as it was measured, without what the steward has learned since.
     /// </summary>
-    private static readonly Strategy _basis = new() { SecuresDots = false, Detours = false };
+    private static readonly Strategy _basis = new() { SecuresDots = false, Detours = false, ForwardFirst = false };
 
     /// <summary>
     /// What the bot does unless something else is clearly better.

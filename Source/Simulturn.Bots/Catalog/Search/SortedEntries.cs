@@ -3,22 +3,22 @@ using Simulturn.Core.Rules.Model;
 namespace Simulturn.Bots.Catalog.Search;
 
 /// <summary>
-/// The entries of a dictionary in the order of their keys: a dictionary has another order in every
+/// The entries of a dictionary in an order of their hexagons: a dictionary has another order in every
 /// run of the program, and a bot that goes by it plays a game only once.
 /// </summary>
 internal static class SortedEntries
 {
-    public static IReadOnlyList<KeyValuePair<Hexagon, TValue>> ByHexagon<TValue>(ImmutableDictionary<Hexagon, TValue> entries)
+    public static IReadOnlyList<KeyValuePair<Hexagon, TValue>> ByHexagon<TValue>(ImmutableDictionary<Hexagon, TValue> entries, Comparison<Hexagon> order)
     {
-        return InOrder(entries, (x, y) => x.CompareTo(y));
+        return InOrder(entries, order);
     }
 
     /// <summary>
     /// What completes first comes first, then in the order of the hexagons.
     /// </summary>
-    public static IReadOnlyList<KeyValuePair<TurnHexagon, TValue>> ByTurn<TValue>(ImmutableDictionary<TurnHexagon, TValue> entries)
+    public static IReadOnlyList<KeyValuePair<TurnHexagon, TValue>> ByTurn<TValue>(ImmutableDictionary<TurnHexagon, TValue> entries, Comparison<Hexagon> order)
     {
-        return InOrder(entries, (x, y) => x.Turn != y.Turn ? x.Turn.CompareTo(y.Turn) : x.Hexagon.CompareTo(y.Hexagon));
+        return InOrder(entries, (x, y) => x.Turn != y.Turn ? x.Turn.CompareTo(y.Turn) : order(x.Hexagon, y.Hexagon));
     }
 
     private static List<KeyValuePair<TKey, TValue>> InOrder<TKey, TValue>(ImmutableDictionary<TKey, TValue> entries, Comparison<TKey> compare)

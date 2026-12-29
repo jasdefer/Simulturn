@@ -22,7 +22,7 @@ internal sealed partial class Steward
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
             int fighters = field.Army.Total - field.Army.Dot;
-            if (fighters > size || (fighters == size && hexagon.CompareTo(main) < 0))
+            if (fighters > size || (fighters == size && _order(hexagon, main) < 0))
             {
                 size = fighters;
                 main = hexagon;
@@ -105,7 +105,7 @@ internal sealed partial class Steward
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
             int distance = from.DistanceTo(hexagon);
-            if (field.Buildings.IsEmpty || distance > _strategy.DefenseRange || (best is Hexagon other && (distance > from.DistanceTo(other) || (distance == from.DistanceTo(other) && hexagon.CompareTo(other) > 0))))
+            if (field.Buildings.IsEmpty || distance > _strategy.DefenseRange || (best is Hexagon other && (distance > from.DistanceTo(other) || (distance == from.DistanceTo(other) && _order(hexagon, other) > 0))))
             {
                 continue;
             }
@@ -194,7 +194,7 @@ internal sealed partial class Steward
         foreach ((_, Hexagon hexagon, Army enemy) in _enemies)
         {
             int fighters = enemy.Total - enemy.Dot;
-            if (hexagon.DistanceTo(main) != 1 || fighters < most || fighters == 0 || (fighters == most && hexagon.CompareTo(best!.Value) > 0))
+            if (hexagon.DistanceTo(main) != 1 || fighters < most || fighters == 0 || (fighters == most && _order(hexagon, best!.Value) > 0))
             {
                 continue;
             }
@@ -301,7 +301,7 @@ internal sealed partial class Steward
                 continue;
             }
             int distance = main.DistanceTo(hexagon);
-            if (distance < bestDistance || (distance == bestDistance && hexagon.CompareTo(best!.Value) < 0))
+            if (distance < bestDistance || (distance == bestDistance && _order(hexagon, best!.Value) < 0))
             {
                 best = hexagon;
                 bestDistance = distance;
@@ -355,7 +355,7 @@ internal sealed partial class Steward
                 return;
             }
             double score = value / (_strategy.DistanceOffset + distance);
-            if (score < bestScore || (score == bestScore && hexagon.CompareTo(best!.Value) >= 0))
+            if (score < bestScore || (score == bestScore && _order(hexagon, best!.Value) >= 0))
             {
                 return;
             }
@@ -386,7 +386,7 @@ internal sealed partial class Steward
                 continue;
             }
             int distance = main.DistanceTo(hexagon);
-            if ((distance < bestDistance || (distance == bestDistance && hexagon.CompareTo(best!.Value) < 0)) && BeatsGuard(army, guard))
+            if ((distance < bestDistance || (distance == bestDistance && _order(hexagon, best!.Value) < 0)) && BeatsGuard(army, guard))
             {
                 best = hexagon;
                 bestDistance = distance;
@@ -446,7 +446,7 @@ internal sealed partial class Steward
             {
                 distance += enemy.DistanceTo(hexagon);
             }
-            if (distance < bestDistance || (distance == bestDistance && hexagon.CompareTo(best) < 0))
+            if (distance < bestDistance || (distance == bestDistance && _order(hexagon, best) < 0))
             {
                 best = hexagon;
                 bestDistance = distance;
@@ -485,7 +485,7 @@ internal sealed partial class Steward
                     cost += ratio >= 3 ? 0.1 : ratio > 1 ? 1 : 100;
                 }
             }
-            if (cost < bestCost || (cost == bestCost && next.CompareTo(best) < 0))
+            if (cost < bestCost || (cost == bestCost && _order(next, best) < 0))
             {
                 best = next;
                 bestCost = cost;
@@ -517,7 +517,7 @@ internal sealed partial class Steward
         int least = int.MaxValue;
         foreach (Hexagon next in from.Neighbors())
         {
-            if (distances.TryGetValue(next, out int distance) && (distance < least || (distance == least && next.CompareTo(best) < 0)))
+            if (distances.TryGetValue(next, out int distance) && (distance < least || (distance == least && _order(next, best) < 0)))
             {
                 best = next;
                 least = distance;

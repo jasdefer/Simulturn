@@ -127,4 +127,32 @@ public sealed class StewardTest
 
         commands.Values.ShouldAllBe(x => x.Training.IsEmpty);
     }
+
+    [Test]
+    [MethodDataSource(typeof(MatchCases), nameof(MatchCases.MapTypes))]
+    public void BothSeats_OrderTheSameOnAMapTurnedAround(MapType type)
+    {
+        // As long as both order the same, the state stays the same for both.
+        GameState state = new(DefaultSettings.Create(MapGeneratorOptions.Of(type)));
+        Strategy strategy = new() { Fields = 2 };
+        for (int turn = 1; turn <= 60; turn++)
+        {
+            Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = state.PlayerIds.ToDictionary(x => x, x => Steward.Orders(state, x, strategy));
+
+            Describe(commands[state.PlayerIds[1]], sixths: 3).ShouldBe(Describe(commands[state.PlayerIds[0]], sixths: 0), $"turn {turn}");
+
+            state = state.AfterTurn(commands);
+        }
+    }
+
+    /// <summary>
+    /// The commands on the map turned by so many times 60°.
+    /// </summary>
+    private static string Describe(IReadOnlyDictionary<Hexagon, Command> commands, int sixths)
+    {
+        return string.Join(Environment.NewLine, commands
+            .Where(x => !x.Value.IsEmpty)
+            .OrderBy(x => x.Key.Rotate(sixths))
+            .Select(x => $"{x.Key.Rotate(sixths)}: train {x.Value.Training}, construct {x.Value.Construction}, research {x.Value.Research}, move {string.Join(" and ", x.Value.Movements.Select(y => $"{y.Army} to {y.Destination.Rotate(sixths)}").Order(StringComparer.Ordinal))}"));
+    }
 }

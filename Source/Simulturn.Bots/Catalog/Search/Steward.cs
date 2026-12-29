@@ -48,6 +48,10 @@ internal sealed partial class Steward
     private Compound _allBuildings;
 
     private readonly Hexagon? _post;
+    /// <summary>
+    /// Which of two hexagons comes first where nothing else tells them apart.
+    /// </summary>
+    private readonly Comparison<Hexagon> _order;
 
     private Steward(GameState state, string playerId, Intent intent, Hexagon? post)
     {
@@ -58,6 +62,7 @@ internal sealed partial class Steward
         _intent = intent;
         _strategy = intent.Strategy;
         _post = post;
+        _order = _strategy.ForwardFirst ? SeatOrder.Of(_settings, playerId) : SeatOrder.Plain;
     }
 
     /// <summary>
@@ -124,14 +129,14 @@ internal sealed partial class Steward
 
     /// <summary>
     /// Reads the state into the fields of this class. A dictionary has another order in every run of
-    /// the program, so everything is read in the order of the hexagons, and all loops over the fields
-    /// and the opponents that follow keep it: otherwise a game could not be played again.
+    /// the program, so everything is read in a fixed order of the hexagons, and all loops over the
+    /// fields and the opponents that follow keep it: otherwise a game could not be played again.
     /// </summary>
     private void Survey()
     {
         _matter = _me.Matter;
         _space = _me.AvailableSpace - _me.UsedSpace;
-        foreach ((Hexagon hexagon, Army army) in SortedEntries.ByHexagon(_me.Armies))
+        foreach ((Hexagon hexagon, Army army) in SortedEntries.ByHexagon(_me.Armies, _order))
         {
             Field field = On(hexagon);
             field.Army = army;
@@ -139,13 +144,13 @@ internal sealed partial class Steward
             _ownFighters += army with { Dot = 0 };
             _dots += army.Dot;
         }
-        foreach ((Hexagon hexagon, Compound compound) in SortedEntries.ByHexagon(_me.Compounds))
+        foreach ((Hexagon hexagon, Compound compound) in SortedEntries.ByHexagon(_me.Compounds, _order))
         {
             On(hexagon).Buildings = compound;
             _bases.Add(hexagon);
             _allBuildings += compound;
         }
-        foreach ((TurnHexagon key, Compound compound) in SortedEntries.ByTurn(_me.Constructions))
+        foreach ((TurnHexagon key, Compound compound) in SortedEntries.ByTurn(_me.Constructions, _order))
         {
             Field field = On(key.Hexagon);
             field.Constructions += compound;
@@ -153,13 +158,13 @@ internal sealed partial class Steward
             _allBuildings += compound;
             _pendingSpace += compound * _settings.ProvidedSpace;
         }
-        foreach ((TurnHexagon key, Army army) in SortedEntries.ByTurn(_me.Trainings))
+        foreach ((TurnHexagon key, Army army) in SortedEntries.ByTurn(_me.Trainings, _order))
         {
             On(key.Hexagon).Trainings += army;
             _trainingDots += army.Dot;
             _trainingFighters += army with { Dot = 0 };
         }
-        foreach ((Hexagon hexagon, _) in SortedEntries.ByHexagon(_me.Researches))
+        foreach ((Hexagon hexagon, _) in SortedEntries.ByHexagon(_me.Researches, _order))
         {
             On(hexagon).FreeDots--;
         }
@@ -170,12 +175,12 @@ internal sealed partial class Steward
                 continue;
             }
             PlayerState player = _state.PlayerStates[id];
-            foreach ((Hexagon hexagon, Army army) in SortedEntries.ByHexagon(player.Armies))
+            foreach ((Hexagon hexagon, Army army) in SortedEntries.ByHexagon(player.Armies, _order))
             {
                 _enemies.Add((id, hexagon, army));
                 _enemyFighters += army with { Dot = 0 };
             }
-            foreach ((Hexagon hexagon, Compound compound) in SortedEntries.ByHexagon(player.Compounds))
+            foreach ((Hexagon hexagon, Compound compound) in SortedEntries.ByHexagon(player.Compounds, _order))
             {
                 _enemyBuildings.Add((hexagon, compound));
             }

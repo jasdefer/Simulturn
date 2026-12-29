@@ -242,7 +242,7 @@ internal sealed partial class Steward
                 enemy = Math.Min(enemy, other.DistanceTo(hexagon));
             }
             double score = (field.Buildings.IsEmpty ? -20 : 0) + Math.Min(enemy, 100) + (Count(field.Buildings) * 0.5) + (EnemiesWithin(hexagon, 1, false).IsEmpty ? 0 : -50);
-            if (score > bestScore || (score == bestScore && hexagon.CompareTo(best!.Value) < 0))
+            if (score > bestScore || (score == bestScore && _order(hexagon, best!.Value) < 0))
             {
                 best = hexagon;
                 bestScore = score;

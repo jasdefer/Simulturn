@@ -179,6 +179,13 @@ public sealed record Strategy
     public bool Detours { get; init; } = true;
 
     /// <summary>
+    /// Whether the player takes the hexagon further ahead where two are equally good, as seen from
+    /// its seat (<see cref="SeatOrder"/>). Otherwise the order of the hexagons decides, which sends
+    /// one seat ahead and holds the other one back.
+    /// </summary>
+    public bool ForwardFirst { get; init; } = true;
+
+    /// <summary>
     /// The strength and the size of an army that settles a hexagon next to an opponent.
     /// </summary>
     public double EscortRatio { get; init; } = 1.2;
