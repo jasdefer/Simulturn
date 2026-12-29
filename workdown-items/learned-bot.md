@@ -84,6 +84,7 @@ Damit es niemand noch einmal versucht, ohne zu wissen, dass es schon gemessen is
 
 - **Karten mit Wachen** sind sein schwächster Typ. Auf den fast festen hängt es davon ab, wo das zweite Feld liegt: je nach Lage 42 bis 88 % gegen `search`, bei nur rund 20 Partien je Lage. Eine gemeinsame Ursache ist nicht gefunden.
 - **Auf beiden Kartenarten gelernt** sind nur die Zahlen für freie Felder. Die für Karten mit Wachen und für Karten ohne freie Felder stammen von den wechselnden Karten allein. Der Lauf für die Wachen auf beiden Kartenarten ist nach wenigen Minuten abgebrochen, dort kann also noch etwas zu holen sein (`learn --Maps Guarded`, rund anderthalb Stunden).
+- **Gelernt wird mit 7 Zügen Tiefe** statt mit 10, um Zeit zu sparen. Ob volle Tiefe bessere Zahlen gäbe, ist nicht gemessen.
 - **Partien ohne Sieger.** Gegen die drei Regel-Bots sind es 59 von 2.160, davon 41 auf Karten ohne freie Felder. Beide Seiten tauschen ihre Einheiten ab, bis die Materie der Karte verbraucht ist, und dann fehlen dem Bot ein, zwei Kämpfer für die 30 Panzerung einer Plane. Zehn Züge vorher sieht er das nicht kommen.
 - Alle Messungen laufen gegen Bots und zu zweit. Mit drei und sechs Spielern gibt er gültige Befehle, wie gut er dort spielt, ist nicht gemessen.
 - Wie er gegen Menschen spielt, ist offen. Er nimmt an, dass sein Gegenüber spielt wie er selbst.

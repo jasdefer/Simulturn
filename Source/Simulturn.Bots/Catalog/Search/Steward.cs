@@ -8,8 +8,10 @@ namespace Simulturn.Bots.Catalog.Search;
 
 /// <summary>
 /// Plays one turn of one player by a <see cref="Strategy"/>, on a full game state. It is made to
-/// be asked thousands of times per turn of the real game, so it holds nothing between turns. Every
-/// number it decides by is one of the strategy; a price, a duration or a fight comes from the engine.
+/// be asked thousands of times per turn of the real game, so it holds nothing between turns. What
+/// the player is after and how careful it is are numbers of the strategy. Fixed here are only the
+/// weights by which it picks a hexagon to flee to, to build or to settle on and a way past others;
+/// a price, a duration or a fight comes from the engine.
 /// </summary>
 internal sealed partial class Steward
 {
@@ -29,6 +31,7 @@ internal sealed partial class Steward
     private readonly CommandsBuilder _commands = new();
 
     private readonly Dictionary<Hexagon, Field> _fields = [];
+
     /// <summary>
     /// The hexagons with own buildings.
     /// </summary>
@@ -48,6 +51,7 @@ internal sealed partial class Steward
     private Compound _allBuildings;
 
     private readonly Hexagon? _post;
+
     /// <summary>
     /// Which of two hexagons comes first where nothing else tells them apart.
     /// </summary>
