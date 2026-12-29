@@ -1,0 +1,26 @@
+.order-pen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--gap);
+}
+
+.signs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-small);
+    max-width: 24rem;
+}
+
+/* As wide as a slip on the table. */
+.lines .slip-heading {
+    margin: var(--gap-small) 0 0;
+}
+
+.lines {
+    box-sizing: border-box;
+    width: 17rem;
+    max-width: 100%;
+    min-height: 9rem;
+    padding: var(--gap-small) var(--gap) var(--gap);
+}

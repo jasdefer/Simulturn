@@ -1,11 +1,11 @@
 @using Simulturn.Web.Client.Sheets
 @*
     The slip of a field seen closely: the slip itself, and beside it what takes more room. As on
-    the map, filled or solid is there and dashed is on its way.
+    the map, filled or solid is there and dashed is on its way, ordered or already begun.
 *@
 <div class="closeup-columns">
     <div class="closeup-column">
-        <FieldSlip Field="Field" Players="Players" />
+        <FieldSlip Field="Field" Players="Players" Strip="Strip" OnTakeBack="OnTakeBack" />
         <section>
             <h3>Fights here</h3>
             <FieldFights Fights="History.Fights" />
@@ -16,14 +16,14 @@
         {
             <section>
                 <h3>Units</h3>
-                @foreach (FieldOwner owner in Field.Owners.Where(owner => !owner.Units.IsEmpty || !owner.Trainings.IsEmpty))
+                @foreach (FieldOwner owner in Field.Owners.Where(owner => !owner.Units.IsEmpty || !owner.UnitsComing.IsEmpty))
                 {
                     Pen pen = Players[owner.PlayerId].Pen;
                     <div class="@pen.CssClass">
                         @foreach (Unit unit in Enum.GetValues<Unit>())
                         {
                             int there = owner.Units[unit];
-                            int coming = owner.UnitsInTraining[unit];
+                            int coming = owner.UnitsComing[unit];
                             <div class="bar">
                                 <UnitSign Unit="unit" Pen="pen" />
                                 <span class="track" aria-hidden="true">
@@ -50,14 +50,15 @@
                 @foreach (FieldOwner owner in Field.Owners.Where(HasBuildings))
                 {
                     Pen pen = Players[owner.PlayerId].Pen;
-                    @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] + owner.BuildingsInConstruction[building] > 0))
+                    Compound onTheirWay = owner.BuildingsComing;
+                    @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] + onTheirWay[building] > 0))
                     {
                         <div class="signs">
                             @for (int there = 0; there < owner.Buildings[building]; there++)
                             {
                                 <BuildingSign Building="building" Pen="pen" Size="28" />
                             }
-                            @for (int coming = 0; coming < owner.BuildingsInConstruction[building]; coming++)
+                            @for (int coming = 0; coming < onTheirWay[building]; coming++)
                             {
                                 <BuildingSign Building="building" Pen="pen" Size="28" OnItsWay="true" />
                             }
@@ -89,12 +90,20 @@
     [Parameter, EditorRequired]
     public FieldHistory History { get; set; } = null!;
 
+    /// <summary>What orders on the field, see <see cref="FieldSlip.Strip"/>.</summary>
+    [Parameter]
+    public RenderFragment? Strip { get; set; }
+
+    /// <summary>An order is taken back, see <see cref="FieldSlip.OnTakeBack"/>.</summary>
+    [Parameter]
+    public EventCallback<Orderable> OnTakeBack { get; set; }
+
     protected override void OnParametersSet()
     {
         _longest = UnitBars.Longest(Field);
     }
 
-    private static bool HasBuildings(FieldOwner owner) => !owner.Buildings.IsEmpty || !owner.Constructions.IsEmpty;
+    private bool HasBuildings(FieldOwner owner) => !owner.Buildings.IsEmpty || !owner.BuildingsComing.IsEmpty;
 
     private string Share(int units) => $"{Sketch.Number(100.0 * units / _longest)}%";
 }

@@ -1,0 +1,21 @@
+.order-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+    cursor: auto;
+}
+
+/* Five places in both rows: a building stands below the unit it trains. */
+.order-signs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+}
+
+/* Its place is kept, so nothing jumps when it speaks. */
+.order-told {
+    min-height: 1.25rem;
+    font-size: var(--text-small);
+    line-height: 1.25rem;
+}

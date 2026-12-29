@@ -14,7 +14,10 @@ namespace Simulturn.Web.Client.Sheets;
 /// with <see cref="After"/> and so carries the knowledge itself. The sheets of a game lie in turn
 /// order, the start first.
 /// </summary>
-/// <param name="Commands">The orders the player gave on this sheet; empty while there are none.</param>
+/// <param name="Commands">
+/// The orders the player gave on this sheet, or on the sheet of the open turn has entered so far. They
+/// are kept nowhere else: whoever holds the sheets replaces the open one when an order is entered.
+/// </param>
 public sealed record PlayerSheet(PlayerGameState View, ImmutableDictionary<Hexagon, Command> Commands, Knowledge Knowledge)
 {
     /// <summary>

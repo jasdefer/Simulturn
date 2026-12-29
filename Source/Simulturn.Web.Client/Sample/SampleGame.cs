@@ -44,6 +44,16 @@ public sealed record SampleGame(
     }
 
     /// <summary>
+    /// The game as the player has it while the turn is open: the sheets up to the turn, the last one
+    /// without the orders that were given on it. A turn after the end is the last one.
+    /// </summary>
+    public ImmutableArray<PlayerSheet> SheetsAt(string playerId, int openTurn)
+    {
+        ImmutableArray<PlayerSheet> sheets = Sheets(playerId)[..(Math.Min(openTurn, LastTurn) + 1)];
+        return sheets.SetItem(sheets.Length - 1, sheets[^1] with { Commands = ImmutableDictionary<Hexagon, Command>.Empty });
+    }
+
+    /// <summary>
     /// Plays the map with one bot of the catalog per seat, named in seat order. The seed of the map
     /// is the seed of the settings, so it gives the bots their dice too.
     /// </summary>

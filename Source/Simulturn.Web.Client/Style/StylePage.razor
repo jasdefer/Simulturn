@@ -1,4 +1,6 @@
 @page "/style"
+@using Simulturn.Core.Rules.Model.Commands
+@using Simulturn.Core.Rules.Model.State.Validation
 
 <PageTitle>Style</PageTitle>
 
@@ -120,10 +122,6 @@
                 <span class="muted">Filled ink: the one main action of a screen.</span>
             </div>
             <div class="described">
-                <button type="button" class="button button-order">3 triangles</button>
-                <span class="muted">Dashed in your pen: an order you can still change.</span>
-            </div>
-            <div class="described">
                 <button type="button" class="button" disabled>Not now</button>
                 <span class="muted">What cannot be done is grey.</span>
             </div>
@@ -158,7 +156,67 @@
                 <span class="bar-coming bar-sample"></span>
                 <span class="muted">An amount: filled is there, dashed on its way.</span>
             </div>
+            <div class="described">
+                <OrderLine What="Unit.Square" Count="1" ReadyOn="9" Duration="2" OnTakeBack="_ => { }" />
+                <span class="muted">An order you can still rub out.</span>
+            </div>
+            <div class="described">
+                <OrderLine What="Unit.Square" Count="1" ReadyOn="9" Duration="2" OnTakeBack="_ => { }" Rubbing="true" />
+                <span class="muted">The same while Shift is held.</span>
+            </div>
+            <div class="described">
+                <OrderLine What="Unit.Square" Count="1" ReadyOn="9" Duration="2" />
+                <span class="muted">An order of an earlier turn.</span>
+            </div>
         </div>
+    </section>
+
+    <section>
+        <h2>The strip that orders</h2>
+        <div class="row">
+            <div class="described">
+                <div class="order-sample">
+                    <OrderSignButton Sign="_dotSign" />
+                </div>
+                <span class="muted">One click orders one: its key, its sign, its price.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <OrderSignButton Sign="_squareSign" Told="true" />
+                </div>
+                <span class="muted">The one the line below the strip tells about.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <OrderSignButton Sign="_circleSign" />
+                </div>
+                <span class="muted">Too little matter: grey, and the price says how much it takes.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <OrderSignButton Sign="_triangleSign" />
+                </div>
+                <span class="muted">Anything else that is missing stands in place of the price.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <OrderSignButton Sign="_pyramidSign" Rubbing="true" />
+                </div>
+                <span class="muted">Shift is held: one of it is taken back.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample">
+                    <OrderSignButton Sign="_domeSign" Rubbing="true" />
+                </div>
+                <span class="muted">Shift is held: nothing of it to take back.</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>The pen and the rubber</h2>
+        <p class="muted">An order is drawn as a hand would draw it, and every sign sounds like its strokes: --room-time, --pen-starts, --write-time, --word-time, --rub-time.</p>
+        <SampleOrder />
     </section>
 
     <section class="legend">
@@ -237,7 +295,7 @@
             <div class="meaning">
                 <h3>Line</h3>
                 <p>How far it is.</p>
-                <p class="muted">The same three lines on the ring, the border and an arrow. Pencil is lighter and drawn twice; it is the only line you can still change.</p>
+                <p class="muted">The same three lines on the ring, the border and an arrow. Pencil is lighter and drawn twice: ordered in the turn you look at. You can change it while that turn is open.</p>
             </div>
             <div class="row">
                 <SampleField Caption="solid: it is there" Pen="Pen.Own" BoxWidth="150">
@@ -246,7 +304,7 @@
                 <SampleField Caption="dashed: on its way (training, construction)" Pen="Pen.Own" BoxWidth="170">
                     <MapField Field="@Field(21, border: new FieldBorder(Pen.Own, LineKind.Dashed))" />
                 </SampleField>
-                <SampleField Caption="pencil: ordered this turn" Pen="Pen.Own" BoxWidth="150">
+                <SampleField Caption="pencil: ordered in this turn" Pen="Pen.Own" BoxWidth="150">
                     <MapField Field="@Field(22, border: new FieldBorder(Pen.Own, LineKind.Pencil))" />
                 </SampleField>
                 <SampleField Caption="a ring: squares in training, hollow and dashed until they are there" Pen="Pen.Own" BoxWidth="170">
@@ -402,7 +460,7 @@
         <p>A field shows at most one number, one footnote, one ring, one area, one border and one sign per corner. What does not fit stands in the detail panel.</p>
         <p>The map shows facts and memories, no guesses. A forecast exists only where every army is known.</p>
         <p>Lightness is not used for a meaning. Pencil is lighter only because it is pencil.</p>
-        <p>Red is the red pen for losses and cancelled orders, nothing else.</p>
+        <p>Red is the red pen for what goes away: losses, cancelled orders and what you take back while you hold Shift. Nothing else is red.</p>
         <p>Nothing depends on colour alone: the owner also shows in the label, the state in the line, the type in the shape.</p>
     </section>
 </div>
@@ -454,6 +512,15 @@
         ("Your pen", "--pen-own"), ("Second pen", "--pen-second"), ("Third pen", "--pen-third"), ("Fourth pen", "--pen-fourth"), ("Neutral", "--pen-neutral"),
         ("Red pen", "--red-pen"), ("Marker: matter", "--marker-matter"), ("Marker: vision", "--marker-vision")
     ];
+
+    // A sign of the strip for every way it can look. In a game the strip fills them from the engine.
+    private static readonly Hexagon _field = new(0, 0);
+    private static readonly OrderSign _dotSign = new(Unit.Dot, 'Q', new OrderCost(75, 1), Turns: 1, Ordered: 0, Refusal: null);
+    private static readonly OrderSign _squareSign = new(Unit.Square, 'R', new OrderCost(200, 2), Turns: 2, Ordered: 0, Refusal: null);
+    private static readonly OrderSign _circleSign = new(Unit.Circle, 'E', new OrderCost(200, 2), Turns: 2, Ordered: 0, new InsufficientMatter("", Required: 200, Available: 120));
+    private static readonly OrderSign _triangleSign = new(Unit.Triangle, 'W', new OrderCost(200, 2), Turns: 2, Ordered: 0, new MissingBuildingForTraining("", _field, Unit.Triangle, TrainedCount: 1, BuildingCount: 0));
+    private static readonly OrderSign _pyramidSign = new(Building.Pyramid, 'S', new OrderCost(300, 0), Turns: 3, Ordered: 1, Refusal: null);
+    private static readonly OrderSign _domeSign = new(Building.Dome, 'D', new OrderCost(300, 0), Turns: 3, Ordered: 0, Refusal: null);
 
     private static readonly Label[] _labels =
     [

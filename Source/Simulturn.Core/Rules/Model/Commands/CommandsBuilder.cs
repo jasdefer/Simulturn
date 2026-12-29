@@ -2,8 +2,8 @@ namespace Simulturn.Core.Rules.Model.Commands;
 
 /// <summary>
 /// The commands of one player for one turn while they are entered. A client, a bot or a UI,
-/// adds order by order and hands in <see cref="ToImmutable"/>: commands that were given never
-/// change again. The builder checks no rule; what can still be ordered tells
+/// adds order by order, takes back what it thinks better of and hands in
+/// <see cref="ToImmutable"/>: commands that were given never change again. The builder checks no rule; what can still be ordered tells
 /// <see cref="Engine.Orders.Possible"/>, asked with <see cref="Commands"/>.
 /// </summary>
 public sealed class CommandsBuilder
@@ -61,6 +61,36 @@ public sealed class CommandsBuilder
     }
 
     /// <summary>
+    /// Takes back units ordered into training on the hexagon, as if they had never been ordered.
+    /// </summary>
+    /// <exception cref="ArgumentException">More units than are ordered there.</exception>
+    public CommandsBuilder TakeBackTraining(Hexagon hexagon, Army training)
+    {
+        Command command = On(hexagon);
+        Army left = command.Training - training;
+        if (EnumValues.Units.Any(unit => left[unit] < 0))
+        {
+            throw new ArgumentException($"{training} cannot be taken back on {hexagon}, only {command.Training} is ordered.", nameof(training));
+        }
+        return Replace(hexagon, command with { Training = left });
+    }
+
+    /// <summary>
+    /// Takes back constructions ordered on the hexagon, as if they had never been ordered.
+    /// </summary>
+    /// <exception cref="ArgumentException">More buildings than are ordered there.</exception>
+    public CommandsBuilder TakeBackConstruction(Hexagon hexagon, Compound construction)
+    {
+        Command command = On(hexagon);
+        Compound left = command.Construction - construction;
+        if (EnumValues.Buildings.Any(building => left[building] < 0))
+        {
+            throw new ArgumentException($"{construction} cannot be taken back on {hexagon}, only {command.Construction} is ordered.", nameof(construction));
+        }
+        return Replace(hexagon, command with { Construction = left });
+    }
+
+    /// <summary>
     /// Starts the research of the upgrade on the hexagon. A hexagon researches one upgrade at
     /// a time, so a research already requested there is replaced.
     /// </summary>
@@ -93,5 +123,19 @@ public sealed class CommandsBuilder
     public ImmutableDictionary<Hexagon, Command> ToImmutable()
     {
         return _commands.ToImmutableDictionary();
+    }
+
+    // A hexagon on which nothing is ordered any more has no command.
+    private CommandsBuilder Replace(Hexagon hexagon, Command command)
+    {
+        if (command.IsEmpty)
+        {
+            _commands.Remove(hexagon);
+        }
+        else
+        {
+            _commands[hexagon] = command;
+        }
+        return this;
     }
 }

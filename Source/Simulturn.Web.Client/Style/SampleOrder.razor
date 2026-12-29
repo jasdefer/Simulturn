@@ -1,0 +1,59 @@
+@implements IDisposable
+@inject TableScripts Scripts
+
+@*
+    An order as the pen draws it on a slip and the rubber takes it back, to see and to hear for every
+    sign: a click on a sign orders one, a click on its line takes one back.
+*@
+<div class="order-pen pen-own" @ref="_sample">
+    <div class="signs">
+        @foreach (Orderable what in Orderable.All)
+        {
+            <button type="button" class="button" aria-label="Order one @what" @onclick="() => Order(what)"><OrderableSign What="what" Pen="Pen.Own" /></button>
+        }
+    </div>
+    <div class="sheet plain-paper lines">
+        @if (_ordered.Count > 0)
+        {
+            <h4 class="slip-heading">Ordered</h4>
+        }
+        @foreach (Orderable what in Orderable.All.Where(_ordered.ContainsKey))
+        {
+            <OrderLine @key="what" What="what" Count="_ordered[what]" ReadyOn="9" Duration="2" OnTakeBack="TakeBack" />
+        }
+        <p>What lies below makes room.</p>
+    </div>
+</div>
+
+@code {
+    private readonly Dictionary<Orderable, int> _ordered = [];
+    private ElementReference _sample;
+    private OrderPen? _pen;
+
+    public void Dispose() => _pen?.Dispose();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _pen = await OrderPen.Load(Scripts, _sample);
+        }
+
+        _pen?.Follow();
+    }
+
+    private void Order(Orderable what)
+    {
+        _pen?.Changes(what, takenBack: false);
+        _ordered[what] = _ordered.GetValueOrDefault(what) + 1;
+    }
+
+    private void TakeBack(Orderable what)
+    {
+        _pen?.Changes(what, takenBack: true);
+        if (--_ordered[what] == 0)
+        {
+            _ordered.Remove(what);
+        }
+    }
+}

@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: in_progress
 created: 2026-10-14
-updated: 2026-12-28
+updated: 2026-12-29
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -49,9 +49,11 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 8. [[ui-map-views]]: der Ring und die Matter unter den Einheiten auf der Karte, dazu die Ansicht Matter an Klebezetteln. Erledigt am 2026-12-28, die Ansicht Units entfällt.
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
 10. [[ui-map-unseen]]: auch leere und nie gesehene Felder schraffieren. Angelegt am 2026-12-28.
-11. [[ui-orders]]: bestellen auf dem Zettel.
+11. [[ui-orders]]: bestellen auf dem Zettel, mit einer Leiste aus Zeichen und mit Tasten. Vorgezogen und erledigt am 2026-12-28; Forschen kommt mit den Spielerkarten (4.).
 12. [[ui-movement]]: bewegen.
 13. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
+14. [[ui-hotkeys]]: Tasten für alles, was noch keine hat, und eine Seite zum Ändern. Vorschlag vom 2026-12-29; die Liste aller Tasten und die Nachbarfelder kämen am besten vor dem Bewegen (12.).
+15. [[ui-orders-drawn]]: eine Bestellung wird gezeichnet und wegradiert, zu sehen und zu hören. Erledigt am 2026-12-29.
 
 Noch nicht angelegt, was danach kommt:
 

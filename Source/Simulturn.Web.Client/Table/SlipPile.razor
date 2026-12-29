@@ -1,5 +1,5 @@
 @implements IDisposable
-@inject IJSRuntime Js
+@inject TableScripts Scripts
 
 @*
     A place on the table where one slip lies on top of the others. When another slip comes to lie
@@ -44,7 +44,7 @@
     {
         if (firstRender)
         {
-            _script = await TableScript.Load(Js, nameof(SlipPile));
+            _script = await Scripts.Load(nameof(SlipPile));
         }
     }
 }

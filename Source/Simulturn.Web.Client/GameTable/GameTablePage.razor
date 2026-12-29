@@ -11,14 +11,16 @@
 @*
     Holds the game and hands the table the sheets of its player, nothing else. No game runs yet: it
     is a game between bots that was played to its end, and the address says which one
-    (SampleGameChoice). You sit on the first seat. Until the game is played there is only the sheet
-    of its start.
+    (SampleGameChoice). You sit on the first seat. With a turn in the address the game stands at that
+    turn, and you enter its orders; nobody resolves it. Until the game is played there is only the
+    sheet of its start.
 *@
-<PlayerTable @key="_asked" Sheets="_sheets" />
+<PlayerTable @key="_asked" Sheets="_sheets" OnEntered="@(_open ? EventCallback.Factory.Create<PlayerSheet>(this, Enter) : default)" />
 
 @code {
-    private (string? Map, string? Seed, string? Bots)? _asked;
+    private (string? Map, string? Seed, string? Bots, string? Turn)? _asked;
     private ImmutableArray<PlayerSheet> _sheets = [];
+    private bool _open;
 
     [SupplyParameterFromQuery(Name = "map")]
     public string? MapName { get; set; }
@@ -29,20 +31,30 @@
     [SupplyParameterFromQuery(Name = "bots")]
     public string? BotNames { get; set; }
 
+    [SupplyParameterFromQuery(Name = "turn")]
+    public string? OpenTurn { get; set; }
+
     protected override async Task OnParametersSetAsync()
     {
-        if (_asked == (MapName, Seed, BotNames))
+        if (_asked == (MapName, Seed, BotNames, OpenTurn))
         {
             return;
         }
 
-        _asked = (MapName, Seed, BotNames);
-        SampleGameChoice choice = SampleGameChoice.Of(MapName, Seed, BotNames);
+        _asked = (MapName, Seed, BotNames, OpenTurn);
+        _open = false;
+        SampleGameChoice choice = SampleGameChoice.Of(MapName, Seed, BotNames, OpenTurn);
         GameSettings settings = DefaultSettings.Create(choice.Map);
         string seat = settings.PlayerIds[0];
         _sheets = [PlayerSheet.After(null, Game.Start(settings).View(seat), ImmutableDictionary<Hexagon, Command>.Empty)];
 
         SampleGame game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
-        _sheets = game.Sheets(seat);
+        _sheets = choice.OpenTurn is { } turn ? game.SheetsAt(seat, turn) : game.Sheets(seat);
+        _open = choice.OpenTurn is not null;
+    }
+
+    private void Enter(PlayerSheet sheet)
+    {
+        _sheets = _sheets.SetItem(_sheets.Length - 1, sheet);
     }
 }

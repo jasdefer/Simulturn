@@ -1,0 +1,79 @@
+@*
+    The strip of a field: one sign for everything that can be ordered, a click orders one. What
+    cannot be ordered stays at its place, grey and with its reason. The line below tells more about
+    one sign: the one the mouse or the focus came to or a key could not order, whichever was last.
+    While it takes back instead (Rubbing), what is ordered here is red and a click takes one back;
+    everything else steps back.
+*@
+<div class="order-strip" role="group" aria-label="@(Rubbing ? "Take back" : "Order")" @onclick:stopPropagation>
+    <div class="order-signs">
+        @foreach (OrderSign sign in Strip.Units)
+        {
+            @Sign(sign)
+        }
+    </div>
+    <div class="order-signs">
+        @foreach (OrderSign sign in Strip.Buildings)
+        {
+            @Sign(sign)
+        }
+    </div>
+    <p class="order-told muted" aria-live="polite">
+        @if (Told is { } told)
+        {
+            @Strip.Sentence(told)
+        }
+        else
+        {
+            <span class="key-hint">@Strip.Hint(Rubbing)</span>
+        }
+    </p>
+</div>
+
+@code {
+    private Orderable? _told;
+    private OrderKeyPress? _lastRefused;
+
+    [Parameter, EditorRequired]
+    public OrderStrip Strip { get; set; } = null!;
+
+    /// <summary>Whether it takes back now instead of ordering.</summary>
+    [Parameter]
+    public bool Rubbing { get; set; }
+
+    /// <summary>The last press of a key on this field, if it could order nothing.</summary>
+    [Parameter]
+    public OrderKeyPress? Refused { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Orderable> OnOrder { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<Orderable> OnTakeBack { get; set; }
+
+    private OrderSign? Told => !Rubbing && _told is { } what
+        ? Strip.Units.Concat(Strip.Buildings).First(sign => sign.What.Equals(what))
+        : null;
+
+    protected override void OnParametersSet()
+    {
+        if (Refused != _lastRefused)
+        {
+            _lastRefused = Refused;
+            _told = Refused?.What;
+        }
+    }
+
+    private RenderFragment Sign(OrderSign sign) =>
+        @<OrderSignButton Sign="sign" Told="sign == Told" Rubbing="Rubbing" OnClick="() => Click(sign)" OnPointed="pointed => _told = pointed ? sign.What : null" />;
+
+    // A grey sign does nothing, but a tap on it has its line tell why.
+    private async Task Click(OrderSign sign)
+    {
+        _told = sign.What;
+        if (sign.HasEffect(Rubbing))
+        {
+            await (Rubbing ? OnTakeBack : OnOrder).InvokeAsync(sign.What);
+        }
+    }
+}

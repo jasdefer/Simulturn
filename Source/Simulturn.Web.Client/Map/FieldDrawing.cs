@@ -264,7 +264,7 @@ public static class FieldDrawing
         double size = Size * (span.Part.Unit == Unit.Dot ? RingDotSize : RingSignSize);
         string line = RingLine(center, span.From + RingPartGap / 2, span.Middle - RingSignGap / 2, random)
             + RingLine(center, span.Middle + RingSignGap / 2, span.To - RingPartGap / 2, random);
-        return new DrawnRingPart(line, SignPaths.Of(span.Part.Unit, center.Polar(span.Middle, RingRadius), size), span.Part.Kind);
+        return new DrawnRingPart(span.Part.Unit, line, SignPaths.Of(span.Part.Unit, center.Polar(span.Middle, RingRadius), size), span.Part.Kind);
     }
 
     // The smallest parts have no room for a line beside their sign.
@@ -304,10 +304,10 @@ public readonly record struct DrawnBorder(string Path, Pen Pen, LineKind Kind, d
 public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPart> Parts, bool Remembered);
 
 /// <summary>
-/// One part of a ring: the <c>d</c> of its line, empty where only its sign has room, the <c>d</c> of
-/// the sign of its type, and its kind.
+/// One part of a ring: its type, the <c>d</c> of its line, empty where only its sign has room, the
+/// <c>d</c> of the sign of its type, and its kind.
 /// </summary>
-public readonly record struct DrawnRingPart(string Line, string Sign, LineKind Kind);
+public readonly record struct DrawnRingPart(Unit Unit, string Line, string Sign, LineKind Kind);
 
 /// <summary>
 /// The bar of a field: the <c>d</c> of its outline, the width of that line, and the highlighter that

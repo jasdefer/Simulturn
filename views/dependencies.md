@@ -14,6 +14,7 @@ flowchart TD
     fight-knowledge-is-lost["Was ein Kampf über ein Feld verrät, geht verloren"]
     fight-rule["Die Kampfregel kippt an einzelnen Einheiten"]
     flat-pending-queues["Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries"]
+    logging["Geht etwas schief, erfährt es niemand"]
     map-generator-and-default-settings["Karten erzeugen und Settings nicht sechsfach pflegen"]
     movement-range["Bewegungsreichweite pro Einheitentyp"]
     occupancy-rules-in-one-place["Belegungsregeln stehen mehrfach im Code"]
@@ -35,11 +36,13 @@ flowchart TD
         games-coordinator["Ein Spieler kann seine Befehle nicht allein abgeben"]
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
+        ui-hotkeys["Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern"]
         ui-map-overview["Die Karte zeigt keinen Spielzustand"]
         ui-map-unseen["Ein leeres Feld sieht erkundet und unerkundet gleich aus"]
         ui-map-views["Die Karte hat nur eine Ansicht"]
         ui-movement["Einheiten lassen sich nicht bewegen"]
         ui-orders["Auf dem Zettel eines Feldes lässt sich nichts bestellen"]
+        ui-orders-drawn["Eine Bestellung ist einfach da, man sieht und hört nicht, was sie ändert"]
         ui-orders-overview["Vor dem Abgeben sieht man nicht, was bestellt und was offen ist"]
         ui-scaffold["Gerüst der Web-App mit Aspire und WebAssembly"]
         ui-seat-view["Der Tisch zeigt immer den vollen Zustand"]
@@ -82,6 +85,7 @@ flowchart TD
     ui-first-game --> ui-seat-view
     ui-first-game --> ui-table-chess-clock
     ui-first-game --> ui-table-turn-note
+    ui-hotkeys --> ui-orders
     ui-map-overview --> ui-style-base
     ui-map-unseen --> ui-seat-view
     ui-map-views --> ui-table-sample-game
@@ -89,6 +93,7 @@ flowchart TD
     ui-orders --> ui-seat-view
     ui-orders --> ui-table-field-slip
     ui-orders --> ui-table-turn-note
+    ui-orders-drawn --> ui-orders
     ui-orders-overview --> ui-map-views
     ui-orders-overview --> ui-movement
     ui-orders-overview --> ui-orders

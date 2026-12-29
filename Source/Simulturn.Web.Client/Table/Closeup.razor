@@ -1,5 +1,5 @@
 @implements IDisposable
-@inject IJSRuntime Js
+@inject TableScripts Scripts
 
 @*
     A thing on the table that can be looked at closely. On the table lies the sheet with Small; a
@@ -68,7 +68,7 @@
     {
         if (firstRender)
         {
-            _script = await TableScript.Load(Js, nameof(Closeup));
+            _script = await Scripts.Load(nameof(Closeup));
         }
 
         if (_toLift)

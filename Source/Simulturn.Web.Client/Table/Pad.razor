@@ -1,5 +1,5 @@
 @implements IDisposable
-@inject IJSRuntime Js
+@inject TableScripts Scripts
 
 @*
     The pad on the table. Its top sheet shows what it is given, the sheets beneath are what came before; it knows nothing of a game. It fills the place it is given.
@@ -92,7 +92,7 @@
     {
         if (firstRender)
         {
-            _script = await TableScript.Load(Js, nameof(Pad));
+            _script = await Scripts.Load(nameof(Pad));
         }
 
         if (_leafed is (bool forward, int sheets))

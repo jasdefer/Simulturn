@@ -191,12 +191,25 @@ public sealed class OrdersTest
     [Test]
     public void ADefeatedPlayer_CanOrderNothing()
     {
-        // Arrange: no building and no construction left.
+        // Arrange: defeated while others play on, with dots that could still build.
         PlayerGameState view = View(new GameState(Settings()));
-        view = view with
-        {
-            PlayerState = view.PlayerState with { Compounds = ImmutableDictionary<Hexagon, Compound>.Empty, AvailableSpace = 0 }
-        };
+        view = view with { Standing = view.Standing with { DefeatedPlayerIds = ["Player01"] } };
+
+        // Act
+        PossibleOrders possible = Orders.Possible(view, _noCommands);
+
+        // Assert
+        possible.PerHexagon.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void TheWinner_CanOrderNothingOnceTheGameIsOver()
+    {
+        // Arrange: the opponent has no building and no construction left.
+        GameState state = new GameState(Settings())
+            .WithPlayer("Player02", player => player with { Compounds = ImmutableDictionary<Hexagon, Compound>.Empty, AvailableSpace = 0 });
+        PlayerGameState view = View(state);
+        view.Standing.Outcome.Value.ShouldBe(new Victory("Player01"));
 
         // Act
         PossibleOrders possible = Orders.Possible(view, _noCommands);
@@ -234,5 +247,52 @@ public sealed class OrdersTest
         command.Construction.ShouldBe(new Compound() { Axis = 1 });
         command.Research.ShouldBe(Upgrade.CircleExponent);
         command.Movements.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void TakeBack_LeavesTheOtherOrdersOfTheHexagon()
+    {
+        var commands = new CommandsBuilder()
+            .Train(_start, new Army() { Dot = 2, Circle = 1 })
+            .Construct(_start, new Compound() { Axis = 2 })
+            .TakeBackTraining(_start, new Army() { Dot = 1 })
+            .TakeBackConstruction(_start, new Compound() { Axis = 1 })
+            .ToImmutable();
+
+        Command command = commands.ShouldHaveSingleItem().Value;
+        command.Training.ShouldBe(new Army() { Dot = 1, Circle = 1 });
+        command.Construction.ShouldBe(new Compound() { Axis = 1 });
+    }
+
+    [Test]
+    public void TakeBack_TheLastOrder_LeavesNoCommand()
+    {
+        new CommandsBuilder()
+            .Train(_start, new Army() { Dot = 1 })
+            .Construct(_center, new Compound() { Axis = 1 })
+            .TakeBackTraining(_start, new Army() { Dot = 1 })
+            .TakeBackConstruction(_center, new Compound() { Axis = 1 })
+            .Commands.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void TakeBack_KeepsAMovementOfTheHexagon()
+    {
+        var commands = new CommandsBuilder()
+            .Train(_start, new Army() { Dot = 1 })
+            .Move(_start, _center, new Army() { Dot = 1 })
+            .TakeBackTraining(_start, new Army() { Dot = 1 })
+            .ToImmutable();
+
+        commands[_start].Movements.ShouldHaveSingleItem();
+    }
+
+    [Test]
+    public void TakeBack_MoreThanIsOrdered_Throws()
+    {
+        var commands = new CommandsBuilder().Train(_start, new Army() { Dot = 1 });
+
+        Should.Throw<ArgumentException>(() => commands.TakeBackTraining(_start, new Army() { Dot = 2 }));
+        Should.Throw<ArgumentException>(() => commands.TakeBackConstruction(_start, new Compound() { Axis = 1 }));
     }
 }

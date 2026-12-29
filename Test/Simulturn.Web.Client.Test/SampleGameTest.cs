@@ -56,6 +56,23 @@ public sealed class SampleGameTest
     }
 
     [Test]
+    public void SheetsAt_EndWithTheOpenTurnAndNoOrdersOnIt()
+    {
+        ImmutableArray<PlayerSheet> sheets = _game.SheetsAt("Player01", 3);
+
+        sheets.Length.ShouldBe(4);
+        sheets[^1].View.Turn.ShouldBe((ushort)3);
+        sheets[^1].Commands.ShouldBeEmpty();
+        sheets[2].Commands.ShouldBe(_game.Sheets("Player01")[2].Commands);
+    }
+
+    [Test]
+    public void SheetsAt_AfterTheEnd_IsTheWholeGame()
+    {
+        _game.SheetsAt("Player01", _game.LastTurn + 10).Length.ShouldBe(_game.Turns.Length);
+    }
+
+    [Test]
     public void Play_ABotForTheWrongNumberOfSeats_Throws()
     {
         Should.Throw<ArgumentException>(() => SampleGame.Play(MapGeneratorOptions.Guarded, ["rules"]));

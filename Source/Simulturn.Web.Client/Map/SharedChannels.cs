@@ -21,18 +21,24 @@ internal static class SharedChannels
     }
 
     /// <summary>
-    /// The border of whoever built on the field, dashed while nothing is finished.
+    /// The border of whoever built on the field, dashed while nothing is finished. Where nobody has,
+    /// a building you order gives you one in pencil.
     /// </summary>
     public static FieldBorder? Border(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
-        return Builder(field) is { } builder
-            ? new FieldBorder(players[builder.PlayerId].Pen, builder.Buildings.IsEmpty ? LineKind.Dashed : LineKind.Solid)
+        if (Builder(field) is { } builder)
+        {
+            return new FieldBorder(players[builder.PlayerId].Pen, builder.Buildings.IsEmpty ? LineKind.Dashed : LineKind.Solid);
+        }
+        return field.Owners.FirstOrDefault(owner => !owner.Orders.Constructions.IsEmpty) is { } you
+            ? new FieldBorder(players[you.PlayerId].Pen, LineKind.Pencil)
             : null;
     }
 
     /// <summary>
-    /// The mix of the units of an owner with what it trains there, or null where the units were only counted.
-    /// What is your own is always seen now.
+    /// The mix of the units of an owner with what it gets there, or null where the units were only counted.
+    /// A type in training and ordered is one part, dashed: a part each would not fit on the ring, and so
+    /// short the two lines look alike. What is your own is always seen now.
     /// </summary>
     public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen)
     {
@@ -40,7 +46,12 @@ internal static class SharedChannels
         {
             return null;
         }
-        ImmutableArray<RingPart> parts = [.. Parts(owner.Units, LineKind.Solid), .. Parts(owner.UnitsInTraining, LineKind.Dashed)];
+        Army inTraining = owner.UnitsInTraining;
+        ImmutableArray<RingPart> parts =
+        [
+            .. Parts(owner.Units, _ => LineKind.Solid),
+            .. Parts(owner.UnitsComing, unit => inTraining[unit] > 0 ? LineKind.Dashed : LineKind.Pencil)
+        ];
         return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen.Age > 0);
     }
 
@@ -62,8 +73,8 @@ internal static class SharedChannels
         return Most(field, owner => owner.Buildings.Sum()) ?? Most(field, owner => owner.BuildingsInConstruction.Sum());
     }
 
-    private static IEnumerable<RingPart> Parts(Army army, LineKind kind)
+    private static IEnumerable<RingPart> Parts(Army army, Func<Unit, LineKind> kind)
     {
-        return Enum.GetValues<Unit>().Where(unit => army[unit] > 0).Select(unit => new RingPart(unit, army[unit], kind));
+        return Enum.GetValues<Unit>().Where(unit => army[unit] > 0).Select(unit => new RingPart(unit, army[unit], kind(unit)));
     }
 }
