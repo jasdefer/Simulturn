@@ -9,7 +9,8 @@ namespace Simulturn.Web.Client.Map;
 /// units of a field, else its matter, quiet and on the highlighter of matter. The ring is the mix of
 /// the units with what is in training or ordered, where the types are known; the foot the matter your
 /// own units stand on. The area is the colour of whoever stands there, the border of whoever built
-/// there, dashed while nothing is finished and in pencil while the first building is an order. Where
+/// there, dashed while nothing is finished and in pencil while the first building is an order. Units
+/// ordered to leave are still counted, they stand there until the turn is over, but pale. Where
 /// several players stand or build on one field, the field shows the one with the most; the others are
 /// left to the detail of a field.
 /// </summary>
@@ -24,7 +25,7 @@ public static class Overview
         if (army is not null)
         {
             area = players[army.PlayerId].Pen;
-            center = new FieldNumber(army.UnitCount.ToString(CultureInfo.InvariantCulture), area.Value);
+            center = new FieldNumber(army.UnitCount.ToString(CultureInfo.InvariantCulture), area.Value, Leaving: army.UnitsLeaving.Total == army.UnitCount);
             foot = field.Matter > 0 && ShowsWhatItStandsOn(army, field.Viewer)
                 ? new FootNumber(FieldNumber.MatterText(field.Matter), Pen.Ink, Marker.Matter)
                 : null;

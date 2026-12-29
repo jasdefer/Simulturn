@@ -17,6 +17,33 @@ public static class HexLayout
     }
 
     /// <summary>
+    /// The direction from one hexagon to another, in degrees as <see cref="ScreenPoint.Polar"/> takes them.
+    /// </summary>
+    public static double Degrees(Hexagon from, Hexagon to)
+    {
+        ScreenPoint start = Center(from, 1);
+        ScreenPoint end = Center(to, 1);
+        return Math.Atan2(end.Y - start.Y, end.X - start.X) * 180 / Math.PI;
+    }
+
+    /// <summary>
+    /// The direction in words, for whoever does not see the arrow: the nearest of the six.
+    /// </summary>
+    public static string DirectionName(Hexagon from, Hexagon to)
+    {
+        int sixths = ((int)Math.Round(Degrees(from, to) / 60) + 6) % 6;
+        return sixths switch
+        {
+            0 => "right",
+            1 => "lower right",
+            2 => "lower left",
+            3 => "left",
+            4 => "upper left",
+            _ => "upper right"
+        };
+    }
+
+    /// <summary>
     /// The six corners of a hexagon, clockwise on the screen and starting with the upper right one.
     /// </summary>
     public static ImmutableArray<ScreenPoint> CornerPoints(Hexagon hexagon, double size)

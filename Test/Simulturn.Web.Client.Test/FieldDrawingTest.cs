@@ -237,6 +237,35 @@ public sealed partial class FieldDrawingTest
         FieldDrawing.Outline(center, SketchRandom.Of("field")).ShouldBe(FieldDrawing.Outline(center, SketchRandom.Of("field")));
     }
 
+    [Test]
+    public void Grips_AreOnePerTypeAndNoneForWhatIsStillInTraining()
+    {
+        FieldChannels chosen = new(_hexagon)
+        {
+            Ring = new FieldRing(Pen.Own,
+            [
+                new RingPart(Unit.Dot, 3, LineKind.Solid),
+                new RingPart(Unit.Square, 2, LineKind.Solid, Leaving: true),
+                new RingPart(Unit.Circle, 1, LineKind.Dashed)
+            ])
+        };
+
+        FieldDrawing.Grips(chosen).Select(grip => grip.Unit).ShouldBe([Unit.Dot, Unit.Square]);
+        FieldDrawing.Grips(new FieldChannels(_hexagon)).ShouldBeEmpty();
+    }
+
+    [Test]
+    [Arguments(0, 0)]
+    [Arguments(3, 0)]
+    [Arguments(-2, 3)]
+    public void Destination_AnywhereOnTheMap_LiesInsideItsField(int x, int y)
+    {
+        ScreenPoint center = HexLayout.Center(new Hexagon((short)x, (short)y), FieldDrawing.Size);
+
+        Points(FieldDrawing.Destination(new Hexagon((short)x, (short)y), center))
+            .ShouldAllBe(point => point.DistanceTo(center) > FieldDrawing.Size * 0.7 && point.DistanceTo(center) < FieldDrawing.Size);
+    }
+
     private static DrawnBar BarOf(double share)
     {
         return FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, share) }).Bar.ShouldNotBeNull();

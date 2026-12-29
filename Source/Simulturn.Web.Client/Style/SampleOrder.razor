@@ -1,3 +1,5 @@
+@using System.Collections.Immutable
+@using Simulturn.Core.Rules.Model.Commands
 @implements IDisposable
 @inject TableScripts Scripts
 
@@ -13,20 +15,22 @@
         }
     </div>
     <div class="sheet plain-paper lines">
-        @if (_ordered.Count > 0)
+        @if (!_commands.IsEmpty)
         {
-            <h4 class="slip-heading">Ordered</h4>
+            <h4 class="slip-heading" data-pen="heading">Ordered</h4>
         }
-        @foreach (Orderable what in Orderable.All.Where(_ordered.ContainsKey))
+        @foreach (Orderable what in Orderable.All.Where(what => Ordered(what) > 0))
         {
-            <OrderLine @key="what" What="what" Count="_ordered[what]" ReadyOn="9" Duration="2" OnTakeBack="TakeBack" />
+            <OrderLine @key="what" What="what" Count="Ordered(what)" ReadyOn="9" Duration="2" OnTakeBack="TakeBack" />
         }
         <p>What lies below makes room.</p>
     </div>
 </div>
 
 @code {
-    private readonly Dictionary<Orderable, int> _ordered = [];
+    private static readonly Hexagon _field = new(0, 0);
+
+    private ImmutableDictionary<Hexagon, Command> _commands = ImmutableDictionary<Hexagon, Command>.Empty;
     private ElementReference _sample;
     private OrderPen? _pen;
 
@@ -42,18 +46,16 @@
         _pen?.Follow();
     }
 
-    private void Order(Orderable what)
-    {
-        _pen?.Changes(what, takenBack: false);
-        _ordered[what] = _ordered.GetValueOrDefault(what) + 1;
-    }
+    private int Ordered(Orderable what) => _commands.TryGetValue(_field, out Command? command) ? what.CountIn(command) : 0;
 
-    private void TakeBack(Orderable what)
+    private void Order(Orderable what) => Enter(what.AddTo(new CommandsBuilder(_commands), _field));
+
+    private void TakeBack(Orderable what) => Enter(what.TakeBackFrom(new CommandsBuilder(_commands), _field));
+
+    private void Enter(CommandsBuilder entered)
     {
-        _pen?.Changes(what, takenBack: true);
-        if (--_ordered[what] == 0)
-        {
-            _ordered.Remove(what);
-        }
+        ImmutableDictionary<Hexagon, Command> commands = entered.ToImmutable();
+        _pen?.Changes(_field, _commands, commands);
+        _commands = commands;
     }
 }

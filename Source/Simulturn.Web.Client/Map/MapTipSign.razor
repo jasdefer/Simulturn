@@ -1,0 +1,26 @@
+@* A tip on the edge of the chosen field, in ink like everything that is the interface, with the key that does the same. It grows out of the edge while the field is lifted. *@
+<g class="map-tip-place" style="transform: translate(@(Sketch.Number(_drawn.Base.X))px, @(Sketch.Number(_drawn.Base.Y))px)">
+    <g class="map-tip" style="--tip-start: translate(@(Sketch.Number(_drawn.Start.X))px, @(Sketch.Number(_drawn.Start.Y))px)" role="button" aria-label="@($"Send them to the {HexLayout.DirectionName(Tip.Way.From, Tip.Way.To)}")" aria-keyshortcuts="@Tip.Key" @onclick="() => OnClick.InvokeAsync()">
+        <path class="map-tip-paper" d="@_drawn.Path" />
+        <g><text class="map-tip-key" x="@Sketch.Number(_drawn.KeyCenter.X)" y="@Sketch.Number(_drawn.KeyCenter.Y)" font-size="@_drawn.KeySize">@Tip.Key</text></g>
+    </g>
+</g>
+
+@code {
+    private DrawnTip _drawn;
+
+    [Parameter, EditorRequired]
+    public MapTip Tip { get; set; }
+
+    /// <summary>Whether an arrow comes over the same edge, so the tip makes room.</summary>
+    [Parameter]
+    public bool SharesEdge { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _drawn = EdgeDrawing.Of(Tip, SharesEdge);
+    }
+}

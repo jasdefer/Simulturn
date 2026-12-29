@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
-using Simulturn.Web.Client.Signs;
+using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Web.Client.Table;
 
 namespace Simulturn.Web.Client.Slips;
@@ -7,14 +8,14 @@ namespace Simulturn.Web.Client.Slips;
 /// <summary>
 /// The pen that draws an order and the rubber that takes it back, on everything of a page that shows
 /// it (<c>drawn-order.js</c>). The page changes at once and the pen follows: whoever enters orders
-/// tells it <see cref="Changes"/> while the old state is still drawn, and <see cref="Follow"/> after
-/// every rendering.
+/// tells it <see cref="Changes"/> before the page draws them, and <see cref="Follow"/> after every
+/// rendering.
 /// </summary>
 internal sealed class OrderPen : IDisposable
 {
     private readonly TableScript _script;
     private readonly ElementReference _page;
-    private (Orderable What, bool TakenBack)? _changed;
+    private OrderChanges? _changes;
 
     private OrderPen(TableScript script, ElementReference page)
     {
@@ -29,12 +30,12 @@ internal sealed class OrderPen : IDisposable
     }
 
     /// <summary>
-    /// One is about to be ordered or taken back: keeps in sight what that changes.
+    /// The orders of a field are about to change: keeps in sight what is there now.
     /// </summary>
-    public void Changes(Orderable what, bool takenBack)
+    public void Changes(Hexagon hexagon, IReadOnlyDictionary<Hexagon, Command> before, IReadOnlyDictionary<Hexagon, Command> after)
     {
-        _script.Call("keep", _page, what.ToString());
-        _changed = (what, takenBack);
+        _script.Call("keep", _page);
+        _changes = OrderChanges.On(hexagon, before, after);
     }
 
     /// <summary>
@@ -42,21 +43,15 @@ internal sealed class OrderPen : IDisposable
     /// </summary>
     public void Follow()
     {
-        if (_changed is not { } changed)
+        if (_changes is not { } changes)
         {
             return;
         }
 
-        _changed = null;
-        if (changed.TakenBack)
-        {
-            _script.Call("rub", _page, changed.What.ToString());
-        }
-        else
-        {
-            SignStrokes strokes = changed.What.Strokes;
-            _script.Call("draw", _page, changed.What.ToString(), strokes.Paths.ToArray(), strokes.Milliseconds, strokes.Heavy);
-        }
+        _changes = null;
+        // The names are the ones the script reads.
+        var drawn = changes.Drawn.Select(order => new { name = order.Name, strokes = order.Strokes.Paths.ToArray(), time = order.Strokes.Milliseconds, heavy = order.Strokes.Heavy });
+        _script.Call("follow", _page, drawn.ToArray(), changes.Rubbed.ToArray());
     }
 
     /// <summary>

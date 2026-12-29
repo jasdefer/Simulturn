@@ -41,7 +41,8 @@ public sealed record FieldChannels(Hexagon Hexagon)
 /// A number as it is written on the field, in the pen of its owner. Ink belongs to nobody. The
 /// view says how strong it stands and whether a highlighter marks it.
 /// </summary>
-public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Weight = NumberWeight.Strong, Marker? Marker = null)
+/// <param name="Leaving">Whether everybody it counts is ordered to leave the field: it is pale.</param>
+public readonly record struct FieldNumber(string Text, Pen Pen, NumberWeight Weight = NumberWeight.Strong, Marker? Marker = null, bool Leaving = false)
 {
     /// <summary>
     /// An amount of matter short enough for a field: whole below a thousand, then in thousands,

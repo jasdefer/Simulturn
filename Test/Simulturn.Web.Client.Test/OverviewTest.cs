@@ -338,6 +338,21 @@ public sealed class OverviewTest
             .Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
     }
 
+    [Test]
+    public void Of_WhoLeaves_IsPaleOnTheRingAndTheNumberOnlyWhenEverybodyDoes()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1, Triangle = 2 }) });
+        CommandsBuilder commands = new CommandsBuilder().Move(_bare, _rich, new Army() { Triangle = 1 });
+
+        FieldChannels some = OrderedFieldOf(state, _bare, commands);
+        FieldChannels all = OrderedFieldOf(state, _bare, commands.Move(_bare, _rich, new Army() { Dot = 1, Triangle = 1 }));
+
+        some.Center.ShouldBe(new FieldNumber("3", Pen.Own));
+        some.Ring.ShouldNotBeNull().Parts.ShouldBe([new RingPart(Unit.Dot, 1, LineKind.Solid), new RingPart(Unit.Triangle, 2, LineKind.Solid, Leaving: true)]);
+        all.Center.ShouldBe(new FieldNumber("3", Pen.Own, Leaving: true));
+        all.Ring.ShouldNotBeNull().Parts.ShouldAllBe(part => part.Leaving);
+    }
+
     private static GameState StartState()
     {
         ImmutableDictionary<Hexagon, HexagonSettings> map = Maps.Line(0, 4)

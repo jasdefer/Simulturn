@@ -50,14 +50,14 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
 10. [[ui-map-unseen]]: auch leere und nie gesehene Felder schraffieren. Angelegt am 2026-12-28.
 11. [[ui-orders]]: bestellen auf dem Zettel, mit einer Leiste aus Zeichen und mit Tasten. Vorgezogen und erledigt am 2026-12-28; Forschen kommt mit den Spielerkarten (4.).
-12. [[ui-movement]]: bewegen.
+12. [[ui-movement]]: bewegen, mit sechs Tasten, mit den Spitzen am Feld oder durch Ziehen. Erledigt am 2026-12-29.
 13. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
-14. [[ui-hotkeys]]: Tasten für alles, was noch keine hat, und eine Seite zum Ändern. Vorschlag vom 2026-12-29; die Liste aller Tasten und die Nachbarfelder kämen am besten vor dem Bewegen (12.).
+14. [[ui-hotkeys]]: Tasten für alles, was noch keine hat, und eine Seite zum Ändern. Vorschlag vom 2026-12-29. Die sechs Richtungen gehören dem Bewegen (12.).
 15. [[ui-orders-drawn]]: eine Bestellung wird gezeichnet und wegradiert, zu sehen und zu hören. Erledigt am 2026-12-29.
 
 Noch nicht angelegt, was danach kommt:
 
-- Die Teile aus den Mock-ups, wo das schlichte stört: der Ring als Griff, das Etikett am Pfeil, drei Tipper auf dem Handy.
+- Bewegen auf dem Handy: die Spitzen am Feld sind zu klein für einen Finger ([[ui-movement]]).
 - Die Seite eines Zugs: Kampf-Panel, Spuren des letzten Zugs.
 - Der Stapel der anderen Spiele in der Ecke, das Hauptmenü, Spiel anlegen.
 - Der Tisch auf dem Handy. Er braucht vor dem Bau seinen Entwurf ([[ui-table]]).

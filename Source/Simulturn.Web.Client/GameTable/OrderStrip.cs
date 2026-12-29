@@ -94,7 +94,7 @@ public sealed record OrderStrip(ImmutableArray<OrderSign> Units, ImmutableArray<
     public string Hint(bool rubbing) => (rubbing, Units.Concat(Buildings).Any(sign => sign.Ordered > 0)) switch
     {
         (true, true) => "Take back: press its key or click it",
-        (true, false) => "Nothing ordered here yet",
+        (true, false) => "No training or construction to take back",
         (false, true) => "Shift: take back",
         (false, false) => ""
     };

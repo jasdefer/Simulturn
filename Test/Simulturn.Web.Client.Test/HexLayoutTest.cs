@@ -118,6 +118,21 @@ public sealed class HexLayoutTest
     }
 
     [Test]
+    public void Degrees_TurnClockwiseFromTheRightAsTheScreenDoes()
+    {
+        HexLayout.Degrees(Hexagon.Origin, Hexagon.Directions[0]).ShouldBe(0, Tolerance);
+        HexLayout.Degrees(Hexagon.Origin, Hexagon.Directions[1]).ShouldBe(-60, Tolerance);
+        HexLayout.Degrees(Hexagon.Origin, Hexagon.Directions[5]).ShouldBe(60, Tolerance);
+    }
+
+    [Test]
+    public void DirectionName_IsDifferentForEveryNeighbor()
+    {
+        Hexagon.Directions.Select(direction => HexLayout.DirectionName(Hexagon.Origin, direction))
+            .ShouldBe(["right", "upper right", "upper left", "left", "lower left", "lower right"]);
+    }
+
+    [Test]
     public void Edge_ToAHexagonThatIsNoNeighbor_Throws()
     {
         Should.Throw<ArgumentException>(() => HexLayout.Edge(Hexagon.Origin, new Hexagon(2, 0), Size));

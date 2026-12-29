@@ -5,7 +5,7 @@
 *@
 <div class="closeup-columns">
     <div class="closeup-column">
-        <FieldSlip Field="Field" Players="Players" Strip="Strip" OnTakeBack="OnTakeBack" />
+        <FieldSlip Field="Field" Players="Players" Strip="Strip" Moves="Moves" OnTakeBack="OnTakeBack" />
         <section>
             <h3>Fights here</h3>
             <FieldFights Fights="History.Fights" />
@@ -93,6 +93,10 @@
     /// <summary>What orders on the field, see <see cref="FieldSlip.Strip"/>.</summary>
     [Parameter]
     public RenderFragment? Strip { get; set; }
+
+    /// <summary>Who goes where, see <see cref="FieldSlip.Moves"/>.</summary>
+    [Parameter]
+    public RenderFragment? Moves { get; set; }
 
     /// <summary>An order is taken back, see <see cref="FieldSlip.OnTakeBack"/>.</summary>
     [Parameter]

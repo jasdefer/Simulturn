@@ -8,6 +8,7 @@ using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
+using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Sample;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Slips;
@@ -25,9 +26,9 @@ public sealed class OrderingTest
     [Test]
     public void Order_AddsOneToTheCommandsOfTheSheet()
     {
-        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Building.Axis);
-        sheet = Ordering.Order(sheet, _home, Building.Axis);
-        sheet = Ordering.Order(sheet, _home, Unit.Dot);
+        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Building.Axis).Sheet;
+        sheet = Ordering.Order(sheet, _home, Building.Axis).Sheet;
+        sheet = Ordering.Order(sheet, _home, Unit.Dot).Sheet;
 
         Command command = sheet.Commands.ShouldHaveSingleItem().Value;
         command.Construction.ShouldBe(new Compound() { Axis = 2 });
@@ -35,11 +36,14 @@ public sealed class OrderingTest
     }
 
     [Test]
-    public void Order_WhatIsRefused_LeavesTheSheetAsItIs()
+    public void Order_WhatIsRefused_LeavesTheSheetAndSaysWhy()
     {
         PlayerSheet sheet = Sheet();
 
-        Ordering.Order(sheet, _home, Unit.Triangle).ShouldBeSameAs(sheet);
+        Entered entered = Ordering.Order(sheet, _home, Unit.Triangle);
+
+        entered.Sheet.ShouldBeSameAs(sheet);
+        entered.Refusal.ShouldNotBeNull().Value.ShouldBeOfType<MissingBuildingForTraining>();
     }
 
     [Test]
@@ -48,26 +52,25 @@ public sealed class OrderingTest
         PlayerSheet running = Sheet();
         PlayerSheet over = running with { View = running.View with { Standing = running.View.Standing with { Outcome = new Victory(Player) } } };
 
-        Ordering.Order(running, _home, Unit.Dot).ShouldNotBeSameAs(running);
-        Ordering.Order(over, _home, Unit.Dot).ShouldBeSameAs(over);
-        Ordering.Next(over, null).ShouldBeNull();
+        Ordering.Order(running, _home, Unit.Dot).Sheet.ShouldNotBeSameAs(running);
+        Ordering.Order(over, _home, Unit.Dot).ShouldBe(Entered.Nothing(over));
     }
 
     [Test]
     public void TakeBack_TheOnlyOrder_LeavesNoCommand()
     {
-        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Unit.Dot);
+        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Unit.Dot).Sheet;
 
-        Ordering.TakeBack(sheet, _home, Unit.Dot).Commands.ShouldBeEmpty();
+        Ordering.TakeBack(sheet, _home, Unit.Dot).Sheet.Commands.ShouldBeEmpty();
     }
 
     [Test]
     public void TakeBack_WhatIsNotOrdered_LeavesTheSheetAsItIs()
     {
-        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Unit.Dot);
+        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Unit.Dot).Sheet;
 
-        Ordering.TakeBack(sheet, _home, Building.Axis).ShouldBeSameAs(sheet);
-        Ordering.TakeBack(sheet, _outpost, Unit.Dot).ShouldBeSameAs(sheet);
+        Ordering.TakeBack(sheet, _home, Building.Axis).ShouldBe(Entered.Nothing(sheet));
+        Ordering.TakeBack(sheet, _outpost, Unit.Dot).ShouldBe(Entered.Nothing(sheet));
     }
 
     [Test]
@@ -81,34 +84,9 @@ public sealed class OrderingTest
         Ordering.Refusal(sheet, _home, Building.Axis).ShouldNotBeNull().Value.ShouldBeOfType<InsufficientMatter>();
     }
 
-    [Test]
-    public void Next_GoesAroundTheFieldsThatCanOrderSomething()
-    {
-        PlayerSheet sheet = Sheet(player => player with { Armies = player.Armies.Add(_outpost, new Army() { Dot = 1 }) });
-
-        Ordering.Next(sheet, null).ShouldBe(_home);
-        Ordering.Next(sheet, _home).ShouldBe(_outpost);
-        Ordering.Next(sheet, _outpost).ShouldBe(_home);
-        Ordering.Next(sheet, _bare).ShouldBe(_home);
-    }
-
-    [Test]
-    public void Next_WithNothingLeftToOrder_IsNothing()
-    {
-        Ordering.Next(Sheet(player => player with { Matter = 0 }), _home).ShouldBeNull();
-    }
-
-    [Test]
-    public void Next_SkipsAFieldWhoseLastDotBuilds()
-    {
-        PlayerSheet sheet = Sheet(player => player with { Armies = player.Armies.Add(_outpost, new Army() { Dot = 1 }) });
-
-        Ordering.Next(Ordering.Order(sheet, _outpost, Building.Axis), _home).ShouldBe(_home);
-    }
-
     /// <summary>
-    /// The promise of the strip: whatever is clicked in whatever order, the commands stay valid, and
-    /// what cannot be ordered always says why.
+    /// The promise of the slip and the map: whatever is clicked and sent in whatever order, the
+    /// commands stay valid, and what cannot be ordered always says why.
     /// </summary>
     [Test]
     [Arguments(MapType.HomeOnly)]
@@ -133,12 +111,38 @@ public sealed class OrderingTest
             {
                 Hexagon hexagon = hexagons[random.Next(hexagons.Length)];
                 Orderable what = Orderable.All[random.Next(Orderable.All.Length)];
-                sheet = random.Next(4) == 0 ? Ordering.TakeBack(sheet, hexagon, what) : Ordering.Order(sheet, hexagon, what);
+                sheet = random.Next(4) switch
+                {
+                    0 => Ordering.TakeBack(sheet, hexagon, what).Sheet,
+                    1 => Ordering.Order(sheet, hexagon, what).Sheet,
+                    _ => AnyMove(sheet, hexagon, random)
+                };
 
                 CommandValidator.Validate(sheet.View, sheet.Commands).ShouldBeEmpty($"turn {turn}, {what} on {hexagon}");
                 CheckStrip(sheet, hexagon);
             }
         }
+    }
+
+    private static PlayerSheet AnyMove(PlayerSheet sheet, Hexagon hexagon, Random random)
+    {
+        Hexagon neighbor = hexagon + Hexagon.Directions[random.Next(6)];
+        Unit unit = Enum.GetValues<Unit>()[random.Next(4)];
+        Entered moved = random.Next(6) switch
+        {
+            0 => Moving.TakeBack(sheet, hexagon, neighbor),
+            1 => Moving.Bring(sheet, hexagon, unit, null),
+            2 => Moving.Bring(sheet, hexagon, unit, neighbor),
+            3 => Moving.Pull(sheet, new FieldPull(hexagon, neighbor, unit)),
+            _ => Moving.Send(sheet, hexagon, neighbor)
+        };
+
+        if (moved.Refusal is { } refusal)
+        {
+            moved.Sheet.ShouldBeSameAs(sheet);
+            Moving.Sentence(refusal).ShouldNotBeNullOrWhiteSpace();
+        }
+        return moved.Sheet;
     }
 
     // The strip offers what the engine says is possible, and has a word and a sentence for the rest.

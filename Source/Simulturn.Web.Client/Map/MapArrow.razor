@@ -1,0 +1,43 @@
+@*
+    An arrow between two fields as EdgeDrawing draws it: filled in the pen of whoever goes, with the
+    number of units in it. If it comes to lie somewhere else, because a field is chosen or something
+    leads the other way, it glides there (style.css). With OnTakeBack a click on it takes it back. By
+    data-pen and data-order the pen finds it (drawn-order.js). A preview is no order yet, so the pen
+    does not know it.
+*@
+<g class="map-arrow @Arrow.Pen.CssClass @(IsPreview ? "arrow-preview" : "")" style="transform: translate(@(Sketch.Number(_drawn.Middle.X))px, @(Sketch.Number(_drawn.Middle.Y))px)" data-pen="@(IsPreview ? null : "arrow")" data-order="@Arrow.Way.Name">
+    <g data-pen="arrow-shape">
+        <path class="arrow-shape @(OnTakeBack.HasDelegate ? "arrow-target" : "")" d="@_drawn.Shape" @onclick="() => OnTakeBack.InvokeAsync(Arrow)" />
+        <Stroke Path="@_drawn.Outline" Width="_drawn.OutlineWidth" />
+    </g>
+    <g data-pen="@(IsPreview ? null : "value")">
+        <text class="map-text arrow-count" x="@Sketch.Number(_drawn.CountCenter.X)" y="@Sketch.Number(_drawn.CountCenter.Y)" font-size="@_drawn.CountSize">@_drawn.Count</text>
+    </g>
+</g>
+
+@code {
+    private DrawnArrow _drawn;
+
+    [Parameter, EditorRequired]
+    public FieldArrow Arrow { get; set; }
+
+    /// <summary>The chosen field of the map, if there is one: it is lifted, and an arrow on its edge lies further out.</summary>
+    [Parameter]
+    public Hexagon? Chosen { get; set; }
+
+    /// <summary>Whether something leads the other way over the same edge, so the arrow makes room.</summary>
+    [Parameter]
+    public bool SharesEdge { get; set; }
+
+    /// <summary>Whether it only shows what would come of what is being pulled.</summary>
+    [Parameter]
+    public bool IsPreview { get; set; }
+
+    [Parameter]
+    public EventCallback<FieldArrow> OnTakeBack { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _drawn = EdgeDrawing.Of(Arrow, Chosen, SharesEdge);
+    }
+}

@@ -17,7 +17,8 @@ public sealed record FieldRing(Pen Pen, ImmutableArray<RingPart> Parts, bool Rem
 /// <summary>
 /// One part of a ring: how many units of a type, and how far they are.
 /// </summary>
-public readonly record struct RingPart(Unit Unit, int Count, LineKind Kind);
+/// <param name="Leaving">Whether some of them are ordered to leave the field: the part is pale.</param>
+public readonly record struct RingPart(Unit Unit, int Count, LineKind Kind, bool Leaving = false);
 
 /// <summary>
 /// The part of a circle that belongs to one part of a ring, in degrees as <see cref="ScreenPoint.Polar"/> takes them.

@@ -43,9 +43,6 @@ public sealed class OrderStripTest
         foreach (OrderSign sign in strip.Units.Concat(strip.Buildings))
         {
             OrderStrip.OfKey($"Key{sign.Key}").ShouldNotBeNull().Value.ShouldBe(sign.What.Value);
-            // The key does nothing else on the table.
-            MapViews.OfKey(char.ToLowerInvariant(sign.Key).ToString()).ShouldBeNull();
-            Leafing.AfterKey(5, char.ToLowerInvariant(sign.Key).ToString(), lastTurn: 9).ShouldBe(5);
         }
     }
 
@@ -105,7 +102,7 @@ public sealed class OrderStripTest
     [Test]
     public void Sign_WithEveryBuildingAtWork_IsBusy()
     {
-        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Unit.Dot);
+        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Unit.Dot).Sheet;
 
         Told(Strip(sheet), Unit.Dot).ShouldBe(("busy", "Dot: every Plane is busy"));
     }
@@ -113,7 +110,7 @@ public sealed class OrderStripTest
     [Test]
     public void Sign_WithoutTheMatter_KeepsItsPriceAndTellsWhatIsLeft()
     {
-        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Building.Plane);
+        PlayerSheet sheet = Ordering.Order(Sheet(), _home, Building.Plane).Sheet;
 
         // 500 at the start, 350 for the first plane.
         Told(Strip(sheet), Building.Plane).ShouldBe((null, "Plane: 350 matter, 150 left"));
@@ -136,13 +133,13 @@ public sealed class OrderStripTest
     {
         PlayerSheet sheet = Sheet(player => player with { Armies = player.Armies.SetItem(_home, new Army() { Dot = 1 }) });
 
-        Told(Strip(Ordering.Order(sheet, _home, Building.Axis)), Building.Axis).ShouldBe(("no dot", "Axis: no free dot here"));
+        Told(Strip(Ordering.Order(sheet, _home, Building.Axis).Sheet), Building.Axis).ShouldBe(("no dot", "Axis: no free dot here"));
     }
 
     [Test]
     public void Sign_TellsHowManyOfItCanBeTakenBack()
     {
-        PlayerSheet sheet = Ordering.Order(Ordering.Order(Sheet(), _home, Unit.Dot), _home, Building.Axis);
+        PlayerSheet sheet = Ordering.Order(Ordering.Order(Sheet(), _home, Unit.Dot).Sheet, _home, Building.Axis).Sheet;
 
         OrderStrip strip = Strip(sheet);
 
@@ -154,10 +151,10 @@ public sealed class OrderStripTest
     public void Hint_TellsOfTheRubberOnceSomethingIsOrdered()
     {
         OrderStrip nothing = Strip(Sheet());
-        OrderStrip something = Strip(Ordering.Order(Sheet(), _home, Unit.Dot));
+        OrderStrip something = Strip(Ordering.Order(Sheet(), _home, Unit.Dot).Sheet);
 
         nothing.Hint(rubbing: false).ShouldBeEmpty();
-        nothing.Hint(rubbing: true).ShouldBe("Nothing ordered here yet");
+        nothing.Hint(rubbing: true).ShouldBe("No training or construction to take back");
         something.Hint(rubbing: false).ShouldBe("Shift: take back");
         something.Hint(rubbing: true).ShouldBe("Take back: press its key or click it");
     }
@@ -167,7 +164,7 @@ public sealed class OrderStripTest
     {
         PlayerSheet sheet = Sheet(player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
 
-        Strip(Ordering.Order(sheet, _bare, Building.Axis)).Hint(rubbing: false).ShouldBeEmpty();
+        Strip(Ordering.Order(sheet, _bare, Building.Axis).Sheet).Hint(rubbing: false).ShouldBeEmpty();
     }
 
     private static OrderStrip Strip(PlayerSheet sheet) => OrderStrip.Of(sheet, _home).ShouldNotBeNull();

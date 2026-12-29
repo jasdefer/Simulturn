@@ -10,9 +10,11 @@
     lies the note of the turn on top, right of it the slip of the chosen field, a blank one without a
     choice; it stays while the pad is leafed and shows the field of the turn on top. While a turn is
     open its sheet is the last one, and on it orders are entered: with the strip on the slip or with
-    a key, and taken back while Shift is held. Every sheet before it is only read. What is ordered is
-    drawn on the slip, on the map and on the note at once, and rubbed out when it is taken back: the
-    sheet changes at once, the pen and the rubber follow in the browser.
+    a key, and taken back while Shift is held. Units are sent from the chosen field with six keys that
+    lie as its neighbors do or with the tips on its edge, and from any field by pulling them over with
+    the mouse; who goes is told more exactly on the slip. Every sheet before it is only read. What is
+    ordered is drawn on the slip, on the map and on the note at once, and rubbed out when it is taken
+    back: the sheet changes at once, the pen and the rubber follow in the browser.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey" @onkeyup="OnKeyUp">
     <div class="left-side">
@@ -40,7 +42,13 @@
         </div>
         <div class="pad-itself">
             <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
-                <MapDrawing Fields="_view.Fields(KnownField.All(Sheet), _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
+                @{
+                    ImmutableArray<KnownField> fields = KnownField.All(Sheet);
+                }
+                <MapDrawing @ref="_map" Fields="_view.Fields(fields, _players)" Arrows="ArrowsOf(fields)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)"
+                            Tips="@(IsOpen && _chosen is { } from ? Moving.Tips(Sheet, from) : [])" OnTip="Send" Rubbing="IsRubbing"
+                            OnTakeBack="@(IsOpen ? EventCallback.Factory.Create<FieldArrow>(this, arrow => TakeBackArrow(arrow.Way.To)) : default)"
+                            Destinations="@(IsOpen ? (start, only) => Moving.Destinations(Sheet, start, only) : null)" Preview="Preview" OnPull="Pull" />
             </Pad>
         </div>
     </div>
@@ -55,12 +63,12 @@
                     <Small>
                         <div class="field-slip">
                             @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
-                            <FieldSlip @key="hexagon" Field="field" Players="_players" Strip="StripOf(hexagon, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
+                            <FieldSlip @key="hexagon" Field="field" Players="_players" Strip="StripOf(hexagon, IsRubbing)" Moves="MovesOf(field, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
                         </div>
                     </Small>
                     <Large>
                         @* What is lifted hears no keys, so Shift does nothing there. *@
-                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" OnTakeBack="onTakeBack" />
+                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" Moves="MovesOf(field, rubbing: false)" OnTakeBack="onTakeBack" />
                     </Large>
                 </Closeup>
             }
@@ -70,7 +78,7 @@
                     <p class="muted">Choose a field</p>
                     @if (IsOpen)
                     {
-                        <p class="muted key-hint">Space: the next one that can order something</p>
+                        <p class="muted key-hint">Space: the next one with something to do</p>
                     }
                 </div>
             }
@@ -88,6 +96,8 @@
     private int _sheetCount;
     private bool _shift;
     private OrderKeyPress? _refused;
+    private string? _refusedMove;
+    private MapDrawing? _map;
     private TableScript? _script;
     private OrderPen? _pen;
 
@@ -160,7 +170,11 @@
         _shift = key.ShiftKey;
         if (key.Key == "Escape")
         {
-            Choose(null);
+            // What is being pulled over the map is let go first.
+            if (_map?.LetGo() != true)
+            {
+                Choose(null);
+            }
             return;
         }
 
@@ -175,9 +189,17 @@
             if (OrderStrip.OfKey(key.Code) is { } what)
             {
                 // A key that is held orders once.
-                if (!key.Repeat)
+                if (!key.Repeat && IsOpen && _chosen is not null)
                 {
-                    await Press(what, takeBack: key.ShiftKey);
+                    await (key.ShiftKey ? TakeBack(what) : Order(what));
+                }
+                return;
+            }
+            if (MoveKeys.OfKey(key.Code) is { } direction)
+            {
+                if (!key.Repeat && IsOpen && _chosen is { } from)
+                {
+                    await (key.ShiftKey ? TakeBackArrow(from + direction) : Send(from + direction));
                 }
                 return;
             }
@@ -198,36 +220,79 @@
         }
     }
 
-    private async Task Press(Orderable what, bool takeBack)
-    {
-        if (!IsOpen || _chosen is not { } hexagon)
-        {
-            return;
-        }
-
-        // What was ordered is seen, a key without effect tells its reason.
-        _refused = !takeBack && Ordering.Refusal(Sheet, hexagon, what) is not null ? new OrderKeyPress(what) : null;
-        await (takeBack ? TakeBack(what) : Order(what));
-    }
-
-    private Task Order(Orderable what) => Enter(Ordering.Order(Sheet, _chosen!.Value, what), what, takenBack: false);
+    private Task Order(Orderable what) => Enter(Ordering.Order(Sheet, _chosen!.Value, what), what);
 
     private Task TakeBack(Orderable what)
     {
         // The line of the order may have held the focus and be gone.
         _focus = true;
-        return Enter(Ordering.TakeBack(Sheet, _chosen!.Value, what), what, takenBack: true);
+        return Enter(Ordering.TakeBack(Sheet, _chosen!.Value, what), what);
     }
 
-    private Task Enter(PlayerSheet sheet, Orderable what, bool takenBack)
+    private Task Send(Hexagon destination) => Move(Moving.Send(Sheet, _chosen!.Value, destination));
+
+    private Task TakeBackArrow(Hexagon destination) => Move(Moving.TakeBack(Sheet, _chosen!.Value, destination));
+
+    private Task Bring((Unit Unit, Hexagon? Destination) one) => Move(Moving.Bring(Sheet, _chosen!.Value, one.Unit, one.Destination));
+
+    // The field it was pulled from is chosen then: its slip is where the army is split.
+    private Task Pull(FieldPull pull)
     {
-        if (ReferenceEquals(sheet, Sheet))
+        if (pull.From != _chosen)
+        {
+            Choose(pull.From);
+        }
+        return Move(Moving.Pull(Sheet, pull));
+    }
+
+    private Task Move(Entered moved)
+    {
+        // The column of an arrow may have held the focus and be gone.
+        _focus = true;
+        return Enter(moved, null);
+    }
+
+    // Everything that is entered goes through here. What was ordered is seen, what was refused is told:
+    // an order by its sign on the strip, a movement by the table of the movements.
+    private Task Enter(Entered entered, Orderable? what)
+    {
+        ForgetRefusal();
+        if (entered.Refusal is { } refusal)
+        {
+            _refused = what is { } order ? new OrderKeyPress(order) : null;
+            _refusedMove = what is null ? Moving.Sentence(refusal) : null;
+        }
+        if (ReferenceEquals(entered.Sheet, Sheet))
         {
             return Task.CompletedTask;
         }
 
-        _pen?.Changes(what, takenBack);
-        return OnEntered.InvokeAsync(sheet);
+        _pen?.Changes(_chosen!.Value, Sheet.Commands, entered.Sheet.Commands);
+        return OnEntered.InvokeAsync(entered.Sheet);
+    }
+
+    // A refusal is told until something else is entered or something else lies on the table.
+    private void ForgetRefusal()
+    {
+        _refused = null;
+        _refusedMove = null;
+    }
+
+    // While Shift is held the arrows a key takes back are red.
+    private ImmutableArray<FieldArrow> ArrowsOf(IEnumerable<KnownField> fields)
+    {
+        ImmutableArray<FieldArrow> arrows = FieldArrow.All(fields, _players);
+        return IsRubbing ? [.. arrows.Select(arrow => arrow.Way.From == _chosen ? arrow with { Pen = Pen.Red } : arrow)] : arrows;
+    }
+
+    private IReadOnlyList<FieldArrow> Preview(FieldPull pull) => ArrowsOf(KnownField.All(Moving.Pull(Sheet, pull).Sheet));
+
+    private RenderFragment? MovesOf(KnownField field, bool rubbing)
+    {
+        return field.Owners.FirstOrDefault(field.Viewer.Owns) is { Orders.Movements.IsEmpty: false } own
+            ? @<MoveTable Hexagon="field.Hexagon" Units="own.Units" Movements="own.Orders.Movements" Rubbing="rubbing" Told="@_refusedMove"
+                          OnBring="@(IsOpen ? EventCallback.Factory.Create<(Unit, Hexagon?)>(this, Bring) : default)" OnTakeBack="TakeBackArrow" />
+            : null;
     }
 
     private RenderFragment? StripOf(Hexagon hexagon, bool rubbing)
@@ -241,7 +306,7 @@
     private void Choose(Hexagon? hexagon)
     {
         _chosen = hexagon == _chosen ? null : hexagon;
-        _refused = null;
+        ForgetRefusal();
         // The slip may have held the focus.
         _focus = _chosen is null;
     }
@@ -249,7 +314,7 @@
     // Stays where it is if no field can order anything any more.
     private void ChooseNext()
     {
-        if (IsOpen && Ordering.Next(Sheet, _chosen) is { } next && next != _chosen)
+        if (IsOpen && ToDo.Next(Sheet, _chosen) is { } next && next != _chosen)
         {
             Choose(next);
         }
@@ -258,6 +323,7 @@
     private void LeafTo(int turn)
     {
         _pen?.Settle();
+        ForgetRefusal();
         _turn = turn;
         // A corner that held the focus is gone on the first and on the last turn.
         _focus = turn == 0 || turn == LastTurn;

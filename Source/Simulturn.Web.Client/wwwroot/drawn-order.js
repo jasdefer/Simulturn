@@ -1,102 +1,74 @@
-// An order is drawn by hand and rubbed out again: on the slip, on the chosen field of the map and on
-// the note. The page shows the new state at once and nothing waits for the movement. What was there
-// before stays in sight as a copy until the pen or the rubber is done with it. How everything moves,
-// and how long it takes, is in style.css (data-moves).
+// An order is drawn by hand and rubbed out again: on the slip, on the map and on the note. The page
+// shows the new state at once and nothing waits for the movement. What was there before stays in
+// sight as a copy until the pen or the rubber is done with it. How everything moves, and how long it
+// takes, is in style.css (data-moves).
 //
-// It finds its way by what the page says of itself: data-order is the line of an order on a slip,
-// data-coming a sign on its way in the ring of a field, data-changes a value that the orders change,
-// with what they change of it in .ordered.
+// Which orders have changed it is told (OrderChanges) and never works out from the page. Where they
+// are it finds by what the page says of itself and by nothing that is there for the look: data-pen is
+// what a thing is to the pen, one of the names below, and data-order which order it belongs to.
+// DrawnOrderTest checks that the page has every name that stands here.
 
 import { paperMoves } from './paper-movement.js';
 import { penStrokes, rubberStroke } from './pen-sound.js';
 
-const chosenField = '.field-lifted';
+const line = '[data-pen="line"]'; // An order on a slip.
+const count = '[data-pen="count"]'; // How many, in its line.
+const heading = '[data-pen="heading"]'; // Heads a part of a slip that is there only with something in it.
+const value = '[data-pen="value"]'; // A number that orders change.
+const ordered = '[data-pen="ordered"]'; // What they change of it, if that stands apart.
+const chosen = '[data-pen="chosen"]'; // The chosen field of the map, on which orders are drawn.
+const ring = '[data-pen="ring"]'; // Its ring.
+const sign = '[data-pen="sign"]'; // The sign of a part of the ring that is on its way.
+const border = '[data-pen="border"]'; // Its border.
+const arrow = '[data-pen="arrow"]'; // An arrow between two fields.
+const arrowShape = '[data-pen="arrow-shape"]'; // It without the number.
+
 const rubbedOut = 'var(--rub-time)';
 
-// The width of the pen that uncovers a line: of a sign, whose strokes are drawn in a box of 100, and of a border.
+// The width of the pen that uncovers a line: of a sign, whose strokes are drawn in a box of 100, of a border and of an arrow,
+// which is one stroke of a pen as broad as its head.
 const signPen = 23;
 const borderPen = 12;
+const arrowPen = 34;
+
+// How long writing a number is heard, in milliseconds.
+const numberTime = 240;
 
 let kept = [];
 let masks = 0;
 
-// Before the page draws the new state: keeps in sight what the order of this name may change.
-export function keep(table, name) {
+// Before the page draws the new state: keeps in sight whatever orders can change. What was still moving is over.
+export function keep(table) {
     forget();
     if (paperMoves()) {
-        kept = [...table.querySelectorAll(`[data-order="${name}"], .slip-heading, [data-changes], ${chosenField} .ring, ${chosenField} .border`)].map(copied);
+        const changing = [line, heading, value, arrow, `${chosen} ${ring}`, `${chosen} ${border}`];
+        kept = [...table.querySelectorAll(changing.join())].map(copied);
     }
 }
 
-// After the page drew the new state, in which one more is ordered. The strokes are those of its sign.
-export function draw(table, name, strokes, time, heavy) {
-    penStrokes(strokes.length, time, heavy);
+// After the page drew the new state: draws the orders that are new or more than before, each with its
+// name, its strokes, the time one takes in milliseconds and whether the hand is heavy, and rubs out the
+// ones of the other names. The values follow last.
+export function follow(table, drawn, rubbed) {
+    sound(drawn, rubbed);
     if (!paperMoves()) {
         return;
     }
 
-    const drawn = `calc(var(--pen-starts) + ${strokes.length * time}ms)`;
-
-    for (const line of table.querySelectorAll(`[data-order="${name}"]`)) {
-        drawSign(line.querySelector('svg path'), strokes, time);
-        if (wasThere(line)) {
-            move(line.querySelector('.number'), 'written');
+    for (const order of drawn) {
+        const way = table.querySelector(`${arrow}${of(order.name)}`);
+        if (way === null) {
+            drawOnField(table, order);
         } else {
-            move(line, 'makes-room', room(line));
-            [...line.children].slice(1).forEach((word, place) => move(word, 'written', { '--after': `calc(var(--pen-starts) + ${place + 1} * var(--word-time))` }));
+            drawArrow(way, order);
         }
     }
-    for (const heading of table.querySelectorAll('.slip-heading:not(.kept)')) {
-        if (!wasThere(heading)) {
-            move(heading, 'makes-room', room(heading));
-        }
+    if (rubbed.length > 0) {
+        rub(rubbed);
     }
 
-    const sign = table.querySelector(`${chosenField} .ring:not(.kept) [data-coming="${name}"] .sign-unit-coming`);
-    if (sign !== null) {
-        // The other parts have moved together to make room for it: the old ring fades beneath the new one.
-        const ring = sign.closest('.ring');
-        kept.filter(({ original }) => original === ring).forEach(({ copy }) => leave(copy, 'fades'));
-        drawSign(sign, strokes, time);
-    }
-    const border = table.querySelector(`${chosenField} .border:not(.kept)`);
-    if (border !== null && !wasThere(border)) {
-        const sides = border.querySelector('path').getAttribute('d').split(/(?=M)/);
-        uncover(border, sides, strokes.length * time / sides.length, borderPen);
-    }
-
-    write(drawn);
-    forget(({ copy }) => !copy.dataset.moves);
-}
-
-// After the page drew the new state, in which one less is ordered.
-export function rub(table, name) {
-    rubberStroke();
-
-    for (const { original, copy } of kept) {
-        if (copy.matches('.slip-order')) {
-            if (original.isConnected) {
-                copy.classList.add('kept-over');
-                leave(copy, 'rubbed');
-                move(original, 'appears', { '--after': rubbedOut });
-            } else {
-                leave(copy, 'rubbed-away', room(copy));
-            }
-        } else if (copy.matches('.slip-heading') && !original.isConnected) {
-            leave(copy, 'closes', { ...room(copy), '--after': rubbedOut });
-        } else if (copy.matches('.ring') && copy.querySelector(`[data-coming="${name}"]`) !== null) {
-            leave(copy, 'waits', { '--after': rubbedOut });
-            move(copy.querySelector(`[data-coming="${name}"]`), 'rubbed-line');
-            if (original.isConnected) {
-                move(original, 'follows', { '--after': rubbedOut });
-            }
-        } else if (copy.matches('.border') && !original.isConnected) {
-            leave(copy, 'rubbed-line');
-        }
-    }
-
-    write(rubbedOut);
-    forget(({ copy }) => !copy.dataset.moves);
+    write(rubbed.length > 0 ? rubbedOut : afterStrokes(Math.max(0, ...drawn.map(({ strokes, time }) => strokes.length * time))));
+    forgetStill();
 }
 
 // Another turn comes to lie on top: whatever is still being drawn or rubbed out belongs to the old one.
@@ -105,14 +77,90 @@ export function settle(table) {
     table.querySelectorAll('[data-moves]').forEach(element => element.removeAttribute('data-moves'));
 }
 
-// The values follow last: the old one stays until then.
+// With nothing to draw and nothing to rub out it is a number that is written.
+function sound(drawn, rubbed) {
+    if (rubbed.length > 0) {
+        rubberStroke();
+    }
+    drawn.forEach(({ strokes, time, heavy }) => penStrokes(strokes.length, time, heavy));
+    if (drawn.length === 0 && rubbed.length === 0) {
+        penStrokes(1, numberTime, false);
+    }
+}
+
+// What is trained or constructed: its line on the slip and its sign in the ring, or the first border of the field.
+function drawOnField(table, { name, strokes, time }) {
+    for (const drawn of table.querySelectorAll(`${line}${of(name)}`)) {
+        drawSign(drawn.querySelector('svg path'), strokes, time);
+        if (wasThere(drawn)) {
+            move(drawn.querySelector(count), 'written');
+        } else {
+            move(drawn, 'makes-room', room(drawn));
+            [...drawn.children].slice(1).forEach((word, place) => move(word, 'written', { '--after': `calc(var(--pen-starts) + ${place + 1} * var(--word-time))` }));
+        }
+    }
+    for (const drawn of table.querySelectorAll(`${heading}:not(.kept)`)) {
+        if (!wasThere(drawn)) {
+            move(drawn, 'makes-room', room(drawn));
+        }
+    }
+
+    const coming = table.querySelector(`${chosen} ${ring}:not(.kept) ${of(name)} ${sign}`);
+    if (coming !== null) {
+        // The other parts have moved together to make room for it: the old ring fades beneath the new one.
+        const drawn = coming.closest(ring);
+        kept.filter(({ original }) => original === drawn).forEach(({ copy }) => leave(copy, 'fades'));
+        drawSign(coming, strokes, time);
+    }
+    const built = table.querySelector(`${chosen} ${border}:not(.kept)`);
+    if (built !== null && !wasThere(built)) {
+        const sides = linesOf(built);
+        uncover(built, sides, strokes.length * time / sides.length, borderPen);
+    }
+}
+
+function drawArrow(way, { strokes, time }) {
+    uncover(way.querySelector(arrowShape), strokes, time, arrowPen);
+    move(way.querySelector(value), 'appears', { '--after': afterStrokes(strokes.length * time) });
+}
+
+function rub(names) {
+    for (const { original, copy, name } of kept) {
+        if (copy.matches(line) && names.includes(name)) {
+            if (original.isConnected) {
+                copy.classList.add('kept-over');
+                leave(copy, 'rubbed');
+                move(original, 'appears', { '--after': rubbedOut });
+            } else {
+                leave(copy, 'rubbed-away', room(copy));
+            }
+        } else if (copy.matches(arrow) && names.includes(name)) {
+            leave(copy, 'rubbed-line');
+        } else if (copy.matches(heading) && !original.isConnected) {
+            leave(copy, 'closes', { ...room(copy), '--after': rubbedOut });
+        } else if (copy.matches(ring)) {
+            const parts = names.map(part => copy.querySelector(of(part))).filter(part => part !== null);
+            if (parts.length > 0) {
+                leave(copy, 'waits', { '--after': rubbedOut });
+                parts.forEach(part => move(part, 'rubbed-line'));
+                if (original.isConnected) {
+                    move(original, 'follows', { '--after': rubbedOut });
+                }
+            }
+        } else if (copy.matches(border) && !original.isConnected) {
+            leave(copy, 'rubbed-line');
+        }
+    }
+}
+
+// The old value stays until the new one follows.
 function write(after) {
-    for (const { original, copy } of kept.filter(({ copy }) => copy.matches('[data-changes]'))) {
+    for (const { original, copy } of kept.filter(({ copy }) => copy.matches(value))) {
         if (original.textContent !== copy.textContent) {
             copy.classList.add('kept-over');
             leave(copy, 'waits', { '--after': after });
             move(original, 'follows', { '--after': after });
-            original.querySelectorAll('.ordered').forEach(ordered => move(ordered, 'written', { '--after': after }));
+            original.querySelectorAll(ordered).forEach(part => move(part, 'written', { '--after': after }));
         }
     }
 }
@@ -141,7 +189,20 @@ function copied(original) {
         part.removeAttribute('mask');
     }
     original.before(copy);
-    return { original, copy };
+    return { original, copy, name: original.dataset.order };
+}
+
+function of(name) {
+    return `[data-order="${name}"]`;
+}
+
+// The lines something is drawn with, one after the other.
+function linesOf(drawing) {
+    return drawing.querySelector('path').getAttribute('d').split(/(?=M)/);
+}
+
+function afterStrokes(milliseconds) {
+    return `calc(var(--pen-starts) + ${milliseconds}ms)`;
 }
 
 function wasThere(element) {
@@ -151,6 +212,11 @@ function wasThere(element) {
 function forget(which = () => true) {
     kept.filter(which).forEach(({ copy }) => copy.remove());
     kept = kept.filter(({ copy }) => copy.isConnected);
+}
+
+// What has not begun to move by now has not changed.
+function forgetStill() {
+    forget(({ copy }) => !copy.dataset.moves);
 }
 
 // How high it is. A copy is measured while it stands in sight.

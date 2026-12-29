@@ -47,6 +47,24 @@ public sealed class FieldOrdersTest
     }
 
     [Test]
+    public void KnownField_CountsWhoLeavesOverAllWays()
+    {
+        Hexagon middle = new(1, 0);
+        GameState state = _state.WithPlayer(First, player => player with { Armies = player.Armies.Add(middle, new Army() { Dot = 3 }) });
+        PlayerSheet sheet = TestSheets.Last(First, state) with
+        {
+            Commands = new CommandsBuilder().Move(middle, _home, new Army() { Dot = 1 }).Move(middle, new Hexagon(2, 0), new Army() { Dot = 1 }).ToImmutable()
+        };
+
+        FieldOwner owner = KnownField.Of(sheet, middle).Owners.ShouldHaveSingleItem();
+
+        owner.Orders.IsEmpty.ShouldBeFalse();
+        owner.Orders.Movements.Length.ShouldBe(2);
+        owner.UnitsLeaving.ShouldBe(new Army() { Dot = 2 });
+        owner.Units.ShouldBe(new Army() { Dot = 3 }, "they are still there");
+    }
+
+    [Test]
     public void KnownField_GivesTheOrdersToTheirPlayerOnly()
     {
         ImmutableDictionary<Hexagon, Command> commands = new CommandsBuilder()

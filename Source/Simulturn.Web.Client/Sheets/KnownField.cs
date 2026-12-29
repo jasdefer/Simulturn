@@ -178,6 +178,9 @@ public sealed record FieldOwner(string PlayerId)
     /// <summary>The units the owner gets there: in training or ordered.</summary>
     public Army UnitsComing => UnitsInTraining + Total(Orders.Trainings);
 
+    /// <summary>The units that leave with the orders of this turn. They stand there until it is over.</summary>
+    public Army UnitsLeaving => Orders.Movements.Select(movement => movement.Army).Sum();
+
     /// <summary>The buildings the owner gets there: under construction or ordered.</summary>
     public Compound BuildingsComing => BuildingsInConstruction + Total(Orders.Constructions);
 

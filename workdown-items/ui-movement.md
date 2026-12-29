@@ -1,9 +1,10 @@
 ---
 id: ui-movement
 title: Einheiten lassen sich nicht bewegen
-status: todo
+status: done
 created: 2026-12-22
 updated: 2026-12-29
+completed: 2026-12-29
 parent: ui
 depends_on:
 - ui-orders
@@ -12,33 +13,66 @@ depends_on:
 
 Bestellt wird auf dem Zettel eines Feldes. Eine Bewegung hat aber zwei Felder, und sie gehört auf die Karte.
 
-## Idee
+## Was ein Zug braucht
 
-Schlicht zuerst, wie in [[ui-first-game]] vorgesehen: Feld wählen, greifen, Ziel wählen. Bewegt werden alle beweglichen Kämpfer, auf einem Feld mit nur Dots ein Dot; die Menge lässt sich im Zettel ändern. Die Ziele kommen aus `Movement.Destinations`. Die Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.
+Gezählt am 2026-12-29 in 24 Spielen zwischen Bots (4.850 Bewegungen, alle Kartentypen):
 
-Das Teil aus den Mock-ups (der Ring als Griff, das Etikett am Pfeil, drei Tipper auf dem Handy) kann dieses ersetzen, wenn das schlichte beim Spielen stört.
+- In 61 % der Züge bewegt sich nichts, mehr als drei Bewegungen sind selten.
+- 90 % der Bewegungen mit Kämpfern nehmen alle Kämpfer des Feldes mit.
+- Ziehen nur Dots, ist es in 88 % der Fälle genau einer.
 
-Geschnitten am 2026-12-22 aus [[ui-first-game]].
+Die ganze Armee ist deshalb ein Tastendruck oder ein Ziehen, und nur das Teilen darf länger dauern.
 
-## Was heute ist
+## Entschieden am 2026-12-29
 
-`Sketch.Arrow` zeichnet einen Pfeil, die Karte zeichnet noch keinen. `MapDrawing` kennt das gewählte Feld, aber keine Ziele.
+Gezeichnet auf der Fläche „Moving: an arrow per army“ ([[ui-concept]]).
 
-## Dabei: der Stift
+**Wer geht:** alle Triangles, Circles und Squares, die Dots bleiben. Stehen nur Dots auf dem Feld, geht einer. Ein Dot, der gerade baut, kann nicht weg. Zieht man statt am Feld an einem Zeichen im Ring des gewählten Feldes, geht nur dieser Typ, bei den Dots einer. So geht ein Dot auch neben Kämpfern los, die stehen bleiben (11 bis 15 % der Bewegungen nur mit Dots). Mit Tasten allein geht das nicht.
 
-Eine Idee aus dem Review vom 2026-12-29. Ein Pfeil wird wohl gezeichnet und radiert wie jede Bestellung ([[ui-orders-drawn]]). `drawn-order.js` hat aber für jede Art von Ding eigene Zweige beim Merken, Zeichnen und Radieren und findet einen Teil davon über Klassen, die für das Aussehen da sind (`ring`, `border`, `slip-heading`). Wer eine umbenennt, schaltet die Bewegung ab, meist ohne Fehler.
+**Wohin:**
 
-- Jedes Ding könnte dem Stift über ein eigenes Attribut sagen, was es ist (Zeile, Zeichen, Umriss, Zahl). Ein Pfeil wäre dann nur eine Art mehr.
-- Wird das Skript dafür ohnehin umgebaut, wäre das ein Anlass, es in TypeScript zu schreiben. Das prüft Typen und fehlende Elemente, aber nicht, ob es ein Attribut auf der Seite gibt. Es bräuchte einen zweiten Schritt im Build.
+- Am gewählten eigenen Feld zeigen sechs kleine Spitzen zu den Nachbarn, jede mit ihrer Taste: U I oben, H K links und rechts, N M unten. Die Taste oder ein Klick auf die Spitze schickt die Armee los.
+- Mit der Maus geht es auch in einem Zug und ohne das Feld vorher zu wählen: auf dem Startfeld drücken, halten, auf dem Ziel loslassen. Dabei sind die Ziele markiert. Loslassen woanders oder Esc tut nichts. Danach ist das Startfeld gewählt, damit sein Zettel zum Teilen daliegt.
+- Ein Klick ohne Ziehen wählt ein Feld wie bisher, auch einen Nachbarn. Es gibt also keinen Modus.
+
+**Umentscheiden:**
+
+- Eine andere Richtung dreht den Pfeil, sie ist kein zweiter Befehl. Hat der Zettel Kämpfer stehen gelassen, schickt die Taste diese los, und es gibt einen zweiten Pfeil.
+- Dieselbe Richtung noch einmal nimmt einen Dot mit.
+- Shift ist der Radiergummi, wie beim Bestellen: Shift mit der Richtung nimmt den ganzen Pfeil zurück. Ein Klick auf den Pfeil oder auf sein × tut dasselbe.
+
+**Teilen** auf dem Zettel: Sobald es einen Pfeil gibt, hat die Liste der Einheiten eine Spalte „stay“ und eine pro Pfeil. Ein Klick auf eine Zahl bringt eine Einheit dorthin.
+
+**Auf der Karte:** Der Pfeil liegt über jeder Ansicht und trägt die Zahl seiner Einheiten. Wo zwei Armeen tauschen, rücken beide Pfeile nach rechts, damit sie sich nicht verdecken. Ein Typ, von dem jemand geht, ist im Ring blass. Die Zahl in der Mitte bleibt, denn bis zum Ende des Zugs stehen alle noch da; blass wird sie, wenn alle gehen.
+
+**Leertaste:** Sie hält auch auf einem Feld, auf dem Kämpfer ohne Befehl stehen. Hat das Feld einen Pfeil, ist es dafür erledigt. Sie hält damit auch bei einer Wache, die stehen bleiben soll.
+
+Die Richtungstasten bewegen also und wählen kein Nachbarfeld, wie es [[ui-hotkeys]] vorhatte.
+
+## Gebaut am 2026-12-29
+
+Alles aus „Entschieden“, in einem Pull Request. Was sich erst beim Bauen ergab:
+
+- Kann etwas nicht gehen, fehlt dorthin die Spitze. Hat das Feld schon einen Pfeil, steht der Grund unter der Tabelle auf dem Zettel, etwa „The dots left here build“.
+- Stehen zwei Pfeile da und niemand mehr, der kämpft, dreht eine neue Richtung den letzten Pfeil, auf dem Kämpfer gehen.
+- Ein Pfeil lässt sich in einem seltenen Fall nicht zurücknehmen: wenn der Dot, der ankommt, anderswo eine Forschung am Leben hält, deren letzter Dot auch geht. Dann bleibt er, und der Grund steht auf dem Zettel.
+- Der Pfeil ist breit, in der Farbe des Spielers gefüllt und trägt die Zahl in sich (B auf der Fläche „Moving: what the arrow looks like“). Zuerst war er eine dünne Linie auf einem weißen Rand. Der Rand stanzte Löcher in Umrisse und Ringe, und die Zahl daneben verdeckte Zeichen. Der breite Pfeil heißt immer „Befehl dieses Zugs“, eine dünne Linie „letzten Zug gegangen“; er braucht deshalb keinen Bleistift.
+- Beim Ziehen rastet der Pfeil auf dem Nachbarn unter der Maus ein und zeigt schon, was herauskäme. Der Stift zeichnet ihn erst beim Loslassen.
 
 ## Offen
 
-- Ob „kein Modus“ ([[ui-table]]) mit Greifen und Ziel wählen zusammengeht: Zwischen den beiden Klicks ist die Karte in einem anderen Zustand.
-- Wie die Ziele auf der Karte markiert sind.
-- Wie man ein Feld mit der Tastatur wählt: Die Pfeiltasten blättern schon (aus [[ui-table-field-slip]]). Zum nächsten Feld, das noch etwas bestellen kann, springt seit [[ui-orders]] die Leertaste.
-- Die Tasten für die sechs Nachbarn. Q W E R und A S D F G bilden aus und bauen ([[ui-orders]]), W E / A D / Y X aus [[ui-concept]] geht deshalb nicht mehr. Vorschlag: U I / H K / N M, sie liegen genauso im Sechseck und auf einer englischen Tastatur an derselben Stelle. Ein Feld damit zu wählen ist seit dem 2026-12-29 ein eigenes Item, am besten vor diesem: [[ui-hotkeys]].
-- Mehrere Bewegungen von einem Feld und eine Bewegung zurücknehmen.
+- Das Handy: Eine Spitze ist dort etwa 27 px breit, zu klein für einen Finger. Ein ganzes Feld hat etwa 54 px, Ziehen könnte also gehen, wenn es sich mit dem Scrollen der Seite verträgt. Gehört zum Entwurf des Tischs auf dem Handy ([[ui-table]]).
+
+## Dabei: der Stift
+
+Ein Pfeil wird gezeichnet und radiert wie jede Bestellung ([[ui-orders-drawn]]). `drawn-order.js` fand die Dinge vorher zum Teil über Klassen, die für das Aussehen da sind; wer eine umbenannte, schaltete die Bewegung ab, ohne einen Fehler zu sehen. Jetzt sagt jedes Ding dem Stift mit dem Attribut `data-pen`, was es ist, und ein Test vergleicht die Namen im Skript mit denen auf der Seite.
+
+Was sich geändert hat, sagt dem Stift der Vergleich der Befehle vorher und nachher (`OrderChanges`), für Pfeile und Bestellungen gleich. Zuerst suchte das Skript die geänderten Pfeile auf der Seite. Beim Ziehen stand dort aber schon die Vorschau, und ein Dot, der dazukam, zeichnete den ganzen Pfeil neu.
+
+In TypeScript steht das Skript weiter nicht: Es bräuchte einen zweiten Schritt im Build, und das fehlende Attribut fängt nun der Test.
 
 ## Nicht Teil
 
-Die Prognose eines Kampfs am Ziel, Abgeben ([[ui-first-game]]).
+Die Prognose eines Kampfs am Ziel, Abgeben ([[ui-first-game]]), die Liste aller Tasten ([[ui-hotkeys]]).
+
+Geschnitten am 2026-12-22 aus [[ui-first-game]].

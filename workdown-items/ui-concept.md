@@ -22,7 +22,7 @@ Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu baue
 - „Legend: one property, one meaning“: das Regelwerk für alles, was auf der Karte gezeichnet wird. An ihr messen sich die anderen.
 - „Map: one source per channel“: die Ansichten auf einer kleinen Karte, jeweils mit der Belegung der Kanäle.
 - „Detail panel and bar“: die Detailansicht mit Ausbilden, Bauen und Forschen, die Leiste, ein Feld des Gegners, eine neutrale Wache.
-- „Orders: moving units“: Bewegen mit der Maus und auf dem Handy.
+- „Orders: moving units“: Bewegen mit der Maus und auf dem Handy. Überholt durch „Moving: an arrow per army“, bis auf das Handy.
 - „Turn: a page on the timeline“: eine neue Seite mit Report, ein geöffneter Kampf, Planen und Abgeben.
 - „App: the whole screen, cover, states“: der ganze Spielbildschirm auf Desktop und Handy, der Umschlag mit „New game“ und der Liste der Spiele, die Zustände Warten, Fehler und Spielende. Der Abschnitt „The cover“ ist durch „Desk“ überholt.
 - „Desk: a game is a notebook“ (2026-12-20): der Tisch als Startbildschirm auf Desktop und Handy, der Baum der Wege, das leere Heft als Formular.
@@ -30,6 +30,8 @@ Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu baue
 - „Matter: how much is left“ (2026-12-28): drei Arten, in der Ansicht Matter neben dem, was übrig ist, auch die volle Länge zu zeigen, im Vergleich mit dem Strich von vorher, im Dark Mode und auf dem Handy. Gewählt ist A, der Kasten um die Zahl ([[ui-map-views]]).
 - „Orders on the slip“ (2026-12-28): Ausbilden und Bauen mit einer Leiste aus Zeichen auf dem Zettel eines Feldes, auf dem Tisch, im Dark Mode und auf dem Handy, dazu die Tasten und was auf der Karte erscheint. Zum Vergleich die Zeilen mit − / +. Gewählt ist A, die Leiste ([[ui-orders]]). Sie überholt den Teil „Ausbilden und Bauen“ von „Detail panel and bar“.
 - „Shift is the rubber“ (2026-12-29): was auf dem Zettel geschieht, solange Shift gehalten wird. Bestelltes wird rot, alles andere tritt zurück. So gebaut ([[ui-orders]]).
+- „Moving: an arrow per army“ (2026-12-29): Bewegen mit Tasten und mit der Maus, das Teilen auf dem Zettel, ein ganzer Zug, im Dark Mode und auf dem Handy. Gewählt sind die Spitzen am Feld und dazu das Ziehen (A und B), auf dem Zettel eine Spalte pro Pfeil (A) ([[ui-movement]]).
+- „Moving: what the arrow looks like“ (2026-12-29): der erste gebaute Pfeil neben drei Alternativen. Gewählt ist B, der breite Pfeil mit der Zahl darin; so gebaut ([[ui-movement]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -91,7 +93,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 | Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl des Zugs, den man ansieht |
 | Schraffur | Erinnert | Ein einziges Aussehen, das Alter steht als Zahl daneben (`t−4`) |
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
-| Zwischen zwei Feldern | Befehl oder Ereignis | Pfeil mit Etikett, nie ein Zustand |
+| Zwischen zwei Feldern | Befehl oder Ereignis | breiter Pfeil mit der Zahl darin: ein Befehl dieses Zugs; dünne Linie: was letzten Zug ging; nie ein Zustand |
 | Tinte ohne Spielerfarbe | Bedienung | Auswahl, mögliche Ziele, Gegriffenes |
 | Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; in der Bedienung nur am Klebezettel der eigenen Ansicht |
 
@@ -137,7 +139,7 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 - Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.
 - Die eigenen Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.
-- Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Ein ausgewähltes eigenes Feld zeigt in jeder Ansicht seinen Einheiten-Ring, damit Bewegen überall geht (noch nicht gebaut, [[ui-movement]]).
+- Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Bewegen geht in jeder Ansicht, mit den Spitzen am gewählten Feld und durch Ziehen ([[ui-movement]]); den Einheiten-Ring braucht es dafür nicht mehr.
 - Die Ansichten wechselt man an den Klebezetteln am rechten Rand des Blocks oder mit den Tasten 1, 2 und später 3. Das Mausrad (mit einer Schwelle, Strg+Rad zoomt) ist zurückgestellt. Auf dem Handy zoomen zwei Finger.
 
 ### Befehle eingeben
@@ -159,7 +161,12 @@ Daraus:
 - Bewegungen werden jeden Zug neu eingegeben, keine stehenden Befehle. Eine Bewegung geht ein Feld weit (`MovementRange` ist für jeden Typ 1).
 - Die Ansichten sind zum Lesen, das Panel zum Bestellen. Ausbilden und Bauen gehen von jeder Ansicht aus; die Ansicht bestimmt nur, welcher Abschnitt der Detailansicht offen ist.
 
-**Bewegen** (Zeichenfläche „Orders: moving units“):
+**Bewegen** (Zeichenfläche „Moving: an arrow per army“). Neu entschieden am 2026-12-29, die Einzelheiten stehen in [[ui-movement]]:
+
+- Ein Pfeil pro Armee. Sechs Tasten (U I / H K / N M), ein Klick auf eine Spitze am gewählten Feld oder Ziehen vom Start zum Ziel schicken alle Kämpfer los, die Dots bleiben. Von einem Feld nur mit Dots geht einer.
+- Eine andere Richtung dreht den Pfeil, Shift nimmt ihn zurück. Geteilt wird auf dem Zettel, mit einer Spalte pro Pfeil.
+
+Vorher vorgesehen und damit überholt, bis auf das Handy, das noch offen ist:
 
 - Der Ring ist der Griff. Ziehen aus der Mitte eines Feldes nimmt alle beweglichen Kämpfer, die Dots bleiben. Ziehen an einem Ringabschnitt nimmt nur diesen Typ.
 - Beim Ziehen sind die möglichen Ziele markiert (`Movement.Destinations`). Über einer neutralen Wache steht das exakte Ergebnis, bevor man loslässt.
@@ -168,7 +175,6 @@ Daraus:
 - Ein zweites Ziehen vom selben Feld nimmt den Rest. So teilt man eine Armee.
 - Stehen auf dem Feld nur Dots, bewegt Ziehen einen Dot, den Pionier.
 - Das Etikett zurück aufs Feld ziehen oder Entf nimmt die Bewegung zurück.
-- Tastatur: Sechs Tasten für die sechs Nachbarn, nach ihrer Lage. Vorgesehen sind U I / H K / N M; W E / A D / Y X sind seit dem 2026-12-28 zum Teil mit Ausbilden und Bauen belegt ([[ui-orders]]).
 - Handy: Tippen wählt ein Feld und zeigt seine Details, auch bei einem Nachbarn. Ein zweites Tippen auf das gewählte eigene Feld (oder ein Knopf) greift die Armee, dann erst setzt Tippen auf ein Ziel sie ab. Gezogen wird nicht, Ziehen verschiebt die Karte. Statt der Ringabschnitte gibt es Knöpfe pro Typ im Panel.
 
 **Ausbilden und Bauen** (Zeichenfläche „Orders on the slip“). Neu entschieden am 2026-12-28, die Einzelheiten stehen in [[ui-orders]]:
@@ -226,7 +232,6 @@ Blockiert ihn nicht:
 - Die Tastatur fürs Abgeben. Vorschlag: Enter heißt immer „weiter“, erst schließt es den Report, dann gibt es ab; ein doppeltes Enter nach dem Abgeben ist so harmlos. Alternativen: Strg+Enter, Abgeben durch Halten.
 - Ob der Report nur offen ist, wenn etwas geschah (Kampf, Verlust, Abbruch), und sonst eine Zeile bleibt.
 - Ob die Spuren des letzten Zugs beim Planen blass liegen bleiben oder nur zu sehen sind, solange der Report offen ist. Alte und neue eigene Pfeile liegen oft auf derselben Kante.
-- Beim Bewegen: ob das Etikett „die Hälfte“ braucht.
 - Was die übliche Menge beim Bauen ist. Bei der Ausbildung ist es das Maximum oder dasselbe wie im letzten Zug.
 - Der Replay-Viewer nach dem Spielende im Einzelnen: welche Metadaten, welche Analysen, wie die Perspektive gewechselt wird.
 - Wie der Replay-Viewer die Wahl der Perspektive zeigt.

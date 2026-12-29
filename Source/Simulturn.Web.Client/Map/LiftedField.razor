@@ -1,11 +1,12 @@
+@using System.Globalization
 @*
     The chosen field: lifted off the map with its shadow beneath and an ink outline, since ink is
-    the interface. It breathes and sways a little; how high it is and how it moves is in style.css.
-    It lets every click through to the map.
+    the interface. It breathes and sways a little; how it moves is in style.css.
+    It lets every click through to the map. By data-pen the pen knows that orders are drawn on it (drawn-order.js).
 *@
-<g class="field-lifted" transform="@($"translate({Sketch.Point(_center)})")">
+<g class="field-lifted" data-pen="chosen" transform="@($"translate({Sketch.Point(_center)})")">
     <path class="field-shadow" d="@_shape" />
-    <g class="field-raised">
+    <g class="field-raised" style="--raised: @FieldDrawing.Raised.ToString(CultureInfo.InvariantCulture)">
         <g class="field-breathes">
             <g class="field-sways">
                 <path class="field-ground" d="@_shape" />
