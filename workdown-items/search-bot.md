@@ -3,7 +3,7 @@ id: search-bot
 title: Jede Strategie eines Bots ist von Hand geschrieben
 status: in_progress
 created: 2026-12-12
-updated: 2026-12-27
+updated: 2026-12-29
 ---
 ## Problem
 
@@ -53,6 +53,7 @@ Zusammen 94,7 % aus 720 Spielen. Gegen `idle` gewinnt er 240 von 240, gegen `ran
 - An zwei Stellen teilt er Armeen noch ungenau auf: `BalanceBooks` streicht unbezahlte Einheiten einzeln und damit immer von der häufigsten Sorte, und `Steward.BestType` rundet jede Sorte für sich, sodass die Vergleichsarmee nicht ganz die gewollte Größe hat. Wer das ändert, muss neu messen.
 - Die Rechenzeit im Browser ist nicht gemessen. Mit `Horizon` 6 halbiert sie sich fast ohne Verlust.
 - Alle Messungen laufen gegen Bots. Wie er gegen Menschen spielt, die sich auf ihn einstellen, ist offen.
+- Seit 2026-12-29 gibt es einen stärkeren Bot, der auf demselben Planer aufbaut (siehe [[learned-bot]]). `search` bleibt unverändert im Katalog, als Maßstab für andere Bots.
 
 ## Gedanken
 

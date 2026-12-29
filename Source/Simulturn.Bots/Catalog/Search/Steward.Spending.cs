@@ -2,6 +2,7 @@ using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
+using Simulturn.Core.Rules.Model.Upgrades;
 
 namespace Simulturn.Bots.Catalog.Search;
 
@@ -13,6 +14,10 @@ internal sealed partial class Steward
     private void Spend()
     {
         int plane = Costs.Construction(_settings, Building.Plane).Matter;
+        if (_strategy.SecuresDots && _dots + _trainingDots == 0)
+        {
+            TrainDots(1);
+        }
         if (_claim is Hexagon claim)
         {
             if (On(claim).FreeDots > 0)
@@ -34,19 +39,28 @@ internal sealed partial class Steward
         }
         BuildAxes();
         int trainingBuildings = _allBuildings.Dome + _allBuildings.Cube + _allBuildings.Pyramid;
-        Unit best = BestType();
         if (trainingBuildings < _strategy.EarlyTrainingBuildings)
         {
-            if (ConstructAnywhere(GameSettings.TrainingBuilding(best)))
+            Building building = GameSettings.TrainingBuilding(Best);
+            if (ConstructAnywhere(building))
             {
                 trainingBuildings++;
             }
             else
             {
-                _reserve = Math.Max(_reserve, Costs.Construction(_settings, GameSettings.TrainingBuilding(best)).Matter);
+                _reserve = Math.Max(_reserve, Costs.Construction(_settings, building).Matter);
             }
         }
-        TrainDots();
+        TrainDots(WantedDots() - _dots - _trainingDots);
+        if (_matter - _reserve >= CheapestForTheArmy())
+        {
+            SpendOnTheArmy(trainingBuildings);
+        }
+    }
+
+    private void SpendOnTheArmy(int trainingBuildings)
+    {
+        Unit best = Best;
         if (_strategy.Research)
         {
             Research(best);
@@ -58,11 +72,27 @@ internal sealed partial class Steward
         TrainFighters(best);
         int price = Costs.Construction(_settings, GameSettings.TrainingBuilding(best)).Matter;
         // What the buildings there cannot spend in the next two turns pays for another one.
-        double spent = trainingBuildings * MatterPerTrainingBuilding;
-        if (_matter - _reserve >= price && _matter - _reserve - price + (2 * _income) > spent + BuildingMargin)
+        double spent = trainingBuildings * _strategy.MatterPerTrainingBuilding;
+        if (_matter - _reserve >= price && _matter - _reserve - price + (_strategy.IncomeAhead * _income) > spent + _strategy.BuildingMargin)
         {
             ConstructAnywhere(GameSettings.TrainingBuilding(best));
         }
+    }
+
+    /// <summary>
+    /// Below this matter nothing for the army can be ordered. In most turns a bot plays ahead that is
+    /// so, and nobody has to work out what would be best.
+    /// </summary>
+    private int CheapestForTheArmy()
+    {
+        int cheapest = int.MaxValue;
+        foreach (Unit unit in _fighterTypes)
+        {
+            cheapest = Math.Min(cheapest, Costs.Training(_settings, unit).Matter);
+            cheapest = Math.Min(cheapest, Costs.Construction(_settings, GameSettings.TrainingBuilding(unit)).Matter);
+            cheapest = Math.Min(cheapest, NextLevel(ExponentOf(unit))?.Cost ?? int.MaxValue);
+        }
+        return cheapest;
     }
 
     /// <summary>
@@ -70,9 +100,9 @@ internal sealed partial class Steward
     /// </summary>
     private bool IsMatterLeft()
     {
-        foreach ((Hexagon hexagon, int matter) in _state.RemainingMatter)
+        foreach (Hexagon hexagon in RichHexagons(_settings))
         {
-            if (matter < FieldWorth || !_settings.HexagonSettings[hexagon].IsBuildable)
+            if (_state.RemainingMatter[hexagon] < _strategy.FieldWorth)
             {
                 continue;
             }
@@ -98,8 +128,8 @@ internal sealed partial class Steward
         }
         int fighterSlots = _allBuildings.Dome + _allBuildings.Cube + _allBuildings.Pyramid;
         int wantedDots = WantedDots() - _dots - _trainingDots;
-        double perTurn = Math.Min((fighterSlots * 1.5) + Math.Min(_allBuildings.Plane, Math.Max(0, wantedDots)), Math.Max(2, (_income + (_matter / 4.0)) / 60.0));
-        while (_space + _pendingSpace < perTurn * (_settings.ConstructionDuration.Axis + 1))
+        double perTurn = Math.Min((fighterSlots * _strategy.SpacePerTrainingBuilding) + Math.Min(_allBuildings.Plane, Math.Max(0, wantedDots)), Math.Max(2, (_income + (_matter / 4.0)) / _strategy.MatterPerSpace));
+        while (_space + _pendingSpace < perTurn * (_settings.ConstructionDuration.Axis + _strategy.TurnsAheadForAxes))
         {
             if (!ConstructAnywhere(Building.Axis))
             {
@@ -122,7 +152,7 @@ internal sealed partial class Steward
         }
         if (Fields() < WantedFields() && _claim is not null)
         {
-            wanted += 2;
+            wanted += _strategy.DotsForTheNextField;
         }
         if (_post is not null)
         {
@@ -131,26 +161,40 @@ internal sealed partial class Steward
         return Math.Min(wanted, _strategy.DotLimit);
     }
 
-    private void TrainDots()
+    private void TrainDots(int missing)
     {
-        int missing = WantedDots() - _dots - _trainingDots;
-        foreach (Hexagon hexagon in _me.Compounds.Keys.Order())
+        foreach (Hexagon hexagon in _bases)
         {
             Field field = _fields[hexagon];
+            if (_strategy.SecuresDots && IsDeadly(hexagon, field))
+            {
+                continue;
+            }
             int slots = field.Buildings.Plane - field.Trainings.Dot;
             while (slots > 0 && missing > 0 && Train(hexagon, Unit.Dot))
             {
+                field.Trainings += Army.FromUnit(Unit.Dot, 1);
+                _trainingDots++;
                 slots--;
                 missing--;
             }
         }
     }
 
+    /// <summary>
+    /// Whether an army of an opponent stands on the hexagon that kills every dot trained there.
+    /// </summary>
+    private bool IsDeadly(Hexagon hexagon, Field field)
+    {
+        Army attackers = EnemiesWithin(hexagon, 0, true);
+        return attackers.Total > attackers.Dot && Ratio(Arriving(hexagon) + new Army() { Dot = field.Army.Dot }, attackers) <= 1;
+    }
+
     private void TrainFighters(Unit best)
     {
         foreach (bool preferred in (bool[])[true, false])
         {
-            foreach (Hexagon hexagon in _me.Compounds.Keys.Order())
+            foreach (Hexagon hexagon in _bases)
             {
                 Field field = _fields[hexagon];
                 foreach (Unit unit in _fighterTypes)
@@ -160,7 +204,7 @@ internal sealed partial class Steward
                         continue;
                     }
                     int slots = field.Buildings[GameSettings.TrainingBuilding(unit)] - field.Trainings[unit];
-                    while (slots > 0 && (preferred || _matter - _reserve + _income >= 2 * Costs.Training(_settings, unit).Matter) && Train(hexagon, unit))
+                    while (slots > 0 && (preferred || _matter - _reserve + _income >= _strategy.UnitsForOtherTypes * Costs.Training(_settings, unit).Matter) && Train(hexagon, unit))
                     {
                         slots--;
                     }
@@ -198,7 +242,7 @@ internal sealed partial class Steward
                 enemy = Math.Min(enemy, other.DistanceTo(hexagon));
             }
             double score = (field.Buildings.IsEmpty ? -20 : 0) + Math.Min(enemy, 100) + (Count(field.Buildings) * 0.5) + (EnemiesWithin(hexagon, 1, false).IsEmpty ? 0 : -50);
-            if (score > bestScore || (score == bestScore && hexagon.CompareTo(best!.Value) < 0))
+            if (score > bestScore || (score == bestScore && _order(hexagon, best!.Value) < 0))
             {
                 best = hexagon;
                 bestScore = score;
@@ -236,22 +280,17 @@ internal sealed partial class Steward
                 most = unit;
             }
         }
-        Upgrade upgrade = most switch
-        {
-            Unit.Triangle => Upgrade.TriangleExponent,
-            Unit.Circle => Upgrade.CircleExponent,
-            _ => Upgrade.SquareExponent
-        };
-        byte level = _me.UpgradeLevels.GetValueOrDefault(upgrade);
-        if (_settings.NextUpgradeLevel(upgrade, level) is not { } next || _matter - _reserve < next.Cost)
+        Upgrade upgrade = ExponentOf(most);
+        int count = all[most];
+        // One unit is as strong with any exponent.
+        if (count <= 1 || NextLevel(upgrade) is not { } next || _matter - _reserve < next.Cost || ResearchSite(upgrade) is not Hexagon site)
         {
             return;
         }
-        int count = all[most];
         double units = (double)next.Cost / Costs.Training(_settings, most).Matter;
         double exponent = Combat.GetExponent(_settings, _me.UpgradeLevels)[most] / 100.0;
-        double raised = Combat.GetExponent(_settings, _me.UpgradeLevels.SetItem(upgrade, (byte)(level + 1)))[most] / 100.0;
-        if (Math.Pow(count, raised) <= Math.Pow(count + (units * ResearchMargin), exponent))
+        double raised = Combat.GetExponent(_settings, _me.UpgradeLevels.SetItem(upgrade, (byte)(_me.UpgradeLevels.GetValueOrDefault(upgrade) + 1)))[most] / 100.0;
+        if (Math.Pow(count, raised) <= Math.Pow(count + (units * _strategy.ResearchMargin), exponent))
         {
             return;
         }
@@ -262,17 +301,31 @@ internal sealed partial class Steward
                 return;
             }
         }
+        _commands.Research(site, upgrade);
+        _fields[site].FreeDots--;
+        _matter -= next.Cost;
+    }
+
+    private Hexagon? ResearchSite(Upgrade upgrade)
+    {
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
             if (field.FreeDots > 0 && !_me.Researches.ContainsKey(hexagon) && _settings.HexagonSettings[hexagon].ResearchableUpgrades.Contains(upgrade))
             {
-                _commands.Research(hexagon, upgrade);
-                field.FreeDots--;
-                _matter -= next.Cost;
-                return;
+                return hexagon;
             }
         }
+        return null;
     }
+
+    private UpgradeLevel? NextLevel(Upgrade upgrade) => _settings.NextUpgradeLevel(upgrade, _me.UpgradeLevels.GetValueOrDefault(upgrade));
+
+    private static Upgrade ExponentOf(Unit unit) => unit switch
+    {
+        Unit.Triangle => Upgrade.TriangleExponent,
+        Unit.Circle => Upgrade.CircleExponent,
+        _ => Upgrade.SquareExponent
+    };
 
     /// <summary>
     /// A ratio of strengths as a value from -1 to 1.
@@ -307,6 +360,11 @@ internal sealed partial class Steward
     /// </summary>
     private Unit BestType()
     {
+        if (_intent.Training is { } wanted)
+        {
+            _bestIsNeeded = true;
+            return wanted.Unit;
+        }
         Army own = _ownFighters + _trainingFighters;
         Army enemy = _enemyFighters;
         foreach ((string id, PlayerState player) in _state.PlayerStates)
@@ -346,9 +404,17 @@ internal sealed partial class Steward
                 // As many units of every fighting type, together about as many as the own army.
                 int types = _fighterTypes.Length;
                 Army even = (grown.Total + types - 1) / types * FightingUnits.OneOfEach;
-                value = Balance(ExactRatio(grown, same)) + (CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)))) + (EvenWeight * Balance(ExactRatio(grown, even)));
+                value = Balance(ExactRatio(grown, same));
+                if (_strategy.CounterWeight > 0)
+                {
+                    value += _strategy.CounterWeight * Balance(ExactRatio(grown, Leaning(same, grown)));
+                }
+                if (_strategy.EvenWeight > 0)
+                {
+                    value += _strategy.EvenWeight * Balance(ExactRatio(grown, even));
+                }
             }
-            value += 0.05 * Math.Min(own[unit], (short)10) / 10.0;
+            value += _strategy.OwnTypeBonus * Math.Min(own[unit], (short)10) / 10.0;
             if (slots[unit] > 0)
             {
                 bestTrainable = Math.Max(bestTrainable, value);
@@ -359,9 +425,14 @@ internal sealed partial class Steward
                 bestValue = value;
             }
         }
-        _bestIsNeeded = bestValue > bestTrainable + 0.05;
+        _bestIsNeeded = bestValue > bestTrainable + _strategy.NewTypeMargin;
         return best;
     }
 
     private bool _bestIsNeeded;
+
+    private Unit? _best;
+
+    /// <inheritdoc cref="BestType"/>
+    private Unit Best => _best ??= BestType();
 }

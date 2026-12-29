@@ -20,11 +20,26 @@ public sealed class ArenaStudyTest
     /// A line of 5 hexagons. The players start on (-1,0) and (1,0) with 20 squares each, which
     /// cross to the other start in one turn, and have a free hexagon behind them.
     /// </summary>
-    private static readonly GameSettings _lineSettings = TestSettings.Create(Maps.Line(-2, 2)
-        .SetItem(new Hexagon(-1, 0), Maps.Start("Player01", matter: 0, army: _twentySquares))
-        .SetItem(new Hexagon(1, 0), Maps.Start("Player02", matter: 0, army: _twentySquares)));
+    private static GameSettings LineSettings(int seed, int matter)
+    {
+        return TestSettings.Create(Maps.Line(-2, 2)
+            .SetItem(new Hexagon(-1, 0), Maps.Start("Player01", matter: matter, army: _twentySquares))
+            .SetItem(new Hexagon(1, 0), Maps.Start("Player02", matter: 0, army: _twentySquares))) with
+        {
+            Seed = seed,
+            MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 }
+        };
+    }
 
-    private static readonly ArenaMap _line = new("Line", seed => _lineSettings with { Seed = seed, MovementRange = new Army() { Triangle = 1, Circle = 1, Square = 2, Dot = 1 } });
+    /// <summary>
+    /// Nobody harvests on the line, so the matter only makes the games of two seeds different ones.
+    /// </summary>
+    private static readonly ArenaMap _line = new("Line", seed => LineSettings(seed, matter: seed));
+
+    /// <summary>
+    /// The same map whatever the seed.
+    /// </summary>
+    private static readonly ArenaMap _sameLine = new("Line", seed => LineSettings(seed, matter: 0));
 
     private static Hexagon StartOf(PlayerGameState view)
     {
@@ -162,9 +177,41 @@ public sealed class ArenaStudyTest
 
         lines.Length.ShouldBe(1 + 2 * 2);
         lines[0].Split(',').Length.ShouldBe(10 + LedgerEntries.All.Length);
-        lines[1].ShouldStartWith("attacker,deserter,Line,1,1,Victory,1,0,attacker,attacker,");
-        lines[2].ShouldStartWith("attacker,deserter,Line,1,1,Victory,1,0,attacker,deserter,");
+        lines[1].ShouldStartWith("attacker,deserter,Line,1,1,Victory,1,1,attacker,attacker,");
+        lines[2].ShouldStartWith("attacker,deserter,Line,1,1,Victory,1,1,attacker,deserter,");
         lines.Skip(1).ShouldAllBe(x => x.Split(',').Length == lines[0].Split(',').Length);
+    }
+
+    [Test]
+    public void GamesThatGoTheSameWay_AreCountedOnce()
+    {
+        ArenaResult result = ArenaStudy.Run(Options("attacker", "deserter"), _bots, [_sameLine]);
+
+        result.Rows.ShouldBe([
+            new ArenaRow(["attacker", "deserter"], "Line", Seat: 1, Wins: [1, 0], Draws: 0, AverageTurns: 1, Repeats: 3),
+            new ArenaRow(["attacker", "deserter"], "Line", Seat: 2, Wins: [1, 0], Draws: 0, AverageTurns: 1, Repeats: 3)
+        ]);
+        result.Games.Select(x => (x.Key.MapSeed, x.Key.Seat)).ShouldBe([(1, 1), (1, 2)]);
+    }
+
+    [Test]
+    public void Run_PlaysTheMapSeedsFromTheFirstOneOn()
+    {
+        ArenaResult result = ArenaStudy.Run(Options("attacker", "deserter") with { MapSeeds = 2, FirstMapSeed = 501 }, _bots, _maps);
+
+        result.Games.Select(x => (x.Key.MapSeed, x.Key.Seat)).ShouldBe([(501, 1), (501, 2), (502, 1), (502, 2)]);
+    }
+
+    [Test]
+    public void NumberOfThreads_ChangesNothingAboutTheResult()
+    {
+        ArenaOptions options = Options("attacker", "deserter", "idle");
+
+        ArenaResult onOne = ArenaStudy.Run(options with { Threads = 1 }, _bots, _maps);
+        ArenaResult onAll = ArenaStudy.Run(options, _bots, _maps);
+
+        JsonSerializer.Serialize(onOne.Games).ShouldBe(JsonSerializer.Serialize(onAll.Games));
+        onOne.Rows.ShouldBe(onAll.Rows);
     }
 
     [Test]
@@ -240,7 +287,7 @@ public sealed class ArenaStudyTest
     [Test]
     public void Run_AMapWhoseSettingsDoNotCarryTheMapSeed_Throws()
     {
-        ArenaMap seedless = new("Line", _ => _lineSettings);
+        ArenaMap seedless = new("Line", _ => LineSettings(seed: 1, matter: 0));
 
         Should.Throw<ArgumentException>(() => ArenaStudy.Run(Options("idle", "idle"), _bots, [seedless]));
     }
@@ -278,12 +325,12 @@ public sealed class ArenaStudyTest
     }
 
     [Test]
-    public void BotsOfTheCatalog_PlayOnEveryMapOfTheArena()
+    public void BotsOfTheCatalog_PlayOnEveryStandardMapOfTheArena()
     {
         ArenaOptions options = new()
         {
             Bots = [.. BotCatalog.All.Select(x => x.Name), BotCatalog.All[0].Name],
-            Maps = [.. ArenaMaps.All.Select(x => x.Name)],
+            Maps = [.. ArenaMaps.Standard.Select(x => x.Name)],
             MapSeeds = 2,
             Limits = new MatchLimits() { StallTurns = 5, MaxTurns = 60 }
         };
@@ -291,8 +338,39 @@ public sealed class ArenaStudyTest
         ArenaResult result = ArenaStudy.Run(options, BotCatalog.All, ArenaMaps.All);
 
         result.Rows.Select(x => x.Map).Distinct().ShouldBe(["HomeOnly", "Expansions", "Guarded"]);
-        result.Rows.ShouldAllBe(x => x.Games == 2);
+        result.Rows.ShouldAllBe(x => x.Games + x.Repeats == 2);
         result.EngineVersion.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Test]
+    public void NearAndVariedMaps_GiveAnotherGameForEverySeed()
+    {
+        ArenaOptions options = new()
+        {
+            Bots = ["rules", "rules-matter"],
+            Maps = [.. ArenaMaps.Near.Concat(ArenaMaps.Varied).Select(x => x.Name)],
+            MapSeeds = 4,
+            Limits = new MatchLimits() { StallTurns = 5, MaxTurns = 60 }
+        };
+
+        ArenaResult result = ArenaStudy.Run(options, BotCatalog.All, ArenaMaps.All);
+
+        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["NearHomeOnly", "NearExpansions", "NearGuarded", "VariedHomeOnly", "VariedExpansions", "VariedGuarded"]);
+        result.Rows.ShouldAllBe(x => x.Games == 4);
+    }
+
+    [Test]
+    public void CrossTable_ShowsEveryBotAgainstEveryOtherTheStrongestFirst()
+    {
+        ArenaResult result = ArenaStudy.Run(Options("deserter", "idle", "attacker"), _bots, _maps);
+
+        string[] lines = ArenaTable.RenderCross(result).Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+
+        string[][] cells = [.. lines.Skip(1).Select(x => x.Replace(" %", "%", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries))];
+        cells[0].ShouldBe(["attacker", "deserter", "idle", "all"]);
+        cells[1].ShouldBe(["attacker", "-", "100%", "0%", "50%"]);
+        cells[2].ShouldBe(["deserter", "0%", "-", "0%", "0%"]);
+        cells[3].ShouldBe(["idle", "0%", "0%", "-", "0%"]);
     }
 
     [Test]

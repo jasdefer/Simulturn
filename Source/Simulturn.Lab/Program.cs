@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Simulturn.Lab.Arena;
+using Simulturn.Lab.Learning;
 using Simulturn.Lab.Replay;
 
 // The lab runs what is not a test: studies that take a while and whose result a human reads.
@@ -9,7 +10,7 @@ using Simulturn.Lab.Replay;
 if (args.Length == 0)
 {
     Console.Error.WriteLine("Usage: Simulturn.Lab <study> [--profile <name>] [--<Key> <value> ...]");
-    Console.Error.WriteLine("Studies: arena, replay");
+    Console.Error.WriteLine("Studies: arena, replay, learn");
     return 2;
 }
 
@@ -27,8 +28,10 @@ try
             return ArenaCommand.Run(configuration, Console.Out);
         case "replay":
             return ReplayCommand.Run(configuration, Console.Out);
+        case "learn":
+            return LearningCommand.Run(configuration, Console.Out);
         default:
-            Console.Error.WriteLine($"There is no study '{args[0]}'. Studies: arena, replay");
+            Console.Error.WriteLine($"There is no study '{args[0]}'. Studies: arena, replay, learn");
             return 2;
     }
 }

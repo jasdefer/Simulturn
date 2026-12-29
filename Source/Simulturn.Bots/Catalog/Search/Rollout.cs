@@ -6,7 +6,7 @@ using Simulturn.Core.Rules.Model.State;
 namespace Simulturn.Bots.Catalog.Search;
 
 /// <summary>
-/// Plays a believed state ahead with the engine, every player by its strategy, and judges what comes of it.
+/// Plays a believed state ahead with the engine, every player by its intent, and judges what comes of it.
 /// </summary>
 internal static class Rollout
 {
@@ -20,12 +20,14 @@ internal static class Rollout
     /// The weight of the armies against each other beside the worth of everything a player holds.
     /// </summary>
     private const double ClashWeight = 0.15;
+
     /// <summary>
     /// How well the player stands over the turns, about -1 to 1; a defeat or a victory counts up to half more, the sooner the more.
     /// </summary>
-    /// <param name="march">Where the main army of the player goes in the first turn, null where the strategy sends it.</param>
-    public static double Play(GameState state, string playerId, Strategy own, Strategy opponent, int turns, Hexagon? march = null)
+    /// <param name="intents">How every player goes on, by player id.</param>
+    public static double Play(GameState state, string playerId, IReadOnlyDictionary<string, Intent> intents, int turns)
     {
+        Dictionary<string, Intent> left = new(intents);
         Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
         double sum = 0;
         int judgements = (turns + Stride - 1) / Stride;
@@ -33,9 +35,8 @@ internal static class Rollout
         {
             foreach (string id in state.PlayerIds)
             {
-                commands[id] = id == playerId
-                    ? Steward.Orders(state, id, own, march: turn == 0 ? march : null)
-                    : Steward.Orders(state, id, opponent);
+                commands[id] = Steward.Orders(state, id, left[id]);
+                left[id] = left[id].Next();
             }
             state = TurnResolution.Resolve(state, commands).State;
             if (Verdict(state, playerId) is int verdict)

@@ -26,11 +26,6 @@ public sealed class SearchBot : IBot
     private const double Margin = 0.03;
 
     /// <summary>
-    /// How much worse than the plan a candidate may be in a single scenario.
-    /// </summary>
-    private const double Slack = 0.02;
-
-    /// <summary>
     /// The candidates that are played in every scenario, after all of them were played in the first.
     /// </summary>
     private const int Finalists = 6;
@@ -41,25 +36,31 @@ public sealed class SearchBot : IBot
     private const double MarchStrength = 1.5;
 
     /// <summary>
+    /// What all strategies of the bot have in common. It is a measure for other bots and so keeps
+    /// playing as it was measured, without what the steward has learned since.
+    /// </summary>
+    private static readonly Strategy _basis = new() { SecuresDots = false, Detours = false, ForwardFirst = false };
+
+    /// <summary>
     /// What the bot does unless something else is clearly better.
     /// </summary>
-    private static readonly Strategy _default = new() { Fields = 2 };
+    private static readonly Strategy _default = _basis with { Fields = 2 };
 
     /// <summary>
     /// What the opponents are assumed to have done since the turn before.
     /// </summary>
-    private static readonly Strategy _assumed = new() { Fields = 3, Spread = true, Research = false };
+    private static readonly Strategy _assumed = _basis with { Fields = 3, Spread = true, Research = false };
 
-    private static readonly Strategy _steadyReply = new() { Fields = 2 };
-    private static readonly Strategy _aggressiveReply = new() { Fields = 2, AttackRatio = 1.0, EarlyTrainingBuildings = 1 };
+    private static readonly Strategy _steadyReply = _basis with { Fields = 2 };
+    private static readonly Strategy _aggressiveReply = _basis with { Fields = 2, AttackRatio = 1.0, EarlyTrainingBuildings = 1 };
 
     private static readonly ImmutableArray<Strategy> _alternatives =
     [
         .. from fields in (int[])[1, 2, 3]
            from ratio in (double[])[0.9, 1.3, 2, double.PositiveInfinity]
-           select new Strategy() { Fields = fields, AttackRatio = ratio },
-        new Strategy() { Fields = 1, EarlyTrainingBuildings = 2, DotLimit = 9, AttackRatio = 1.1 },
-        new Strategy() { Fields = 2, EarlyTrainingBuildings = 1 }
+           select _basis with { Fields = fields, AttackRatio = ratio },
+        _basis with { Fields = 1, EarlyTrainingBuildings = 2, DotLimit = 9, AttackRatio = 1.1 },
+        _basis with { Fields = 2, EarlyTrainingBuildings = 1 }
     ];
 
     private readonly SearchBotOptions _options;
@@ -77,25 +78,6 @@ public sealed class SearchBot : IBot
     /// </summary>
     private readonly record struct Scenario(GameState State, Strategy Reply);
 
-    /// <summary>
-    /// What a candidate is worth in every scenario.
-    /// </summary>
-    private sealed record Valuation(ImmutableArray<double> Values)
-    {
-        /// <summary>
-        /// Half the average and half the worst case.
-        /// </summary>
-        public double Total { get; } = (Values.Min() + Values.Average()) / 2;
-
-        /// <summary>
-        /// Whether no scenario is clearly worse than with the other candidate.
-        /// </summary>
-        public bool IsSafeAgainst(Valuation other)
-        {
-            return Values.Zip(other.Values).All(x => x.First >= x.Second - Slack);
-        }
-    }
-
     public IReadOnlyDictionary<Hexagon, Command> GetCommands(PlayerGameState view)
     {
         _knowledge = Knowledge.After(_knowledge, view);
@@ -103,7 +85,7 @@ public sealed class SearchBot : IBot
         {
             return ImmutableDictionary<Hexagon, Command>.Empty;
         }
-        _belief = Belief.After(_belief, view, _knowledge, _assumed);
+        _belief = Belief.After(_belief, view, _knowledge, (state, opponent) => Steward.Orders(state, opponent, _assumed), trustsFights: false);
         foreach ((Hexagon hexagon, FightReport fight) in view.Report.Fights)
         {
             if (fight.Armies.GetValueOrDefault(view.PlayerId) == new Army() { Dot = 1 })
@@ -113,7 +95,7 @@ public sealed class SearchBot : IBot
         }
         (Strategy strategy, Hexagon? march) = _options.Horizon > 0 ? Search(view, _belief) : (_default, null);
         Hexagon? post = Lookout.Post(_belief, view, _knowledge, _lostLookouts);
-        return Steward.Orders(_belief, view.PlayerId, strategy, post, march).ToImmutableDictionary();
+        return Steward.Orders(_belief, view.PlayerId, new Intent(strategy) { March = march }, post).ToImmutableDictionary();
     }
 
     private (Strategy Strategy, Hexagon? March) Search(PlayerGameState view, GameState belief)
@@ -190,7 +172,9 @@ public sealed class SearchBot : IBot
 
     private double Play(Scenario scenario, string player, Strategy strategy, Hexagon? march = null)
     {
-        return Rollout.Play(scenario.State, player, strategy, scenario.Reply, _options.Horizon, march);
+        Intent own = new(strategy) { March = march };
+        Intent reply = new(scenario.Reply);
+        return Rollout.Play(scenario.State, player, scenario.State.PlayerIds.ToDictionary(x => x, x => x == player ? own : reply), _options.Horizon);
     }
 
     /// <summary>

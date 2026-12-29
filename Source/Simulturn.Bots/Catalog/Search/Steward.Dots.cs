@@ -31,7 +31,7 @@ internal sealed partial class Steward
                 continue;
             }
             Army defenders = Arriving(hexagon) + new Army() { Dot = field.Army.Dot };
-            if (Ratio(defenders, attackers) >= 0.9)
+            if (Ratio(defenders, attackers) >= _strategy.FleeRatio)
             {
                 continue;
             }
@@ -54,7 +54,7 @@ internal sealed partial class Steward
                 score += EnemiesWithin(next, 0, true).IsEmpty ? 0 : -8;
                 score += On(next).HasPlane ? 2 : 0;
                 score -= there.Total * 0.1;
-                if (score > bestScore || (score == bestScore && best is Hexagon other && next.CompareTo(other) < 0))
+                if (score > bestScore || (score == bestScore && best is Hexagon other && _order(next, other) < 0))
                 {
                     best = next;
                     bestScore = score;
@@ -93,7 +93,7 @@ internal sealed partial class Steward
                     force += new Army() { Dot = (short)Math.Max(0, field.FreeDots) };
                 }
             }
-            bool isStrong = Ratio(force, occupiers) >= RetakeRatio;
+            bool isStrong = Ratio(force, occupiers) >= _strategy.RetakeRatio;
             foreach ((Hexagon other, Field field) in _fields.ToList())
             {
                 int distance = other.DistanceTo(hexagon);
@@ -148,12 +148,12 @@ internal sealed partial class Steward
         Hexagon? best = null;
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
-            if (field.FreeDots <= 0 || (field.HasPlane && field.FreeDots < Math.Min(field.Wanted, 10)))
+            if (field.FreeDots <= 0 || (field.HasPlane && field.FreeDots < Math.Min(field.Wanted, _strategy.DotsBeforeALookout)))
             {
                 continue;
             }
             if (best is not Hexagon other || hexagon.DistanceTo(post) < other.DistanceTo(post) ||
-                (hexagon.DistanceTo(post) == other.DistanceTo(post) && hexagon.CompareTo(other) < 0))
+                (hexagon.DistanceTo(post) == other.DistanceTo(post) && _order(hexagon, other) < 0))
             {
                 best = hexagon;
             }
@@ -184,7 +184,7 @@ internal sealed partial class Steward
                 Hexagon from = default;
                 foreach ((Hexagon hexagon, Field field) in _fields)
                 {
-                    if (field.FreeDots > 0 && (nearest is null || hexagon.DistanceTo(claim) < from.DistanceTo(claim) || (hexagon.DistanceTo(claim) == from.DistanceTo(claim) && hexagon.CompareTo(from) < 0)))
+                    if (field.FreeDots > 0 && (nearest is null || hexagon.DistanceTo(claim) < from.DistanceTo(claim) || (hexagon.DistanceTo(claim) == from.DistanceTo(claim) && _order(hexagon, from) < 0)))
                     {
                         nearest = field;
                         from = hexagon;
@@ -213,7 +213,7 @@ internal sealed partial class Steward
         {
             return;
         }
-        goals.Sort((x, y) => x.Hexagon.CompareTo(y.Hexagon));
+        goals.Sort((x, y) => _order(x.Hexagon, y.Hexagon));
         List<Hexagon> sources = [];
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
@@ -222,7 +222,7 @@ internal sealed partial class Steward
                 sources.Add(hexagon);
             }
         }
-        sources.Sort((x, y) => _fields[x].Wanted != _fields[y].Wanted ? _fields[x].Wanted.CompareTo(_fields[y].Wanted) : x.CompareTo(y));
+        sources.Sort((x, y) => _fields[x].Wanted != _fields[y].Wanted ? _fields[x].Wanted.CompareTo(_fields[y].Wanted) : _order(x, y));
         foreach (Hexagon source in sources)
         {
             Field field = _fields[source];
@@ -268,9 +268,10 @@ internal sealed partial class Steward
     {
         Hexagon? best = null;
         double bestScore = double.MinValue;
-        foreach ((Hexagon hexagon, int matter) in _state.RemainingMatter)
+        foreach (Hexagon hexagon in RichHexagons(_settings))
         {
-            if (matter < FieldWorth || !_settings.HexagonSettings[hexagon].IsBuildable ||
+            int matter = _state.RemainingMatter[hexagon];
+            if (matter < _strategy.FieldWorth ||
                 (_fields.TryGetValue(hexagon, out Field? field) && field.HasPlane) ||
                 _state.NeutralArmies.ContainsKey(hexagon) ||
                 IsContested(hexagon))
@@ -295,7 +296,7 @@ internal sealed partial class Steward
                 continue;
             }
             double score = Math.Min(3, enemy) - (own * 1.5) + (Math.Min(matter, 10000) / 10000.0);
-            if (score > bestScore || (score == bestScore && hexagon.CompareTo(best!.Value) < 0))
+            if (score > bestScore || (score == bestScore && _order(hexagon, best!.Value) < 0))
             {
                 best = hexagon;
                 bestScore = score;

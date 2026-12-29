@@ -16,7 +16,8 @@ public static class BotCatalog
         new BotEntry("rules", seed => new RuleBot(seed)),
         new BotEntry("rules-matter", seed => new RuleBot(seed, new RuleBotOptions() { TargetOrder = TargetOrder.Matter })),
         new BotEntry("rules-scout", seed => new RuleBot(seed, new RuleBotOptions() { Scout = true })),
-        new BotEntry("search", _ => new SearchBot())
+        new BotEntry("search", _ => new SearchBot()),
+        new BotEntry("strategist", _ => new StrategistBot())
     ];
 
     /// <summary>
