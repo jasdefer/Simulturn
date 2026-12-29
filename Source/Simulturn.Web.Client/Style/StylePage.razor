@@ -163,6 +163,10 @@
                 <span class="muted">An order you can still rub out.</span>
             </div>
             <div class="described">
+                <button type="button" class="slip-order pen-red"><UnitSign Unit="Unit.Square" Pen="Pen.Red" OnItsWay="true" /><span><span class="number">+1</span> Square</span><span></span><span class="slip-order-rubber">×</span></button>
+                <span class="muted">The same while Shift is held.</span>
+            </div>
+            <div class="described">
                 <div class="slip-order"><UnitSign Unit="Unit.Square" Pen="Pen.Own" OnItsWay="true" /><span><span class="number">+1</span> Square</span></div>
                 <span class="muted">An order of an earlier turn.</span>
             </div>
@@ -195,6 +199,18 @@
                     <button type="button" class="order-sign" aria-disabled="true"><span class="order-key">W</span><UnitSign Unit="Unit.Triangle" Size="24" /><span class="order-reason">no <BuildingSign Building="Building.Pyramid" Size="15" /></span></button>
                 </div>
                 <span class="muted">Anything else that is missing stands in place of the price.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample order-strip-rubbing">
+                    <button type="button" class="order-sign pen-red"><span class="order-key">S</span><BuildingSign Building="Building.Pyramid" Pen="Pen.Red" Size="24" /><span class="number">−1</span></button>
+                </div>
+                <span class="muted">Shift is held: one of it is taken back.</span>
+            </div>
+            <div class="described">
+                <div class="order-sample order-strip-rubbing">
+                    <button type="button" class="order-sign" aria-disabled="true"><span class="order-key">D</span><BuildingSign Building="Building.Dome" Size="24" /><span class="number">&nbsp;</span></button>
+                </div>
+                <span class="muted">Shift is held: nothing of it to take back.</span>
             </div>
         </div>
     </section>

@@ -138,6 +138,37 @@ public sealed class OrderStripTest
         Told(Strip(Ordering.Order(sheet, _home, Building.Axis)), Building.Axis).ShouldBe(("no dot", "Axis: no free dot here"));
     }
 
+    [Test]
+    public void Sign_TellsHowManyOfItCanBeTakenBack()
+    {
+        PlayerSheet sheet = Ordering.Order(Ordering.Order(Sheet(), _home, Unit.Dot), _home, Building.Axis);
+
+        OrderStrip strip = Strip(sheet);
+
+        strip.Units.Select(sign => sign.Ordered).ShouldBe([1, 0, 0, 0]);
+        strip.Buildings.Select(sign => sign.Ordered).ShouldBe([0, 0, 0, 0, 1]);
+    }
+
+    [Test]
+    public void Hint_TellsOfTheRubberOnceSomethingIsOrdered()
+    {
+        OrderStrip nothing = Strip(Sheet());
+        OrderStrip something = Strip(Ordering.Order(Sheet(), _home, Unit.Dot));
+
+        nothing.Hint(rubbing: false).ShouldBeEmpty();
+        nothing.Hint(rubbing: true).ShouldBe("Nothing ordered here yet");
+        something.Hint(rubbing: false).ShouldBe("Shift: take back");
+        something.Hint(rubbing: true).ShouldBe("Take back: press its key or click it");
+    }
+
+    [Test]
+    public void Hint_AnOrderOnAnotherField_IsNoneOfThisOne()
+    {
+        PlayerSheet sheet = Sheet(player => player with { Armies = player.Armies.Add(_bare, new Army() { Dot = 1 }) });
+
+        Strip(Ordering.Order(sheet, _bare, Building.Axis)).Hint(rubbing: false).ShouldBeEmpty();
+    }
+
     private static OrderStrip Strip(PlayerSheet sheet) => OrderStrip.Of(sheet, _home).ShouldNotBeNull();
 
     private static (string? Reason, string Sentence) Told(OrderStrip strip, Orderable what)

@@ -36,8 +36,8 @@ public sealed record OrderStrip(ImmutableArray<OrderSign> Units, ImmutableArray<
         }
 
         return new OrderStrip(
-            [.. _units.Select(place => new OrderSign(place.Unit, place.Key, Costs.Training(settings, place.Unit), settings.TrainingDuration[place.Unit], Ordering.Refusal(sheet, hexagon, place.Unit)))],
-            [.. _buildings.Select(place => new OrderSign(place.Building, place.Key, Costs.Construction(settings, place.Building), settings.ConstructionDuration[place.Building], Ordering.Refusal(sheet, hexagon, place.Building)))],
+            [.. _units.Select(place => new OrderSign(place.Unit, place.Key, Costs.Training(settings, place.Unit), settings.TrainingDuration[place.Unit], Ordering.Ordered(sheet, hexagon, place.Unit), Ordering.Refusal(sheet, hexagon, place.Unit)))],
+            [.. _buildings.Select(place => new OrderSign(place.Building, place.Key, Costs.Construction(settings, place.Building), settings.ConstructionDuration[place.Building], Ordering.Ordered(sheet, hexagon, place.Building), Ordering.Refusal(sheet, hexagon, place.Building)))],
             Costs.Budget(settings, player, sheet.Commands));
     }
 
@@ -86,14 +86,26 @@ public sealed record OrderStrip(ImmutableArray<OrderSign> Units, ImmutableArray<
         }}"
     };
 
+    /// <summary>
+    /// What the line says while it tells about no sign: how an order is taken back.
+    /// </summary>
+    /// <param name="rubbing">Whether the strip takes back now instead of ordering.</param>
+    public string Hint(bool rubbing) => (rubbing, Units.Concat(Buildings).Any(sign => sign.Ordered > 0)) switch
+    {
+        (true, true) => "Take back: press its key or click it",
+        (true, false) => "Nothing ordered here yet",
+        (false, true) => "Shift: take back",
+        (false, false) => ""
+    };
+
     internal static InvalidOperationException NoRefusalOfAnOrder(CommandValidation refusal) => new($"Neither a training nor a construction is refused with {refusal}.");
 
     private static string Turns(int turns) => turns == 1 ? "1 turn" : $"{turns} turns";
 }
 
 /// <summary>
-/// One press of a key that orders. It is a class and no record: a second press of the same key is
-/// another one, and the strip tells about it anew.
+/// One press of a key that could order nothing. It is a class and no record: a second press of the
+/// same key is another one, and the strip tells its reason anew.
 /// </summary>
 public sealed class OrderKeyPress(Orderable what)
 {
@@ -105,8 +117,9 @@ public sealed class OrderKeyPress(Orderable what)
 /// </summary>
 /// <param name="Key">The letter of its key.</param>
 /// <param name="Turns">How long it takes from its order on.</param>
+/// <param name="Ordered">How many of it are ordered on the field and can be taken back.</param>
 /// <param name="Refusal">Why it cannot be ordered now, or null if it can.</param>
-public sealed record OrderSign(Orderable What, char Key, OrderCost Price, int Turns, CommandValidation? Refusal)
+public sealed record OrderSign(Orderable What, char Key, OrderCost Price, int Turns, int Ordered, CommandValidation? Refusal)
 {
     /// <summary>
     /// The building the field lacks for it.

@@ -1,9 +1,11 @@
 @*
     The strip of a field: one sign for everything that can be ordered, a click orders one. What
     cannot be ordered stays at its place, grey and with its reason. The line below tells more about
-    one sign: the one the mouse or the focus came to or a key was pressed for, whichever was last.
+    one sign: the one the mouse or the focus came to or a key could not order, whichever was last.
+    While it takes back instead (Rubbing), what is ordered here is red and a click takes one back;
+    everything else steps back.
 *@
-<div class="order-strip" role="group" aria-label="Order" @onclick:stopPropagation>
+<div class="order-strip @(Rubbing ? "order-strip-rubbing" : "")" role="group" aria-label="@(Rubbing ? "Take back" : "Order")" @onclick:stopPropagation>
     <div class="order-signs">
         @foreach (OrderSign sign in Strip.Units)
         {
@@ -16,42 +18,63 @@
             @Sign(sign)
         }
     </div>
-    <p class="order-told muted" aria-live="polite">@(Told is { } told ? Strip.Sentence(told) : "")</p>
+    <p class="order-told muted" aria-live="polite">
+        @if (Told is { } told)
+        {
+            @Strip.Sentence(told)
+        }
+        else
+        {
+            <span class="key-hint">@Strip.Hint(Rubbing)</span>
+        }
+    </p>
 </div>
 
 @code {
     private Orderable? _told;
-    private OrderKeyPress? _lastPress;
+    private OrderKeyPress? _lastRefused;
 
     [Parameter, EditorRequired]
     public OrderStrip Strip { get; set; } = null!;
 
-    /// <summary>The last press of a key on this field.</summary>
+    /// <summary>Whether it takes back now instead of ordering.</summary>
     [Parameter]
-    public OrderKeyPress? Pressed { get; set; }
+    public bool Rubbing { get; set; }
+
+    /// <summary>The last press of a key on this field, if it could order nothing.</summary>
+    [Parameter]
+    public OrderKeyPress? Refused { get; set; }
 
     [Parameter, EditorRequired]
     public EventCallback<Orderable> OnOrder { get; set; }
 
-    private OrderSign? Told => _told is { } what
+    [Parameter, EditorRequired]
+    public EventCallback<Orderable> OnTakeBack { get; set; }
+
+    private OrderSign? Told => !Rubbing && _told is { } what
         ? Strip.Units.Concat(Strip.Buildings).First(sign => sign.What.Equals(what))
         : null;
 
     protected override void OnParametersSet()
     {
-        if (Pressed != _lastPress)
+        if (Refused != _lastRefused)
         {
-            _lastPress = Pressed;
-            _told = Pressed?.What;
+            _lastRefused = Refused;
+            _told = Refused?.What;
         }
     }
 
+    // It is the same button in both cases, so the focus and the mouse stay on it when Shift goes down.
     private RenderFragment Sign(OrderSign sign) =>
-        @<button type="button" class="order-sign @(sign == Told ? "order-sign-told" : "")" aria-label="@($"{sign.What}, {sign.Price.Matter} matter")" aria-disabled="@(sign.Refusal is null ? "false" : "true")" aria-keyshortcuts="@sign.Key"
-                 @onclick="() => Order(sign)" @onmouseenter="() => _told = sign.What" @onmouseleave="() => _told = null" @onfocus="() => _told = sign.What" @onblur="() => _told = null">
+        @<button type="button" class="order-sign @(sign == Told ? "order-sign-told" : "") @(Rubbing && HasEffect(sign) ? Pen.Red.CssClass : "")" aria-label="@Label(sign)" aria-disabled="@(HasEffect(sign) ? "false" : "true")" aria-keyshortcuts="@(Rubbing ? $"Shift+{sign.Key}" : sign.Key)"
+                 @onclick="() => Click(sign)" @onmouseenter="() => _told = sign.What" @onmouseleave="() => _told = null" @onfocus="() => _told = sign.What" @onblur="() => _told = null">
             <span class="order-key" aria-hidden="true">@sign.Key</span>
-            <OrderableSign What="sign.What" Pen="@(sign.Refusal is null ? Pen.Own : Pen.Ink)" Size="24" />
-            @if (sign.Reason is { } reason)
+            <OrderableSign What="sign.What" Pen="@(!HasEffect(sign) ? Pen.Ink : Rubbing ? Pen.Red : Pen.Own)" Size="24" />
+            @if (Rubbing)
+            {
+                <span class="number">@(HasEffect(sign) ? "−1" : "\u00a0")</span>
+            }
+            else if (sign.Reason is { } reason)
             {
                 <span class="order-reason">
                     @reason
@@ -67,13 +90,18 @@
             }
         </button>;
 
-    // A grey sign orders nothing, but a tap on it has its line tell why.
-    private async Task Order(OrderSign sign)
+    // Whether a click on the sign does something now.
+    private bool HasEffect(OrderSign sign) => Rubbing ? sign.Ordered > 0 : sign.Refusal is null;
+
+    private string Label(OrderSign sign) => Rubbing ? $"Take back one {sign.What}" : $"{sign.What}, {sign.Price.Matter} matter";
+
+    // A grey sign does nothing, but a tap on it has its line tell why.
+    private async Task Click(OrderSign sign)
     {
         _told = sign.What;
-        if (sign.Refusal is null)
+        if (HasEffect(sign))
         {
-            await OnOrder.InvokeAsync(sign.What);
+            await (Rubbing ? OnTakeBack : OnOrder).InvokeAsync(sign.What);
         }
     }
 }

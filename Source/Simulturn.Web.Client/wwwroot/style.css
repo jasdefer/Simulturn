@@ -510,8 +510,8 @@ a {
     padding: 0;
     background: none;
     border: none;
-    border-bottom: var(--stroke) dashed var(--pen-own);
-    color: var(--pen-own);
+    border-bottom: var(--stroke) dashed var(--pen);
+    color: var(--pen);
     font: inherit;
     text-align: left;
 }
@@ -532,7 +532,8 @@ button.slip-order:hover {
 
 /*
     A sign of the strip that orders: its key in the corner, the sign, and below it the price or why
-    it cannot be ordered. The one the line below the strip tells about is shaded.
+    it cannot be ordered. The one the line below the strip tells about is shaded. While Shift is held
+    the strip takes back: what is ordered is red (.pen-red), and the rest steps back.
 */
 .order-sign {
     position: relative;
@@ -571,6 +572,16 @@ button.slip-order:hover {
     opacity: 0.4;
 }
 
+.order-strip-rubbing .order-sign[aria-disabled="true"] > svg {
+    opacity: 0.25;
+}
+
+.order-sign.pen-red,
+.order-sign.pen-red .order-key {
+    border-color: var(--pen);
+    color: var(--pen);
+}
+
 .order-reason {
     display: inline-flex;
     align-items: center;
@@ -587,12 +598,14 @@ button.slip-order:hover {
 }
 
 /* What is lifted hears no keys, and a phone has none. */
-.closeup-large .order-key {
+.closeup-large .order-key,
+.closeup-large .key-hint {
     display: none;
 }
 
 @media (max-width: 720px), (hover: none) {
-    .order-key {
+    .order-key,
+    .key-hint {
         display: none;
     }
 

@@ -10,8 +10,22 @@ export function listen(table) {
         }
     });
 
+    // A window that is left hears no key go up, and Shift would still count as held on coming back.
+    const left = () => {
+        if (table.isConnected) {
+            table.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', bubbles: true }));
+        } else {
+            window.removeEventListener('blur', left);
+        }
+    };
+    window.addEventListener('blur', left);
+
     // On a button or a link the space bar belongs to it, elsewhere to the table and not to the scrolling of the page.
+    // A held Shift is told once, not again and again.
     table.addEventListener('keydown', key => {
+        if (key.key === 'Shift' && key.repeat) {
+            key.stopPropagation();
+        }
         if (key.code !== 'Space') {
             return;
         }

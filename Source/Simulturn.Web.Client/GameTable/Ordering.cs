@@ -53,13 +53,20 @@ public static class Ordering
     }
 
     /// <summary>
+    /// How many of it are ordered on the field.
+    /// </summary>
+    public static int Ordered(PlayerSheet sheet, Hexagon hexagon, Orderable what)
+    {
+        return sheet.Commands.TryGetValue(hexagon, out Command? command) ? what.CountIn(command) : 0;
+    }
+
+    /// <summary>
     /// Takes one of it back on the field. It only sets free what the order took, so the other orders stay valid.
     /// </summary>
     public static PlayerSheet TakeBack(PlayerSheet sheet, Hexagon hexagon, Orderable what)
     {
-        CommandsBuilder commands = new(sheet.Commands);
-        return what.CountIn(commands.On(hexagon)) > 0
-            ? sheet with { Commands = what.TakeBackFrom(commands, hexagon).ToImmutable() }
+        return Ordered(sheet, hexagon, what) > 0
+            ? sheet with { Commands = what.TakeBackFrom(new CommandsBuilder(sheet.Commands), hexagon).ToImmutable() }
             : sheet;
     }
 

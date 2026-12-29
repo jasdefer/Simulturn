@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-28
+updated: 2026-12-29
 completed: 2026-12-15
 parent: ui
 ---
@@ -27,6 +27,7 @@ Alle Zeichenflächen liegen in einem Artifact: https://claude.ai/artifact/LHurpz
 - „Block: how a pad shows its sheets“ (2026-12-21): drei Arten, dem Block die Blätter darunter anzusehen, in voller Größe, im Dark Mode und auf dem Handy ([[ui-table-block]]).
 - „Matter: how much is left“ (2026-12-28): drei Arten, in der Ansicht Matter neben dem, was übrig ist, auch die volle Länge zu zeigen, im Vergleich mit dem Strich von vorher, im Dark Mode und auf dem Handy. Gewählt ist A, der Kasten um die Zahl ([[ui-map-views]]).
 - „Orders on the slip“ (2026-12-28): Ausbilden und Bauen mit einer Leiste aus Zeichen auf dem Zettel eines Feldes, auf dem Tisch, im Dark Mode und auf dem Handy, dazu die Tasten und was auf der Karte erscheint. Zum Vergleich die Zeilen mit − / +. Gewählt ist A, die Leiste ([[ui-orders]]). Sie überholt den Teil „Ausbilden und Bauen“ von „Detail panel and bar“.
+- „Shift is the rubber“ (2026-12-29): was auf dem Zettel geschieht, solange Shift gehalten wird. Bestelltes wird rot, alles andere tritt zurück. So gebaut ([[ui-orders]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 

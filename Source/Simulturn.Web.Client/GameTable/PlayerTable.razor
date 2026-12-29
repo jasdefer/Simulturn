@@ -10,9 +10,9 @@
     lies the note of the turn on top, right of it the slip of the chosen field, a blank one without a
     choice; it stays while the pad is leafed and shows the field of the turn on top. While a turn is
     open its sheet is the last one, and on it orders are entered: with the strip on the slip or with
-    a key. Every sheet before it is only read.
+    a key, and taken back while Shift is held. Every sheet before it is only read.
 *@
-<main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey">
+<main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey" @onkeyup="OnKeyUp">
     <div class="left-side">
         <nav class="way-back sheet plain-paper" aria-label="Leave">
             <a href="">‹ Desk</a>
@@ -49,16 +49,16 @@
             {
                 KnownField field = KnownField.Of(Sheet, hexagon);
                 FieldOrders orders = FieldOrders.Of(Sheet, hexagon);
-                RenderFragment? strip = StripOf(hexagon);
                 EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
                 <Closeup Label="the field">
                     <Small>
                         <div class="field-slip">
-                            <FieldSlip Field="field" Players="_players" Orders="orders" Strip="strip" OnTakeBack="onTakeBack" />
+                            <FieldSlip Field="field" Players="_players" Orders="orders" Strip="StripOf(hexagon, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
                         </div>
                     </Small>
                     <Large>
-                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Orders="orders" Strip="strip" OnTakeBack="onTakeBack" />
+                        @* What is lifted hears no keys, so Shift does nothing there. *@
+                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Orders="orders" Strip="StripOf(hexagon, rubbing: false)" OnTakeBack="onTakeBack" />
                     </Large>
                 </Closeup>
             }
@@ -84,7 +84,8 @@
     private Hexagon? _chosen;
     private bool _focus = true;
     private int _sheetCount;
-    private OrderKeyPress? _pressed;
+    private bool _shift;
+    private OrderKeyPress? _refused;
     private TableScript? _script;
 
     /// <summary>The game as its player has it, one sheet per turn and at least the start. The place of a sheet is its turn.</summary>
@@ -109,6 +110,9 @@
 
     // Whether orders can be entered on the sheet on top.
     private bool IsOpen => OnEntered.HasDelegate && _turn == LastTurn && Ordering.IsOpen(Sheet);
+
+    // While Shift is held the slip takes back instead of ordering.
+    private bool IsRubbing => _shift && IsOpen;
 
     public void Dispose() => _script?.Dispose();
 
@@ -139,8 +143,11 @@
         }
     }
 
+    private void OnKeyUp(KeyboardEventArgs key) => _shift = key.ShiftKey;
+
     private async Task OnKey(KeyboardEventArgs key)
     {
+        _shift = key.ShiftKey;
         if (key.Key == "Escape")
         {
             Choose(null);
@@ -174,17 +181,22 @@
             }
         }
 
-        LeafTo(Leafing.AfterKey(_turn, key.Key, LastTurn));
+        int turn = Leafing.AfterKey(_turn, key.Key, LastTurn);
+        if (turn != _turn)
+        {
+            LeafTo(turn);
+        }
     }
 
     private async Task Press(Orderable what, bool takeBack)
     {
-        if (!IsOpen || _chosen is null)
+        if (!IsOpen || _chosen is not { } hexagon)
         {
             return;
         }
 
-        _pressed = new OrderKeyPress(what);
+        // What was ordered is seen, a key without effect tells its reason.
+        _refused = !takeBack && Ordering.Refusal(Sheet, hexagon, what) is not null ? new OrderKeyPress(what) : null;
         await (takeBack ? TakeBack(what) : Order(what));
     }
 
@@ -199,10 +211,10 @@
 
     private Task Enter(PlayerSheet sheet) => ReferenceEquals(sheet, Sheet) ? Task.CompletedTask : OnEntered.InvokeAsync(sheet);
 
-    private RenderFragment? StripOf(Hexagon hexagon)
+    private RenderFragment? StripOf(Hexagon hexagon, bool rubbing)
     {
         return IsOpen && OrderStrip.Of(Sheet, hexagon) is { } strip
-            ? @<OrderStripView Strip="strip" Pressed="_pressed" OnOrder="Order" />
+            ? @<OrderStripView Strip="strip" Rubbing="rubbing" Refused="_refused" OnOrder="Order" OnTakeBack="TakeBack" />
             : null;
     }
 
@@ -210,7 +222,7 @@
     private void Choose(Hexagon? hexagon)
     {
         _chosen = hexagon == _chosen ? null : hexagon;
-        _pressed = null;
+        _refused = null;
         // The slip may have held the focus.
         _focus = _chosen is null;
     }
