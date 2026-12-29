@@ -13,9 +13,11 @@ Ein Klick auf ein Zeichen ändert vier Stellen auf einmal, weit über den Tisch 
 
 Zu hören ist auch nichts, obwohl Blättern und Anheben schon Töne haben.
 
-Alles hier ist ein Vorschlag, entschieden ist noch nichts. Ein bewegtes Muster mit Ton zum Ausprobieren: https://claude.ai/artifact/VMVApvqW7au2cBRsuhhRif
+Ein bewegtes Muster mit Ton zum Ausprobieren: https://claude.ai/artifact/VMVApvqW7au2cBRsuhhRif
 
-## Vorschlag: Bestellen ist Zeichnen, Zurücknehmen ist Radieren
+## Bestellen ist Zeichnen, Zurücknehmen ist Radieren
+
+Am Muster gehört und für gut befunden am 2026-12-29, so wie es dort klingt: Man hört die Zahl der Striche. Eine eigene Aufnahme pro Einheit braucht es deshalb nicht, die Form gibt den Rhythmus. Nur das Radieren dröhnte.
 
 Auf dem Papier würde man eine Bestellung hinzeichnen. Das gibt Bewegung und Ton zugleich:
 
@@ -31,7 +33,9 @@ Grenzen dafür:
 
 ## Aufnahmen
 
-Gesucht am 2026-12-29 auf Freesound, wo auch die bisherigen Töne her sind. Alle sind CC0, die Lizenz ist auf der Seite jeder Aufnahme geprüft. Das Muster nimmt die erste jeder Zeile, die übrigen sind Ersatz, wenn der Klang nicht gefällt.
+Gesucht am 2026-12-29 auf Freesound, wo auch die bisherigen Töne her sind. Alle sind CC0, die Lizenz ist auf der Seite jeder Aufnahme geprüft. Das Muster nimmt die erste jeder Zeile, die übrigen sind Ersatz.
+
+In der Aufnahme des Radierens liegen 90 % der Energie unter 200 Hz: Das ist das Brummen des Raums. Im Muster nimmt es ein Hochpass bei 350 Hz heraus (zweimal, zweiter Ordnung). Zeiten, Ausschnitte und Lautstärken stehen im Muster und sind beim Bauen von dort zu übernehmen.
 
 | Wofür | Aufnahme |
 |---|---|
@@ -40,8 +44,6 @@ Gesucht am 2026-12-29 auf Freesound, wo auch die bisherigen Töne her sind. Alle
 
 ## Offen
 
-- Ob das Zeichnen gefällt und ob das Tempo stimmt. Das zeigt das Muster.
-- Bleistift, Kugelschreiber oder Filzstift: Die eigenen Sachen sind blau, das klingt eher nach Kugelschreiber.
 - Ob auch das Post-it und die Karte einen Ton haben. Vorschlag: nein, ein Klick ist ein Ton.
 - Töne abstellen und leiser stellen. Es gibt noch keine Einstellungen ([[ui-table-sample-game]]); mit mehr Tönen wird das dringender.
 - Eine zurückgenommene Einheit mitten in der Reihe: Die Zeilen darunter rücken nach, und wer schnell klickt, trifft die falsche.
