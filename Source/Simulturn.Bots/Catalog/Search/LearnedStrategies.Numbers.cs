@@ -45,7 +45,7 @@ public static partial class LearnedStrategies
 
     public static Strategy FreeFields { get; } = new()
     {
-        Fields = 1,
+        Fields = 2,
         DotsForAnotherField = 7.04,
         FightersForAnotherField = 9.183,
         FieldWorth = 700.698,
@@ -86,18 +86,18 @@ public static partial class LearnedStrategies
     public static Strategy Guarded { get; } = new()
     {
         Fields = 3,
-        DotsForAnotherField = 13.756,
+        DotsForAnotherField = 13.022,
         FightersForAnotherField = 3.142,
-        FieldWorth = 1665.48,
-        MatterPerDot = 103.79,
+        FieldWorth = 1473.757,
+        MatterPerDot = 95.04,
         DotsForTheNextField = 3,
-        DotLimit = 44,
+        DotLimit = 48,
         EarlyTrainingBuildings = 1,
         MatterPerTrainingBuilding = 262.609,
         BuildingMargin = 532.516,
         IncomeAhead = 1.06,
         SpacePerTrainingBuilding = 1.451,
-        MatterPerSpace = 94.398,
+        MatterPerSpace = 89.967,
         TurnsAheadForAxes = -0.579,
         ResearchMargin = 1.719,
         CounterWeight = 0.92,
@@ -106,20 +106,20 @@ public static partial class LearnedStrategies
         NewTypeMargin = 0,
         UnitsForOtherTypes = 3.965,
         AttackRatio = 1.438,
-        NeighborRatio = 1.517,
+        NeighborRatio = 1.444,
         RuinRatio = 0.597,
-        PassingRatio = 0.795,
-        LeanWeight = 0.488,
+        PassingRatio = 0.848,
+        LeanWeight = 0.494,
         BuildingValue = 4.783,
-        DotValue = 0.039,
-        DistanceOffset = 1.855,
+        DotValue = 0.036,
+        DistanceOffset = 2.083,
         EscortRatio = 1.334,
-        EscortSize = 3.414,
-        GuardLoss = 0,
+        EscortSize = 2.953,
+        GuardLoss = 0.025,
         DefenseRange = 3,
         ThreatRatio = 0.996,
         SafeRatio = 0.907,
-        FleeRatio = 0.958,
-        RetakeRatio = 1.062
+        FleeRatio = 0.916,
+        RetakeRatio = 1.283
     };
 }
