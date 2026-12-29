@@ -106,6 +106,9 @@
     --word-time: 0.06s;
     --rub-time: 0.2s;
 
+    /* How long the chosen field takes to rise, and whatever lies on its edge to go out with it */
+    --raise-time: 0.15s;
+
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
     --pencil: light-dark(#3d3a35, #d9d8cf);
@@ -916,6 +919,12 @@ button.move-cell:enabled:hover {
     pointer-events: none;
 }
 
+/* What lies on the edge of the chosen field goes out and back with it. */
+.map-arrow,
+.map-tip-place {
+    transition: transform var(--raise-time) ease-out;
+}
+
 /* What is still being pulled is no order yet. */
 .arrow-preview {
     opacity: 0.6;
@@ -929,6 +938,14 @@ button.move-cell:enabled:hover {
 /* The tips on the edge of the chosen field, in ink. While Shift is held they step back like the strip. */
 .map-tip {
     cursor: pointer;
+    animation: tip-grow var(--raise-time) ease-out;
+}
+
+/* Out of the edge of the field (--tip-start), which rises at the same time. */
+@keyframes tip-grow {
+    from {
+        transform: var(--tip-start) scale(0);
+    }
 }
 
 .map-tip-paper {
@@ -1020,7 +1037,7 @@ button.move-cell:enabled:hover {
 
 .field-raised {
     transform: scale(1.16);
-    animation: field-raise 0.15s ease-out;
+    animation: field-raise var(--raise-time) ease-out;
 }
 
 .field-breathes {
@@ -1341,8 +1358,14 @@ button.move-cell:enabled:hover {
     .field-raised,
     .field-breathes,
     .field-sways,
+    .map-tip,
     .closeup-table,
     .closeup-table .closeup-large {
         animation: none;
+    }
+
+    .map-arrow,
+    .map-tip-place {
+        transition: none;
     }
 }

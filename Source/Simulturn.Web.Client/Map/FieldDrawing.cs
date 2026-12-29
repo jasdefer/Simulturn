@@ -222,18 +222,19 @@ public static class FieldDrawing
     {
         Way way = new(arrow.From, arrow.To);
         double along = arrow.From == chosen ? Size * ArrowLifted : arrow.To == chosen ? way.Length - Size * ArrowLifted : way.Length / 2;
-        ScreenPoint middle = way.At(along, sharesEdge ? Size * SharedEdge : 0);
         double degrees = HexLayout.Degrees(arrow.From, arrow.To);
-        ImmutableArray<ScreenPoint> corners = ArrowCorners(middle, degrees, Size);
+        ScreenPoint origin = new(0, 0);
+        ImmutableArray<ScreenPoint> corners = ArrowCorners(origin, degrees, Size);
         // The direction is part of the dice: two arrows of a field are two drawings.
         SketchRandom random = SketchRandom.Of(arrow.From, ArrowLayers + (int)Math.Round(degrees));
         string count = arrow.Count.ToString(CultureInfo.InvariantCulture);
         return new DrawnArrow(
+            way.At(along, sharesEdge ? Size * SharedEdge : 0),
             ClosedShape(corners),
             Sketch.Outline(corners, random, ArrowWobble),
             ArrowOutline,
-            $"M{Sketch.Point(middle.Polar(degrees, Size * _arrowCorners[0].Along))}L{Sketch.Point(middle.Polar(degrees, Size * _arrowCorners[3].Along))}",
-            middle.Polar(degrees, Size * ArrowNumber),
+            $"M{Sketch.Point(origin.Polar(degrees, Size * _arrowCorners[0].Along))}L{Sketch.Point(origin.Polar(degrees, Size * _arrowCorners[3].Along))}",
+            origin.Polar(degrees, Size * ArrowNumber),
             count,
             count.Length > 2 ? ArrowLongTextSize : ArrowTextSize);
     }
@@ -250,11 +251,15 @@ public static class FieldDrawing
     /// <param name="sharesEdge">Whether an arrow comes from there: the tip keeps to its right then, as the arrow does.</param>
     public static DrawnTip Tip(Hexagon chosen, Hexagon neighbor, bool sharesEdge = false)
     {
-        Way way = new(chosen, neighbor);
-        double aside = sharesEdge ? Size * SharedEdge : 0;
+        double degrees = HexLayout.Degrees(chosen, neighbor);
+        ScreenPoint origin = new(0, 0);
+        // The edge of a field is closer to its center than its corners.
+        double risen = Size * (Raised - 1) * Math.Cos(Math.PI / 6);
         return new DrawnTip(
-            ClosedShape([way.At(Size * TipBase, aside + Size * TipHalfWidth), way.At(Size * TipPoint, aside), way.At(Size * TipBase, aside - Size * TipHalfWidth)]),
-            way.At(Size * TipKey, aside),
+            new Way(chosen, neighbor).At(Size * TipBase, sharesEdge ? Size * SharedEdge : 0),
+            origin.Polar(degrees + 180, risen),
+            ClosedShape([origin.Polar(degrees + 90, Size * TipHalfWidth), origin.Polar(degrees, Size * (TipPoint - TipBase)), origin.Polar(degrees - 90, Size * TipHalfWidth)]),
+            origin.Polar(degrees, Size * (TipKey - TipBase)),
             TipTextSize);
     }
 
@@ -456,15 +461,18 @@ public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Cent
 public readonly record struct DrawnMemory(string Path, Pen Pen, string Age, ScreenPoint AgeCenter, int AgeSize);
 
 /// <summary>
-/// An arrow between two fields: the <c>d</c> of its shape, its outline with its width, the one line a
-/// pen as broad as the arrow draws it with, and the number in it with its center and size.
+/// An arrow between two fields: where its middle lies and, drawn around it, the <c>d</c> of its shape,
+/// its outline with its width, the one line a pen as broad as the arrow draws it with, and the number
+/// in it with its center and size. So an arrow that lies somewhere else is the same drawing, moved.
 /// </summary>
-public readonly record struct DrawnArrow(string Shape, string Outline, double OutlineWidth, string PenLine, ScreenPoint CountCenter, string Count, int CountSize);
+public readonly record struct DrawnArrow(ScreenPoint Middle, string Shape, string Outline, double OutlineWidth, string PenLine, ScreenPoint CountCenter, string Count, int CountSize);
 
 /// <summary>
-/// A tip on the edge of the chosen field: the <c>d</c> of its shape, and the center and size of its key.
+/// A tip on the edge of the chosen field: where it stands on the edge and, drawn around that, where
+/// the edge is while the field still lies on the map, the <c>d</c> of its shape, and the center and
+/// size of its key.
 /// </summary>
-public readonly record struct DrawnTip(string Path, ScreenPoint KeyCenter, int KeySize);
+public readonly record struct DrawnTip(ScreenPoint Base, ScreenPoint Start, string Path, ScreenPoint KeyCenter, int KeySize);
 
 /// <summary>
 /// The sign of a type on the ring of the chosen field, as the circle that is grabbed to pull it.
