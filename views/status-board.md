@@ -36,6 +36,7 @@ Cards grouped into columns by `status`.
 - [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md)
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md)
 - [Ein Spieler kann seine Befehle nicht allein abgeben](../workdown-items/games-coordinator.md)
+- [Kein Bot ist stark genug, um die anderen daran zu eichen](../workdown-items/learned-bot.md)
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md)
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md)
 - [Belegungsregeln stehen mehrfach im Code](../workdown-items/occupancy-rules-in-one-place.md)

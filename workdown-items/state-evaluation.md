@@ -3,6 +3,7 @@ id: state-evaluation
 title: Niemand kann sagen, wer in einem Zustand vorne liegt
 status: todo
 created: 2026-11-16
+updated: 2026-12-29
 depends_on:
 - bot-game-diagnosis
 ---
@@ -21,6 +22,7 @@ Stand 2026-11-16, vor der Umsetzung neu zu prüfen.
 - Das Spiel kennt nur den Ausgang: `Standing.Of` sagt, wer besiegt ist und wer gewonnen hat.
 - Der Wert einer Armee hängt vom Gegner ab: Der Kampf vernichtet die schwächere Armee ganz, und die Stärke wächst mit der Größe (`Combat.Fight`). Zwei kleine Armeen sind nicht so viel wert wie eine große.
 - Ein fairer Bot bewertet nicht den Zustand, sondern das, was er davon weiß und annimmt (siehe [[search-bot]]).
+- Ausprobiert am 2026-12-29 (siehe [[learned-bot]]): Ein aus Partien gelerntes Urteil sagt den Sieger besser voraus als das von Hand gewichtete in `Rollout`, in den Zügen 15 bis 30 zu 70,7 statt 66,0 %, über das ganze Spiel zu 76,5 statt 74,7 %. Der Bot gewinnt damit aber nicht nachweisbar öfter (52,0 ± 2,1 % gegen sich selbst mit dem alten Urteil). Ein besseres Urteil macht also nicht von selbst einen stärkeren Bot. Der Versuch liegt nicht im Repository.
 
 ## Ideen
 

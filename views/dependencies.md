@@ -14,6 +14,7 @@ flowchart TD
     fight-knowledge-is-lost["Was ein Kampf über ein Feld verrät, geht verloren"]
     fight-rule["Die Kampfregel kippt an einzelnen Einheiten"]
     flat-pending-queues["Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries"]
+    learned-bot["Kein Bot ist stark genug, um die anderen daran zu eichen"]
     logging["Geht etwas schief, erfährt es niemand"]
     map-generator-and-default-settings["Karten erzeugen und Settings nicht sechsfach pflegen"]
     movement-range["Bewegungsreichweite pro Einheitentyp"]
@@ -73,6 +74,7 @@ flowchart TD
     bot-game-diagnosis --> bot-strength-measurement
     game-persistence --> games-coordinator
     games-coordinator --> ui-scaffold
+    learned-bot --> search-bot
     pending-only-queues --> training-cancellation-after-completion
     research-cost-and-duration --> research-level-validation
     rule-bot-structure --> ai-opponents-too-weak

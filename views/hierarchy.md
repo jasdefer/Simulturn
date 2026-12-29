@@ -12,6 +12,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Was ein Kampf über ein Feld verrät, geht verloren](../workdown-items/fight-knowledge-is-lost.md) — status: todo · created: 2026-12-27 · updated: 2026-12-28
 - [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md) — status: done · created: 2026-11-27 · updated: 2026-12-05 · completed: 2026-12-05
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md) — status: done · created: 2026-11-10 · completed: 2026-11-12
+- [Kein Bot ist stark genug, um die anderen daran zu eichen](../workdown-items/learned-bot.md) — status: done · created: 2026-12-29 · updated: 2026-12-29 · completed: 2026-12-29
 - [Geht etwas schief, erfährt es niemand](../workdown-items/logging.md) — status: todo · created: 2026-12-29
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-10
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md) — status: done · created: 2026-10-14 · updated: 2026-11-13 · completed: 2026-11-13
@@ -23,9 +24,9 @@ Hierarchical outline following `parent` upward to roots.
 - [Forschung kostet nichts und nutzt die falsche Stufe](../workdown-items/research-cost-and-duration.md) — status: done · created: 2026-10-14 · updated: 2026-11-10 · completed: 2026-11-10
 - [Forschung kann über die Upgrade-Tabelle hinaus gestartet werden](../workdown-items/research-level-validation.md) — status: done · created: 2026-10-14 · updated: 2026-11-09 · completed: 2026-11-09
 - [Wissen, Regeln und Vermutungen des Regelbots liegen durcheinander](../workdown-items/rule-bot-structure.md) — status: done · created: 2026-12-06 · updated: 2026-12-07 · completed: 2026-12-07
-- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md) — status: in_progress · created: 2026-12-12 · updated: 2026-12-27
+- [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md) — status: in_progress · created: 2026-12-12 · updated: 2026-12-29
 - [GameState vereint Zustand, Zugauflösung und Validierung in einer Datei](../workdown-items/split-game-state.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
-- [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md) — status: todo · created: 2026-11-16
+- [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md) — status: todo · created: 2026-11-16 · updated: 2026-12-29
 - [Zerstörte Gebäude brechen bereits fertige Trainings ab](../workdown-items/training-cancellation-after-completion.md) — status: done · created: 2026-11-08 · updated: 2026-11-09 · completed: 2026-11-09
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-11
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md) — status: done · created: 2026-11-10 · updated: 2026-11-11 · completed: 2026-11-11
