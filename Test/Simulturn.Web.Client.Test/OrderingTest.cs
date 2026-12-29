@@ -100,7 +100,7 @@ public sealed class OrderingTest
 
         for (int turn = 0; turn < sheets.Length; turn += 5)
         {
-            PlayerSheet sheet = game.SheetsAt(Player, turn)[^1];
+            PlayerSheet sheet = sheets[turn] with { Commands = ImmutableDictionary<Hexagon, Command>.Empty };
             if (!sheet.View.Standing.TakesOrders(Player))
             {
                 continue;

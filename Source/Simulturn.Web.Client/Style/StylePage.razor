@@ -94,6 +94,23 @@
     </section>
 
     <section>
+        <h2>The clock</h2>
+        <p class="muted">Seen from above like everything on the table. Its case is the wood of the other scheme, its button is light wood in both. The word on the button says what a press does; a button that does nothing is down.</p>
+        <div class="table-sample wood">
+            <div class="clock-sample">
+                <ChessClock Time="() => _clockTime" Word="End turn" ShortcutKey="Enter" />
+            </div>
+            <div class="clock-sample">
+                <ChessClock Time="() => _clockTime" Word="Done" IsDown="true" />
+            </div>
+            <div class="clock-sample clock-sample-wide">
+                <ChessClock Time="() => _clockTime" Word="End turn" />
+            </div>
+        </div>
+        <p class="muted">In a wide place, like the lower edge of a phone, the button lies beside the dial. --clock-wood, --clock-face, --clock-button, --clock-word, --shadow-clock, --press-time, --tick-time.</p>
+    </section>
+
+    <section>
         <h2>Type</h2>
         <h1 class="specimen">Caveat for headings</h1>
         <p>Patrick Hand for everything else: the bar, a slip, a number on the map.</p>
@@ -609,6 +626,8 @@
     ];
 
     private string _scheme = "";
+    private static readonly TimeSpan _clockTime = TimeSpan.FromSeconds(102);
+
     private int _slip = 1;
     private MapView _view = MapView.Overview;
 

@@ -41,7 +41,7 @@ Die sechs Richtungen U I / H K / N M gehören seit dem 2026-12-29 dem Bewegen ([
 | Forschen, Spielerkarten ([[ui-table-player-cards]]) | gibt es noch nicht | offen |
 | Ansicht Orders ([[ui-orders-overview]]) | gibt es noch nicht | 3, in [[ui-map-views]] freigehalten |
 | Logbuch ([[ui-table-logbook]]) | gibt es noch nicht | offen |
-| Abgeben ([[ui-first-game]]) | gibt es noch nicht | Enter, offen in [[ui-concept]] |
+| Abgeben ([[ui-table-chess-clock]]) | Enter | so lassen (entschieden am 2026-12-29) |
 | alle Tasten zeigen | gibt es noch nicht | ? |
 
 U I / H K / N M liegen auf einer deutschen und einer englischen Tastatur gleich.

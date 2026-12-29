@@ -6,9 +6,12 @@ using Simulturn.Core.Setup;
 namespace Simulturn.Web.Client.Sample;
 
 /// <summary>
-/// Which sample game is played: the map and one bot of the catalog per seat, in seat order.
+/// Which game an address asks for: the map and one bot of the catalog per seat, in seat order.
 /// </summary>
-/// <param name="OpenTurn">The turn the game stands at, open for orders; null for the whole game, only to look at.</param>
+/// <param name="OpenTurn">
+/// The turn from which on whoever sits at the table plays the first seat in place of its bot; null for a
+/// game the bots play to its end, only to look at.
+/// </param>
 public sealed record SampleGameChoice(MapGeneratorOptions Map, ImmutableArray<string> BotNames, int? OpenTurn = null)
 {
     public static SampleGameChoice Default { get; } = new(MapGeneratorOptions.Guarded, ["rules", "random"]);

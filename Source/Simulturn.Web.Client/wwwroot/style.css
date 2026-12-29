@@ -81,6 +81,38 @@
     --tab-tucked: 8px;
     --tab-pull: 8px;
 
+    /*
+        The clock: a case of the wood of the other scheme, so it stands out from the table, and a
+        well in it for the button. The button is light wood in both schemes, with the word burnt in;
+        its colours are the means of the photo with the light or, while it is down, the shade on it.
+    */
+    --clock-wood: light-dark(#331b10, #6b472e);
+    --clock-wood-image: url('material/wood-dark.webp');
+    --clock-wood-size: 900px;
+    --clock-wood-veil: light-dark(rgba(90, 50, 25, 0.2), rgba(30, 14, 4, 0.42));
+    --clock-light: light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.24));
+    --clock-shade: rgba(0, 0, 0, 0.42);
+    --clock-corners: 14px;
+    --clock-well: rgba(0, 0, 0, 0.5);
+    --clock-face: light-dark(#f7f3e6, #1d1b18);
+    --clock-ring: light-dark(#b9b2a2, #8d8673);
+    --clock-dial: 7rem;
+    --clock-dial-flat: 3.75rem;
+    --clock-button: light-dark(#c19c7b, #b08663);
+    --clock-button-image: url('material/wood-light.webp');
+    --clock-button-size: 700px;
+    --clock-button-veil: light-dark(rgba(255, 232, 200, 0.3), rgba(255, 220, 180, 0.12));
+    --clock-button-light: rgba(255, 245, 225, 0.55);
+    --clock-button-shade: rgba(60, 30, 8, 0.38);
+    --clock-button-down: light-dark(#4d331f, #4d331f);
+    --clock-button-down-veil: rgba(25, 10, 0, 0.62);
+    --clock-word: light-dark(#2a1608, #2a1608);
+    --clock-word-down: light-dark(#f3e3c8, #f3e3c8);
+    --shadow-clock: 4px 8px 9px var(--shadow);
+    /* How long its button takes down and up, and a hand to the next line */
+    --press-time: 0.07s;
+    --tick-time: 0.12s;
+
     /* Leafing the pad: how long a sheet is in the air, and from how far above the table it is seen */
     --leaf-time: 0.18s;
     --leaf-distance: 2400px;
@@ -167,17 +199,20 @@
 @media (prefers-color-scheme: dark) {
     :root {
         --wood-image: url('material/wood-dark.webp');
+        --clock-wood-image: url('material/wood-light.webp');
     }
 }
 
 .light {
     color-scheme: light;
     --wood-image: url('material/wood-light.webp');
+    --clock-wood-image: url('material/wood-dark.webp');
 }
 
 .dark {
     color-scheme: dark;
     --wood-image: url('material/wood-dark.webp');
+    --clock-wood-image: url('material/wood-light.webp');
 }
 
 html {
@@ -261,9 +296,9 @@ a {
 }
 
 /*
-    Material: the table and what lies on it. Only what is on the paper is drawn; wood and paper
-    are not. The wood is a photo, the grain of the paper a tile used as a mask, so its colour
-    stays a variable.
+    Material: the table and what lies on it. Only what is on the paper is drawn; wood, paper and
+    the clock are not. The wood is a photo, the grain of the paper a tile used as a mask, so its
+    colour stays a variable.
 */
 
 .wood {
@@ -416,6 +451,151 @@ a {
     to {
         transform: perspective(var(--leaf-distance)) rotateX(86deg);
         opacity: 0.3;
+    }
+}
+
+/*
+    The clock, seen from above: a case with a dial and a button in its well. A button that is down is
+    sunk in, so the light no longer falls on it: its shadow lies inside and it is darker. The clock is
+    as its place (clock-room) is: in a narrow one the button lies under the dial, in a wide one, like
+    the lower edge of a phone, beside it.
+*/
+.clock-room {
+    container: clock / inline-size;
+}
+
+.clock {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background-color: var(--clock-wood);
+    background-image: linear-gradient(var(--clock-wood-veil), var(--clock-wood-veil)), var(--clock-wood-image);
+    background-size: auto, var(--clock-wood-size);
+    background-position: 0 0, -40px -60px;
+    border-radius: var(--clock-corners);
+    box-shadow: inset 1.5px 1.5px 1px var(--clock-light), inset -2px -2px 3px var(--clock-shade), var(--shadow-clock);
+}
+
+.clock-dial {
+    flex: none;
+    width: var(--clock-dial);
+    height: var(--clock-dial);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--clock-ring), 0 0 0 4px var(--clock-shade), 2px 3px 5px 3px var(--shadow);
+}
+
+.clock-face {
+    fill: var(--clock-face);
+}
+
+.clock-line,
+.clock-hand {
+    stroke: var(--ink);
+}
+
+.clock-number {
+    fill: var(--ink);
+    font-family: var(--hand);
+    font-size: 13px;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+/* --seconds is the whole time and not only what is left of the minute, so a hand never turns back on its way around. */
+.clock-hand {
+    stroke-linecap: round;
+    transform-origin: 56px 56px;
+    transition: transform var(--tick-time) ease-out;
+}
+
+.clock-seconds {
+    transform: rotate(calc(var(--seconds) * 6deg));
+}
+
+.clock-minutes {
+    transform: rotate(calc(var(--seconds) * 0.1deg));
+}
+
+.clock-hub {
+    fill: var(--ink);
+}
+
+.clock-well {
+    box-sizing: border-box;
+    align-self: stretch;
+    padding: 4px;
+    background-color: var(--clock-well);
+    border-radius: 12px;
+    box-shadow: inset 1px 2px 3px var(--clock-shade), 0 1px 0 var(--clock-light);
+}
+
+.clock-button {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: 3rem;
+    padding: 0 12px;
+    background-color: var(--clock-button);
+    background-image: linear-gradient(var(--clock-light), transparent 45%), linear-gradient(var(--clock-button-veil), var(--clock-button-veil)), var(--clock-button-image);
+    background-size: auto, auto, var(--clock-button-size);
+    background-position: 0 0, 0 0, -300px -90px;
+    border: none;
+    border-radius: 9px;
+    box-shadow: inset 0 1.5px 0 var(--clock-button-light), inset 0 -3px 0 var(--clock-button-shade), 2px 3px 4px var(--clock-shade);
+    color: var(--clock-word);
+    cursor: pointer;
+    font-family: var(--hand);
+    font-size: var(--text-large);
+    line-height: 1;
+    /* Two quick taps do not zoom, and holding it selects no text. */
+    touch-action: manipulation;
+    user-select: none;
+    transition: transform var(--press-time) ease-out;
+}
+
+.clock-button-down,
+.clock-button:active {
+    background-color: var(--clock-button-down);
+    background-image: linear-gradient(var(--clock-button-down-veil), var(--clock-button-down-veil)), var(--clock-button-image);
+    background-size: auto, var(--clock-button-size);
+    background-position: 0 0, -300px -90px;
+    box-shadow: inset 2px 5px 8px var(--clock-shade);
+    color: var(--clock-word-down);
+    transform: scale(0.985);
+}
+
+.clock-button-down {
+    cursor: default;
+}
+
+.clock-key {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    font-size: var(--text-key);
+    transform: translateY(-50%);
+}
+
+@container clock (min-width: 19rem) {
+    .clock {
+        flex-direction: row;
+        gap: 12px;
+        padding: 10px 14px;
+        border-radius: var(--clock-corners) var(--clock-corners) 0 0;
+        box-shadow: inset 0 1.5px 1px var(--clock-light), 0 -4px 9px var(--shadow);
+    }
+
+    .clock-dial {
+        width: var(--clock-dial-flat);
+        height: var(--clock-dial-flat);
+    }
+
+    .clock-well {
+        flex: 1;
+        align-self: center;
     }
 }
 
@@ -688,7 +868,8 @@ button.move-cell:enabled:hover {
 @media (max-width: 720px), (hover: none) {
     .order-key,
     .key-hint,
-    .map-tip-key {
+    .map-tip-key,
+    .clock-key {
         display: none;
     }
 
@@ -1365,7 +1546,9 @@ button.move-cell:enabled:hover {
     }
 
     .map-arrow,
-    .map-tip-place {
+    .map-tip-place,
+    .clock-hand,
+    .clock-button {
         transition: none;
     }
 }

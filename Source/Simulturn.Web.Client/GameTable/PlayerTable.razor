@@ -15,6 +15,8 @@
     the mouse; who goes is told more exactly on the slip. Every sheet before it is only read. What is
     ordered is drawn on the slip, on the map and on the note at once, and rubbed out when it is taken
     back: the sheet changes at once, the pen and the rubber follow in the browser.
+    Under the slip lies the clock of the player while a game runs. Its button or Enter hands in the
+    open turn, or leads back to it when an old sheet lies on top.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey" @onkeyup="OnKeyUp">
     <div class="left-side">
@@ -53,36 +55,44 @@
         </div>
     </div>
 
-    <div class="slip-place">
-        <SlipPile Slip="_chosen">
-            @if (_chosen is { } hexagon)
-            {
-                KnownField field = KnownField.Of(Sheet, hexagon);
-                EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
-                <Closeup Label="the field">
-                    <Small>
-                        <div class="field-slip">
-                            @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
-                            <FieldSlip @key="hexagon" Field="field" Players="_players" Strip="StripOf(hexagon, IsRubbing)" Moves="MovesOf(field, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
-                        </div>
-                    </Small>
-                    <Large>
-                        @* What is lifted hears no keys, so Shift does nothing there. *@
-                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" Moves="MovesOf(field, rubbing: false)" OnTakeBack="onTakeBack" />
-                    </Large>
-                </Closeup>
-            }
-            else
-            {
-                <div class="blank-slip sheet plain-paper">
-                    <p class="muted">Choose a field</p>
-                    @if (IsOpen)
-                    {
-                        <p class="muted key-hint">Space: the next one with something to do</p>
-                    }
-                </div>
-            }
-        </SlipPile>
+    <div class="right-side">
+        <div class="slip-place">
+            <SlipPile Slip="_chosen">
+                @if (_chosen is { } hexagon)
+                {
+                    KnownField field = KnownField.Of(Sheet, hexagon);
+                    EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
+                    <Closeup Label="the field">
+                        <Small>
+                            <div class="field-slip">
+                                @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
+                                <FieldSlip @key="hexagon" Field="field" Players="_players" Strip="StripOf(hexagon, IsRubbing)" Moves="MovesOf(field, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
+                            </div>
+                        </Small>
+                        <Large>
+                            @* What is lifted hears no keys, so Shift does nothing there. *@
+                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" Moves="MovesOf(field, rubbing: false)" OnTakeBack="onTakeBack" />
+                        </Large>
+                    </Closeup>
+                }
+                else
+                {
+                    <div class="blank-slip sheet plain-paper">
+                        <p class="muted">Choose a field</p>
+                        @if (IsOpen)
+                        {
+                            <p class="muted key-hint">Space: the next one with something to do</p>
+                        }
+                    </div>
+                }
+            </SlipPile>
+        </div>
+        @if (OnHandedIn.HasDelegate)
+        {
+            <div class="clock-place">
+                <ChessClock Time="Time" Word="@Button.Word" IsDown="Button.IsDown" ShortcutKey="Enter" OnPress="PressClock" />
+            </div>
+        }
     </div>
 </main>
 
@@ -97,6 +107,7 @@
     private bool _shift;
     private OrderKeyPress? _refused;
     private string? _refusedMove;
+    private bool _handedIn;
     private MapDrawing? _map;
     private TableScript? _script;
     private OrderPen? _pen;
@@ -111,6 +122,17 @@
     /// </summary>
     [Parameter]
     public EventCallback<PlayerSheet> OnEntered { get; set; }
+
+    /// <summary>
+    /// The player hands in the last sheet as it is. Whoever holds the sheets adds the one of the next
+    /// turn once it is there. Without it no game runs, and no clock lies on the table.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnHandedIn { get; set; }
+
+    /// <summary>The time on the clock, asked for again and again.</summary>
+    [Parameter]
+    public Func<TimeSpan> Time { get; set; } = () => TimeSpan.Zero;
 
     private int LastTurn => Sheets.Length - 1;
 
@@ -127,6 +149,8 @@
     // While Shift is held the slip takes back instead of ordering.
     private bool IsRubbing => _shift && IsOpen;
 
+    private ClockButton Button => ClockButton.Of(_turn, LastTurn, Sheets[^1].View.Standing.TakesOrders(Sheets[^1].View.PlayerId), _handedIn);
+
     public void Dispose()
     {
         _script?.Dispose();
@@ -137,9 +161,9 @@
     {
         _players = PlayerLabels.SeenBy(Sheets[0].View.GameSettings, Sheets[0].View.PlayerId);
         // Whoever looks at the open turn goes on to the next one; whoever has leafed back stays there.
-        if (OnEntered.HasDelegate && _turn == _sheetCount - 1)
+        if (OnEntered.HasDelegate && _turn == _sheetCount - 1 && _turn != LastTurn)
         {
-            _turn = LastTurn;
+            TurnTo(LastTurn);
         }
         _sheetCount = Sheets.Length;
     }
@@ -211,12 +235,38 @@
                 }
                 return;
             }
+            // Shift takes back, and a key that is held hands in once.
+            if (key.Key == "Enter")
+            {
+                if (!key.Repeat && !key.ShiftKey && OnHandedIn.HasDelegate)
+                {
+                    await PressClock();
+                }
+                return;
+            }
         }
 
         int turn = Leafing.AfterKey(_turn, key.Key, LastTurn);
         if (turn != _turn)
         {
             LeafTo(turn);
+        }
+    }
+
+    private async Task PressClock()
+    {
+        switch (Button.Press)
+        {
+            case ClockPress.GoToOpenTurn:
+                LeafTo(LastTurn);
+                break;
+            case ClockPress.HandIn:
+                _handedIn = true;
+                Task down = Task.Delay(ClockButton.TimeDown);
+                await OnHandedIn.InvokeAsync();
+                await down;
+                _handedIn = false;
+                break;
         }
     }
 
@@ -322,10 +372,17 @@
 
     private void LeafTo(int turn)
     {
-        _pen?.Settle();
-        ForgetRefusal();
-        _turn = turn;
+        TurnTo(turn);
         // A corner that held the focus is gone on the first and on the last turn.
         _focus = turn == 0 || turn == LastTurn;
+    }
+
+    // Another sheet comes to lie on top: nothing goes on that belongs to the old one.
+    private void TurnTo(int turn)
+    {
+        _pen?.Settle();
+        _map?.LetGo();
+        ForgetRefusal();
+        _turn = turn;
     }
 }

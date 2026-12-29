@@ -162,6 +162,15 @@ section {
     gap: var(--gap-small);
 }
 
+.clock-sample {
+    width: 16.75rem;
+}
+
+.clock-sample-wide {
+    width: 24rem;
+    max-width: 100%;
+}
+
 .closeup-sample {
     width: 17rem;
 }

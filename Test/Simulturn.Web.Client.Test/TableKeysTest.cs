@@ -26,8 +26,8 @@ public sealed class TableKeysTest
             Meanings(code, key).Length.ShouldBeLessThanOrEqualTo(1, $"{code}: {string.Join(", ", Meanings(code, key))}");
         }
 
-        // 4 units, 5 buildings, 6 directions, 2 views, 4 keys that leaf, the space bar and Esc.
-        _keys.Count(place => Meanings(place.Code, place.Key).Length == 1).ShouldBe(23);
+        // 4 units, 5 buildings, 6 directions, 2 views, 4 keys that leaf, the space bar, Esc and Enter.
+        _keys.Count(place => Meanings(place.Code, place.Key).Length == 1).ShouldBe(24);
     }
 
     private static string[] Meanings(string code, string key)
@@ -40,7 +40,8 @@ public sealed class TableKeysTest
             ("leaf", Leafing.AfterKey(5, key, lastTurn: 9) != 5),
             // These two PlayerTable knows itself.
             ("next field", code == "Space"),
-            ("lay the slip back", key == "Escape")
+            ("lay the slip back", key == "Escape"),
+            ("hand in", key == "Enter")
         ];
         return [.. all.Where(meaning => meaning.Means).Select(meaning => meaning.What)];
     }

@@ -51,22 +51,33 @@ public static class Match
                 return MatchResult.Drawn(MatchEnd.Stall, state.Turn);
             }
 
-            foreach (string playerId in game.Awaited())
-            {
-                PlayerGameState view = game.View(playerId);
-                SubmissionAnswer answer = game.Submit(playerId, view.Turn, bots[playerId].GetCommands(view));
-                switch (answer.Value)
-                {
-                    case Accepted:
-                        break;
-                    case Refused refused:
-                        throw new InvalidBotCommandsException(playerId, state.Turn, refused.Validations);
-                    default:
-                        throw new InvalidOperationException($"The submission of {playerId} on turn {state.Turn} was not taken: {answer}.");
-                }
-            }
+            SubmitBots(game, bots);
             onTurn?.Invoke(game.Last);
             stillTurns = IsStill(game.Last.Report) ? stillTurns + 1 : 0;
+        }
+    }
+
+    /// <summary>
+    /// Lets every bot whose player the open turn still awaits look at the game and submit, in seat
+    /// order. A player without a bot is left out: whoever plays against bots submits for itself. If
+    /// nobody else is awaited, the turn is resolved afterwards.
+    /// </summary>
+    /// <exception cref="InvalidBotCommandsException">A bot issued invalid commands.</exception>
+    public static void SubmitBots(Game game, IReadOnlyDictionary<string, IBot> bots)
+    {
+        foreach (string playerId in game.Awaited().Where(bots.ContainsKey))
+        {
+            PlayerGameState view = game.View(playerId);
+            SubmissionAnswer answer = game.Submit(playerId, view.Turn, bots[playerId].GetCommands(view));
+            switch (answer.Value)
+            {
+                case Accepted:
+                    break;
+                case Refused refused:
+                    throw new InvalidBotCommandsException(playerId, view.Turn, refused.Validations);
+                default:
+                    throw new InvalidOperationException($"The submission of {playerId} on turn {view.Turn} was not taken: {answer}.");
+            }
         }
     }
 

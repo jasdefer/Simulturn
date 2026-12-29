@@ -32,6 +32,7 @@ Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu baue
 - „Shift is the rubber“ (2026-12-29): was auf dem Zettel geschieht, solange Shift gehalten wird. Bestelltes wird rot, alles andere tritt zurück. So gebaut ([[ui-orders]]).
 - „Moving: an arrow per army“ (2026-12-29): Bewegen mit Tasten und mit der Maus, das Teilen auf dem Zettel, ein ganzer Zug, im Dark Mode und auf dem Handy. Gewählt sind die Spitzen am Feld und dazu das Ziehen (A und B), auf dem Zettel eine Spalte pro Pfeil (A) ([[ui-movement]]).
 - „Moving: what the arrow looks like“ (2026-12-29): der erste gebaute Pfeil neben drei Alternativen. Gewählt ist B, der breite Pfeil mit der Zahl darin; so gebaut ([[ui-movement]]).
+- „Clock“ (2026-12-29): die Schachuhr, analog und digital, auf dem Tisch, gedrückt, hochgehoben, beim Warten, im Dark Mode und auf dem Handy. Gewählt ist der Knopf aus hellem Holz (A) ([[ui-table-chess-clock]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -206,7 +207,7 @@ Vorher vorgesehen und damit überholt:
 - Eine neue Seite öffnet sich mit dem Report aus dem Ausschnitt des Spielers (`PlayerTurnReport`): Kämpfe zuerst, dann Abgebrochenes und Verlorenes, Fertiges, Einkommen und was neu gesehen oder nicht mehr gesehen wird. Das Letzte folgt aus dem Unterschied zweier `Knowledge`. Der Report und jeder Kampf bleiben erreichbar, auch in alten Zügen.
 - Auf der Karte liegen die Spuren des letzten Zugs in Tinte: die eigenen Pfeile, dazu die Marken für Kampf, Fertiges und Abgebrochenes. Eine Bewegung des Gegners ist kein Ereignis: Man sieht nur, wo seine Einheiten jetzt stehen.
 - Ein Kampf öffnet ein eigenes Panel: die Armeen vorher und nachher, dann das Warum in den Phasen von `Combat.Duel` (Konter, dann Stärke) und die gezeigten Upgrades. Gegen eine Wache steht die Prognose neben dem Ergebnis.
-- Die Abgabe ist endgültig, ohne Rückfrage. Die Leiste zeigt vorher, was ungenutzt bleibt.
+- Die Abgabe ist endgültig, ohne Rückfrage. Die Leiste zeigt vorher, was ungenutzt bleibt. Vorschlag vom 2026-12-29: Solange noch jemand fehlt, lässt sie sich zurücknehmen ([[ui-waiting]]).
 - Der Bot rechnet ab Zugbeginn und ist meist fertig; sonst darf man solange zurückblättern.
 
 ### Replay-Viewer
@@ -229,7 +230,7 @@ Blockiert ihn nicht:
 
 - Die Form des Zeitstrahls: Gezeichnet ist ein Streifen mit einem Kästchen pro Zug und Marken. Das Daumenkino und ein Partieformular wie im Schach bleiben Alternativen; wie man zur letzten Seite zurückspringt.
 - Ob „Submit“ und „Next“ auf dem Handy nach unten unter den Daumen gehören.
-- Die Tastatur fürs Abgeben. Vorschlag: Enter heißt immer „weiter“, erst schließt es den Report, dann gibt es ab; ein doppeltes Enter nach dem Abgeben ist so harmlos. Alternativen: Strg+Enter, Abgeben durch Halten.
+- Die Tastatur fürs Abgeben. Entschieden am 2026-12-29: Enter, einmal gedrückt, mit einer kurzen Sperre nach dem Abgeben ([[ui-table-chess-clock]]).
 - Ob der Report nur offen ist, wenn etwas geschah (Kampf, Verlust, Abbruch), und sonst eine Zeile bleibt.
 - Ob die Spuren des letzten Zugs beim Planen blass liegen bleiben oder nur zu sehen sind, solange der Report offen ist. Alte und neue eigene Pfeile liegen oft auf derselben Kante.
 - Was die übliche Menge beim Bauen ist. Bei der Ausbildung ist es das Maximum oder dasselbe wie im letzten Zug.

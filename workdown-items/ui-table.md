@@ -3,7 +3,7 @@ id: ui-table
 title: Den Tisch als Oberfläche des Spiels entwerfen
 status: todo
 created: 2026-12-20
-updated: 2026-12-28
+updated: 2026-12-29
 parent: ui
 depends_on:
 - ui-style-base
@@ -43,7 +43,7 @@ Zum Tisch im laufenden Spiel (2026-12-20):
 
 - In der Mitte liegt ein Malblock, ohne festes Format (geändert am 2026-12-21 mit [[ui-table-block]]; vorher etwa A3). Sein oberstes Blatt ist der aktuelle Zug mit der Karte und den eigenen Befehlen. Es ist kein Heft und kein loses Blatt: Die übrigen Blätter sind der Block darunter.
 - Zug, Matter (jetzt, nach den Befehlen, Einkommen) und Platz stehen auf einem Post-it neben dem Block, nicht in einer Kopfzeile: Die Höhe ist knapp, die Seiten sind frei. Das Post-it gehört zum Blatt, bei einem alten Zug zeigt es dessen Zahlen. Es muss nicht gelb sein.
-- Abgegeben wird an einer Schachuhr ohne Zifferblätter: ein Knopf pro Spieler in dessen Stiftfarbe, gedrückt heißt abgegeben. Sie zeigt so auch das Warten. Der Stempel bleibt das Spielende.
+- Abgegeben wird an einer Schachuhr: ein Knopf pro Spieler in dessen Stiftfarbe, gedrückt heißt abgegeben. Sie zeigt so auch das Warten. Der Stempel bleibt das Spielende. Geändert am 2026-12-29: Auf dem Tisch zeigt sie nur den eigenen Knopf und die eigene Zeit, die anderen Spieler erst hochgehoben ([[ui-table-chess-clock]]).
 - Die Ansichten sind Klebezettel am rechten Rand des Blocks, wie die Register in einem Gesetzbuch (rechts entschieden am 2026-12-28, [[ui-map-views]]).
 - Der Report und die alten Züge sind ein Gegenstand: ein Logbuch mit einem Eintrag pro Zug. Geschlossen zeigt es die eine Zeile zum letzten Zug.
 - Ein Ding auf dem Tisch sieht man genauer an, indem man es hochhebt: Ein Klick öffnet eine Nahansicht, in der nur dieses Ding zu sehen ist, groß und mit mehr Einzelheiten als auf dem Tisch. Ein Klick daneben oder Esc legt es zurück. Was der Routinezug braucht, steht nie nur in der Nahansicht.

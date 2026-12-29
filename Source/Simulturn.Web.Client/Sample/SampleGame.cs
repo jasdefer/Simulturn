@@ -12,8 +12,8 @@ using Simulturn.Web.Client.Sheets;
 namespace Simulturn.Web.Client.Sample;
 
 /// <summary>
-/// A game between bots, played to its end to have turns to look at, the placeholder for every
-/// later game. It holds the whole game; a table gets the <see cref="Sheets"/> of one player.
+/// A game between bots, played to its end to have turns to look at. It holds the whole game; a
+/// table gets the <see cref="Sheets"/> of one player.
 /// </summary>
 /// <param name="Turns">The full state and the report of every turn, the start first, so the place of a turn is its number.</param>
 /// <param name="Submissions">
@@ -41,16 +41,6 @@ public sealed record SampleGame(
             sheets.Add(previous);
         }
         return sheets.MoveToImmutable();
-    }
-
-    /// <summary>
-    /// The game as the player has it while the turn is open: the sheets up to the turn, the last one
-    /// without the orders that were given on it. A turn after the end is the last one.
-    /// </summary>
-    public ImmutableArray<PlayerSheet> SheetsAt(string playerId, int openTurn)
-    {
-        ImmutableArray<PlayerSheet> sheets = Sheets(playerId)[..(Math.Min(openTurn, LastTurn) + 1)];
-        return sheets.SetItem(sheets.Length - 1, sheets[^1] with { Commands = ImmutableDictionary<Hexagon, Command>.Empty });
     }
 
     /// <summary>

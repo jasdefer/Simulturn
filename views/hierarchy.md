@@ -33,7 +33,7 @@ Hierarchical outline following `parent` upward to roots.
   - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14 · updated: 2026-12-28
   - [Ein Spieler kann seine Befehle nicht allein abgeben](../workdown-items/games-coordinator.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
   - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: done · created: 2026-10-14 · updated: 2026-12-29 · completed: 2026-12-15
-  - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15 · updated: 2026-12-28
+  - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15 · updated: 2026-12-29
   - [Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern](../workdown-items/ui-hotkeys.md) — status: todo · created: 2026-12-29
   - [Die Karte zeigt keinen Spielzustand](../workdown-items/ui-map-overview.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
   - [Ein leeres Feld sieht erkundet und unerkundet gleich aus](../workdown-items/ui-map-unseen.md) — status: todo · created: 2026-12-28
@@ -45,9 +45,9 @@ Hierarchical outline following `parent` upward to roots.
   - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15
   - [Der Tisch zeigt immer den vollen Zustand](../workdown-items/ui-seat-view.md) — status: done · created: 2026-12-22 · updated: 2026-12-28 · completed: 2026-12-28
   - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
-  - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20 · updated: 2026-12-28
+  - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20 · updated: 2026-12-29
   - [Auf dem Tisch liegt kein Block für die Karte](../workdown-items/ui-table-block.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
-  - [Niemand sieht, wer schon abgegeben hat](../workdown-items/ui-table-chess-clock.md) — status: todo · created: 2026-12-21 · updated: 2026-12-22
+  - [Man kann nicht abgeben und sieht nicht, wer es schon hat](../workdown-items/ui-table-chess-clock.md) — status: in_progress · created: 2026-12-21 · updated: 2026-12-29
   - [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md) — status: done · created: 2026-12-21 · updated: 2026-12-23 · completed: 2026-12-23
   - [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md) — status: done · created: 2026-12-20 · updated: 2026-12-23 · completed: 2026-12-23
   - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-28
@@ -55,6 +55,7 @@ Hierarchical outline following `parent` upward to roots.
   - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md) — status: todo · created: 2026-12-22 · updated: 2026-12-28
   - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md) — status: done · created: 2026-12-22 · updated: 2026-12-22 · completed: 2026-12-22
   - [Zug und Matter stehen neben dem Block](../workdown-items/ui-table-turn-note.md) — status: done · created: 2026-12-20 · updated: 2026-12-28 · completed: 2026-12-28
+  - [Beim Warten auf den Gegner ist nicht klar, dass man fertig ist](../workdown-items/ui-waiting.md) — status: todo · created: 2026-12-29 · updated: 2026-12-29
   - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md) — status: todo · created: 2026-12-15 · updated: 2026-12-22
 - [Upgrade-Konzept erarbeiten](../workdown-items/upgrade-concept.md) — status: done · created: 2026-11-13 · updated: 2026-11-15 · completed: 2026-11-15
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md) — status: todo · created: 2026-11-15

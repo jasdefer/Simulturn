@@ -56,6 +56,18 @@ public sealed partial class StyleContrastTest
         Contrast(_colours["slip"].Dark, _colours["ink"].Dark).ShouldBeGreaterThanOrEqualTo(Required);
     }
 
+    /// <summary>
+    /// The one word that stands on wood and not on paper. The surface is the mean of the photo.
+    /// </summary>
+    [Test]
+    [Arguments("clock-word", "clock-button")]
+    [Arguments("clock-word-down", "clock-button-down")]
+    public void TheButtonOfTheClock_IsReadable(string word, string button)
+    {
+        Contrast(_colours[word].Light, _colours[button].Light).ShouldBeGreaterThanOrEqualTo(Required);
+        Contrast(_colours[word].Dark, _colours[button].Dark).ShouldBeGreaterThanOrEqualTo(Required);
+    }
+
     private static Dictionary<string, (string Light, string Dark)> ReadColours()
     {
         string stylesheet = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "style.css"));

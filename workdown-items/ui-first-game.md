@@ -3,7 +3,7 @@ id: ui-first-game
 title: Ein ganzes Spiel gegen den Regelbot
 status: todo
 created: 2026-12-15
-updated: 2026-12-28
+updated: 2026-12-29
 parent: ui
 depends_on:
 - ui-orders
@@ -20,9 +20,8 @@ Verkleinert am 2026-12-22. Vorher brachte dieses Item alles auf einmal: die Sich
 
 ## Was bleibt
 
-- Ein Einstieg auf dem Tisch startet ein Spiel gegen `rules` mit Vorgaben für Karte, Sitz und Seed.
-- Der Tisch hängt an einem laufenden `Game` statt am Beispielspiel und zeigt nur die Sicht des eigenen Sitzes.
-- Abgeben an der Schachuhr ([[ui-table-chess-clock]]). Es ist endgültig. Danach wartet der Tisch auf den Bot, dann liegt das nächste Blatt oben.
+- Ein Einstieg auf dem Tisch startet ein Spiel gegen `rules` mit Vorgaben für Karte, Sitz und Seed. Ein einfacher ist seit dem 2026-12-29 da: „Play a game“ auf dem Schreibtisch, immer dieselbe Karte.
+- Das laufende `Game` und das Abgeben sind seit dem 2026-12-29 mit der Schachuhr da ([[ui-table-chess-clock]]).
 - Zurückblättern zeigt alte Blätter aus den aufgehobenen Sichten, ohne Eingabe.
 - Nach dem Spielende ist alles offen: Der Tisch zeigt den vollen Zustand.
 - Ein Fehler der Engine erscheint als Zettel, die eingegebenen Befehle bleiben.
@@ -33,7 +32,7 @@ Technisch braucht dieses Item nur Bestellen, Bewegen, die Sicht eines Sitzes, da
 
 ## Offen
 
-- Wo das laufende Spiel im Browser lebt. Die alten Züge hebt der Tisch als Blätter auf (`PlayerSheet`: Sicht, Befehle und Wissen, seit [[ui-seat-view]]). Dort liegen seit [[ui-orders]] auch die Befehle, die gerade eingegeben werden, auf dem letzten Blatt.
+- Wo das laufende Spiel im Browser lebt. Heute hält es die Seite `/game` (`BotGame`), und Neuladen beginnt es neu. Die alten Züge hebt der Tisch als Blätter auf (`PlayerSheet`: Sicht, Befehle und Wissen, seit [[ui-seat-view]]). Dort liegen seit [[ui-orders]] auch die Befehle, die gerade eingegeben werden, auf dem letzten Blatt.
 - Der Report des letzten Zugs: Mit dem Logbuch ([[ui-table-logbook]]) steht er dort, aus dem `PlayerTurnReport`. Ohne Logbuch braucht es eine schlichte Liste.
 
 ## Akzeptanzkriterien
