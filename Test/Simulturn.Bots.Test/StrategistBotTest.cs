@@ -63,6 +63,20 @@ public sealed class StrategistBotTest
     }
 
     [Test]
+    [Arguments(3)]
+    [Arguments(6)]
+    public void MatchWithMorePlayers_IsPlayedWithValidCommands(int players)
+    {
+        // The match throws on the first invalid command.
+        GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Expansions with { PlayerIds = Maps.PlayerIds(players) });
+        Dictionary<string, IBot> bots = settings.PlayerIds.ToDictionary(x => x, IBot (_) => new StrategistBot(new StrategistBotOptions() { Horizon = 3 }));
+
+        MatchResult result = Match.Play(settings, bots, new MatchLimits() { MaxTurns = 30 });
+
+        result.Turns.ShouldBe((ushort)30);
+    }
+
+    [Test]
     public void SameSettings_PlayTheSameMatch()
     {
         GameSettings settings = DefaultSettings.Create(MapGeneratorOptions.Guarded);
