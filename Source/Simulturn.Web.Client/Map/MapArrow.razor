@@ -1,22 +1,16 @@
 @*
-    An arrow between two fields as FieldDrawing draws it: in pencil, like every order of the turn, on an
-    edge of paper that keeps it apart from what lies beneath, with the number of its units. With
-    OnTakeBack a click on it takes it back. By data-pen the pen finds it (drawn-order.js); a preview is
-    no order yet, so the pen draws it only once it is one.
+    An arrow between two fields as FieldDrawing draws it: filled in the pen of whoever goes, with the
+    number of units in it. With OnTakeBack a click on it takes it back. By data-pen the pen finds it
+    (drawn-order.js); a preview is no order yet, so the pen draws it only once it is one.
 *@
 <g class="@Arrow.Pen.CssClass @(IsPreview ? "arrow-preview" : "")" data-pen="@(IsPreview ? null : "arrow")">
-    <g data-pen="arrow-line">
-        <path class="arrow-ground" d="@_drawn.Path" />
-        <Stroke Path="@_drawn.Path" Kind="LineKind.Pencil" Width="_drawn.Width" />
+    <g data-pen="arrow-shape" data-line="@_drawn.PenLine">
+        <path class="arrow-shape @(OnTakeBack.HasDelegate ? "arrow-target" : "")" d="@_drawn.Shape" @onclick="() => OnTakeBack.InvokeAsync(Arrow)" />
+        <Stroke Path="@_drawn.Outline" Width="_drawn.OutlineWidth" />
     </g>
     <g data-pen="value">
-        <circle class="arrow-label" cx="@Sketch.Number(_drawn.LabelCenter.X)" cy="@Sketch.Number(_drawn.LabelCenter.Y)" r="@Sketch.Number(_drawn.LabelRadius)" />
-        <text class="map-text" x="@Sketch.Number(_drawn.LabelCenter.X)" y="@Sketch.Number(_drawn.LabelCenter.Y)" font-size="@_drawn.LabelSize">@_drawn.Label</text>
+        <text class="map-text arrow-count" x="@Sketch.Number(_drawn.CountCenter.X)" y="@Sketch.Number(_drawn.CountCenter.Y)" font-size="@_drawn.CountSize">@_drawn.Count</text>
     </g>
-    @if (OnTakeBack.HasDelegate)
-    {
-        <path class="arrow-target" d="@_drawn.Path" @onclick="() => OnTakeBack.InvokeAsync(Arrow)" />
-    }
 </g>
 
 @code {
@@ -25,9 +19,13 @@
     [Parameter, EditorRequired]
     public FieldArrow Arrow { get; set; }
 
-    /// <summary>Whether it starts on the chosen field, which is lifted.</summary>
+    /// <summary>The chosen field of the map, if there is one: it is lifted, and an arrow on its edge lies further out.</summary>
     [Parameter]
-    public bool Lifted { get; set; }
+    public Hexagon? Chosen { get; set; }
+
+    /// <summary>Whether something leads the other way over the same edge, so the arrow makes room.</summary>
+    [Parameter]
+    public bool SharesEdge { get; set; }
 
     /// <summary>Whether it only shows what would come of what is being pulled.</summary>
     [Parameter]
@@ -38,6 +36,6 @@
 
     protected override void OnParametersSet()
     {
-        _drawn = FieldDrawing.Of(Arrow, Lifted);
+        _drawn = FieldDrawing.Of(Arrow, Chosen, SharesEdge);
     }
 }

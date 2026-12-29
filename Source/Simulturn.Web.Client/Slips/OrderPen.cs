@@ -12,8 +12,8 @@ namespace Simulturn.Web.Client.Slips;
 /// </summary>
 internal sealed class OrderPen : IDisposable
 {
-    // How long a stroke of an arrow takes: its line and the two of its head.
-    private const int ArrowMilliseconds = 90;
+    // How long an arrow takes, one broad stroke.
+    private const int ArrowMilliseconds = 240;
 
     private readonly TableScript _script;
     private readonly ElementReference _page;

@@ -43,28 +43,56 @@ public sealed partial class FieldArrowTest
     }
 
     [Test]
-    public void Of_LeadsFromTheOneFieldIntoTheOther()
+    public void Of_LiesOnTheEdgeAndPointsWhereTheyGo()
     {
         foreach (Hexagon to in _home.Neighbors())
         {
-            ScreenPoint[] points = [.. Points(FieldDrawing.Of(new FieldArrow(_home, to, 3, Pen.Own), lifted: false).Path)];
+            DrawnArrow arrow = Draw(_home, to);
+            ScreenPoint[] corners = [.. Points(arrow.Shape)];
 
-            points[0].DistanceTo(Center(_home)).ShouldBeLessThan(points[0].DistanceTo(Center(to)));
-            points.ShouldContain(point => point.DistanceTo(Center(to)) < point.DistanceTo(Center(_home)));
+            corners.MinBy(corner => corner.DistanceTo(Center(to))).ShouldBe(corners[3], "the point of the arrow");
+            corners[3].DistanceTo(Center(to)).ShouldBeLessThan(corners[3].DistanceTo(Center(_home)));
+            corners[0].DistanceTo(Center(_home)).ShouldBeLessThan(corners[0].DistanceTo(Center(to)));
+            (arrow.CountCenter.DistanceTo(Center(_home)) + arrow.CountCenter.DistanceTo(Center(to))).ShouldBe(Center(_home).DistanceTo(Center(to)), 0.1, "the number is in the middle of the way");
         }
     }
 
     [Test]
-    public void Of_TwoArmiesThatChangePlaces_LieOnBothSidesOfTheMiddle()
+    public void Of_TwoArmiesThatChangePlaces_LieSideBySide()
     {
-        DrawnArrow there = FieldDrawing.Of(new FieldArrow(_home, _neighbor, 3, Pen.Own), lifted: false);
-        DrawnArrow back = FieldDrawing.Of(new FieldArrow(_neighbor, _home, 4, Pen.Own), lifted: false);
+        DrawnArrow there = Draw(_home, _neighbor, sharesEdge: true);
+        DrawnArrow back = Draw(_neighbor, _home, sharesEdge: true);
 
         // To the right of whoever goes: below the middle on the way to the right, above it on the way back.
-        Points(there.Path).First().Y.ShouldBeGreaterThan(Center(_home).Y);
-        Points(back.Path).First().Y.ShouldBeLessThan(Center(_home).Y);
-        there.LabelCenter.DistanceTo(back.LabelCenter).ShouldBeGreaterThan(there.LabelRadius + back.LabelRadius);
-        (there.Label, back.Label).ShouldBe(("3", "4"));
+        there.CountCenter.Y.ShouldBeGreaterThan(Center(_home).Y);
+        back.CountCenter.Y.ShouldBeLessThan(Center(_home).Y);
+        Points(there.Shape).Take(3).Min(corner => corner.Y).ShouldBeGreaterThan(Center(_home).Y - 1);
+        Points(back.Shape).Take(3).Max(corner => corner.Y).ShouldBeLessThan(Center(_home).Y + 1);
+    }
+
+    [Test]
+    public void Of_AnArrowOfTheChosenField_LiesFurtherOutOnBothWays()
+    {
+        double lifted = Draw(_home, _neighbor, chosen: _home).CountCenter.X;
+
+        lifted.ShouldBeGreaterThan(Draw(_home, _neighbor).CountCenter.X);
+        Draw(_neighbor, _home, chosen: _home).CountCenter.X.ShouldBeGreaterThan(Draw(_neighbor, _home).CountCenter.X);
+        Draw(_home, _neighbor, chosen: new Hexagon(5, 5)).CountCenter.X.ShouldBe(Draw(_home, _neighbor).CountCenter.X);
+    }
+
+    [Test]
+    public void SharesEdge_OnlyWithWhatLeadsTheOtherWay()
+    {
+        FieldArrow arrow = new(_neighbor, _home, 3, Pen.Own);
+        FieldArrow back = new(_home, _neighbor, 1, Pen.Own);
+        FieldArrow other = new(_home, new Hexagon(0, 1), 1, Pen.Own);
+        MapTip tip = new(_neighbor, 'K');
+
+        arrow.SharesEdge([arrow, other], null, []).ShouldBeFalse();
+        arrow.SharesEdge([arrow, back], null, []).ShouldBeTrue();
+        arrow.SharesEdge([arrow], _home, [tip]).ShouldBeTrue();
+        tip.SharesEdge([arrow], _home).ShouldBeTrue();
+        tip.SharesEdge([back, other], _home).ShouldBeFalse();
     }
 
     [Test]
@@ -77,6 +105,7 @@ public sealed partial class FieldArrowTest
 
             points.MinBy(point => point.DistanceTo(Center(neighbor))).ShouldBe(points[1]);
             tip.KeyCenter.DistanceTo(Center(_home)).ShouldBeInRange(points[0].DistanceTo(Center(_home)) * 0.9, points[1].DistanceTo(Center(_home)));
+            FieldDrawing.Tip(_home, neighbor, sharesEdge: true).KeyCenter.DistanceTo(tip.KeyCenter).ShouldBeGreaterThan(1, "it makes room for an arrow");
         }
     }
 
@@ -95,6 +124,11 @@ public sealed partial class FieldArrowTest
 
         FieldDrawing.Grips(chosen).Select(grip => grip.Unit).ShouldBe([Unit.Dot, Unit.Square]);
         FieldDrawing.Grips(new FieldChannels(_home)).ShouldBeEmpty();
+    }
+
+    private static DrawnArrow Draw(Hexagon from, Hexagon to, Hexagon? chosen = null, bool sharesEdge = false)
+    {
+        return FieldDrawing.Of(new FieldArrow(from, to, 3, Pen.Own), chosen, sharesEdge);
     }
 
     private static ScreenPoint Center(Hexagon hexagon) => HexLayout.Center(hexagon, FieldDrawing.Size);

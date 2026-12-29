@@ -25,13 +25,33 @@ public readonly record struct FieldArrow(Hexagon From, Hexagon To, int Count, Pe
                select new FieldArrow(field.Hexagon, movement.Destination, movement.Army.Total, players[owner.PlayerId].Pen)
         ];
     }
+
+    /// <summary>
+    /// Whether another arrow or a tip of the chosen field leads the other way over the same edge, so
+    /// both keep to their right.
+    /// </summary>
+    public bool SharesEdge(IEnumerable<FieldArrow> arrows, Hexagon? chosen, IEnumerable<MapTip> tips)
+    {
+        (Hexagon from, Hexagon to) = (From, To);
+        return arrows.Any(other => other.From == to && other.To == from) || (to == chosen && tips.Any(tip => tip.To == from));
+    }
 }
 
 /// <summary>
 /// A tip on the edge of the chosen field that sends its units to a neighbor.
 /// </summary>
 /// <param name="Key">The letter of the key that does the same.</param>
-public readonly record struct MapTip(Hexagon To, char Key);
+public readonly record struct MapTip(Hexagon To, char Key)
+{
+    /// <summary>
+    /// Whether an arrow comes from the neighbor over the same edge.
+    /// </summary>
+    public bool SharesEdge(IEnumerable<FieldArrow> arrows, Hexagon chosen)
+    {
+        Hexagon neighbor = To;
+        return arrows.Any(arrow => arrow.From == neighbor && arrow.To == chosen);
+    }
+}
 
 /// <summary>
 /// Something pulled from one field to another with the mouse.

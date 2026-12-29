@@ -43,7 +43,7 @@ Gezeichnet auf der Fläche „Moving: an arrow per army“ ([[ui-concept]]).
 
 **Teilen** auf dem Zettel: Sobald es einen Pfeil gibt, hat die Liste der Einheiten eine Spalte „stay“ und eine pro Pfeil. Ein Klick auf eine Zahl bringt eine Einheit dorthin.
 
-**Auf der Karte:** Der Pfeil liegt über jeder Ansicht und trägt die Zahl seiner Einheiten. Er liegt rechts von der Mitte, damit sich zwei Armeen, die tauschen, nicht kreuzen. Ein Typ, von dem jemand geht, ist im Ring blass. Die Zahl in der Mitte bleibt, denn bis zum Ende des Zugs stehen alle noch da; blass wird sie, wenn alle gehen.
+**Auf der Karte:** Der Pfeil liegt über jeder Ansicht und trägt die Zahl seiner Einheiten. Wo zwei Armeen tauschen, rücken beide Pfeile nach rechts, damit sie sich nicht verdecken. Ein Typ, von dem jemand geht, ist im Ring blass. Die Zahl in der Mitte bleibt, denn bis zum Ende des Zugs stehen alle noch da; blass wird sie, wenn alle gehen.
 
 **Leertaste:** Sie hält auch auf einem Feld, auf dem Kämpfer ohne Befehl stehen. Hat das Feld einen Pfeil, ist es dafür erledigt. Sie hält damit auch bei einer Wache, die stehen bleiben soll.
 
@@ -56,6 +56,7 @@ Alles aus „Entschieden“, in einem Pull Request. Was sich erst beim Bauen erg
 - Kann etwas nicht gehen, fehlt dorthin die Spitze. Hat das Feld schon einen Pfeil, steht der Grund unter der Tabelle auf dem Zettel, etwa „The dots left here build“.
 - Stehen zwei Pfeile da und niemand mehr, der kämpft, dreht eine neue Richtung den letzten Pfeil, auf dem Kämpfer gehen.
 - Ein Pfeil lässt sich in einem seltenen Fall nicht zurücknehmen: wenn der Dot, der ankommt, anderswo eine Forschung am Leben hält, deren letzter Dot auch geht. Dann bleibt er, und der Grund steht auf dem Zettel.
+- Der Pfeil ist breit, in der Farbe des Spielers gefüllt und trägt die Zahl in sich (B auf der Fläche „Moving: what the arrow looks like“). Zuerst war er eine dünne Linie auf einem weißen Rand. Der Rand stanzte Löcher in Umrisse und Ringe, und die Zahl daneben verdeckte Zeichen. Der breite Pfeil heißt immer „Befehl dieses Zugs“, eine dünne Linie „letzten Zug gegangen“; er braucht deshalb keinen Bleistift.
 - Beim Ziehen rastet der Pfeil auf dem Nachbarn unter der Maus ein und zeigt schon, was herauskäme. Der Stift zeichnet ihn erst beim Loslassen.
 
 ## Offen

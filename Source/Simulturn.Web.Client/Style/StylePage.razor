@@ -326,7 +326,7 @@
             <div class="meaning">
                 <h3>Line</h3>
                 <p>How far it is.</p>
-                <p class="muted">The same three lines on the ring, the border and an arrow. Pencil is lighter and drawn twice: ordered in the turn you look at. You can change it while that turn is open.</p>
+                <p class="muted">The same three lines on the ring and the border. Pencil is lighter and drawn twice: ordered in the turn you look at. You can change it while that turn is open.</p>
             </div>
             <div class="row">
                 <SampleField Caption="solid: it is there" Pen="Pen.Own" BoxWidth="150">
@@ -406,7 +406,7 @@
             <div class="meaning">
                 <h3>Between two fields</h3>
                 <p>An order or an event, never a state.</p>
-                <p class="muted">An arrow with the number of its units. Pencil while it is an order, ink once it happened. It keeps to the right, so two armies that change places do not cross. Who leaves is pale on the ring, and so is the number once everybody does.</p>
+                <p class="muted">A broad arrow with the number of its units is an order of the turn you look at, a thin line what moved in the last one. An arrow lies on the edge; where two armies change places, both keep to their right. Who leaves is pale on the ring, and so is the number once everybody does.</p>
             </div>
             <div class="row">
                 <SampleField Caption="orders of this turn: two armies change places" Pen="Pen.Own" Width="216" Field="false" BoxWidth="230">
@@ -416,8 +416,8 @@
                         <path class="field-line" d="@PairOutline(HexLayout.Center(_neighbor, Radius), "order:to")" />
                         <MapField Field="@FieldDrawing.Of(_leavingAll)" />
                         <MapField Field="@FieldDrawing.Of(_leavingSome)" />
-                        <MapArrow Arrow="new FieldArrow(_field, _neighbor, 5, Pen.Own)" />
-                        <MapArrow Arrow="new FieldArrow(_neighbor, _field, 3, Pen.Own)" />
+                        <MapArrow Arrow="new FieldArrow(_field, _neighbor, 5, Pen.Own)" SharesEdge="true" />
+                        <MapArrow Arrow="new FieldArrow(_neighbor, _field, 3, Pen.Own)" SharesEdge="true" />
                     </g>
                 </SampleField>
                 <SampleField Caption="what moved last turn" Pen="Pen.Own" Width="216" Field="false" BoxWidth="230">
@@ -456,7 +456,7 @@
                         {
                             <MapTipSign Chosen="_field" Tip="tip" />
                         }
-                        <MapArrow Arrow="new FieldArrow(_field, _neighbor, 12, Pen.Own)" Lifted="true" />
+                        <MapArrow Arrow="new FieldArrow(_field, _neighbor, 12, Pen.Own)" Chosen="_field" />
                     </g>
                 </SampleField>
                 <SampleField Caption="a possible destination of what you pull with the mouse">

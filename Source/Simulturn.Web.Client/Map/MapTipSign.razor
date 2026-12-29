@@ -13,11 +13,15 @@
     [Parameter, EditorRequired]
     public MapTip Tip { get; set; }
 
+    /// <summary>Whether an arrow comes over the same edge, so the tip makes room.</summary>
+    [Parameter]
+    public bool SharesEdge { get; set; }
+
     [Parameter]
     public EventCallback OnClick { get; set; }
 
     protected override void OnParametersSet()
     {
-        _drawn = FieldDrawing.Tip(Chosen, Tip.To);
+        _drawn = FieldDrawing.Tip(Chosen, Tip.To, SharesEdge);
     }
 }

@@ -20,14 +20,15 @@ const ring = '[data-pen="ring"]'; // Its ring.
 const sign = '[data-pen="sign"]'; // The sign of a part of the ring that is on its way.
 const border = '[data-pen="border"]'; // Its border.
 const arrow = '[data-pen="arrow"]'; // An arrow between two fields.
-const arrowLine = '[data-pen="arrow-line"]'; // Its line and head, without the number.
+const arrowShape = '[data-pen="arrow-shape"]'; // It without the number; data-line is the line a broad pen draws it with.
 
 const rubbedOut = 'var(--rub-time)';
 
-// The width of the pen that uncovers a line: of a sign, whose strokes are drawn in a box of 100, of a border and of an arrow.
+// The width of the pen that uncovers a line: of a sign, whose strokes are drawn in a box of 100, of a border and of an arrow,
+// which is one stroke of a pen as broad as its head.
 const signPen = 23;
 const borderPen = 12;
-const arrowPen = 14;
+const arrowPen = 34;
 
 let kept = [];
 let arrowsBefore = [];
@@ -124,7 +125,7 @@ export function moveUnits(table, time) {
         rubberStroke();
     }
     if (drawn.length > 0 || gone.length === 0) {
-        penStrokes(drawn.length > 0 ? linesOf(drawn[0]).length : 1, time, false);
+        penStrokes(1, time, false);
     }
     if (!paperMoves()) {
         return;
@@ -132,9 +133,9 @@ export function moveUnits(table, time) {
 
     kept.filter(({ original }) => gone.includes(original)).forEach(({ copy }) => leave(copy, 'rubbed-line'));
     for (const shown of drawn) {
-        const lines = linesOf(shown);
-        uncover(shown.querySelector(arrowLine), lines, time, arrowPen);
-        move(shown.querySelector(value), 'appears', { '--after': afterStrokes(lines.length, time) });
+        const shape = shown.querySelector(arrowShape);
+        uncover(shape, [shape.dataset.line], time, arrowPen);
+        move(shown.querySelector(value), 'appears', { '--after': afterStrokes(1, time) });
     }
 
     write(gone.length > 0 ? rubbedOut : 'var(--pen-starts)');

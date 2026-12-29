@@ -31,6 +31,7 @@ Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu baue
 - „Orders on the slip“ (2026-12-28): Ausbilden und Bauen mit einer Leiste aus Zeichen auf dem Zettel eines Feldes, auf dem Tisch, im Dark Mode und auf dem Handy, dazu die Tasten und was auf der Karte erscheint. Zum Vergleich die Zeilen mit − / +. Gewählt ist A, die Leiste ([[ui-orders]]). Sie überholt den Teil „Ausbilden und Bauen“ von „Detail panel and bar“.
 - „Shift is the rubber“ (2026-12-29): was auf dem Zettel geschieht, solange Shift gehalten wird. Bestelltes wird rot, alles andere tritt zurück. So gebaut ([[ui-orders]]).
 - „Moving: an arrow per army“ (2026-12-29): Bewegen mit Tasten und mit der Maus, das Teilen auf dem Zettel, ein ganzer Zug, im Dark Mode und auf dem Handy. Gewählt sind die Spitzen am Feld und dazu das Ziehen (A und B), auf dem Zettel eine Spalte pro Pfeil (A) ([[ui-movement]]).
+- „Moving: what the arrow looks like“ (2026-12-29): der erste gebaute Pfeil neben drei Alternativen. Gewählt ist B, der breite Pfeil mit der Zahl darin; so gebaut ([[ui-movement]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -92,7 +93,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 | Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl des Zugs, den man ansieht |
 | Schraffur | Erinnert | Ein einziges Aussehen, das Alter steht als Zahl daneben (`t−4`) |
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
-| Zwischen zwei Feldern | Befehl oder Ereignis | Pfeil mit Etikett, nie ein Zustand |
+| Zwischen zwei Feldern | Befehl oder Ereignis | breiter Pfeil mit der Zahl darin: ein Befehl dieses Zugs; dünne Linie: was letzten Zug ging; nie ein Zustand |
 | Tinte ohne Spielerfarbe | Bedienung | Auswahl, mögliche Ziele, Gegriffenes |
 | Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; in der Bedienung nur am Klebezettel der eigenen Ansicht |
 

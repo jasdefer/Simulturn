@@ -900,18 +900,19 @@ button.move-cell:enabled:hover {
     opacity: 0.35;
 }
 
-/* An arrow between two fields: an edge of paper keeps it apart from what lies beneath. What is clicked is wider than its line. */
-.arrow-ground {
-    fill: none;
+/* An arrow between two fields, filled in the pen of whoever goes. A thin edge of paper keeps it apart from a border or a ring in the same pen. */
+.arrow-shape {
+    fill: var(--pen);
     stroke: var(--paper);
-    stroke-width: 7;
-    stroke-linecap: round;
+    stroke-width: 2.4;
     stroke-linejoin: round;
     pointer-events: none;
 }
 
-.arrow-label {
+.map-text.arrow-count {
     fill: var(--paper);
+    font-weight: 700;
+    /* A click on it means the arrow beneath. */
     pointer-events: none;
 }
 
@@ -921,10 +922,7 @@ button.move-cell:enabled:hover {
 }
 
 .arrow-target {
-    fill: none;
-    stroke: transparent;
-    stroke-width: 16;
-    pointer-events: stroke;
+    pointer-events: fill;
     cursor: pointer;
 }
 

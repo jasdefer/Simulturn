@@ -55,20 +55,20 @@ public static class FieldDrawing
     private const double RingPartGap = 8;
     private const double RingShortest = 3;
 
-    // An arrow between two fields, in parts of the size: how far from the two centers it starts and ends, of the
-    // chosen field, which is lifted and covers more, and of any other. It keeps to the right of the line between
-    // the centers, so two armies that change places do not cross. Its label stands further out on the same side.
-    private const double ArrowFrom = 0.59;
-    private const double ArrowFromLifted = 0.83;
-    private const double ArrowTo = 0.49;
-    private const double ArrowToLifted = 0.3;
-    private const double ArrowAside = 0.11;
-    private const double ArrowHead = 0.2;
-    private const double ArrowLabelAside = 0.37;
-    private const double ArrowLabelAheadLifted = 0.15;
-    private const double ArrowWidth = 3.6;
-    private const double ArrowWobble = Sketch.Wobble * 0.55;
+    // An arrow between two fields, in parts of the size: its corners, from its middle along the way and to the
+    // right of it, and where its number stands. It lies on the edge between the fields, and on the one of the
+    // chosen field, which is lifted and larger, further out.
+    private static readonly ImmutableArray<(double Along, double Aside)> _arrowCorners =
+        [(-0.44, -0.136), (0.06, -0.17), (0.06, -0.32), (0.42, 0), (0.06, 0.32), (0.06, 0.17), (-0.44, 0.136)];
+    private const double ArrowNumber = -0.09;
+    private const double ArrowLifted = 1.24;
+    private const double ArrowOutline = 1.6;
+    private const double ArrowWobble = Sketch.Wobble * 0.35;
     private const int ArrowTextSize = 13;
+    private const int ArrowLongTextSize = 10;
+
+    // How far to its right a thing lies that shares the edge with another one coming the other way.
+    private const double SharedEdge = 0.31;
 
     // A tip on the edge of the chosen field, in parts of the size: where its base and its point lie, half its base, and its key.
     private const double TipBase = 1.065;
@@ -194,7 +194,7 @@ public static class FieldDrawing
     /// </summary>
     public static string Shape(ScreenPoint center)
     {
-        return "M" + string.Join('L', HexLayout.CornerPoints(center, Size).Select(Sketch.Point)) + "Z";
+        return ClosedShape(HexLayout.CornerPoints(center, Size));
     }
 
     /// <summary>
@@ -214,39 +214,48 @@ public static class FieldDrawing
     }
 
     /// <summary>
-    /// An arrow from one field to another with the number of its units.
+    /// An arrow from one field to another with the number of its units in it.
     /// </summary>
-    /// <param name="lifted">Whether it starts on the chosen field.</param>
-    public static DrawnArrow Of(FieldArrow arrow, bool lifted)
+    /// <param name="chosen">The chosen field, if there is one: on its edge the arrow lies further out.</param>
+    /// <param name="sharesEdge">Whether something lies on the edge that leads the other way: the arrow keeps to its right then.</param>
+    public static DrawnArrow Of(FieldArrow arrow, Hexagon? chosen, bool sharesEdge)
     {
         Way way = new(arrow.From, arrow.To);
-        double from = Size * (lifted ? ArrowFromLifted : ArrowFrom);
-        double to = way.Length - Size * (lifted ? ArrowToLifted : ArrowTo);
-        // The direction is part of the dice: two arrows of a field are two lines.
-        SketchRandom random = SketchRandom.Of(arrow.From, ArrowLayers + (int)Math.Round(HexLayout.Degrees(arrow.From, arrow.To)));
-        string text = arrow.Count.ToString(CultureInfo.InvariantCulture);
+        double along = arrow.From == chosen ? Size * ArrowLifted : arrow.To == chosen ? way.Length - Size * ArrowLifted : way.Length / 2;
+        ScreenPoint middle = way.At(along, sharesEdge ? Size * SharedEdge : 0);
+        double degrees = HexLayout.Degrees(arrow.From, arrow.To);
+        ImmutableArray<ScreenPoint> corners = ArrowCorners(middle, degrees, Size);
+        // The direction is part of the dice: two arrows of a field are two drawings.
+        SketchRandom random = SketchRandom.Of(arrow.From, ArrowLayers + (int)Math.Round(degrees));
+        string count = arrow.Count.ToString(CultureInfo.InvariantCulture);
         return new DrawnArrow(
-            Sketch.Arrow(way.At(from, Size * ArrowAside), way.At(to, Size * ArrowAside), Size * ArrowHead, random, ArrowWobble),
-            ArrowWidth,
-            way.At((from + to) / 2 + (lifted ? Size * ArrowLabelAheadLifted : 0), Size * ArrowLabelAside),
-            text,
-            ArrowTextSize,
-            Math.Max(ArrowTextSize * 0.58, text.Length * ArrowTextSize * 0.35));
+            ClosedShape(corners),
+            Sketch.Outline(corners, random, ArrowWobble),
+            ArrowOutline,
+            $"M{Sketch.Point(middle.Polar(degrees, Size * _arrowCorners[0].Along))}L{Sketch.Point(middle.Polar(degrees, Size * _arrowCorners[3].Along))}",
+            middle.Polar(degrees, Size * ArrowNumber),
+            count,
+            count.Length > 2 ? ArrowLongTextSize : ArrowTextSize);
     }
+
+    /// <summary>
+    /// The shape of an arrow alone, for a small one outside the map.
+    /// </summary>
+    /// <param name="degrees">Where it points, as <see cref="HexLayout.Degrees"/> gives it.</param>
+    public static string ArrowShape(ScreenPoint middle, double degrees, double size) => ClosedShape(ArrowCorners(middle, degrees, size));
 
     /// <summary>
     /// The tip on the edge of the chosen field that points to a neighbor.
     /// </summary>
-    public static DrawnTip Tip(Hexagon chosen, Hexagon neighbor)
+    /// <param name="sharesEdge">Whether an arrow comes from there: the tip keeps to its right then, as the arrow does.</param>
+    public static DrawnTip Tip(Hexagon chosen, Hexagon neighbor, bool sharesEdge = false)
     {
         Way way = new(chosen, neighbor);
-        string shape = "M" + string.Join('L', new[]
-        {
-            way.At(Size * TipBase, Size * TipHalfWidth),
-            way.At(Size * TipPoint, 0),
-            way.At(Size * TipBase, -Size * TipHalfWidth)
-        }.Select(Sketch.Point)) + "Z";
-        return new DrawnTip(shape, way.At(Size * TipKey, 0), TipTextSize);
+        double aside = sharesEdge ? Size * SharedEdge : 0;
+        return new DrawnTip(
+            ClosedShape([way.At(Size * TipBase, aside + Size * TipHalfWidth), way.At(Size * TipPoint, aside), way.At(Size * TipBase, aside - Size * TipHalfWidth)]),
+            way.At(Size * TipKey, aside),
+            TipTextSize);
     }
 
     /// <summary>
@@ -360,6 +369,13 @@ public static class FieldDrawing
         return to - from < RingShortest ? "" : Sketch.Arc(center, RingRadius, from, to, random, SmallWobble);
     }
 
+    private static string ClosedShape(ImmutableArray<ScreenPoint> corners) => "M" + string.Join('L', corners.Select(Sketch.Point)) + "Z";
+
+    private static ImmutableArray<ScreenPoint> ArrowCorners(ScreenPoint middle, double degrees, double size)
+    {
+        return [.. _arrowCorners.Select(corner => middle.Polar(degrees, size * corner.Along).Polar(degrees + 90, size * corner.Aside))];
+    }
+
     // The line from the center of one field to the center of another.
     private readonly struct Way
     {
@@ -440,10 +456,10 @@ public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Cent
 public readonly record struct DrawnMemory(string Path, Pen Pen, string Age, ScreenPoint AgeCenter, int AgeSize);
 
 /// <summary>
-/// An arrow between two fields: the <c>d</c> of its line and head, the width of its line, and its
-/// label with its center, its size and the radius of the paper beneath it.
+/// An arrow between two fields: the <c>d</c> of its shape, its outline with its width, the one line a
+/// pen as broad as the arrow draws it with, and the number in it with its center and size.
 /// </summary>
-public readonly record struct DrawnArrow(string Path, double Width, ScreenPoint LabelCenter, string Label, int LabelSize, double LabelRadius);
+public readonly record struct DrawnArrow(string Shape, string Outline, double OutlineWidth, string PenLine, ScreenPoint CountCenter, string Count, int CountSize);
 
 /// <summary>
 /// A tip on the edge of the chosen field: the <c>d</c> of its shape, and the center and size of its key.

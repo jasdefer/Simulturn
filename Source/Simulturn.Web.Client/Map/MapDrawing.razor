@@ -6,6 +6,9 @@
     shows where it can go and what would come of it (Preview), and tells once it is dropped. What that
     means is up to whoever uses it.
 *@
+@{
+    IReadOnlyList<FieldArrow> shown = ShownArrows;
+}
 <svg class="map-drawing @(_pull is { Away: true } ? "map-pulling" : "")" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg"
      @onpointerup="WhilePulling(Drop)" @onpointerleave="WhilePulling(Lose)" @onpointercancel="WhilePulling(Lose)">
     <g>
@@ -47,13 +50,13 @@
         <g class="map-tips @(Rubbing ? "map-tips-resting" : "")">
             @foreach (MapTip tip in Tips)
             {
-                <MapTipSign @key="tip.To" Chosen="chosen.Hexagon" Tip="tip" OnClick="() => OnTip.InvokeAsync(tip.To)" />
+                <MapTipSign @key="tip.To" Chosen="chosen.Hexagon" Tip="tip" SharesEdge="tip.SharesEdge(shown, chosen.Hexagon)" OnClick="() => OnTip.InvokeAsync(tip.To)" />
             }
         </g>
     }
-    @foreach (FieldArrow arrow in ShownArrows)
+    @foreach (FieldArrow arrow in shown)
     {
-        <MapArrow @key="(arrow.From, arrow.To)" Arrow="arrow" Lifted="arrow.From == Chosen" IsPreview="!Arrows.Contains(arrow)" OnTakeBack="@(arrow.From == Chosen ? OnTakeBack : default)" />
+        <MapArrow @key="(arrow.From, arrow.To)" Arrow="arrow" Chosen="Chosen" SharesEdge="arrow.SharesEdge(shown, Chosen, Tips)" IsPreview="!Arrows.Contains(arrow)" OnTakeBack="@(arrow.From == Chosen ? OnTakeBack : default)" />
     }
 </svg>
 
