@@ -64,14 +64,12 @@ public static class LearningCommand
             }
         }
 
-        List<(string Name, Strategy Strategy)> strategies = [];
-        foreach ((string name, string mapName, Strategy strategy) in _kinds)
+        string folder = configuration["OutputFolder"] ?? "measurements";
+        Directory.CreateDirectory(folder);
+        string path = Path.GetFullPath(Path.Combine(folder, FileName));
+        Dictionary<string, Strategy> strategies = _kinds.ToDictionary(x => x.Name, x => x.Strategy);
+        foreach ((string name, string mapName, Strategy strategy) in _kinds.Where(x => maps.Contains(x.Map)))
         {
-            if (!maps.Contains(mapName))
-            {
-                strategies.Add((name, strategy));
-                continue;
-            }
             output.WriteLine($"{name}: {options.Rounds} rounds of {options.GamesPerRound} games on {mapName}");
             LearningResult result = LearningStudy.Run(options, ArenaMaps.All.Single(x => x.Name == mapName), strategy, _styles, Player,
                 (round, _) => output.WriteLine($"  round {round} at {DateTime.Now:HH:mm:ss}"));
@@ -81,13 +79,10 @@ public static class LearningCommand
                 string which = candidate.Round == 0 ? "start" : $"round {candidate.Round}";
                 output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {which,-10} {candidate.WinRate,6:0.0 %}{(candidate == result.Best ? "  best" : "")}"));
             }
-            strategies.Add((name, result.Best.Strategy));
+            // Written after every strategy: a run takes hours, and what is learned should not be lost with the rest.
+            strategies[name] = result.Best.Strategy;
+            File.WriteAllText(path, StrategyFile.Render([.. _kinds.Select(x => (x.Name, strategies[x.Name]))]));
         }
-
-        string folder = configuration["OutputFolder"] ?? "measurements";
-        Directory.CreateDirectory(folder);
-        string path = Path.GetFullPath(Path.Combine(folder, FileName));
-        File.WriteAllText(path, StrategyFile.Render(strategies));
         output.WriteLine($"Written to {path}. The bot plays by it once it replaces the file of the same name in Source/Simulturn.Bots/Catalog/Search.");
         return 0;
 
