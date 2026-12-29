@@ -14,6 +14,10 @@ internal sealed partial class Steward
     private void Spend()
     {
         int plane = Costs.Construction(_settings, Building.Plane).Matter;
+        if (_strategy.SecuresDots && _dots + _trainingDots == 0)
+        {
+            TrainDots(1);
+        }
         if (_claim is Hexagon claim)
         {
             if (On(claim).FreeDots > 0)
@@ -47,7 +51,7 @@ internal sealed partial class Steward
                 _reserve = Math.Max(_reserve, Costs.Construction(_settings, building).Matter);
             }
         }
-        TrainDots();
+        TrainDots(WantedDots() - _dots - _trainingDots);
         if (_matter - _reserve >= CheapestForTheArmy())
         {
             SpendOnTheArmy(trainingBuildings);
@@ -157,19 +161,33 @@ internal sealed partial class Steward
         return Math.Min(wanted, _strategy.DotLimit);
     }
 
-    private void TrainDots()
+    private void TrainDots(int missing)
     {
-        int missing = WantedDots() - _dots - _trainingDots;
         foreach (Hexagon hexagon in _bases)
         {
             Field field = _fields[hexagon];
+            if (_strategy.SecuresDots && IsDeadly(hexagon, field))
+            {
+                continue;
+            }
             int slots = field.Buildings.Plane - field.Trainings.Dot;
             while (slots > 0 && missing > 0 && Train(hexagon, Unit.Dot))
             {
+                field.Trainings += Army.FromUnit(Unit.Dot, 1);
+                _trainingDots++;
                 slots--;
                 missing--;
             }
         }
+    }
+
+    /// <summary>
+    /// Whether an army of an opponent stands on the hexagon that kills every dot trained there.
+    /// </summary>
+    private bool IsDeadly(Hexagon hexagon, Field field)
+    {
+        Army attackers = EnemiesWithin(hexagon, 0, true);
+        return attackers.Total > attackers.Dot && Ratio(Arriving(hexagon) + new Army() { Dot = field.Army.Dot }, attackers) <= 1;
     }
 
     private void TrainFighters(Unit best)
@@ -342,6 +360,11 @@ internal sealed partial class Steward
     /// </summary>
     private Unit BestType()
     {
+        if (_intent.Training is { } wanted)
+        {
+            _bestIsNeeded = true;
+            return wanted.Unit;
+        }
         Army own = _ownFighters + _trainingFighters;
         Army enemy = _enemyFighters;
         foreach ((string id, PlayerState player) in _state.PlayerStates)

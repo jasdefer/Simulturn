@@ -9,9 +9,9 @@ using Simulturn.Core.Rules.Model.State;
 namespace Simulturn.Bots.Catalog.Search;
 
 /// <summary>
-/// The full game state the <see cref="SearchBot"/> believes in. The start is known to everybody.
-/// From then on the engine lets every opponent play a turn by an assumed strategy, and whatever
-/// the player sees replaces what was imagined. The books of an opponent stay balanced: the matter
+/// The full game state a player believes in. The start is known to everybody. From then on the
+/// engine lets every opponent play a turn as the player imagines it, and whatever the player sees
+/// replaces what was imagined. The books of an opponent stay balanced: the matter
 /// that is gone from the map was harvested, so units that show up without being expected were
 /// paid with matter the opponent was believed to hold, and matter it cannot have kept became units.
 /// </summary>
@@ -21,19 +21,24 @@ internal static class Belief
     /// The believed state of the turn of the view.
     /// </summary>
     /// <param name="previous">What was believed the turn before, null at the start of the game.</param>
-    /// <param name="assumed">The strategy the opponents are assumed to have played the turn before.</param>
-    public static GameState After(GameState? previous, PlayerGameState view, Knowledge knowledge, Strategy assumed)
+    /// <param name="orders">What an opponent orders in a believed state, by its player id.</param>
+    /// <param name="trustsFights">
+    /// Whether the fighting units an opponent kept in its last fight are certain. If the books do not
+    /// balance, dots nobody has seen are struck off then. Otherwise any fighting unit out of sight is.
+    /// </param>
+    public static GameState After(GameState? previous, PlayerGameState view, Knowledge knowledge,
+        Func<GameState, string, IReadOnlyDictionary<Hexagon, Command>> orders, bool trustsFights = true)
     {
         GameSettings settings = view.GameSettings;
         GameState imagined = previous is null || previous.Turn + 1 != view.Turn
             ? new GameState(settings)
-            : Imagine(previous, view.PlayerId, assumed);
+            : Imagine(previous, view.PlayerId, orders);
         var players = ImmutableDictionary.CreateBuilder<string, PlayerState>();
         players.Add(view.PlayerId, view.PlayerState);
         var matter = imagined.RemainingMatter.ToBuilder();
         foreach (string opponent in imagined.PlayerIds.Where(x => x != view.PlayerId))
         {
-            players.Add(opponent, new Correction(settings, view, knowledge, opponent, imagined).Apply());
+            players.Add(opponent, new Correction(settings, view, knowledge, opponent, imagined, trustsFights).Apply());
         }
         foreach ((Hexagon hexagon, HexagonObservation observation) in view.Observations)
         {
@@ -93,12 +98,12 @@ internal static class Belief
     /// One turn of the opponents alone: the own player is taken off the map, so that no fight is
     /// imagined. The fights that really happened are in the report of the view.
     /// </summary>
-    private static GameState Imagine(GameState state, string playerId, Strategy assumed)
+    private static GameState Imagine(GameState state, string playerId, Func<GameState, string, IReadOnlyDictionary<Hexagon, Command>> orders)
     {
         Dictionary<string, IReadOnlyDictionary<Hexagon, Command>> commands = [];
-        foreach (string opponent in state.PlayerIds)
+        foreach (string id in state.PlayerIds)
         {
-            commands.Add(opponent, opponent == playerId ? ImmutableDictionary<Hexagon, Command>.Empty : Steward.Orders(state, opponent, assumed));
+            commands.Add(id, id == playerId ? ImmutableDictionary<Hexagon, Command>.Empty : orders(state, id));
         }
         PlayerState absent = state.PlayerStates[playerId] with
         {
@@ -150,6 +155,7 @@ internal static class Belief
         private readonly string _opponent;
         private readonly GameState _imagined;
         private readonly PlayerState _before;
+        private readonly bool _trustsFights;
         private readonly Dictionary<Hexagon, Army> _armies;
         private readonly Dictionary<Hexagon, Compound> _compounds;
         private readonly Dictionary<TurnHexagon, Army> _trainings;
@@ -157,8 +163,9 @@ internal static class Belief
         private readonly HashSet<Hexagon> _settled = [];
         private int _matter;
 
-        public Correction(GameSettings settings, PlayerGameState view, Knowledge knowledge, string opponent, GameState imagined)
+        public Correction(GameSettings settings, PlayerGameState view, Knowledge knowledge, string opponent, GameState imagined, bool trustsFights)
         {
+            _trustsFights = trustsFights;
             _settings = settings;
             _view = view;
             _knowledge = knowledge;
@@ -200,7 +207,9 @@ internal static class Belief
                 Compounds = compounds,
                 Trainings = trainings,
                 Constructions = _constructions.Where(x => !x.Value.IsEmpty).ToImmutableDictionary(),
-                Researches = _before.Researches.Where(x => armies.GetValueOrDefault(x.Key).Dot > 0).ToImmutableDictionary(),
+                Researches = _before.Researches
+                    .Where(x => armies.GetValueOrDefault(x.Key).Dot > 0 && _settings.NextUpgradeLevel(x.Value.Upgrade, upgrades.GetValueOrDefault(x.Value.Upgrade)) is not null)
+                    .ToImmutableDictionary(),
                 UpgradeLevels = upgrades,
                 AvailableSpace = Occupancy.AvailableSpace(_settings, upgrades, compounds.Values),
                 UsedSpace = Occupancy.UsedSpace(_settings, armies.Values, trainings.Values)
@@ -561,7 +570,8 @@ internal static class Belief
         private void BalanceBooks()
         {
             int price = Costs.Training(_settings, Unit.Triangle).Matter;
-            while (_matter < 0)
+            int certain = _trustsFights ? _knowledge.LastSurvivors.GetValueOrDefault(_opponent).Total : 0;
+            while (_matter < 0 && (certain == 0 || Fighters().Total > certain))
             {
                 Army hidden = Army.Empty;
                 Hexagon at = default;
@@ -580,6 +590,10 @@ internal static class Belief
                 }
                 _armies[at] -= Part(hidden, 1, dotsFirst: false);
                 _matter += price;
+            }
+            if (_trustsFights)
+            {
+                StrikeDots();
             }
             int slots = 0;
             Hexagon home = default;
@@ -608,6 +622,26 @@ internal static class Belief
                     {
                         _armies[home] = _armies.GetValueOrDefault(home) + army;
                     }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Takes dots off the books that are out of sight and on no field.
+        /// </summary>
+        private void StrikeDots()
+        {
+            int price = Costs.Training(_settings, Unit.Dot).Matter;
+            foreach (Hexagon hexagon in _armies.Keys.Order().ToList())
+            {
+                if (SeesUnits(hexagon) || _compounds.GetValueOrDefault(hexagon).Plane > 0)
+                {
+                    continue;
+                }
+                while (_matter < 0 && _armies[hexagon].Dot > 0)
+                {
+                    _armies[hexagon] -= Army.FromUnit(Unit.Dot, 1);
+                    _matter += price;
                 }
             }
         }

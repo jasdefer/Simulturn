@@ -4,7 +4,7 @@ namespace Simulturn.Bots.Catalog.Search;
 /// What a player is after and how careful it is, in numbers. <see cref="Steward"/> turns it into
 /// the orders of a turn; a bot that plays ahead compares strategies.
 /// <para>
-/// The defaults are the numbers of the <see cref="SearchBot"/>, found in the arena by hand. Whatever
+/// The default numbers are the ones of the <see cref="SearchBot"/>, found in the arena by hand. Whatever
 /// is a price, a duration or a fight comes from the engine and is no number here.
 /// </para>
 /// </summary>
@@ -49,6 +49,13 @@ public sealed record Strategy
     /// where the field needs less.
     /// </summary>
     public double DotsBeforeALookout { get; init; } = 10;
+
+    /// <summary>
+    /// Whether the player makes sure to keep dots: it trains the first one before it spends or saves
+    /// matter for anything else, since without a dot it neither earns nor builds, and it trains none
+    /// where an army waits for it.
+    /// </summary>
+    public bool SecuresDots { get; init; } = true;
 
     /// <summary>
     /// The training buildings the player orders before it fills up its harvesters.
@@ -164,6 +171,12 @@ public sealed record Strategy
     /// hexagons before the army, is worth half.
     /// </summary>
     public double DistanceOffset { get; init; } = 2;
+
+    /// <summary>
+    /// Whether a group goes around what it does not beat, even if that leads away from its goal at
+    /// first. Otherwise it waits until the straight way is free.
+    /// </summary>
+    public bool Detours { get; init; } = true;
 
     /// <summary>
     /// The strength and the size of an army that settles a hexagon next to an opponent.

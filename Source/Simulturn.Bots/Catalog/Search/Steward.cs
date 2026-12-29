@@ -25,6 +25,7 @@ internal sealed partial class Steward
     private readonly PlayerState _me;
     private readonly string _playerId;
     private readonly Strategy _strategy;
+    private readonly Intent _intent;
     private readonly CommandsBuilder _commands = new();
 
     private readonly Dictionary<Hexagon, Field> _fields = [];
@@ -48,17 +49,15 @@ internal sealed partial class Steward
 
     private readonly Hexagon? _post;
 
-    private readonly Hexagon? _march;
-
-    private Steward(GameState state, string playerId, Strategy strategy, Hexagon? post, Hexagon? march)
+    private Steward(GameState state, string playerId, Intent intent, Hexagon? post)
     {
-        _post = post;
-        _march = march;
         _state = state;
         _settings = state.GameSettings;
         _playerId = playerId;
         _me = state.PlayerStates[playerId];
-        _strategy = strategy;
+        _intent = intent;
+        _strategy = intent.Strategy;
+        _post = post;
     }
 
     /// <summary>
@@ -77,10 +76,18 @@ internal sealed partial class Steward
         public bool HasPlane => Buildings.Plane > 0 || Constructions.Plane > 0;
     }
 
-    /// <param name="post">Where a spare dot goes to watch the opponents, if anywhere.</param>
-    public static IReadOnlyDictionary<Hexagon, Command> Orders(GameState state, string playerId, Strategy strategy, Hexagon? post = null, Hexagon? march = null)
+    /// <summary>
+    /// The orders of a player that plays by the strategy alone.
+    /// </summary>
+    public static IReadOnlyDictionary<Hexagon, Command> Orders(GameState state, string playerId, Strategy strategy)
     {
-        Steward steward = new(state, playerId, strategy, post, march);
+        return Orders(state, playerId, new Intent(strategy));
+    }
+
+    /// <param name="post">Where a spare dot goes to watch the opponents, if anywhere.</param>
+    public static IReadOnlyDictionary<Hexagon, Command> Orders(GameState state, string playerId, Intent intent, Hexagon? post = null)
+    {
+        Steward steward = new(state, playerId, intent, post);
         if (Standing.IsDefeated(steward._me))
         {
             return steward._commands.Commands;
@@ -93,6 +100,16 @@ internal sealed partial class Steward
         steward.MoveDots();
         steward.Spend();
         return steward._commands.Commands;
+    }
+
+    /// <summary>
+    /// The type of fighting unit a player trains next that plays by the strategy.
+    /// </summary>
+    public static Unit TypeToTrain(GameState state, string playerId, Strategy strategy)
+    {
+        Steward steward = new(state, playerId, new Intent(strategy), post: null);
+        steward.Survey();
+        return steward.Best;
     }
 
     private Field On(Hexagon hexagon)

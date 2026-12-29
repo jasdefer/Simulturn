@@ -43,8 +43,8 @@ internal sealed partial class Steward
         {
             _escorted = army;
         }
-        Hexagon goal = threatened ?? Target(main, army) ?? Escort(main, army) ?? Rally();
-        Hexagon step = _march is Hexagon march && march.DistanceTo(main) <= 1 ? march : Step(main, goal, army);
+        Hexagon goal = _intent.Goal?.Hexagon ?? threatened ?? Target(main, army) ?? Escort(main, army) ?? Rally();
+        Hexagon step = _intent.March is Hexagon march && march.DistanceTo(main) <= 1 ? march : Step(main, goal, army);
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
             Army fighters = field.Army with { Dot = 0 };
@@ -231,7 +231,7 @@ internal sealed partial class Steward
     /// </summary>
     public static double StrengthAt(GameState state, string playerId, Strategy strategy, Hexagon hexagon)
     {
-        Steward steward = new(state, playerId, strategy, null, null);
+        Steward steward = new(state, playerId, new Intent(strategy), null);
         steward.Survey();
         Army army = MainArmy(steward._me) is Hexagon main ? steward._me.Armies[main] with { Dot = 0 } : Army.Empty;
         return steward.Strength(hexagon, army);
@@ -456,8 +456,8 @@ internal sealed partial class Steward
     }
 
     /// <summary>
-    /// The next hexagon on the way. Everything moves by whole steps of the slowest type; a way
-    /// around units the group does not beat is taken where there is one.
+    /// The next hexagon on the way. Everything moves by whole steps of the slowest type; among the
+    /// hexagons nearer to the goal, one without units the group does not beat is taken where there is one.
     /// </summary>
     private Hexagon Step(Hexagon from, Hexagon to, Army army)
     {
@@ -491,7 +491,48 @@ internal sealed partial class Steward
                 bestCost = cost;
             }
         }
-        return bestCost >= 100 ? from : best;
+        return bestCost < 100 ? best : _strategy.Detours ? Around(from, to, army) : from;
+    }
+
+    /// <summary>
+    /// The next hexagon on the shortest way around everything the group does not beat, or the one it stands on if there is no way.
+    /// </summary>
+    private Hexagon Around(Hexagon from, Hexagon to, Army army)
+    {
+        Dictionary<Hexagon, int> distances = new() { { to, 0 } };
+        Queue<Hexagon> open = new([to]);
+        while (!distances.ContainsKey(from) && open.TryDequeue(out Hexagon hexagon))
+        {
+            foreach (Hexagon next in hexagon.Neighbors())
+            {
+                if (!distances.ContainsKey(next) && _settings.HexagonSettings.ContainsKey(next) && (next == from || Beats(army, next)))
+                {
+                    distances.Add(next, distances[hexagon] + 1);
+                    open.Enqueue(next);
+                }
+            }
+        }
+        // The search ends where the group stands, so every neighbor on a shortest way is known by then.
+        Hexagon best = from;
+        int least = int.MaxValue;
+        foreach (Hexagon next in from.Neighbors())
+        {
+            if (distances.TryGetValue(next, out int distance) && (distance < least || (distance == least && next.CompareTo(best) < 0)))
+            {
+                best = next;
+                least = distance;
+            }
+        }
+        return best;
+    }
+
+    /// <summary>
+    /// Whether the group beats everything that stands on the hexagon, a neutral army too.
+    /// </summary>
+    private bool Beats(Army army, Hexagon hexagon)
+    {
+        Army others = _state.NeutralArmies.GetValueOrDefault(hexagon) + EnemiesWithin(hexagon, 0, true);
+        return others.IsEmpty || Ratio(army, others) > 1;
     }
 
     /// <summary>
