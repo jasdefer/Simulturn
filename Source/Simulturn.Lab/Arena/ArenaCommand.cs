@@ -9,7 +9,7 @@ namespace Simulturn.Lab.Arena;
 
 /// <summary>
 /// The <c>arena</c> study of the lab: reads a profile from the configuration, plays the run,
-/// prints the table and the comparison of its games and writes the result, the games, the
+/// prints the tables and the comparison of its games and writes the result, the games, the
 /// comparison and the games to look at to files.
 /// </summary>
 public static class ArenaCommand
@@ -29,6 +29,8 @@ public static class ArenaCommand
         ArenaResult result = ArenaStudy.Run(read.Options, BotCatalog.All, ArenaMaps.All);
         ImmutableArray<ComparisonGroup> comparison = ComparisonStudy.Of(result.Games);
         output.Write(ArenaTable.Render(result));
+        output.WriteLine();
+        output.Write(ArenaTable.RenderCross(result));
         output.WriteLine();
         output.Write(ComparisonTable.Render(comparison));
 
@@ -73,6 +75,8 @@ public static class ArenaCommand
             Bots = ReadList(configuration, profile, "Bots"),
             Maps = ReadList(configuration, profile, "Maps"),
             MapSeeds = ReadNumber(configuration, profile, "MapSeeds", 1),
+            FirstMapSeed = ReadNumber(configuration, profile, "FirstMapSeed", 1),
+            Threads = ReadNumber(configuration, profile, "Threads", 0),
             Limits = new MatchLimits()
             {
                 MaxTurns = ReadTurns(configuration, profile, "MaxTurns", defaults.MaxTurns),

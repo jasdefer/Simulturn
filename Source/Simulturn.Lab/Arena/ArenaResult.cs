@@ -13,8 +13,9 @@ namespace Simulturn.Lab.Arena;
 /// <param name="EngineVersion">The version of the engine with the commit it was built from, so that runs before and after a rule change are not mixed up.</param>
 /// <param name="Rows">The rows in the order of the pairings, the map types and the seats.</param>
 /// <param name="Games">
-/// Every game of the run in the order it was planned: how it ended and the ledgers of the game,
-/// not its course. Not part of the JSON of a run, the games have a file of their own.
+/// Every different game of the run in the order it was planned: how it ended and the ledgers of
+/// the game, not its course. A game that went exactly like an earlier one of its row is left out,
+/// it says nothing new. Not part of the JSON of a run, the games have a file of their own.
 /// </param>
 public sealed record ArenaResult(
     ArenaOptions Options,
@@ -28,7 +29,7 @@ public sealed record ArenaResult(
 /// </summary>
 /// <param name="Bots">The bots of the game in the order of their pairing. The game is seen from neither.</param>
 /// <param name="Map">The map type.</param>
-/// <param name="MapSeed">The seed of the map, from 1 to the map seeds of the run.</param>
+/// <param name="MapSeed">The seed of the map.</param>
 /// <param name="Seat">The seat of the first bot, 1 is the first player of the settings. The bots after it take the seats after it.</param>
 public sealed record ArenaGameKey(PerBot<string> Bots, string Map, int MapSeed, int Seat)
 {
@@ -61,7 +62,47 @@ public sealed record ArenaGameResult(ArenaGameKey Key, int? Winner, MatchEnd End
 /// <param name="Game">What a run keeps of the game.</param>
 /// <param name="Result">How the match ended.</param>
 /// <param name="Turns">One entry per state of the game, the start first. The last one holds the ledgers of the game.</param>
-public sealed record PlayedGame(ArenaGameResult Game, MatchResult Result, ImmutableArray<PlayedTurn> Turns);
+public sealed record PlayedGame(ArenaGameResult Game, MatchResult Result, ImmutableArray<PlayedTurn> Turns)
+{
+    private static readonly ImmutableArray<Unit> _units = [.. Enum.GetValues<Unit>()];
+    private static readonly ImmutableArray<Building> _buildings = [.. Enum.GetValues<Building>()];
+
+    /// <summary>
+    /// A number that follows from where all units and buildings were in every turn: two games with
+    /// the same one went exactly the same way.
+    /// </summary>
+    public ulong Course()
+    {
+        // FNV-1a, a hash that is the same in every process.
+        ulong hash = 14695981039346656037;
+        foreach (PlayedTurn turn in Turns)
+        {
+            Add(turn.RemainingMatter);
+            foreach (Holdings holdings in turn.Holdings)
+            {
+                foreach ((Hexagon hexagon, Army army) in holdings.Armies.OrderBy(x => x.Key))
+                {
+                    Add(hexagon.X);
+                    Add(hexagon.Y);
+                    foreach (Unit unit in _units)
+                    {
+                        Add(army[unit]);
+                    }
+                }
+                foreach (Building building in _buildings)
+                {
+                    Add(holdings.Buildings[building]);
+                }
+            }
+        }
+        return hash;
+
+        void Add(int value)
+        {
+            hash = unchecked((hash ^ (uint)value) * 1099511628211);
+        }
+    }
+}
 
 /// <summary>
 /// One state of a game. Whatever a study wants to know of every turn is kept here.
@@ -112,8 +153,14 @@ public sealed record PlayedDestruction(Hexagon Hexagon, int Attacker, int Owner,
 /// <param name="Wins">The games each bot won.</param>
 /// <param name="Draws">The games without a winner: mutual defeat, stall or turn limit.</param>
 /// <param name="AverageTurns">The average number of turns of a game.</param>
-public sealed record ArenaRow(PerBot<string> Bots, string Map, int Seat, PerBot<int> Wins, int Draws, double AverageTurns)
+/// <param name="Repeats">
+/// The games that went exactly like an earlier one of the row and are counted nowhere else: bots
+/// without dice on a map that several seeds give. Counted as games of their own they would make a
+/// win rate look more certain than it is.
+/// </param>
+public sealed record ArenaRow(PerBot<string> Bots, string Map, int Seat, PerBot<int> Wins, int Draws, double AverageTurns, int Repeats = 0)
 {
+    /// <summary>The different games of the row.</summary>
     public int Games => Wins.Sum() + Draws;
 
     /// <summary>

@@ -36,9 +36,18 @@ public static class ArenaStudy
             throw new ArgumentException("An arena run needs at least one map.", nameof(options));
         }
         ArgumentOutOfRangeException.ThrowIfLessThan(options.MapSeeds, 1, nameof(options));
+        ArgumentOutOfRangeException.ThrowIfNegative(options.Threads, nameof(options));
 
         ImmutableArray<BotEntry> runBots = [.. options.Bots.Select(name => Find(bots, x => x.Name, name, "bot"))];
         ImmutableArray<ArenaMap> runMaps = [.. options.Maps.Select(name => Find(maps, x => x.Name, name, "map"))];
+
+        // Every pairing plays on the same maps.
+        ImmutableArray<(string Map, int Seed, GameSettings Settings)> runSettings =
+        [
+            .. from map in runMaps
+               from mapSeed in Enumerable.Range(options.FirstMapSeed, options.MapSeeds)
+               select (map.Name, mapSeed, CreateMap(map, mapSeed))
+        ];
 
         // The number of the pairing keeps two pairings of bots with the same names apart.
         List<(int Pairing, ArenaGame Game)> games = [];
@@ -48,25 +57,26 @@ public static class ArenaStudy
             for (int second = first + 1; second < runBots.Length; second++)
             {
                 pairing++;
-                foreach (ArenaMap map in runMaps)
+                foreach ((string map, int mapSeed, GameSettings settings) in runSettings)
                 {
-                    for (int mapSeed = 1; mapSeed <= options.MapSeeds; mapSeed++)
+                    foreach (int seat in _seats)
                     {
-                        GameSettings settings = CreateMap(map, mapSeed);
-                        foreach (int seat in _seats)
-                        {
-                            ArenaGameKey key = new([runBots[first].Name, runBots[second].Name], map.Name, mapSeed, seat);
-                            games.Add((pairing, new ArenaGame(key, [runBots[first], runBots[second]], settings)));
-                        }
+                        ArenaGameKey key = new([runBots[first].Name, runBots[second].Name], map, mapSeed, seat);
+                        games.Add((pairing, new ArenaGame(key, [runBots[first], runBots[second]], settings)));
                     }
                 }
             }
         }
 
-        ArenaGameResult[] results = new ArenaGameResult[games.Count];
+        (int Pairing, ArenaGameResult Game, ulong Course)[] results = new (int, ArenaGameResult, ulong)[games.Count];
         try
         {
-            Parallel.For(0, games.Count, index => results[index] = Play(games[index].Game, options.Limits).Game);
+            ParallelOptions threads = new() { MaxDegreeOfParallelism = options.Threads > 0 ? options.Threads : -1 };
+            Parallel.For(0, games.Count, threads, index =>
+            {
+                PlayedGame game = Play(games[index].Game, options.Limits);
+                results[index] = (games[index].Pairing, game.Game, game.Course());
+            });
         }
         catch (AggregateException exception) when (exception.InnerExceptions.OfType<ArenaGameException>().FirstOrDefault() is { } failed)
         {
@@ -74,19 +84,24 @@ public static class ArenaStudy
         }
 
         // The games of a row lie next to each other, in the order the rows are reported.
+        List<(int Pairing, ArenaGameResult Game, ulong Course)> different =
+        [
+            .. results.DistinctBy(x => (x.Pairing, x.Game.Key.Map, x.Game.Key.Seat, x.Course))
+        ];
         ImmutableArray<ArenaRow> rows =
         [
-            .. games.Zip(results)
-                .GroupBy(x => (x.First.Pairing, x.Second.Key.Bots, x.Second.Key.Map, x.Second.Key.Seat))
+            .. different
+                .GroupBy(x => (x.Pairing, x.Game.Key.Bots, x.Game.Key.Map, x.Game.Key.Seat), x => x.Game)
                 .Select(row => new ArenaRow(
                     row.Key.Bots,
                     row.Key.Map,
                     row.Key.Seat,
-                    Wins: [.. row.Key.Bots.Places.Select(bot => row.Count(x => x.Second.Winner == bot))],
-                    Draws: row.Count(x => x.Second.Winner is null),
-                    AverageTurns: row.Average(x => (double)x.Second.Turns)))
+                    Wins: [.. row.Key.Bots.Places.Select(bot => row.Count(x => x.Winner == bot))],
+                    Draws: row.Count(x => x.Winner is null),
+                    AverageTurns: row.Average(x => (double)x.Turns),
+                    Repeats: options.MapSeeds - row.Count()))
         ];
-        return new ArenaResult(options, EngineVersion(), rows, [.. results]);
+        return new ArenaResult(options, EngineVersion(), rows, [.. different.Select(x => x.Game)]);
     }
 
     /// <summary>
