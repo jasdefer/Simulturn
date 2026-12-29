@@ -32,7 +32,7 @@ internal sealed partial class Steward
         _attackRatio = _strategy.AttackRatio;
         if (IsRuined())
         {
-            _attackRatio = Math.Min(_attackRatio, RuinRatio);
+            _attackRatio = Math.Min(_attackRatio, _strategy.RuinRatio);
         }
         Hexagon? threatened = Threatened(main);
         if (threatened == main)
@@ -105,12 +105,12 @@ internal sealed partial class Steward
         foreach ((Hexagon hexagon, Field field) in _fields)
         {
             int distance = from.DistanceTo(hexagon);
-            if (field.Buildings.IsEmpty || distance > DefenseRange || (best is Hexagon other && (distance > from.DistanceTo(other) || (distance == from.DistanceTo(other) && hexagon.CompareTo(other) > 0))))
+            if (field.Buildings.IsEmpty || distance > _strategy.DefenseRange || (best is Hexagon other && (distance > from.DistanceTo(other) || (distance == from.DistanceTo(other) && hexagon.CompareTo(other) > 0))))
             {
                 continue;
             }
             Army attackers = EnemiesWithin(hexagon, 1, false);
-            if (!attackers.IsEmpty && Ratio(group + new Army() { Dot = field.Army.Dot }, attackers) >= 1)
+            if (!attackers.IsEmpty && Ratio(group + new Army() { Dot = field.Army.Dot }, attackers) >= _strategy.ThreatRatio)
             {
                 best = hexagon;
             }
@@ -153,7 +153,7 @@ internal sealed partial class Steward
         }
         foreach ((Hexagon hexagon, Compound compound) in _enemyBuildings)
         {
-            if (compound.Plane > 0 && _state.RemainingMatter.GetValueOrDefault(hexagon) > FieldWorth)
+            if (compound.Plane > 0 && _state.RemainingMatter.GetValueOrDefault(hexagon) > _strategy.FieldWorth)
             {
                 return true;
             }
@@ -168,7 +168,7 @@ internal sealed partial class Steward
     /// </summary>
     private Hexagon? Escort(Hexagon main, Army army)
     {
-        return Fields() < WantedFields() && army.Total >= EscortSize && Claim() is Hexagon claim ? claim : null;
+        return Fields() < WantedFields() && army.Total >= _strategy.EscortSize && Claim() is Hexagon claim ? claim : null;
     }
 
     /// <summary>
@@ -181,7 +181,7 @@ internal sealed partial class Steward
         {
             return false;
         }
-        return _escorted.Total < EscortSize || Ratio(_escorted, EnemiesWithin(hexagon, 2, false)) < EscortRatio;
+        return _escorted.Total < _strategy.EscortSize || Ratio(_escorted, EnemiesWithin(hexagon, 2, false)) < _strategy.EscortRatio;
     }
 
     /// <summary>
@@ -198,7 +198,7 @@ internal sealed partial class Steward
             {
                 continue;
             }
-            if (Ratio(army, EnemiesWithin(hexagon, 1, true)) >= _attackRatio)
+            if (Ratio(army, EnemiesWithin(hexagon, 1, true)) >= Math.Min(_attackRatio, _strategy.NeighborRatio))
             {
                 best = hexagon;
                 most = fighters;
@@ -267,7 +267,7 @@ internal sealed partial class Steward
     private bool IsSafe(Hexagon hexagon, Army group)
     {
         Army attackers = EnemiesWithin(hexagon, 1, false);
-        return attackers.IsEmpty || Ratio(group, attackers) >= 1;
+        return attackers.IsEmpty || Ratio(group, attackers) >= _strategy.SafeRatio;
     }
 
     /// <summary>
@@ -296,7 +296,7 @@ internal sealed partial class Steward
                     defenders += own.Army with { Dot = 0 };
                 }
             }
-            if (Ratio(defenders, attackers) < 1)
+            if (Ratio(defenders, attackers) < _strategy.ThreatRatio)
             {
                 continue;
             }
@@ -336,14 +336,14 @@ internal sealed partial class Steward
         Hexagon? best = null;
         double bestScore = double.MinValue;
         // With everything on one hexagon, an army that leaves must not let a stronger force pass it on the way.
-        bool isStrong = _me.Compounds.Count > 1 || Ratio(army, _enemyFighters) >= PassingRatio;
+        bool isStrong = _me.Compounds.Count > 1 || Ratio(army, _enemyFighters) >= _strategy.PassingRatio;
         foreach ((Hexagon hexagon, Compound compound) in _enemyBuildings)
         {
-            Consider(hexagon, 3 * Count(compound));
+            Consider(hexagon, _strategy.BuildingValue * Count(compound));
         }
         foreach ((_, Hexagon hexagon, Army enemy) in _enemies)
         {
-            Consider(hexagon, enemy.Total - enemy.Dot + (DotValue * enemy.Dot));
+            Consider(hexagon, enemy.Total - enemy.Dot + (_strategy.DotValue * enemy.Dot));
         }
         return best ?? GuardTarget(main, army);
 
@@ -354,7 +354,7 @@ internal sealed partial class Steward
             {
                 return;
             }
-            double score = value / (2.0 + distance);
+            double score = value / (_strategy.DistanceOffset + distance);
             if (score < bestScore || (score == bestScore && hexagon.CompareTo(best!.Value) >= 0))
             {
                 return;
@@ -381,7 +381,7 @@ internal sealed partial class Steward
         int bestDistance = int.MaxValue;
         foreach ((Hexagon hexagon, Army guard) in _state.NeutralArmies)
         {
-            if (_state.RemainingMatter.GetValueOrDefault(hexagon) < FieldWorth)
+            if (_state.RemainingMatter.GetValueOrDefault(hexagon) < _strategy.FieldWorth)
             {
                 continue;
             }
@@ -403,7 +403,7 @@ internal sealed partial class Steward
         Army losses = Combat.Duel(_settings,
             new Combatant() { Army = army, UpgradeLevels = _me.UpgradeLevels },
             new Combatant() { Army = guard }).First.Losses;
-        return losses.Total < army.Total && losses.Total <= Math.Max(1, army.Total * GuardLoss);
+        return losses.Total < army.Total && losses.Total <= Math.Max(1, army.Total * _strategy.GuardLoss);
     }
 
     /// <summary>
@@ -411,7 +411,7 @@ internal sealed partial class Steward
     /// </summary>
     private int WantedFields()
     {
-        return _strategy.Fields + (_dots >= DotsForAnotherField && _ownFighters.Total >= FightersForAnotherField ? 1 : 0);
+        return _strategy.Fields + (_dots >= _strategy.DotsForAnotherField && _ownFighters.Total >= _strategy.FightersForAnotherField ? 1 : 0);
     }
 
     private int Fields()
@@ -420,7 +420,7 @@ internal sealed partial class Steward
         foreach (Field field in _fields.Values)
         {
             // A field that runs out before the next one could be ready no longer counts.
-            if (field.HasPlane && field.Matter > FieldWorth)
+            if (field.HasPlane && field.Matter > _strategy.FieldWorth)
             {
                 count++;
             }
@@ -496,18 +496,20 @@ internal sealed partial class Steward
 
     /// <summary>
     /// The strength of the own army over the strength of the other one. Nobody sees the types of
-    /// an army before it fights, so the army counts half as it is and half as if it leaned
+    /// an army before it fights, so the army counts partly as it is and partly as if it leaned
     /// towards the counter of the own one.
     /// </summary>
     private double Ratio(Army own, Army other)
     {
         double exact = ExactRatio(own, other);
         int fighters = other.Total - other.Dot;
-        if (double.IsInfinity(exact) || exact <= 0 || fighters <= 0)
+        double weight = _strategy.LeanWeight;
+        if (double.IsInfinity(exact) || exact <= 0 || fighters <= 0 || weight <= 0)
         {
             return exact;
         }
-        return Math.Sqrt(exact * ExactRatio(own, Leaning(other, own)));
+        // The mean of ratios: twice as strong and half as strong is as strong.
+        return Math.Pow(exact, 1 - weight) * Math.Pow(ExactRatio(own, Leaning(other, own)), weight);
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Simulturn.Core.Rules.Engine;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
@@ -7,81 +8,17 @@ namespace Simulturn.Bots.Catalog.Search;
 
 /// <summary>
 /// Plays one turn of one player by a <see cref="Strategy"/>, on a full game state. It is made to
-/// be asked thousands of times per turn of the real game, so it holds nothing between turns. The
-/// values were found in the arena; everything that is a price, a duration or a fight comes from the engine.
+/// be asked thousands of times per turn of the real game, so it holds nothing between turns. Every
+/// number it decides by is one of the strategy; a price, a duration or a fight comes from the engine.
 /// </summary>
 internal sealed partial class Steward
 {
-    /// <summary>
-    /// Below this matter a hexagon is no longer a field: it runs out before the next one is ready.
-    /// </summary>
-    private const int FieldWorth = 1500;
-
-    /// <summary>
-    /// The dots and the fighting units from which on the player wants one field more than its strategy says.
-    /// </summary>
-    private const int DotsForAnotherField = 20;
-    private const int FightersForAnotherField = 4;
-
-    /// <summary>
-    /// The matter two turns ahead a training building uses up with its units and their space, and
-    /// what must be left beyond that before another one is ordered.
-    /// </summary>
-    private const int MatterPerTrainingBuilding = 245;
-    private const int BuildingMargin = 300;
-
-    /// <summary>
-    /// How much more a research must bring than the units its matter would buy: it comes later.
-    /// </summary>
-    private const int ResearchMargin = 2;
-
-    /// <summary>
-    /// What an army is worth against the counter of its most common type and against equal parts,
-    /// beside the army the opponents are believed to have. The first keeps the own army mixed: with
-    /// less of it the player trains a single type for the whole game, with more it no longer answers
-    /// what it knows.
-    /// </summary>
-    private const double CounterWeight = 0.4;
-    private const double EvenWeight = 0.5;
-
-    /// <summary>
-    /// The attack ratio of a player that will never earn anything again.
-    /// </summary>
-    private const double RuinRatio = 0.7;
-
-    /// <summary>
-    /// What a dot is worth as a target beside a fighting unit. Dots are often only imagined: if they
-    /// were worth as much, an army would chase them past a building it could raze.
-    /// </summary>
-    private const double DotValue = 0.5;
-
-    /// <summary>
-    /// The strength against the whole force of the opponents an army needs to leave its only base.
-    /// </summary>
-    private const double PassingRatio = 0.9;
-
-    /// <summary>
-    /// The strength and the size of an army that settles a hexagon next to an opponent.
-    /// </summary>
-    private const double EscortRatio = 1.2;
-    private const int EscortSize = 4;
-
-    /// <summary>
-    /// The strength of dots that go back to the field they were driven from.
-    /// </summary>
-    private const double RetakeRatio = 1.1;
-
-    /// <summary>
-    /// The part of an army a neutral army may cost.
-    /// </summary>
-    private const double GuardLoss = 0.15;
-
-    /// <summary>
-    /// How far a group goes to defend own buildings instead of joining the main army.
-    /// </summary>
-    private const int DefenseRange = 3;
-
     private static readonly Unit[] _fighterTypes = [.. Combat.CounteringUnits];
+
+    /// <summary>
+    /// The hexagons of a map a plane could ever pay on. They are the same all game, and every turn asks for them.
+    /// </summary>
+    private static readonly ConditionalWeakTable<GameSettings, Hexagon[]> _richHexagons = [];
 
     private readonly GameState _state;
     private readonly GameSettings _settings;
@@ -91,6 +28,10 @@ internal sealed partial class Steward
     private readonly CommandsBuilder _commands = new();
 
     private readonly Dictionary<Hexagon, Field> _fields = [];
+    /// <summary>
+    /// The hexagons with own buildings.
+    /// </summary>
+    private readonly List<Hexagon> _bases = [];
     private readonly List<(string Player, Hexagon Hexagon, Army Army)> _enemies = [];
     private readonly List<(Hexagon Hexagon, Compound Compound)> _enemyBuildings = [];
     private Army _enemyFighters;
@@ -173,7 +114,7 @@ internal sealed partial class Steward
     {
         _matter = _me.Matter;
         _space = _me.AvailableSpace - _me.UsedSpace;
-        foreach ((Hexagon hexagon, Army army) in _me.Armies.OrderBy(x => x.Key))
+        foreach ((Hexagon hexagon, Army army) in SortedEntries.ByHexagon(_me.Armies))
         {
             Field field = On(hexagon);
             field.Army = army;
@@ -181,12 +122,13 @@ internal sealed partial class Steward
             _ownFighters += army with { Dot = 0 };
             _dots += army.Dot;
         }
-        foreach ((Hexagon hexagon, Compound compound) in _me.Compounds.OrderBy(x => x.Key))
+        foreach ((Hexagon hexagon, Compound compound) in SortedEntries.ByHexagon(_me.Compounds))
         {
             On(hexagon).Buildings = compound;
+            _bases.Add(hexagon);
             _allBuildings += compound;
         }
-        foreach ((TurnHexagon key, Compound compound) in _me.Constructions.OrderBy(x => x.Key.Turn).ThenBy(x => x.Key.Hexagon))
+        foreach ((TurnHexagon key, Compound compound) in SortedEntries.ByTurn(_me.Constructions))
         {
             Field field = On(key.Hexagon);
             field.Constructions += compound;
@@ -194,13 +136,13 @@ internal sealed partial class Steward
             _allBuildings += compound;
             _pendingSpace += compound * _settings.ProvidedSpace;
         }
-        foreach ((TurnHexagon key, Army army) in _me.Trainings.OrderBy(x => x.Key.Turn).ThenBy(x => x.Key.Hexagon))
+        foreach ((TurnHexagon key, Army army) in SortedEntries.ByTurn(_me.Trainings))
         {
             On(key.Hexagon).Trainings += army;
             _trainingDots += army.Dot;
             _trainingFighters += army with { Dot = 0 };
         }
-        foreach (Hexagon hexagon in _me.Researches.Keys.Order())
+        foreach ((Hexagon hexagon, _) in SortedEntries.ByHexagon(_me.Researches))
         {
             On(hexagon).FreeDots--;
         }
@@ -211,12 +153,12 @@ internal sealed partial class Steward
                 continue;
             }
             PlayerState player = _state.PlayerStates[id];
-            foreach ((Hexagon hexagon, Army army) in player.Armies.OrderBy(x => x.Key))
+            foreach ((Hexagon hexagon, Army army) in SortedEntries.ByHexagon(player.Armies))
             {
                 _enemies.Add((id, hexagon, army));
                 _enemyFighters += army with { Dot = 0 };
             }
-            foreach ((Hexagon hexagon, Compound compound) in player.Compounds.OrderBy(x => x.Key))
+            foreach ((Hexagon hexagon, Compound compound) in SortedEntries.ByHexagon(player.Compounds))
             {
                 _enemyBuildings.Add((hexagon, compound));
             }
@@ -226,7 +168,7 @@ internal sealed partial class Steward
             int capacity = Harvest.Capacity(_settings, hexagon).Dot;
             if (field.HasPlane)
             {
-                field.Wanted = Math.Min(capacity, field.Matter / 100);
+                field.Wanted = Math.Min(capacity, (int)(field.Matter / _strategy.MatterPerDot));
             }
             if (field.Buildings.Plane > 0)
             {
@@ -235,6 +177,10 @@ internal sealed partial class Steward
         }
     }
 
-    private static int Count(Compound compound) => compound.Axis + compound.Cube + compound.Dome + compound.Plane + compound.Pyramid;
+    private static Hexagon[] RichHexagons(GameSettings settings)
+    {
+        return _richHexagons.GetValue(settings, x => [.. x.Hexagons.Where(y => x.HexagonSettings[y].Matter > 0 && x.HexagonSettings[y].IsBuildable)]);
+    }
 
+    private static int Count(Compound compound) => compound.Axis + compound.Cube + compound.Dome + compound.Plane + compound.Pyramid;
 }
