@@ -343,19 +343,19 @@ public sealed class ArenaStudyTest
     }
 
     [Test]
-    public void VariedMaps_GiveAnotherGameForEverySeed()
+    public void NearAndVariedMaps_GiveAnotherGameForEverySeed()
     {
         ArenaOptions options = new()
         {
             Bots = ["rules", "rules-matter"],
-            Maps = [.. ArenaMaps.Varied.Select(x => x.Name)],
+            Maps = [.. ArenaMaps.Near.Concat(ArenaMaps.Varied).Select(x => x.Name)],
             MapSeeds = 4,
             Limits = new MatchLimits() { StallTurns = 5, MaxTurns = 60 }
         };
 
         ArenaResult result = ArenaStudy.Run(options, BotCatalog.All, ArenaMaps.All);
 
-        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["VariedHomeOnly", "VariedExpansions", "VariedGuarded"]);
+        result.Rows.Select(x => x.Map).Distinct().ShouldBe(["NearHomeOnly", "NearExpansions", "NearGuarded", "VariedHomeOnly", "VariedExpansions", "VariedGuarded"]);
         result.Rows.ShouldAllBe(x => x.Games == 4);
     }
 

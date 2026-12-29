@@ -44,12 +44,13 @@ public static class LearningStudy
 
     private const int MostEarlierStates = 6;
 
+    /// <param name="maps">Where the games are played, on each as many as on every other one.</param>
     /// <param name="styles">Strategies that stay opponents to the end: how others may play.</param>
     /// <param name="player">Makes the bot that plays by a strategy.</param>
     /// <param name="onCandidate">Is told of every candidate as soon as it is found.</param>
     public static LearningResult Run(
         LearningOptions options,
-        ArenaMap map,
+        IReadOnlyList<ArenaMap> maps,
         Strategy start,
         IReadOnlyList<Strategy> styles,
         Func<Strategy, IBot> player,
@@ -68,7 +69,7 @@ public static class LearningStudy
         List<(int Round, Strategy Strategy)> candidates = [(0, state.ToStrategy(start))];
         for (int round = 1; round <= options.Rounds; round++)
         {
-            lessons.AddRange(Play(options, map, start, state, rivals, player, random, round));
+            lessons.AddRange(Play(options, maps, start, state, rivals, player, random, round));
             lessons.RemoveAll(x => Weight(round, x) < Forgotten);
             state = Learn(state, lessons, round);
             if (round % options.RoundsPerCandidate == 0 || round == options.Rounds)
@@ -83,12 +84,12 @@ public static class LearningStudy
                 }
             }
         }
-        return Compare(options, map, candidates, styles, player);
+        return Compare(options, maps, candidates, styles, player);
     }
 
     private static double Weight(int round, Lesson lesson) => Math.Pow(Fading, round - lesson.Round);
 
-    private static List<Lesson> Play(LearningOptions options, ArenaMap map, Strategy start, State state, List<Rival> rivals, Func<Strategy, IBot> player, Random random, int round)
+    private static List<Lesson> Play(LearningOptions options, IReadOnlyList<ArenaMap> maps, Strategy start, State state, List<Rival> rivals, Func<Strategy, IBot> player, Random random, int round)
     {
         List<(double[] Own, double[] Other, int? Rival, int MapSeed, int Seat)> games = [];
         for (int game = 0; game < options.GamesPerRound; game++)
@@ -102,7 +103,7 @@ public static class LearningStudy
         Parallel.For(0, games.Count, Threads(options), index =>
         {
             (double[] own, double[] other, int? rival, int mapSeed, int seat) = games[index];
-            double result = Result(options, map, mapSeed, seat, player(State.ToStrategy(own, start)), player(State.ToStrategy(other, start)));
+            double result = Result(options, maps[index % maps.Count], mapSeed, seat, player(State.ToStrategy(own, start)), player(State.ToStrategy(other, start)));
             lessons[index] = new Lesson(own, other, rival, round, result);
         });
         return [.. lessons];
@@ -187,7 +188,7 @@ public static class LearningStudy
     /// <summary>
     /// Lets every candidate play every other one and the styles, all on the same maps.
     /// </summary>
-    private static LearningResult Compare(LearningOptions options, ArenaMap map, List<(int Round, Strategy Strategy)> candidates, IReadOnlyList<Strategy> styles, Func<Strategy, IBot> player)
+    private static LearningResult Compare(LearningOptions options, IReadOnlyList<ArenaMap> maps, List<(int Round, Strategy Strategy)> candidates, IReadOnlyList<Strategy> styles, Func<Strategy, IBot> player)
     {
         Strategy[] all = [.. candidates.Select(x => x.Strategy), .. styles];
         List<(int First, int Second, int MapSeed, int Seat)> games =
@@ -202,7 +203,7 @@ public static class LearningStudy
         Parallel.For(0, games.Count, Threads(options), index =>
         {
             (int first, int second, int mapSeed, int seat) = games[index];
-            results[index] = Result(options, map, mapSeed, seat, player(all[first]), player(all[second]));
+            results[index] = Result(options, maps[mapSeed % maps.Count], mapSeed, seat, player(all[first]), player(all[second]));
         });
         double[] won = new double[all.Length];
         for (int index = 0; index < games.Count; index++)

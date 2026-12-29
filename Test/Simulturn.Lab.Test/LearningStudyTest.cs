@@ -52,7 +52,7 @@ public sealed class LearningStudyTest
     {
         Strategy start = new() { AttackRatio = 1.1 };
 
-        LearningResult result = LearningStudy.Run(_options, _duel, start, [], Player);
+        LearningResult result = LearningStudy.Run(_options, [_duel], start, [], Player);
 
         result.Candidates.Select(x => x.Round).ShouldBe([0, 2, 4, 6]);
         result.Best.Strategy.AttackRatio.ShouldBeLessThan(1);
@@ -65,10 +65,28 @@ public sealed class LearningStudyTest
         Strategy start = new() { AttackRatio = 1.1 };
         Strategy[] styles = [new() { AttackRatio = 2 }];
 
-        LearningResult first = LearningStudy.Run(_options with { Threads = 1 }, _duel, start, styles, Player);
-        LearningResult second = LearningStudy.Run(_options with { Threads = 4 }, _duel, start, styles, Player);
+        LearningResult first = LearningStudy.Run(_options with { Threads = 1 }, [_duel], start, styles, Player);
+        LearningResult second = LearningStudy.Run(_options with { Threads = 4 }, [_duel], start, styles, Player);
 
         second.Candidates.ShouldBe(first.Candidates);
+    }
+
+    [Test]
+    public void Games_AreSpreadOverAllMaps()
+    {
+        System.Collections.Concurrent.ConcurrentBag<string> played = [];
+        ArenaMap[] maps = [Watched("First"), Watched("Second")];
+
+        LearningStudy.Run(_options with { Rounds = 1, FinalMaps = 2 }, maps, new Strategy(), [], Player);
+
+        played.Count(x => x == "First").ShouldBe(played.Count / 2);
+        played.Count(x => x == "Second").ShouldBe(played.Count / 2);
+
+        ArenaMap Watched(string name) => new(name, seed =>
+        {
+            played.Add(name);
+            return _duel.Create(seed);
+        });
     }
 
     [Test]
@@ -76,7 +94,7 @@ public sealed class LearningStudyTest
     {
         Strategy start = new() { AttackRatio = 1.1, Research = false };
 
-        LearningResult result = LearningStudy.Run(_options, _duel, start, [], Player);
+        LearningResult result = LearningStudy.Run(_options, [_duel], start, [], Player);
 
         result.Candidates.ShouldAllBe(x => !x.Strategy.Research);
     }
