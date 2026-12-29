@@ -26,6 +26,19 @@ public sealed class LookaheadTest
     }
 
     [Test]
+    [Arguments(2000, 2)]
+    [Arguments(10000, 1)]
+    public void FieldThatRunsOutSoon_MakesThePlayerWantASecondOne(int matter, int fields)
+    {
+        // The strategy alone wants one field, and the own one still counts as one. The free field in the center holds plenty.
+        GameState state = new(LineGame.Create(new Army() { Dot = 12 }, new Army() { Dot = 12 }, matter, startMatter: 1000, centerMatter: 10000));
+
+        Intent best = Lookahead.Best(state, LineGame.Player, _plain, before: null, [Reply], horizon: 10);
+
+        best.Strategy.Fields.ShouldBe(fields);
+    }
+
+    [Test]
     public void WithThreats_TheReplyComesFirstAndTheThreatsOnlyAddAGoal()
     {
         Intent reply = _plain with { Training = (Unit.Circle, 3) };

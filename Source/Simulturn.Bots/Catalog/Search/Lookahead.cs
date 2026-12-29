@@ -6,8 +6,9 @@ namespace Simulturn.Bots.Catalog.Search;
 
 /// <summary>
 /// Finds out how a player goes on best by playing every way ahead (<see cref="Rollout"/>). It
-/// tries the two things a strategy decides badly: where the main army goes, and which type of unit
-/// is trained on the way there.
+/// tries the three things a strategy decides badly: how many fields the player lives on, where the
+/// main army goes, and which type of unit is trained on the way there. One is chosen after the
+/// other, each on top of the best found so far.
 /// </summary>
 internal static class Lookahead
 {
@@ -33,11 +34,13 @@ internal static class Lookahead
     {
         Intent best = plain;
         double bestValue = ValueOf(plain);
-        if (before is { IsPlain: false })
+        if (before is not null && before != plain)
         {
             Try([before]);
         }
         Intent basis = best;
+        Try(OtherFields(plain.Strategy).Select(x => basis with { Strategy = x }));
+        basis = best;
         Try(Goals(state, [player], plain.Strategy).Select(x => basis with { Goal = (x, GoalTurns) }));
         basis = best;
         Try(Combat.CounteringUnits.Select(x => basis with { Training = (x, TrainingTurns) }));
@@ -73,6 +76,18 @@ internal static class Lookahead
             .OrderBy(x => Rollout.Play(state, player, x.SetItem(player, plain), horizon))
             .Take(Threats);
         return [reply, .. threats];
+    }
+
+    /// <summary>
+    /// The strategy with one field more than it wants, and with no other field than the one the player has.
+    /// </summary>
+    private static ImmutableArray<Strategy> OtherFields(Strategy strategy)
+    {
+        return
+        [
+            strategy with { Fields = strategy.Fields + 1 },
+            strategy with { Fields = 1, DotsForAnotherField = double.PositiveInfinity }
+        ];
     }
 
     /// <summary>
