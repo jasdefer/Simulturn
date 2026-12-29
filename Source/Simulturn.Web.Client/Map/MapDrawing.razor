@@ -8,8 +8,9 @@
 *@
 @{
     IReadOnlyList<FieldArrow> shown = ShownArrows;
+    ImmutableArray<FieldWay> ways = [.. shown.Select(arrow => arrow.Way), .. Tips.Select(tip => tip.Way)];
 }
-<svg class="map-drawing @(_pull is { Away: true } ? "map-pulling" : "")" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg"
+<svg class="map-drawing @(_pull is { IsPulling: true } ? "map-pulling" : "")" viewBox="@_viewBox" role="img" aria-label="Map" xmlns="http://www.w3.org/2000/svg"
      @onpointerup="WhilePulling(Drop)" @onpointerleave="WhilePulling(Lose)" @onpointercancel="WhilePulling(Lose)">
     <g>
         @foreach (string edge in _grid)
@@ -21,7 +22,7 @@
     {
         <MapField Field="field" />
     }
-    @if (_pull is { Away: true } pulled)
+    @if (_pull is { IsPulling: true } pulled)
     {
         @foreach (Hexagon destination in pulled.Destinations)
         {
@@ -50,13 +51,13 @@
         <g class="map-tips @(Rubbing ? "map-tips-resting" : "")">
             @foreach (MapTip tip in Tips)
             {
-                <MapTipSign @key="tip.To" Chosen="chosen.Hexagon" Tip="tip" SharesEdge="tip.SharesEdge(shown, chosen.Hexagon)" OnClick="() => OnTip.InvokeAsync(tip.To)" />
+                <MapTipSign @key="tip.Way" Tip="tip" SharesEdge="tip.Way.SharesEdge(ways)" OnClick="() => OnTip.InvokeAsync(tip.Way.To)" />
             }
         </g>
     }
     @foreach (FieldArrow arrow in shown)
     {
-        <MapArrow @key="(arrow.From, arrow.To)" Arrow="arrow" Chosen="Chosen" SharesEdge="arrow.SharesEdge(shown, Chosen, Tips)" IsPreview="!Arrows.Contains(arrow)" OnTakeBack="@(arrow.From == Chosen ? OnTakeBack : default)" />
+        <MapArrow @key="arrow.Way" Arrow="arrow" Chosen="Chosen" SharesEdge="arrow.Way.SharesEdge(ways)" IsPreview="!arrow.IsAmong(Arrows)" OnTakeBack="@(arrow.Way.From == Chosen ? OnTakeBack : default)" />
     }
 </svg>
 
@@ -65,8 +66,7 @@
     private ImmutableArray<string> _grid = [];
     private ImmutableArray<DrawnField> _fields = [];
     private FieldChannels? _chosen;
-    private HeldPull? _pull;
-    private bool _ignoresClick;
+    private MapPull? _pull;
 
     [Parameter, EditorRequired]
     public IReadOnlyList<FieldChannels> Fields { get; set; } = [];
@@ -120,8 +120,8 @@
     /// </summary>
     public bool LetGo()
     {
-        bool held = _pull is not null;
-        _pull = null;
+        bool held = _pull is { IsHeld: true };
+        _pull = _pull?.LetGo();
         return held;
     }
 
@@ -137,59 +137,39 @@
     // The mouse is followed only while it pulls something: every event draws the map again.
     private EventCallback<PointerEventArgs> WhilePulling(Func<Task> follow)
     {
-        return _pull is null ? default : EventCallback.Factory.Create<PointerEventArgs>(this, follow);
+        return _pull is { IsHeld: true } ? EventCallback.Factory.Create<PointerEventArgs>(this, follow) : default;
     }
 
     private EventCallback<PointerEventArgs> WhilePulling(Action follow)
     {
-        return _pull is null ? default : EventCallback.Factory.Create<PointerEventArgs>(this, follow);
+        return _pull is { IsHeld: true } ? EventCallback.Factory.Create<PointerEventArgs>(this, follow) : default;
     }
 
     // With a finger the page is scrolled, so only a mouse or a pen pulls.
     private void Grab(PointerEventArgs press, Hexagon hexagon, Unit? only)
     {
-        _ignoresClick = false;
-        if (Destinations is null || press.Button != 0 || press.PointerType == "touch")
-        {
-            return;
-        }
-
-        ImmutableArray<Hexagon> destinations = Destinations(hexagon, only);
-        _pull = destinations.IsEmpty ? null : new HeldPull(hexagon, only, destinations, Over: null, Away: false);
+        bool canPull = press.Button == 0 && press.PointerType != "touch";
+        _pull = canPull && Destinations?.Invoke(hexagon, only) is { IsEmpty: false } destinations ? new MapPull(hexagon, only, destinations) : null;
     }
 
-    private void Enter(Hexagon hexagon) => _pull = _pull! with { Over = hexagon };
+    private void Enter(Hexagon hexagon) => _pull = _pull!.Enter(hexagon);
+
+    private void Leave() => _pull = _pull!.Leave();
 
     private void Lose() => LetGo();
 
-    // Only once it has left the place where it was pressed is it a pull and no click any more.
-    private void Leave() => _pull = _pull! with { Over = null, Away = true };
-
-    private async Task Drop()
+    private Task Drop()
     {
-        HeldPull pull = _pull!;
+        FieldPull? target = _pull!.Target;
+        LetGo();
+        return target is { } dropped ? OnPull.InvokeAsync(dropped) : Task.CompletedTask;
+    }
+
+    // The browser tells of a click after every pull that ends on the field it came from.
+    private Task Click(Hexagon hexagon)
+    {
+        bool isClick = _pull is null or { IsClick: true };
         _pull = null;
-        // Back on the field it came from: the browser takes that for a click.
-        _ignoresClick = pull.Away;
-        if (pull.Target is { } target)
-        {
-            await OnPull.InvokeAsync(target);
-        }
-    }
-
-    private async Task Click(Hexagon hexagon)
-    {
-        if (!_ignoresClick)
-        {
-            await OnChoose.InvokeAsync(hexagon);
-        }
-        _ignoresClick = false;
-    }
-
-    /// <param name="Over">The field the mouse is on.</param>
-    /// <param name="Away">Whether the mouse has left the place where it was pressed.</param>
-    private sealed record HeldPull(Hexagon From, Unit? Only, ImmutableArray<Hexagon> Destinations, Hexagon? Over, bool Away)
-    {
-        public FieldPull? Target => Over is { } over && Destinations.Contains(over) ? new FieldPull(From, over, Only) : null;
+        return isClick ? OnChoose.InvokeAsync(hexagon) : Task.CompletedTask;
     }
 }

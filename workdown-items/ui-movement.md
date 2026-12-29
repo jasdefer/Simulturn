@@ -67,6 +67,8 @@ Alles aus „Entschieden“, in einem Pull Request. Was sich erst beim Bauen erg
 
 Ein Pfeil wird gezeichnet und radiert wie jede Bestellung ([[ui-orders-drawn]]). `drawn-order.js` fand die Dinge vorher zum Teil über Klassen, die für das Aussehen da sind; wer eine umbenannte, schaltete die Bewegung ab, ohne einen Fehler zu sehen. Jetzt sagt jedes Ding dem Stift mit dem Attribut `data-pen`, was es ist, und ein Test vergleicht die Namen im Skript mit denen auf der Seite.
 
+Was sich geändert hat, sagt dem Stift der Vergleich der Befehle vorher und nachher (`OrderChanges`), für Pfeile und Bestellungen gleich. Zuerst suchte das Skript die geänderten Pfeile auf der Seite. Beim Ziehen stand dort aber schon die Vorschau, und ein Dot, der dazukam, zeichnete den ganzen Pfeil neu.
+
 In TypeScript steht das Skript weiter nicht: Es bräuchte einen zweiten Schritt im Build, und das fehlende Attribut fängt nun der Test.
 
 ## Nicht Teil

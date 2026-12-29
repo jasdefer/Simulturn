@@ -416,8 +416,8 @@
                         <path class="field-line" d="@PairOutline(HexLayout.Center(_neighbor, Radius), "order:to")" />
                         <MapField Field="@FieldDrawing.Of(_leavingAll)" />
                         <MapField Field="@FieldDrawing.Of(_leavingSome)" />
-                        <MapArrow Arrow="new FieldArrow(_field, _neighbor, 5, Pen.Own)" SharesEdge="true" />
-                        <MapArrow Arrow="new FieldArrow(_neighbor, _field, 3, Pen.Own)" SharesEdge="true" />
+                        <MapArrow Arrow="new FieldArrow(new FieldWay(_field, _neighbor), 5, Pen.Own)" SharesEdge="true" />
+                        <MapArrow Arrow="new FieldArrow(new FieldWay(_neighbor, _field), 3, Pen.Own)" SharesEdge="true" />
                     </g>
                 </SampleField>
                 <SampleField Caption="what moved last turn" Pen="Pen.Own" Width="216" Field="false" BoxWidth="230">
@@ -454,9 +454,9 @@
                         <LiftedField Field="_selected" />
                         @foreach (MapTip tip in _tips)
                         {
-                            <MapTipSign Chosen="_field" Tip="tip" />
+                            <MapTipSign Tip="tip" />
                         }
-                        <MapArrow Arrow="new FieldArrow(_field, _neighbor, 12, Pen.Own)" Chosen="_field" />
+                        <MapArrow Arrow="new FieldArrow(new FieldWay(_field, _neighbor), 12, Pen.Own)" Chosen="_field" />
                     </g>
                 </SampleField>
                 <SampleField Caption="a possible destination of what you pull with the mouse">
@@ -563,7 +563,7 @@
     // A sign of the strip for every way it can look. In a game the strip fills them from the engine.
     private static readonly Hexagon _field = new(0, 0);
     private static readonly Hexagon _neighbor = Hexagon.Directions[0];
-    private static readonly ImmutableArray<MapTip> _tips = [.. Hexagon.Directions.Zip("KIUHNM").Skip(1).Select(place => new MapTip(place.First, place.Second))];
+    private static readonly ImmutableArray<MapTip> _tips = [.. MoveKeys.Around(_field).Skip(1).Select(place => new MapTip(new FieldWay(_field, place.Neighbor), place.Key))];
 
     // Two armies that change places: everybody of the one goes, of the other only the triangles.
     private static readonly FieldChannels _leavingAll = new(_field)

@@ -62,6 +62,12 @@ public static class Sketch
     }
 
     /// <summary>
+    /// The closed shape with these corners, straight and without a shake: what is clicked, or filled
+    /// beneath an outline that is drawn by hand.
+    /// </summary>
+    public static string Shape(IEnumerable<ScreenPoint> corners) => "M" + string.Join('L', corners.Select(Point)) + "Z";
+
+    /// <summary>
     /// One stroke of a highlighter across a word, as a shape to fill: a band around the center, a
     /// little tilted and bent, its ends cut aslant like the tip of a highlighter.
     /// </summary>

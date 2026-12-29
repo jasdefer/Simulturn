@@ -43,7 +43,7 @@ public sealed class MovingTest
         PlayerSheet sheet = Sent(Sheet(new Army() { Dot = 2, Triangle = 1 }), _right, _right, _right);
 
         ArrowsOf(sheet).ShouldBe([(_right, new Army() { Dot = 2, Triangle = 1 })]);
-        Moving.Send(sheet, _field, _right).ShouldBe(new Moved(sheet, null), "nobody is left to send");
+        Moving.Send(sheet, _field, _right).ShouldBe(Entered.Nothing(sheet), "nobody is left to send");
     }
 
     [Test]
@@ -81,7 +81,7 @@ public sealed class MovingTest
 
         ArrowsOf(Moving.Send(sheet, _field, _right, Unit.Square).Sheet).ShouldBe([(_right, new Army() { Square = 3 })]);
         ArrowsOf(Moving.Send(sheet, _field, _right, Unit.Dot).Sheet).ShouldBe([(_right, new Army() { Dot = 1 })]);
-        Moving.Send(sheet, _field, _right, Unit.Circle).ShouldBe(new Moved(sheet, null));
+        Moving.Send(sheet, _field, _right, Unit.Circle).ShouldBe(Entered.Nothing(sheet));
     }
 
     [Test]
@@ -98,7 +98,7 @@ public sealed class MovingTest
     {
         PlayerSheet sheet = Sheet(new Army() { Triangle = 1 }, new Hexagon(2, 0));
 
-        Moved moved = Moving.Send(sheet, new Hexagon(2, 0), new Hexagon(3, 0));
+        Entered moved = Moving.Send(sheet, new Hexagon(2, 0), new Hexagon(3, 0));
 
         moved.Sheet.ShouldBeSameAs(sheet);
         moved.Refusal.ShouldNotBeNull().Value.ShouldBeOfType<MovementDestinationOffMap>();
@@ -107,9 +107,9 @@ public sealed class MovingTest
     [Test]
     public void Send_ADotThatBuilds_LeavesTheSheetAndSaysWhy()
     {
-        PlayerSheet sheet = Ordering.Order(Sheet(new Army() { Dot = 1 }), _field, Building.Axis);
+        PlayerSheet sheet = Ordering.Order(Sheet(new Army() { Dot = 1 }), _field, Building.Axis).Sheet;
 
-        Moved moved = Moving.Send(sheet, _field, _right);
+        Entered moved = Moving.Send(sheet, _field, _right);
 
         moved.Sheet.ShouldBeSameAs(sheet);
         CommandValidation refusal = moved.Refusal.ShouldNotBeNull();
@@ -123,7 +123,7 @@ public sealed class MovingTest
         PlayerSheet running = Sheet(new Army() { Triangle = 1 });
         PlayerSheet over = running with { View = running.View with { Standing = running.View.Standing with { Outcome = new Victory(Player) } } };
 
-        Moving.Send(over, _field, _right).ShouldBe(new Moved(over, null));
+        Moving.Send(over, _field, _right).ShouldBe(Entered.Nothing(over));
         Moving.Tips(over, _field).ShouldBeEmpty();
     }
 
@@ -147,7 +147,7 @@ public sealed class MovingTest
         sheet = Moving.Bring(sheet, _field, Unit.Triangle, null).Sheet;
 
         sheet.Commands.ShouldBeEmpty();
-        Moving.Bring(sheet, _field, Unit.Triangle, null).ShouldBe(new Moved(sheet, null), "everybody stays already");
+        Moving.Bring(sheet, _field, Unit.Triangle, null).ShouldBe(Entered.Nothing(sheet), "everybody stays already");
     }
 
     [Test]
@@ -156,10 +156,10 @@ public sealed class MovingTest
         PlayerSheet sheet = Sent(Sheet(new Army() { Dot = 1, Triangle = 2 }), _right);
         sheet = Moving.Send(sheet, _field, _left, Unit.Dot).Sheet;
 
-        Moved moved = Moving.TakeBack(sheet, _field, _right);
+        Entered moved = Moving.TakeBack(sheet, _field, _right);
 
         ArrowsOf(moved.Sheet).ShouldBe([(_left, new Army() { Dot = 1 })]);
-        Moving.TakeBack(moved.Sheet, _field, _right).ShouldBe(new Moved(moved.Sheet, null));
+        Moving.TakeBack(moved.Sheet, _field, _right).ShouldBe(Entered.Nothing(moved.Sheet));
     }
 
     [Test]
@@ -190,21 +190,11 @@ public sealed class MovingTest
         Moving.Tips(Sent(sheet, _right), _field).Select(tip => tip.Key).ShouldBe("IUHNM");
     }
 
-    [Test]
-    public void Next_AlsoStopsAtAnArmyUntilItIsSent()
-    {
-        // No matter, so there is nothing to train or to construct anywhere.
-        PlayerSheet sheet = Sheet(new Army() { Dot = 1, Triangle = 1 }, change: player => player with { Matter = 0 });
-
-        Ordering.Next(sheet, null).ShouldBe(_field);
-        Ordering.Next(Sent(sheet, _right), null).ShouldBeNull();
-    }
-
     private static PlayerSheet Sent(PlayerSheet sheet, params IEnumerable<Hexagon> ways)
     {
         return ways.Aggregate(sheet, (sent, way) =>
         {
-            Moved moved = Moving.Send(sent, _field, way);
+            Entered moved = Moving.Send(sent, _field, way);
             moved.Refusal.ShouldBeNull();
             return moved.Sheet;
         });

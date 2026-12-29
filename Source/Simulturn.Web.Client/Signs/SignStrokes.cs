@@ -10,10 +10,11 @@ namespace Simulturn.Web.Client.Signs;
 /// How a sign is drawn by hand: its lines, one stroke of the pen after the other, and how long each
 /// of them takes. What is seen of the pen and what is heard of it both follow from here, so a sign
 /// is told by its strokes with the eyes closed, too.
+/// An arrow of the map has its strokes too (<c>EdgeDrawing.ArrowStrokes</c>).
 /// </summary>
 /// <param name="Paths">
-/// The strokes, each the <c>d</c> of an SVG path. They are drawn in a box of their own around the
-/// origin; whoever draws a sign with them lays them over it.
+/// The strokes, each the <c>d</c> of an SVG path. The ones of a sign are drawn in a box of
+/// their own around the origin; whoever draws a sign with them lays them over it.
 /// </param>
 /// <param name="Milliseconds">How long one stroke takes.</param>
 /// <param name="Heavy">Whether the pen is pressed hard, which is heard: a building sounds heavier than a unit.</param>

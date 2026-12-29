@@ -1036,7 +1036,7 @@ button.move-cell:enabled:hover {
 }
 
 .field-raised {
-    transform: scale(1.16);
+    transform: scale(var(--raised));
     animation: field-raise var(--raise-time) ease-out;
 }
 

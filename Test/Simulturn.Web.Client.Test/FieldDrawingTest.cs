@@ -238,6 +238,23 @@ public sealed partial class FieldDrawingTest
     }
 
     [Test]
+    public void Grips_AreOnePerTypeAndNoneForWhatIsStillInTraining()
+    {
+        FieldChannels chosen = new(_hexagon)
+        {
+            Ring = new FieldRing(Pen.Own,
+            [
+                new RingPart(Unit.Dot, 3, LineKind.Solid),
+                new RingPart(Unit.Square, 2, LineKind.Solid, Leaving: true),
+                new RingPart(Unit.Circle, 1, LineKind.Dashed)
+            ])
+        };
+
+        FieldDrawing.Grips(chosen).Select(grip => grip.Unit).ShouldBe([Unit.Dot, Unit.Square]);
+        FieldDrawing.Grips(new FieldChannels(_hexagon)).ShouldBeEmpty();
+    }
+
+    [Test]
     [Arguments(0, 0)]
     [Arguments(3, 0)]
     [Arguments(-2, 3)]

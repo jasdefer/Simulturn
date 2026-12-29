@@ -12,8 +12,7 @@ namespace Simulturn.Web.Client.GameTable;
 /// <summary>
 /// Entering the movements of a turn on its sheet, as <see cref="Ordering"/> enters what is trained and
 /// constructed. The army of a field is one arrow: a direction sends everybody who can fight and leaves
-/// the dots, another direction turns the arrow. What the engine refuses leaves the sheet as it was, so
-/// the commands on it are valid at any time.
+/// the dots, another direction turns the arrow. What comes of it is an <see cref="Entered"/>.
 /// </summary>
 public static class Moving
 {
@@ -23,39 +22,39 @@ public static class Moving
     /// a dot goes, if an arrow leads there already or nobody goes yet, so a field of dots sends one;
     /// the arrow of the field turns there, if it has several the last one with somebody who can fight.
     /// </summary>
-    public static Moved Send(PlayerSheet sheet, Hexagon origin, Hexagon destination)
+    public static Entered Send(PlayerSheet sheet, Hexagon origin, Hexagon destination)
     {
         ImmutableArray<MovementOrder> arrows = Arrows(sheet, origin);
         Army standing = Standing(sheet, origin, arrows);
         Army fighters = Fighters(standing);
         if (!fighters.IsEmpty)
         {
-            return Enter(sheet, new CommandsBuilder(sheet.Commands).Move(origin, destination, fighters));
+            return Entered.Try(sheet, new CommandsBuilder(sheet.Commands).Move(origin, destination, fighters));
         }
         if (arrows.IsEmpty || arrows.Any(arrow => arrow.Destination == destination))
         {
             return standing.Dot > 0
-                ? Enter(sheet, new CommandsBuilder(sheet.Commands).Move(origin, destination, Army.FromUnit(Unit.Dot, 1)))
-                : new Moved(sheet, null);
+                ? Entered.Try(sheet, new CommandsBuilder(sheet.Commands).Move(origin, destination, Army.FromUnit(Unit.Dot, 1)))
+                : Entered.Nothing(sheet);
         }
 
         MovementOrder turned = arrows.LastOrDefault(arrow => !Fighters(arrow.Army).IsEmpty) ?? arrows[^1];
-        return Enter(sheet, new CommandsBuilder(sheet.Commands).TakeBackMovement(origin, turned.Destination, turned.Army).Move(origin, destination, turned.Army));
+        return Entered.Try(sheet, new CommandsBuilder(sheet.Commands).TakeBackMovement(origin, turned.Destination, turned.Army).Move(origin, destination, turned.Army));
     }
 
     /// <summary>
     /// Sends the units of one type, and of the dots a single one. If none of them stands there any
     /// more, the ones of the last arrow that has some go there instead.
     /// </summary>
-    public static Moved Send(PlayerSheet sheet, Hexagon origin, Hexagon destination, Unit unit)
+    public static Entered Send(PlayerSheet sheet, Hexagon origin, Hexagon destination, Unit unit)
     {
         ImmutableArray<MovementOrder> arrows = Arrows(sheet, origin);
         short standing = Standing(sheet, origin, arrows)[unit];
         return standing > 0
-            ? Enter(sheet, new CommandsBuilder(sheet.Commands).Move(origin, destination, Some(standing)))
+            ? Entered.Try(sheet, new CommandsBuilder(sheet.Commands).Move(origin, destination, Some(standing)))
             : arrows.LastOrDefault(arrow => arrow.Destination != destination && arrow.Army[unit] > 0) is { } arrow
-                ? Enter(sheet, new CommandsBuilder(sheet.Commands).TakeBackMovement(origin, arrow.Destination, Some(arrow.Army[unit])).Move(origin, destination, Some(arrow.Army[unit])))
-                : new Moved(sheet, null);
+                ? Entered.Try(sheet, new CommandsBuilder(sheet.Commands).TakeBackMovement(origin, arrow.Destination, Some(arrow.Army[unit])).Move(origin, destination, Some(arrow.Army[unit])))
+                : Entered.Nothing(sheet);
 
         Army Some(short count) => Army.FromUnit(unit, unit == Unit.Dot ? (short)1 : count);
     }
@@ -65,7 +64,7 @@ public static class Moving
     /// arrow that has some.
     /// </summary>
     /// <param name="destination">Null to have one more stay on the field.</param>
-    public static Moved Bring(PlayerSheet sheet, Hexagon origin, Unit unit, Hexagon? destination)
+    public static Entered Bring(PlayerSheet sheet, Hexagon origin, Unit unit, Hexagon? destination)
     {
         ImmutableArray<MovementOrder> arrows = Arrows(sheet, origin);
         Army one = Army.FromUnit(unit, 1);
@@ -74,22 +73,22 @@ public static class Moving
         {
             if (arrows.LastOrDefault(arrow => arrow.Destination != destination && arrow.Army[unit] > 0) is not { } arrow)
             {
-                return new Moved(sheet, null);
+                return Entered.Nothing(sheet);
             }
             commands.TakeBackMovement(origin, arrow.Destination, one);
         }
-        return Enter(sheet, destination is { } there ? commands.Move(origin, there, one) : commands);
+        return Entered.Try(sheet, destination is { } there ? commands.Move(origin, there, one) : commands);
     }
 
     /// <summary>
     /// Takes the whole arrow back, if there is one. It can be refused: a dot on its way to a research
     /// may be the one that lets the last dot leave there.
     /// </summary>
-    public static Moved TakeBack(PlayerSheet sheet, Hexagon origin, Hexagon destination)
+    public static Entered TakeBack(PlayerSheet sheet, Hexagon origin, Hexagon destination)
     {
         return Arrows(sheet, origin).FirstOrDefault(arrow => arrow.Destination == destination) is { } taken
-            ? Enter(sheet, new CommandsBuilder(sheet.Commands).TakeBackMovement(origin, destination, taken.Army))
-            : new Moved(sheet, null);
+            ? Entered.Try(sheet, new CommandsBuilder(sheet.Commands).TakeBackMovement(origin, destination, taken.Army))
+            : Entered.Nothing(sheet);
     }
 
     /// <summary>
@@ -109,7 +108,7 @@ public static class Moving
     /// <summary>
     /// What comes of pulling the army of a field, or one type of it, to another field.
     /// </summary>
-    public static Moved Pull(PlayerSheet sheet, FieldPull pull)
+    public static Entered Pull(PlayerSheet sheet, FieldPull pull)
     {
         return pull.Only is { } unit ? Send(sheet, pull.From, pull.To, unit) : Send(sheet, pull.From, pull.To);
     }
@@ -126,7 +125,7 @@ public static class Moving
         [
             .. from place in MoveKeys.Around(hexagon)
                where destinations.Contains(place.Neighbor) && !arrows.Any(arrow => arrow.Destination == place.Neighbor)
-               select new MapTip(place.Neighbor, place.Key)
+               select new MapTip(new FieldWay(hexagon, place.Neighbor), place.Key)
         ];
     }
 
@@ -153,22 +152,4 @@ public static class Moving
     }
 
     private static Army Fighters(Army army) => army with { Dot = 0 };
-
-    private static Moved Enter(PlayerSheet sheet, CommandsBuilder commands)
-    {
-        if (!sheet.View.Standing.TakesOrders(sheet.View.PlayerId))
-        {
-            return new Moved(sheet, null);
-        }
-
-        CommandValidation? refusal = CommandValidator.Validate(sheet.View, commands.Commands).Cast<CommandValidation?>().FirstOrDefault();
-        return refusal is null ? new Moved(sheet with { Commands = commands.ToImmutable() }, null) : new Moved(sheet, refusal);
-    }
 }
-
-/// <summary>
-/// What came of changing a movement.
-/// </summary>
-/// <param name="Sheet">The sheet as it is now: the same one if nothing has changed.</param>
-/// <param name="Refusal">Why nothing has changed, if the engine refused it; null too where there was nothing to change.</param>
-public readonly record struct Moved(PlayerSheet Sheet, CommandValidation? Refusal);

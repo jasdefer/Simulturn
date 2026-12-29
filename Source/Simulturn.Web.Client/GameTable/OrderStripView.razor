@@ -59,8 +59,12 @@
     {
         if (Refused != _lastRefused)
         {
+            // With a refusal goes only what it told, not the sign the mouse has come to since.
+            if (Refused is not null || Equals(_told, _lastRefused?.What))
+            {
+                _told = Refused?.What;
+            }
             _lastRefused = Refused;
-            _told = Refused?.What;
         }
     }
 

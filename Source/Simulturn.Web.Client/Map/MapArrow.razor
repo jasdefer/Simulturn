@@ -1,15 +1,16 @@
 @*
-    An arrow between two fields as FieldDrawing draws it: filled in the pen of whoever goes, with the
+    An arrow between two fields as EdgeDrawing draws it: filled in the pen of whoever goes, with the
     number of units in it. If it comes to lie somewhere else, because a field is chosen or something
-    leads the other way, it glides there (style.css). With OnTakeBack a click on it takes it back. By data-pen the pen finds it
-    (drawn-order.js); a preview is no order yet, so the pen draws it only once it is one.
+    leads the other way, it glides there (style.css). With OnTakeBack a click on it takes it back. By
+    data-pen and data-order the pen finds it (drawn-order.js). A preview is no order yet, so the pen
+    does not know it.
 *@
-<g class="map-arrow @Arrow.Pen.CssClass @(IsPreview ? "arrow-preview" : "")" style="transform: translate(@(Sketch.Number(_drawn.Middle.X))px, @(Sketch.Number(_drawn.Middle.Y))px)" data-pen="@(IsPreview ? null : "arrow")">
-    <g data-pen="arrow-shape" data-line="@_drawn.PenLine">
+<g class="map-arrow @Arrow.Pen.CssClass @(IsPreview ? "arrow-preview" : "")" style="transform: translate(@(Sketch.Number(_drawn.Middle.X))px, @(Sketch.Number(_drawn.Middle.Y))px)" data-pen="@(IsPreview ? null : "arrow")" data-order="@Arrow.Way.Name">
+    <g data-pen="arrow-shape">
         <path class="arrow-shape @(OnTakeBack.HasDelegate ? "arrow-target" : "")" d="@_drawn.Shape" @onclick="() => OnTakeBack.InvokeAsync(Arrow)" />
         <Stroke Path="@_drawn.Outline" Width="_drawn.OutlineWidth" />
     </g>
-    <g data-pen="value">
+    <g data-pen="@(IsPreview ? null : "value")">
         <text class="map-text arrow-count" x="@Sketch.Number(_drawn.CountCenter.X)" y="@Sketch.Number(_drawn.CountCenter.Y)" font-size="@_drawn.CountSize">@_drawn.Count</text>
     </g>
 </g>
@@ -37,6 +38,6 @@
 
     protected override void OnParametersSet()
     {
-        _drawn = FieldDrawing.Of(Arrow, Chosen, SharesEdge);
+        _drawn = EdgeDrawing.Of(Arrow, Chosen, SharesEdge);
     }
 }

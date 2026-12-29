@@ -1,6 +1,6 @@
 @* The arrow of the map in small, as it stands on a slip: it points where the one on the map goes. *@
 <svg width="@Size" height="@Size" viewBox="0 0 @Size @Size" aria-hidden="true">
-    <path d="@FieldDrawing.ArrowShape(new ScreenPoint(Size / 2.0, Size / 2.0), HexLayout.Degrees(From, To), Size)" fill="currentColor" />
+    <path d="@EdgeDrawing.ArrowShape(new FieldWay(From, To), new ScreenPoint(Size / 2.0, Size / 2.0), Size)" fill="currentColor" />
 </svg>
 
 @code {

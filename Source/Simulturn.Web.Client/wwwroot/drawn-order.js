@@ -3,9 +3,10 @@
 // sight as a copy until the pen or the rubber is done with it. How everything moves, and how long it
 // takes, is in style.css (data-moves).
 //
-// It finds its way by what the page says of itself and by nothing that is there for the look:
-// data-pen is what a thing is to the pen, one of the names below, and data-order which order it
-// belongs to. DrawnOrderTest checks that the page has every name that stands here.
+// Which orders have changed it is told (OrderChanges) and never works out from the page. Where they
+// are it finds by what the page says of itself and by nothing that is there for the look: data-pen is
+// what a thing is to the pen, one of the names below, and data-order which order it belongs to.
+// DrawnOrderTest checks that the page has every name that stands here.
 
 import { paperMoves } from './paper-movement.js';
 import { penStrokes, rubberStroke } from './pen-sound.js';
@@ -20,7 +21,7 @@ const ring = '[data-pen="ring"]'; // Its ring.
 const sign = '[data-pen="sign"]'; // The sign of a part of the ring that is on its way.
 const border = '[data-pen="border"]'; // Its border.
 const arrow = '[data-pen="arrow"]'; // An arrow between two fields.
-const arrowShape = '[data-pen="arrow-shape"]'; // It without the number; data-line is the line a broad pen draws it with.
+const arrowShape = '[data-pen="arrow-shape"]'; // It without the number.
 
 const rubbedOut = 'var(--rub-time)';
 
@@ -30,28 +31,65 @@ const signPen = 23;
 const borderPen = 12;
 const arrowPen = 34;
 
+// How long writing a number is heard, in milliseconds.
+const numberTime = 240;
+
 let kept = [];
-let arrowsBefore = [];
 let masks = 0;
 
-// Before the page draws the new state: keeps in sight what the order of this name may change.
-export function keep(table, name) {
-    keepAll(table, [`${line}${of(name)}`, heading, value, `${chosen} ${ring}`, `${chosen} ${border}`]);
+// Before the page draws the new state: keeps in sight whatever orders can change. What was still moving is over.
+export function keep(table) {
+    forget();
+    if (paperMoves()) {
+        const changing = [line, heading, value, arrow, `${chosen} ${ring}`, `${chosen} ${border}`];
+        kept = [...table.querySelectorAll(changing.join())].map(copied);
+    }
 }
 
-// The same before somebody is sent somewhere else.
-export function keepMoves(table) {
-    keepAll(table, [arrow, value]);
-    arrowsBefore = [...table.querySelectorAll(`${arrow}:not(.kept)`)];
-}
-
-// After the page drew the new state, in which one more is ordered. The strokes are those of its sign.
-export function draw(table, name, strokes, time, heavy) {
-    penStrokes(strokes.length, time, heavy);
+// After the page drew the new state: draws the orders that are new or more than before, each with its
+// name, its strokes, the time one takes in milliseconds and whether the hand is heavy, and rubs out the
+// ones of the other names. The values follow last.
+export function follow(table, drawn, rubbed) {
+    sound(drawn, rubbed);
     if (!paperMoves()) {
         return;
     }
 
+    for (const order of drawn) {
+        const way = table.querySelector(`${arrow}${of(order.name)}`);
+        if (way === null) {
+            drawOnField(table, order);
+        } else {
+            drawArrow(way, order);
+        }
+    }
+    if (rubbed.length > 0) {
+        rub(rubbed);
+    }
+
+    write(rubbed.length > 0 ? rubbedOut : afterStrokes(Math.max(0, ...drawn.map(({ strokes, time }) => strokes.length * time))));
+    forgetStill();
+}
+
+// Another turn comes to lie on top: whatever is still being drawn or rubbed out belongs to the old one.
+export function settle(table) {
+    forget();
+    table.querySelectorAll('[data-moves]').forEach(element => element.removeAttribute('data-moves'));
+}
+
+// With nothing to draw and nothing to rub out it is a number that is written.
+function sound(drawn, rubbed) {
+    if (rubbed.length > 0) {
+        rubberStroke();
+    }
+    drawn.forEach(({ strokes, time, heavy }) => penStrokes(strokes.length, time, heavy));
+    if (drawn.length === 0 && rubbed.length === 0) {
+        penStrokes(1, numberTime, false);
+    }
+}
+
+// What is trained or constructed: its line on the slip and its sign in the ring, or the first border of the field.
+function drawOnField(table, { name, strokes, time }) {
     for (const drawn of table.querySelectorAll(`${line}${of(name)}`)) {
         drawSign(drawn.querySelector('svg path'), strokes, time);
         if (wasThere(drawn)) {
@@ -79,17 +117,16 @@ export function draw(table, name, strokes, time, heavy) {
         const sides = linesOf(built);
         uncover(built, sides, strokes.length * time / sides.length, borderPen);
     }
-
-    write(afterStrokes(strokes.length, time));
-    forgetStill();
 }
 
-// After the page drew the new state, in which one less is ordered.
-export function rub(table, name) {
-    rubberStroke();
+function drawArrow(way, { strokes, time }) {
+    uncover(way.querySelector(arrowShape), strokes, time, arrowPen);
+    move(way.querySelector(value), 'appears', { '--after': afterStrokes(strokes.length * time) });
+}
 
-    for (const { original, copy } of kept) {
-        if (copy.matches(line)) {
+function rub(names) {
+    for (const { original, copy, name } of kept) {
+        if (copy.matches(line) && names.includes(name)) {
             if (original.isConnected) {
                 copy.classList.add('kept-over');
                 leave(copy, 'rubbed');
@@ -97,58 +134,26 @@ export function rub(table, name) {
             } else {
                 leave(copy, 'rubbed-away', room(copy));
             }
+        } else if (copy.matches(arrow) && names.includes(name)) {
+            leave(copy, 'rubbed-line');
         } else if (copy.matches(heading) && !original.isConnected) {
             leave(copy, 'closes', { ...room(copy), '--after': rubbedOut });
-        } else if (copy.matches(ring) && copy.querySelector(of(name)) !== null) {
-            leave(copy, 'waits', { '--after': rubbedOut });
-            move(copy.querySelector(of(name)), 'rubbed-line');
-            if (original.isConnected) {
-                move(original, 'follows', { '--after': rubbedOut });
+        } else if (copy.matches(ring)) {
+            const parts = names.map(part => copy.querySelector(of(part))).filter(part => part !== null);
+            if (parts.length > 0) {
+                leave(copy, 'waits', { '--after': rubbedOut });
+                parts.forEach(part => move(part, 'rubbed-line'));
+                if (original.isConnected) {
+                    move(original, 'follows', { '--after': rubbedOut });
+                }
             }
         } else if (copy.matches(border) && !original.isConnected) {
             leave(copy, 'rubbed-line');
         }
     }
-
-    write(rubbedOut);
-    forgetStill();
 }
 
-// After the page drew who goes where now. An arrow that is new is drawn, one that is gone rubbed out,
-// and one that has turned is both. Where only a number has changed, it is written.
-export function moveUnits(table, time) {
-    const gone = arrowsBefore.filter(shown => !shown.isConnected);
-    const drawn = [...table.querySelectorAll(`${arrow}:not(.kept)`)].filter(shown => !arrowsBefore.includes(shown));
-    arrowsBefore = [];
-
-    if (gone.length > 0) {
-        rubberStroke();
-    }
-    if (drawn.length > 0 || gone.length === 0) {
-        penStrokes(1, time, false);
-    }
-    if (!paperMoves()) {
-        return;
-    }
-
-    kept.filter(({ original }) => gone.includes(original)).forEach(({ copy }) => leave(copy, 'rubbed-line'));
-    for (const shown of drawn) {
-        const shape = shown.querySelector(arrowShape);
-        uncover(shape, [shape.dataset.line], time, arrowPen);
-        move(shown.querySelector(value), 'appears', { '--after': afterStrokes(1, time) });
-    }
-
-    write(gone.length > 0 ? rubbedOut : 'var(--pen-starts)');
-    forgetStill();
-}
-
-// Another turn comes to lie on top: whatever is still being drawn or rubbed out belongs to the old one.
-export function settle(table) {
-    forget();
-    table.querySelectorAll('[data-moves]').forEach(element => element.removeAttribute('data-moves'));
-}
-
-// The values follow last: the old one stays until then.
+// The old value stays until the new one follows.
 function write(after) {
     for (const { original, copy } of kept.filter(({ copy }) => copy.matches(value))) {
         if (original.textContent !== copy.textContent) {
@@ -184,15 +189,7 @@ function copied(original) {
         part.removeAttribute('mask');
     }
     original.before(copy);
-    return { original, copy };
-}
-
-// Copies whatever is found, unless nothing is to move. What was still moving is over.
-function keepAll(table, selectors) {
-    forget();
-    if (paperMoves()) {
-        kept = [...table.querySelectorAll(selectors.join())].map(copied);
-    }
+    return { original, copy, name: original.dataset.order };
 }
 
 function of(name) {
@@ -204,8 +201,8 @@ function linesOf(drawing) {
     return drawing.querySelector('path').getAttribute('d').split(/(?=M)/);
 }
 
-function afterStrokes(strokes, time) {
-    return `calc(var(--pen-starts) + ${strokes * time}ms)`;
+function afterStrokes(milliseconds) {
+    return `calc(var(--pen-starts) + ${milliseconds}ms)`;
 }
 
 function wasThere(element) {

@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 using Simulturn.Core.Rules.Model;
 
-namespace Simulturn.Web.Client.GameTable;
+namespace Simulturn.Web.Client.Map;
 
 /// <summary>
 /// The keys that send the units of the chosen field to a neighbor. They lie on the keyboard around
