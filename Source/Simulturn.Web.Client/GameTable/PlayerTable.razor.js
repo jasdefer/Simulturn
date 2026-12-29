@@ -1,4 +1,7 @@
-// The keys of the table. They reach it while the focus is on it or inside it.
+// The keys of the table. They reach it while the focus is on it or inside it. And the pen that draws
+// what is ordered on it, and the rubber that takes it back.
+
+export { keep, draw, rub, settle } from '../drawn-order.js';
 
 export function listen(table) {
     // What is clicked with the mouse does not keep the focus: the next key is meant for the table

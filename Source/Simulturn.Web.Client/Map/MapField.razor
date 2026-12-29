@@ -1,4 +1,4 @@
-@* One field as FieldDrawing draws it: wash or hatching, border, ring, bar, highlighter and number, and the foot or the age, in this order from the bottom. *@
+@* One field as FieldDrawing draws it: wash or hatching, border, ring, bar, highlighter and number, and the foot or the age, in this order from the bottom. A sign on its way tells its type, so that a script finds the one that was ordered. *@
 <g>
     @if (Field.Area is { } area)
     {
@@ -10,7 +10,7 @@
     }
     @if (Field.Border is { } border)
     {
-        <g class="@border.Pen.CssClass">
+        <g class="border @border.Pen.CssClass">
             <Stroke Path="@border.Path" Kind="border.Kind" Width="border.Width" />
         </g>
     }
@@ -19,11 +19,14 @@
         <g class="ring @ring.Pen.CssClass @Remembered(ring.Remembered)">
             @foreach (DrawnRingPart part in ring.Parts)
             {
-                @if (part.Line.Length > 0)
-                {
-                    <Stroke Path="@part.Line" Kind="part.Kind" Width="ring.Width" />
-                }
-                <path class="@(part.Kind == LineKind.Solid ? "sign-unit" : "sign-unit-coming")" d="@part.Sign" />
+                bool coming = part.Kind != LineKind.Solid;
+                <g data-coming="@(coming ? part.Unit.ToString() : null)">
+                    @if (part.Line.Length > 0)
+                    {
+                        <Stroke Path="@part.Line" Kind="part.Kind" Width="ring.Width" />
+                    }
+                    <path class="@(coming ? "sign-unit-coming" : "sign-unit")" d="@part.Sign" />
+                </g>
             }
         </g>
     }

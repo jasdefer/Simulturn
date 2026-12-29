@@ -2,11 +2,11 @@
 @*
     What was ordered in the turn of the sheet, as a line of a slip: like what is on its way, but in
     your pen. While the turn is open a click rubs one out; while Shift is held it is red, as
-    everything that a key takes back then.
+    everything that a key takes back then. By data-order the pen finds the line it draws (drawn-order.js).
 *@
 @if (OnTakeBack.HasDelegate)
 {
-    <button type="button" class="slip-order @Pen.CssClass" aria-label="@($"Take back one {What}")" @onclick="() => OnTakeBack.InvokeAsync(What)" @onclick:stopPropagation>
+    <button type="button" class="slip-order @Pen.CssClass" data-order="@What.ToString()" aria-label="@($"Take back one {What}")" @onclick="() => OnTakeBack.InvokeAsync(What)" @onclick:stopPropagation>
         @Told
         <span class="slip-order-rubber" aria-hidden="true">×</span>
     </button>

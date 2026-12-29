@@ -13,5 +13,6 @@
 }
 
 .ordered {
+    display: inline-block;
     margin-left: 0.25rem;
 }

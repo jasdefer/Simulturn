@@ -31,7 +31,7 @@
                 <h4 class="slip-heading">In training</h4>
                 @foreach (PendingOrder<Unit> training in orders.Trainings)
                 {
-                    <OrderLine What="training.Type" Count="training.Count" ReadyOn="training.ReadyOn" Duration="training.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
+                    <OrderLine @key="training.Type" What="training.Type" Count="training.Count" ReadyOn="training.ReadyOn" Duration="training.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
                 }
                 @foreach (PendingOrder<Unit> training in owner.Trainings)
                 {
@@ -47,7 +47,7 @@
                 <h4 class="slip-heading">Under construction</h4>
                 @foreach (PendingOrder<Building> construction in orders.Constructions)
                 {
-                    <OrderLine What="construction.Type" Count="construction.Count" ReadyOn="construction.ReadyOn" Duration="construction.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
+                    <OrderLine @key="construction.Type" What="construction.Type" Count="construction.Count" ReadyOn="construction.ReadyOn" Duration="construction.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
                 }
                 @foreach (PendingOrder<Building> construction in owner.Constructions)
                 {

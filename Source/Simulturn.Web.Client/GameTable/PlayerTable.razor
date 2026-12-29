@@ -10,7 +10,9 @@
     lies the note of the turn on top, right of it the slip of the chosen field, a blank one without a
     choice; it stays while the pad is leafed and shows the field of the turn on top. While a turn is
     open its sheet is the last one, and on it orders are entered: with the strip on the slip or with
-    a key, and taken back while Shift is held. Every sheet before it is only read.
+    a key, and taken back while Shift is held. Every sheet before it is only read. What is ordered is
+    drawn on the slip, on the map and on the note at once, and rubbed out when it is taken back: the
+    sheet changes at once, the pen and the rubber follow in the browser.
 *@
 <main class="game-table wood" tabindex="-1" @ref="_table" @onkeydown="OnKey" @onkeyup="OnKeyUp">
     <div class="left-side">
@@ -53,7 +55,8 @@
                 <Closeup Label="the field">
                     <Small>
                         <div class="field-slip">
-                            <FieldSlip Field="field" Players="_players" Orders="orders" Strip="StripOf(hexagon, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
+                            @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
+                            <FieldSlip @key="hexagon" Field="field" Players="_players" Orders="orders" Strip="StripOf(hexagon, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
                         </div>
                     </Small>
                     <Large>
@@ -86,6 +89,7 @@
     private int _sheetCount;
     private bool _shift;
     private OrderKeyPress? _refused;
+    private (Orderable What, bool TakenBack)? _entered;
     private TableScript? _script;
 
     /// <summary>The game as its player has it, one sheet per turn and at least the start. The place of a sheet is its turn.</summary>
@@ -133,6 +137,12 @@
         {
             _script = await TableScript.Load(Js, nameof(PlayerTable), "GameTable");
             _script.Call("listen", _table);
+        }
+
+        if (_entered is { } entered)
+        {
+            _entered = null;
+            Follow(entered.What, entered.TakenBack);
         }
 
         // The keys reach the table only while the focus is inside it.
@@ -200,16 +210,41 @@
         await (takeBack ? TakeBack(what) : Order(what));
     }
 
-    private Task Order(Orderable what) => Enter(Ordering.Order(Sheet, _chosen!.Value, what));
+    private Task Order(Orderable what) => Enter(Ordering.Order(Sheet, _chosen!.Value, what), what, takenBack: false);
 
     private Task TakeBack(Orderable what)
     {
         // The line of the order may have held the focus and be gone.
         _focus = true;
-        return Enter(Ordering.TakeBack(Sheet, _chosen!.Value, what));
+        return Enter(Ordering.TakeBack(Sheet, _chosen!.Value, what), what, takenBack: true);
     }
 
-    private Task Enter(PlayerSheet sheet) => ReferenceEquals(sheet, Sheet) ? Task.CompletedTask : OnEntered.InvokeAsync(sheet);
+    private Task Enter(PlayerSheet sheet, Orderable what, bool takenBack)
+    {
+        if (ReferenceEquals(sheet, Sheet))
+        {
+            return Task.CompletedTask;
+        }
+
+        // The old sheet is still drawn here: the browser keeps in sight what changes on it.
+        _script?.Call("keep", _table, what.ToString());
+        _entered = (what, takenBack);
+        return OnEntered.InvokeAsync(sheet);
+    }
+
+    // The pen or the rubber, once the new sheet is drawn.
+    private void Follow(Orderable what, bool takenBack)
+    {
+        if (takenBack)
+        {
+            _script?.Call("rub", _table, what.ToString());
+        }
+        else
+        {
+            SignStrokes strokes = what.Strokes;
+            _script?.Call("draw", _table, what.ToString(), strokes.Paths.ToArray(), strokes.Milliseconds, what.Value is Building);
+        }
+    }
 
     private RenderFragment? StripOf(Hexagon hexagon, bool rubbing)
     {
@@ -238,6 +273,7 @@
 
     private void LeafTo(int turn)
     {
+        _script?.Call("settle", _table);
         _turn = turn;
         // A corner that held the focus is gone on the first and on the last turn.
         _focus = turn == 0 || turn == LastTurn;

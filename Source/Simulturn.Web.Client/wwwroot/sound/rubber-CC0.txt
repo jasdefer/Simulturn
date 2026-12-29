@@ -1,0 +1,5 @@
+rubber.wav: a part of "Pencil Eraser" by esperri, from the preview in high quality: 0.4 to 2.6 s,
+without the hum of the room (a high pass at 350 Hz, twice) and made louder.
+
+From Freesound (https://freesound.org/people/esperri/sounds/119143/), licensed CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/

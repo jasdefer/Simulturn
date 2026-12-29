@@ -95,6 +95,17 @@
     --wipe-to: 130%;
     --wipe-turn: 9deg;
 
+    /*
+        An order is drawn and rubbed out: how long a slip takes to make room for a line or to close
+        the gap, when the pen starts, how long a word or a number takes and how far apart the words
+        start, and the rubber. How long a stroke takes belongs to the sign (SignStrokes).
+    */
+    --room-time: 0.11s;
+    --pen-starts: 0.05s;
+    --write-time: 0.17s;
+    --word-time: 0.06s;
+    --rub-time: 0.2s;
+
     /* What writes */
     --ink: light-dark(#2e2c28, #efeee6);
     --pencil: light-dark(#3d3a35, #d9d8cf);
@@ -1005,6 +1016,163 @@ button.slip-order:hover {
 @keyframes slip-wipe {
     to {
         transform: translateX(var(--wipe-to)) rotate(var(--wipe-turn));
+    }
+}
+
+/*
+    An order drawn by hand and rubbed out again (drawn-order.js). data-moves says what an element is
+    doing, --after when it starts, --room how high it is. What was there before the order is a copy
+    (.kept): it is out of sight until it moves, and gone once it has.
+*/
+.kept:not([data-moves]) {
+    display: none;
+}
+
+.kept-over {
+    position: absolute;
+    left: var(--kept-left);
+    top: var(--kept-top);
+    width: var(--kept-width);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* The slip makes room for a line, and closes the gap again. */
+[data-moves="makes-room"] {
+    overflow: hidden;
+    animation: room var(--room-time) ease-out;
+}
+
+[data-moves="closes"] {
+    overflow: hidden;
+    animation: room var(--room-time) ease-in var(--after, 0s) reverse forwards;
+}
+
+@keyframes room {
+    from {
+        height: 0;
+        min-height: 0;
+        margin-block: 0;
+        border-bottom-width: 0;
+        opacity: 0;
+    }
+
+    to {
+        height: var(--room);
+        min-height: 0;
+    }
+}
+
+/* The pen: a stroke uncovers the line beneath it, a word is written from left to right. */
+.pen-stroke {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-dasharray: 1.02 2;
+    animation: pen-stroke var(--stroke-time) linear var(--after) backwards;
+}
+
+@keyframes pen-stroke {
+    from {
+        stroke-dashoffset: 1.03;
+    }
+}
+
+[data-moves="written"] {
+    display: inline-block;
+    animation: written var(--write-time) ease-out var(--after, 0s) backwards;
+}
+
+@keyframes written {
+    from {
+        clip-path: inset(-4px 100% -4px 0);
+    }
+
+    to {
+        clip-path: inset(-4px 0 -4px 0);
+    }
+}
+
+/* The rubber goes back and forth over a line of the slip; a drawing pales under it. */
+[data-moves="rubbed"] {
+    animation: rubbed var(--rub-time) forwards;
+}
+
+[data-moves="rubbed-away"] {
+    overflow: hidden;
+    animation: rubbed var(--rub-time) forwards, room var(--room-time) ease-in var(--rub-time) reverse forwards;
+}
+
+@keyframes rubbed {
+    from {
+        clip-path: inset(0);
+    }
+
+    30% {
+        clip-path: inset(0 38% 0 0);
+        opacity: 0.75;
+    }
+
+    45% {
+        clip-path: inset(0 24% 0 0);
+        opacity: 0.65;
+    }
+
+    75% {
+        clip-path: inset(0 76% 0 0);
+        opacity: 0.5;
+    }
+
+    to {
+        clip-path: inset(0 100% 0 0);
+        opacity: 0.3;
+    }
+}
+
+[data-moves="rubbed-line"] {
+    animation: rubbed-line var(--rub-time) forwards;
+}
+
+@keyframes rubbed-line {
+    50% {
+        opacity: 0.3;
+    }
+
+    60% {
+        opacity: 0.4;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+/* What takes the place of something else: it comes, the other one goes or has waited until then. */
+[data-moves="appears"] {
+    animation: appears var(--room-time) ease-out var(--after, 0s) backwards;
+}
+
+[data-moves="follows"] {
+    animation: appears 1ms var(--after) backwards;
+}
+
+[data-moves="fades"] {
+    animation: appears var(--room-time) ease-in reverse forwards;
+}
+
+@keyframes appears {
+    from {
+        opacity: 0;
+    }
+}
+
+[data-moves="waits"] {
+    animation: waits var(--after);
+}
+
+@keyframes waits {
+    to {
+        opacity: 1;
     }
 }
 

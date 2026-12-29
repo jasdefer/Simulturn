@@ -1,5 +1,6 @@
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
+using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.GameTable;
 
@@ -33,6 +34,15 @@ public union Orderable(Unit, Building)
     {
         Unit unit => command.Training[unit],
         Building building => command.Construction[building]
+    };
+
+    /// <summary>
+    /// How its sign is drawn.
+    /// </summary>
+    public SignStrokes Strokes => this switch
+    {
+        Unit unit => SignStrokes.Of(unit),
+        Building building => SignStrokes.Of(building)
     };
 
     public override string ToString() => Value?.ToString() ?? nameof(Orderable);
