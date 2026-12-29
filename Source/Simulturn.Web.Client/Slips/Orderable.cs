@@ -1,14 +1,21 @@
+using System.Collections.Immutable;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Web.Client.Signs;
 
-namespace Simulturn.Web.Client.GameTable;
+namespace Simulturn.Web.Client.Slips;
 
 /// <summary>
 /// What one click or one key orders on a field: one unit to train or one building to construct.
 /// </summary>
 public union Orderable(Unit, Building)
 {
+    /// <summary>
+    /// Everything there is to order: the units, then the buildings, each in the order of its enum.
+    /// </summary>
+    public static ImmutableArray<Orderable> All { get; } =
+        [.. Enum.GetValues<Unit>().Select(unit => (Orderable)unit), .. Enum.GetValues<Building>().Select(building => (Orderable)building)];
+
     /// <summary>
     /// Adds one of it to the commands of the field.
     /// </summary>

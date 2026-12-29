@@ -24,14 +24,13 @@ internal static class SharedChannels
     /// The border of whoever built on the field, dashed while nothing is finished. Where nobody has,
     /// a building you order gives you one in pencil.
     /// </summary>
-    public static FieldBorder? Border(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players, FieldOrders orders)
+    public static FieldBorder? Border(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         if (Builder(field) is { } builder)
         {
             return new FieldBorder(players[builder.PlayerId].Pen, builder.Buildings.IsEmpty ? LineKind.Dashed : LineKind.Solid);
         }
-        // Whoever orders a building has a dot there.
-        return !orders.Constructions.IsEmpty && field.Owners.FirstOrDefault(field.Viewer.Owns) is { } you
+        return field.Owners.FirstOrDefault(owner => !owner.Orders.Constructions.IsEmpty) is { } you
             ? new FieldBorder(players[you.PlayerId].Pen, LineKind.Pencil)
             : null;
     }
@@ -41,7 +40,7 @@ internal static class SharedChannels
     /// A type in training and ordered is one part, dashed: a part each would not fit on the ring, and so
     /// short the two lines look alike. What is your own is always seen now.
     /// </summary>
-    public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen, FieldOrders orders)
+    public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen)
     {
         if (owner.UnitsOfUnknownType > 0)
         {
@@ -51,7 +50,7 @@ internal static class SharedChannels
         ImmutableArray<RingPart> parts =
         [
             .. Parts(owner.Units, _ => LineKind.Solid),
-            .. Parts(orders.UnitsComingTo(field, owner), unit => inTraining[unit] > 0 ? LineKind.Dashed : LineKind.Pencil)
+            .. Parts(owner.UnitsComing, unit => inTraining[unit] > 0 ? LineKind.Dashed : LineKind.Pencil)
         ];
         return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen.Age > 0);
     }

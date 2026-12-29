@@ -47,6 +47,13 @@ public sealed class SignStrokesTest
     }
 
     [Test]
+    public void ABuilding_IsDrawnWithAHeavierHandThanAUnit()
+    {
+        Enum.GetValues<Unit>().ShouldAllBe(unit => !SignStrokes.Of(unit).Heavy);
+        Enum.GetValues<Building>().ShouldAllBe(building => SignStrokes.Of(building).Heavy);
+    }
+
+    [Test]
     public void EverySign_IsDrawnWithinHalfASecond()
     {
         _all.ShouldAllBe(sign => sign.Paths.Length * sign.Milliseconds <= 500);

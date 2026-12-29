@@ -16,7 +16,8 @@ namespace Simulturn.Web.Client.Signs;
 /// origin; whoever draws a sign with them lays them over it.
 /// </param>
 /// <param name="Milliseconds">How long one stroke takes.</param>
-public sealed partial record SignStrokes(ImmutableArray<string> Paths, int Milliseconds)
+/// <param name="Heavy">Whether the pen is pressed hard, which is heard: a building sounds heavier than a unit.</param>
+public sealed partial record SignStrokes(ImmutableArray<string> Paths, int Milliseconds, bool Heavy)
 {
     private const double Size = 100;
 
@@ -26,10 +27,10 @@ public sealed partial record SignStrokes(ImmutableArray<string> Paths, int Milli
         // What is round is drawn without lifting the pen.
         return unit switch
         {
-            Unit.Dot => new([sign], 90),
-            Unit.Triangle => new([.. Lines(sign)], 85),
-            Unit.Circle => new([sign], 270),
-            Unit.Square => new([.. Lines(sign)], 70),
+            Unit.Dot => new([sign], 90, Heavy: false),
+            Unit.Triangle => new([.. Lines(sign)], 85, Heavy: false),
+            Unit.Circle => new([sign], 270, Heavy: false),
+            Unit.Square => new([.. Lines(sign)], 70, Heavy: false),
             _ => throw new ArgumentOutOfRangeException(nameof(unit), unit, "Unknown unit.")
         };
     }
@@ -45,7 +46,7 @@ public sealed partial record SignStrokes(ImmutableArray<string> Paths, int Milli
             Building.Cube => 50,
             _ => throw new ArgumentOutOfRangeException(nameof(building), building, "Unknown building.")
         };
-        return new([.. Lines(SignPaths.Of(building, default, Size))], milliseconds);
+        return new([.. Lines(SignPaths.Of(building, default, Size))], milliseconds, Heavy: true);
     }
 
     // Every line of a path as a path of its own, in the order they are drawn.

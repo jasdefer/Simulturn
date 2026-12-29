@@ -14,6 +14,7 @@ flowchart TD
     fight-knowledge-is-lost["Was ein Kampf über ein Feld verrät, geht verloren"]
     fight-rule["Die Kampfregel kippt an einzelnen Einheiten"]
     flat-pending-queues["Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries"]
+    logging["Geht etwas schief, erfährt es niemand"]
     map-generator-and-default-settings["Karten erzeugen und Settings nicht sechsfach pflegen"]
     movement-range["Bewegungsreichweite pro Einheitentyp"]
     occupancy-rules-in-one-place["Belegungsregeln stehen mehrfach im Code"]

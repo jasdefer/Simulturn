@@ -19,17 +19,16 @@
     {
         PlayerLabel player = Players[owner.PlayerId];
         bool own = Field.Viewer.Owns(owner);
-        FieldOrders orders = own ? Orders : FieldOrders.None;
         <section class="owner @player.Pen.CssClass">
             <h3 class="pen-text">@player.Name</h3>
             @if (own)
             {
                 @Strip
             }
-            @if (!owner.Trainings.IsEmpty || !orders.Trainings.IsEmpty)
+            @if (!owner.Trainings.IsEmpty || !owner.Orders.Trainings.IsEmpty)
             {
                 <h4 class="slip-heading">In training</h4>
-                @foreach (PendingOrder<Unit> training in orders.Trainings)
+                @foreach (PendingOrder<Unit> training in owner.Orders.Trainings)
                 {
                     <OrderLine @key="training.Type" What="training.Type" Count="training.Count" ReadyOn="training.ReadyOn" Duration="training.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
                 }
@@ -42,10 +41,10 @@
                     </div>
                 }
             }
-            @if (!owner.Constructions.IsEmpty || !orders.Constructions.IsEmpty)
+            @if (!owner.Constructions.IsEmpty || !owner.Orders.Constructions.IsEmpty)
             {
                 <h4 class="slip-heading">Under construction</h4>
-                @foreach (PendingOrder<Building> construction in orders.Constructions)
+                @foreach (PendingOrder<Building> construction in owner.Orders.Constructions)
                 {
                     <OrderLine @key="construction.Type" What="construction.Type" Count="construction.Count" ReadyOn="construction.ReadyOn" Duration="construction.Duration" OnTakeBack="OnTakeBack" Rubbing="Rubbing" />
                 }
@@ -58,7 +57,7 @@
                     </div>
                 }
             }
-            @if ((owner.Research ?? orders.Research) is { } research)
+            @if ((owner.Research ?? owner.Orders.Research) is { } research)
             {
                 <h4 class="slip-heading">Research</h4>
                 <div class="research">
@@ -115,10 +114,6 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
-
-    /// <summary>What was ordered on the field in the turn of the sheet.</summary>
-    [Parameter]
-    public FieldOrders Orders { get; set; } = FieldOrders.None;
 
     /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
     [Parameter]

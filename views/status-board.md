@@ -5,6 +5,7 @@ Cards grouped into columns by `status`.
 ## todo
 - [Was ein Kampf über ein Feld verrät, geht verloren](../workdown-items/fight-knowledge-is-lost.md)
 - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md)
+- [Geht etwas schief, erfährt es niemand](../workdown-items/logging.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)

@@ -118,7 +118,7 @@
     --pen-fourth: light-dark(#b0447f, #f3a0cf);
     --pen-neutral: light-dark(#6c5a8e, #cfbaf2);
 
-    /* The red pen: losses and cancelled orders, nothing else */
+    /* The red pen: what goes away. Losses, cancelled orders and what is taken back while Shift is held */
     --red-pen: light-dark(#c22f2f, #ff8c8c);
 
     /* The highlighters: the scale of a view. What lies beneath shines through. */
@@ -417,8 +417,7 @@ a {
 }
 
 /*
-    The three buttons. An ink outline is a normal action, filled ink the one main action of a
-    screen, a dashed outline in your pen belongs to an order you can still change.
+    The two buttons. An ink outline is a normal action, filled ink the one main action of a screen.
 */
 
 .button {
@@ -443,12 +442,6 @@ a {
 .button-main {
     background-color: var(--ink);
     color: var(--slip);
-}
-
-.button-order {
-    border-style: dashed;
-    border-color: var(--pen-own);
-    color: var(--pen-own);
 }
 
 .button:disabled {
@@ -544,7 +537,7 @@ button.slip-order:hover {
 /*
     A sign of the strip that orders: its key in the corner, the sign, and below it the price or why
     it cannot be ordered. The one the line below the strip tells about is shaded. While Shift is held
-    the strip takes back: what is ordered is red (.pen-red), and the rest steps back.
+    it takes back (.order-sign-rubbing): what is ordered is red (.pen-red), and the rest steps back.
 */
 .order-sign {
     position: relative;
@@ -583,7 +576,7 @@ button.slip-order:hover {
     opacity: 0.4;
 }
 
-.order-strip-rubbing .order-sign[aria-disabled="true"] > svg {
+.order-sign-rubbing[aria-disabled="true"] > svg {
     opacity: 0.25;
 }
 
@@ -729,7 +722,7 @@ button.slip-order:hover {
     stroke-linejoin: round;
 }
 
-/* The three lines: solid is there, dashed is on its way, pencil is an order of this turn. */
+/* The three lines: solid is there, dashed is on its way, pencil is an order of the turn that is shown. */
 
 .line {
     fill: none;

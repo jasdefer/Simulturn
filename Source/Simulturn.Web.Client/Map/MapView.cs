@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Simulturn.Core.Rules.Model;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
@@ -63,16 +62,15 @@ public static class MapViews
         /// <summary>
         /// What the view shows of the fields, in their order.
         /// </summary>
-        /// <param name="orders">What the player who looks ordered in the turn, per field; a watcher has none.</param>
-        public ImmutableArray<FieldChannels> Fields(IEnumerable<KnownField> fields, IReadOnlyDictionary<string, PlayerLabel> players, IReadOnlyDictionary<Hexagon, FieldOrders>? orders = null)
+        public ImmutableArray<FieldChannels> Fields(IEnumerable<KnownField> fields, IReadOnlyDictionary<string, PlayerLabel> players)
         {
-            return [.. fields.Select(field => view.Field(field, players, orders?.GetValueOrDefault(field.Hexagon) ?? FieldOrders.None))];
+            return [.. fields.Select(field => view.Field(field, players))];
         }
 
-        private FieldChannels Field(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players, FieldOrders orders) => view switch
+        private FieldChannels Field(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players) => view switch
         {
-            MapView.Overview => Overview.Of(field, players, orders),
-            MapView.Matter => MatterView.Of(field, players, orders),
+            MapView.Overview => Overview.Of(field, players),
+            MapView.Matter => MatterView.Of(field, players),
             _ => throw new ArgumentOutOfRangeException(nameof(view), view, "Unknown view.")
         };
     }

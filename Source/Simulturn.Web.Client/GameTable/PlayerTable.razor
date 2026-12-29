@@ -1,7 +1,7 @@
 @using System.Collections.Immutable
 @using Simulturn.Web.Client.Sheets
 @implements IDisposable
-@inject IJSRuntime Js
+@inject TableScripts Scripts
 
 @*
     The table of one player in a game (work item ui-table). It gets the sheets of the player and
@@ -40,7 +40,7 @@
         </div>
         <div class="pad-itself">
             <Pad Sheet="_turn" BackLabel="@Leafing.BackLabel(_turn)" ForwardLabel="@Leafing.ForwardLabel(_turn, LastTurn)" OnBack="() => LeafTo(Leafing.Step(_turn, -1, LastTurn))" OnForward="() => LeafTo(Leafing.Step(_turn, 1, LastTurn))">
-                <MapDrawing Fields="_view.Fields(KnownField.All(Sheet), _players, FieldOrders.All(Sheet))" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
+                <MapDrawing Fields="_view.Fields(KnownField.All(Sheet), _players)" Chosen="_chosen" OnChoose="clicked => Choose(clicked)" />
             </Pad>
         </div>
     </div>
@@ -50,18 +50,17 @@
             @if (_chosen is { } hexagon)
             {
                 KnownField field = KnownField.Of(Sheet, hexagon);
-                FieldOrders orders = FieldOrders.Of(Sheet, hexagon);
                 EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
                 <Closeup Label="the field">
                     <Small>
                         <div class="field-slip">
                             @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
-                            <FieldSlip @key="hexagon" Field="field" Players="_players" Orders="orders" Strip="StripOf(hexagon, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
+                            <FieldSlip @key="hexagon" Field="field" Players="_players" Strip="StripOf(hexagon, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
                         </div>
                     </Small>
                     <Large>
                         @* What is lifted hears no keys, so Shift does nothing there. *@
-                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Orders="orders" Strip="StripOf(hexagon, rubbing: false)" OnTakeBack="onTakeBack" />
+                        <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" OnTakeBack="onTakeBack" />
                     </Large>
                 </Closeup>
             }
@@ -89,8 +88,8 @@
     private int _sheetCount;
     private bool _shift;
     private OrderKeyPress? _refused;
-    private (Orderable What, bool TakenBack)? _entered;
     private TableScript? _script;
+    private OrderPen? _pen;
 
     /// <summary>The game as its player has it, one sheet per turn and at least the start. The place of a sheet is its turn.</summary>
     [Parameter, EditorRequired]
@@ -113,12 +112,16 @@
     private TurnNumbers Numbers => TurnNumbers.Of(Sheet.View, Sheet.Commands);
 
     // Whether orders can be entered on the sheet on top.
-    private bool IsOpen => OnEntered.HasDelegate && _turn == LastTurn && Ordering.IsOpen(Sheet);
+    private bool IsOpen => OnEntered.HasDelegate && _turn == LastTurn && Sheet.View.Standing.TakesOrders(Sheet.View.PlayerId);
 
     // While Shift is held the slip takes back instead of ordering.
     private bool IsRubbing => _shift && IsOpen;
 
-    public void Dispose() => _script?.Dispose();
+    public void Dispose()
+    {
+        _script?.Dispose();
+        _pen?.Dispose();
+    }
 
     protected override void OnParametersSet()
     {
@@ -135,15 +138,12 @@
     {
         if (firstRender)
         {
-            _script = await TableScript.Load(Js, nameof(PlayerTable), "GameTable");
+            _script = await Scripts.Load(nameof(PlayerTable), "GameTable");
             _script.Call("listen", _table);
+            _pen = await OrderPen.Load(Scripts, _table);
         }
 
-        if (_entered is { } entered)
-        {
-            _entered = null;
-            Follow(entered.What, entered.TakenBack);
-        }
+        _pen?.Follow();
 
         // The keys reach the table only while the focus is inside it.
         if (_focus)
@@ -226,24 +226,8 @@
             return Task.CompletedTask;
         }
 
-        // The old sheet is still drawn here: the browser keeps in sight what changes on it.
-        _script?.Call("keep", _table, what.ToString());
-        _entered = (what, takenBack);
+        _pen?.Changes(what, takenBack);
         return OnEntered.InvokeAsync(sheet);
-    }
-
-    // The pen or the rubber, once the new sheet is drawn.
-    private void Follow(Orderable what, bool takenBack)
-    {
-        if (takenBack)
-        {
-            _script?.Call("rub", _table, what.ToString());
-        }
-        else
-        {
-            SignStrokes strokes = what.Strokes;
-            _script?.Call("draw", _table, what.ToString(), strokes.Paths.ToArray(), strokes.Milliseconds, what.Value is Building);
-        }
     }
 
     private RenderFragment? StripOf(Hexagon hexagon, bool rubbing)
@@ -273,7 +257,7 @@
 
     private void LeafTo(int turn)
     {
-        _script?.Call("settle", _table);
+        _pen?.Settle();
         _turn = turn;
         // A corner that held the focus is gone on the first and on the last turn.
         _focus = turn == 0 || turn == LastTurn;

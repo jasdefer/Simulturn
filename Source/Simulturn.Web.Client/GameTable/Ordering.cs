@@ -5,6 +5,7 @@ using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Rules.Model.State.Validation;
 using Simulturn.Web.Client.Sheets;
+using Simulturn.Web.Client.Slips;
 
 namespace Simulturn.Web.Client.GameTable;
 
@@ -15,14 +16,6 @@ namespace Simulturn.Web.Client.GameTable;
 /// </summary>
 public static class Ordering
 {
-    /// <summary>
-    /// Whether the player can still order anything in the turn of the sheet.
-    /// </summary>
-    public static bool IsOpen(PlayerSheet sheet)
-    {
-        return !sheet.View.Standing.IsGameOver && !Standing.IsDefeated(sheet.View.PlayerState);
-    }
-
     /// <summary>
     /// Why one more of it cannot be ordered on the field, or null if it can. It is the validation of
     /// the commands with that order added, so what is offered is always valid and what is not always
@@ -47,7 +40,7 @@ public static class Ordering
     /// </summary>
     public static PlayerSheet Order(PlayerSheet sheet, Hexagon hexagon, Orderable what)
     {
-        return IsOpen(sheet) && Refusal(sheet, hexagon, what) is null
+        return sheet.View.Standing.TakesOrders(sheet.View.PlayerId) && Refusal(sheet, hexagon, what) is null
             ? sheet with { Commands = what.AddTo(new CommandsBuilder(sheet.Commands), hexagon).ToImmutable() }
             : sheet;
     }

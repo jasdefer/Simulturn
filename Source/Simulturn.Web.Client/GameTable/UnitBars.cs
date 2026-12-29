@@ -12,10 +12,10 @@ public static class UnitBars
     /// The most units one type can reach on the field once the trainings are done, the ones ordered
     /// too: the scale the bars of all types and owners share.
     /// </summary>
-    public static int Longest(KnownField field, FieldOrders orders)
+    public static int Longest(KnownField field)
     {
         return field.Owners
-            .SelectMany(owner => Enum.GetValues<Unit>().Select(unit => owner.Units[unit] + orders.UnitsComingTo(field, owner)[unit]))
+            .SelectMany(owner => Enum.GetValues<Unit>().Select(unit => owner.Units[unit] + owner.UnitsComing[unit]))
             .DefaultIfEmpty()
             .Max();
     }

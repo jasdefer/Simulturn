@@ -40,7 +40,7 @@ public sealed class KnownFieldTest
 
         field.Owners.ShouldBeEmpty();
         field.StartMatter.ShouldBe(0);
-        UnitBars.Longest(field, FieldOrders.None).ShouldBe(0);
+        UnitBars.Longest(field).ShouldBe(0);
     }
 
     [Test]
@@ -214,7 +214,7 @@ public sealed class KnownFieldTest
 
         field.Owners[0].Trainings.Select(training => training.Type).ShouldBe([Unit.Square, Unit.Triangle]);
         field.Owners[0].UnitsInTraining.ShouldBe(new Army() { Triangle = 3, Square = 1 });
-        UnitBars.Longest(field, FieldOrders.None).ShouldBe(Math.Max(3, (int)state.PlayerStates[First].Armies[_firstStart].Dot));
+        UnitBars.Longest(field).ShouldBe(Math.Max(3, (int)state.PlayerStates[First].Armies[_firstStart].Dot));
     }
 
     [Test]

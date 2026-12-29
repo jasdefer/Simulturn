@@ -191,12 +191,25 @@ public sealed class OrdersTest
     [Test]
     public void ADefeatedPlayer_CanOrderNothing()
     {
-        // Arrange: no building and no construction left.
+        // Arrange: defeated while others play on, with dots that could still build.
         PlayerGameState view = View(new GameState(Settings()));
-        view = view with
-        {
-            PlayerState = view.PlayerState with { Compounds = ImmutableDictionary<Hexagon, Compound>.Empty, AvailableSpace = 0 }
-        };
+        view = view with { Standing = view.Standing with { DefeatedPlayerIds = ["Player01"] } };
+
+        // Act
+        PossibleOrders possible = Orders.Possible(view, _noCommands);
+
+        // Assert
+        possible.PerHexagon.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void TheWinner_CanOrderNothingOnceTheGameIsOver()
+    {
+        // Arrange: the opponent has no building and no construction left.
+        GameState state = new GameState(Settings())
+            .WithPlayer("Player02", player => player with { Compounds = ImmutableDictionary<Hexagon, Compound>.Empty, AvailableSpace = 0 });
+        PlayerGameState view = View(state);
+        view.Standing.Outcome.Value.ShouldBe(new Victory("Player01"));
 
         // Act
         PossibleOrders possible = Orders.Possible(view, _noCommands);

@@ -88,7 +88,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 |---|---|---|
 | Form | Typ | Eine Einheit ist flach und gefüllt (hohl, solange sie in Ausbildung ist), ein Gebäude ein Körper im Umriss |
 | Farbe | Besitzer | Ein Stift pro Spieler, bis zu vier, Neutral Graphit-Violett |
-| Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl dieses Zugs |
+| Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl des Zugs, den man ansieht |
 | Schraffur | Erinnert | Ein einziges Aussehen, das Alter steht als Zahl daneben (`t−4`) |
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
 | Zwischen zwei Feldern | Befehl oder Ereignis | Pfeil mit Etikett, nie ein Zustand |
@@ -99,7 +99,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 - Helligkeit trägt keine Bedeutung. Erinnerungen verblassen nicht in Stufen; der Bleistift ist nur heller, weil er Bleistift ist (in der Farbe des Spielers, mit doppeltem, versetztem Strich).
 - Jede Art von Marke hat ihre Ecke und wandert nie: Forschung oben rechts, Kampf oben links, Abgebrochenes unten links, Fertiges unten rechts.
 - Ein Feld zeigt höchstens eine Zahl, eine Fußnote, einen Ring, eine Fläche, einen Rand und eine Marke pro Ecke. Was nicht passt, steht in der Detailansicht.
-- Rot ist der Rotstift für Verluste und Abgebrochenes, sonst kommt es nicht vor.
+- Rot ist der Rotstift für alles, was wegkommt: Verluste, Abgebrochenes und was man mit Shift zurücknimmt (erweitert am 2026-12-29 mit [[ui-orders]]). Sonst kommt es nicht vor.
 - Nichts hängt allein an der Farbe.
 - Nie Gesehenes bleibt leeres Papier. Was die Karte von Anfang an zeigt, gilt als gewusst seit Zug 0.
 

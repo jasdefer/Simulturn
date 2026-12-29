@@ -21,6 +21,8 @@ Drei Teile, jeder für sich zu bauen:
 2. **Tasten für das, was heute keine hat**, siehe die Tabelle.
 3. **Eine Seite für die Tasten**: alle auf einen Blick und jede änderbar, gespeichert im Browser.
 
+Zu 1 gehört wohl auch die Frage, was ein Tastendruck gerade bedeutet (aus dem Review vom 2026-12-29). Heute entscheidet das `OnKey` in `PlayerTable` der Reihe nach: Esc, Strg und Alt, Ansicht, Bestellen mit oder ohne Shift, Leertaste, Blättern. Dort kommt kein Test heran, und Leertaste und Esc fehlen im Test auf doppelte Tasten. Eine eigene Funktion könnte aus der Liste und dem Tastendruck sagen, was gemeint ist („bestelle Dot“, „blättere zurück“), und der Tisch führt es nur aus, mit denselben Methoden wie bei einem Klick. Sobald ein Spieler die Tasten ändern kann, steht die Belegung nicht mehr fest im Code. Dann braucht es so eine Stelle ohnehin.
+
 1 und die Nachbarfelder kämen am besten vor [[ui-movement]], denn Bewegen braucht dieselben sechs Richtungen. Alles andere bekommt seine Taste mit dem Item, das es baut, und trägt sie in die Liste ein.
 
 ## Was eine Taste brauchen könnte

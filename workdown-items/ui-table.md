@@ -37,7 +37,7 @@ Zum Aussehen des Tischs (2026-12-20):
 - Alles liegt gerade.
 - Papier wirft einen Schatten. Ein Licht für alles, der Schatten fällt überall in dieselbe Richtung. Zwei Höhen: ein knapper Schatten für das, was liegt, ein größerer für das, was angehoben oder gegriffen ist.
 - Ein Ortswechsel (Hauptmenü, Spiel, Replay, Statistik) räumt den Tisch ab und deckt ihn neu: Was liegt, wird heruntergewischt, das Neue fällt aus der Höhe auf seinen Platz. Es gleitet nicht über eine Kante herein: Es erscheint angehoben mit dem größeren Schatten und setzt auf. Das geht schnell, der Wechsel kommt oft vor.
-- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz. Zwei Ausnahmen (2026-12-23): Das gewählte Feld ist angehoben und bewegt sich leicht, solange es gewählt ist ([[ui-table-field-slip]]), und das Hochheben eines Dings dauert 0,22 Sekunden ([[ui-table-closeup]]).
+- Im Spiel ist eine Bewegung höchstens 0,2 Sekunden lang oder fehlt ganz. Drei Ausnahmen: Das gewählte Feld ist angehoben und bewegt sich leicht, solange es gewählt ist ([[ui-table-field-slip]], 2026-12-23), das Hochheben eines Dings dauert 0,22 Sekunden ([[ui-table-closeup]], 2026-12-23), und eine Bestellung wird in etwa einer halben Sekunde gezeichnet, ohne dass etwas darauf wartet ([[ui-orders-drawn]], 2026-12-29).
 
 Zum Tisch im laufenden Spiel (2026-12-20):
 

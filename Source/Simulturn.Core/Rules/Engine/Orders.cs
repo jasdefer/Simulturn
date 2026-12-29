@@ -20,7 +20,7 @@ public static class Orders
     /// <summary>
     /// What the player of the view can still order after the commands entered so far. The commands
     /// must be valid; every order taken from the result keeps them valid. A defeated player can
-    /// order nothing.
+    /// order nothing, and once the game is over nobody can.
     /// </summary>
     public static PossibleOrders Possible(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands)
     {
@@ -28,7 +28,7 @@ public static class Orders
         PlayerState player = view.PlayerState;
         OrderCost budget = Costs.Budget(settings, player, commands);
         var hexagons = ImmutableDictionary.CreateBuilder<Hexagon, PossibleHexagonOrders>();
-        if (Standing.IsDefeated(player))
+        if (!view.Standing.TakesOrders(view.PlayerId))
         {
             return new PossibleOrders(budget, hexagons.ToImmutable());
         }

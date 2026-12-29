@@ -1,0 +1,53 @@
+@*
+    A sign of the strip that orders: its key, what it orders, and below it the price or why it cannot
+    be ordered. While it takes back instead (Rubbing), it is red if one of it is ordered here. It is
+    the same button in both cases, so the focus and the mouse stay on it when Shift goes down.
+*@
+<button type="button" class="order-sign @(Told ? "order-sign-told" : "") @(Rubbing ? "order-sign-rubbing" : "") @(Rubbing && HasEffect ? Pen.Red.CssClass : "")" aria-label="@Label" aria-disabled="@(HasEffect ? "false" : "true")" aria-keyshortcuts="@(Rubbing ? $"Shift+{Sign.Key}" : Sign.Key)"
+        @onclick="OnClick" @onmouseenter="() => OnPointed.InvokeAsync(true)" @onmouseleave="() => OnPointed.InvokeAsync(false)" @onfocus="() => OnPointed.InvokeAsync(true)" @onblur="() => OnPointed.InvokeAsync(false)">
+    <span class="order-key" aria-hidden="true">@Sign.Key</span>
+    <OrderableSign What="Sign.What" Pen="@(!HasEffect ? Pen.Ink : Rubbing ? Pen.Red : Pen.Own)" Size="24" />
+    @if (Rubbing)
+    {
+        <span class="number">@(HasEffect ? "−1" : "\u00a0")</span>
+    }
+    else if (Sign.Reason is { } reason)
+    {
+        <span class="order-reason">
+            @reason
+            @if (Sign.Lacks is { } building)
+            {
+                <BuildingSign Building="building" Size="15" />
+            }
+        </span>
+    }
+    else
+    {
+        <span class="number">@Sign.Price.Matter</span>
+    }
+</button>
+
+@code {
+    [Parameter, EditorRequired]
+    public OrderSign Sign { get; set; } = null!;
+
+    /// <summary>Whether the line below the strip tells about this sign.</summary>
+    [Parameter]
+    public bool Told { get; set; }
+
+    /// <summary>Whether it takes back now instead of ordering.</summary>
+    [Parameter]
+    public bool Rubbing { get; set; }
+
+    /// <summary>It was clicked, whether that has an effect or not.</summary>
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    /// <summary>The mouse or the focus came to it (true) or left it (false).</summary>
+    [Parameter]
+    public EventCallback<bool> OnPointed { get; set; }
+
+    private bool HasEffect => Sign.HasEffect(Rubbing);
+
+    private string Label => Rubbing ? $"Take back one {Sign.What}" : $"{Sign.What}, {Sign.Price.Matter} matter";
+}

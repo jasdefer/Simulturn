@@ -350,19 +350,17 @@ public sealed class OverviewTest
 
     private static FieldChannels SheetFieldOf(string playerId, Hexagon hexagon, params GameState[] states)
     {
-        return Overview.Of(KnownField.Of(TestSheets.Last(playerId, states), hexagon), PlayerLabels.SeenBy(states[0].GameSettings, playerId), FieldOrders.None);
+        return Overview.Of(KnownField.Of(TestSheets.Last(playerId, states), hexagon), PlayerLabels.SeenBy(states[0].GameSettings, playerId));
     }
 
-    // Through the view, which picks the orders of the field out of all of them.
     private static FieldChannels OrderedFieldOf(GameState state, Hexagon hexagon, CommandsBuilder commands)
     {
         PlayerSheet sheet = TestSheets.Last(First, state) with { Commands = commands.ToImmutable() };
-        return MapView.Overview.Fields(KnownField.All(sheet), PlayerLabels.SeenBy(state.GameSettings, First), FieldOrders.All(sheet))
-            .Single(field => field.Hexagon == hexagon);
+        return Overview.Of(KnownField.Of(sheet, hexagon), PlayerLabels.SeenBy(state.GameSettings, First));
     }
 
     private static FieldChannels FieldOf(GameState state, Hexagon hexagon)
     {
-        return Overview.Of(KnownField.Of(state, hexagon), PlayerLabels.Watching(state.GameSettings), FieldOrders.None);
+        return Overview.Of(KnownField.Of(state, hexagon), PlayerLabels.Watching(state.GameSettings));
     }
 }

@@ -16,6 +16,12 @@ public sealed record GameStanding
     public required GameOutcome Outcome { get; init; }
 
     public bool IsGameOver => Outcome.Value is not GameRunning;
+
+    /// <summary>
+    /// Whether the player can still give orders: it is not defeated and the game runs. Once the game
+    /// is over, nobody can, the winner neither.
+    /// </summary>
+    public bool TakesOrders(string playerId) => !IsGameOver && !DefeatedPlayerIds.Contains(playerId);
 }
 
 /// <summary>

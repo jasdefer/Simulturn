@@ -104,10 +104,6 @@ public sealed class Game
 
     private static ImmutableArray<string> Awaited(GameState state, GameStanding standing, ImmutableDictionary<string, ImmutableDictionary<Hexagon, Command>> submissions)
     {
-        if (standing.IsGameOver)
-        {
-            return [];
-        }
-        return [.. state.PlayerIds.Where(x => !standing.DefeatedPlayerIds.Contains(x) && !submissions.ContainsKey(x))];
+        return [.. state.PlayerIds.Where(x => standing.TakesOrders(x) && !submissions.ContainsKey(x))];
     }
 }

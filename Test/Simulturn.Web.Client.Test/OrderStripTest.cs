@@ -7,6 +7,7 @@ using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
 using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Sheets;
+using Simulturn.Web.Client.Slips;
 
 namespace Simulturn.Web.Client.Test;
 

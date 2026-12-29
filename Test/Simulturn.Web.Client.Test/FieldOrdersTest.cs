@@ -43,11 +43,11 @@ public sealed class FieldOrdersTest
     public void Of_AFieldWithoutACommand_IsNothing()
     {
         FieldOrders.Of(TestSheets.Last(First, _state), _home).ShouldBe(FieldOrders.None);
-        FieldOrders.All(TestSheets.Last(First, _state)).ShouldBeEmpty();
+        FieldOrders.None.IsEmpty.ShouldBeTrue();
     }
 
     [Test]
-    public void ComingTo_CountsTheOrdersForTheirPlayerOnly()
+    public void KnownField_GivesTheOrdersToTheirPlayerOnly()
     {
         ImmutableDictionary<Hexagon, Command> commands = new CommandsBuilder()
             .Train(_home, new Army() { Dot = 1 })
@@ -58,14 +58,15 @@ public sealed class FieldOrdersTest
             .WithPlayer(Second, player => player with { Armies = player.Armies.Add(_home, new Army() { Dot = 1 }) });
         PlayerSheet sheet = TestSheets.Last(First, state) with { Commands = commands };
         KnownField field = KnownField.Of(sheet, _home);
-        FieldOrders orders = FieldOrders.Of(sheet, _home);
 
         FieldOwner you = field.Owners.Single(owner => owner.PlayerId == First);
         FieldOwner opponent = field.Owners.Single(owner => owner.PlayerId == Second);
 
-        orders.UnitsComingTo(field, you).ShouldBe(new Army() { Dot = 2 });
-        orders.BuildingsComingTo(field, you).ShouldBe(new Compound() { Axis = 1 });
-        orders.UnitsComingTo(field, opponent).ShouldBe(Army.Empty);
-        orders.BuildingsComingTo(field, opponent).IsEmpty.ShouldBeTrue();
+        you.UnitsInTraining.ShouldBe(new Army() { Dot = 1 }, "what is ordered is not in training yet");
+        you.UnitsComing.ShouldBe(new Army() { Dot = 2 });
+        you.BuildingsComing.ShouldBe(new Compound() { Axis = 1 });
+        opponent.Orders.ShouldBe(FieldOrders.None);
+        opponent.UnitsComing.ShouldBe(Army.Empty);
+        opponent.BuildingsComing.ShouldBe(Compound.Empty);
     }
 }

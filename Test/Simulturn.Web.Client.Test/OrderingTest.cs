@@ -10,6 +10,7 @@ using Simulturn.Test.Common;
 using Simulturn.Web.Client.GameTable;
 using Simulturn.Web.Client.Sample;
 using Simulturn.Web.Client.Sheets;
+using Simulturn.Web.Client.Slips;
 
 namespace Simulturn.Web.Client.Test;
 
@@ -20,9 +21,6 @@ public sealed class OrderingTest
     private static readonly Hexagon _home = new(0, 0);
     private static readonly Hexagon _outpost = new(1, 0);
     private static readonly Hexagon _bare = new(2, 0);
-
-    private static readonly ImmutableArray<Orderable> _everything =
-        [.. Enum.GetValues<Unit>().Select(unit => (Orderable)unit), .. Enum.GetValues<Building>().Select(building => (Orderable)building)];
 
     [Test]
     public void Order_AddsOneToTheCommandsOfTheSheet()
@@ -50,9 +48,9 @@ public sealed class OrderingTest
         PlayerSheet running = Sheet();
         PlayerSheet over = running with { View = running.View with { Standing = running.View.Standing with { Outcome = new Victory(Player) } } };
 
-        Ordering.IsOpen(running).ShouldBeTrue();
-        Ordering.IsOpen(over).ShouldBeFalse();
+        Ordering.Order(running, _home, Unit.Dot).ShouldNotBeSameAs(running);
         Ordering.Order(over, _home, Unit.Dot).ShouldBeSameAs(over);
+        Ordering.Next(over, null).ShouldBeNull();
     }
 
     [Test]
@@ -125,7 +123,7 @@ public sealed class OrderingTest
         for (int turn = 0; turn < sheets.Length; turn += 5)
         {
             PlayerSheet sheet = game.SheetsAt(Player, turn)[^1];
-            if (!Ordering.IsOpen(sheet))
+            if (!sheet.View.Standing.TakesOrders(Player))
             {
                 continue;
             }
@@ -134,7 +132,7 @@ public sealed class OrderingTest
             for (int click = 0; click < 25; click++)
             {
                 Hexagon hexagon = hexagons[random.Next(hexagons.Length)];
-                Orderable what = _everything[random.Next(_everything.Length)];
+                Orderable what = Orderable.All[random.Next(Orderable.All.Length)];
                 sheet = random.Next(4) == 0 ? Ordering.TakeBack(sheet, hexagon, what) : Ordering.Order(sheet, hexagon, what);
 
                 CommandValidator.Validate(sheet.View, sheet.Commands).ShouldBeEmpty($"turn {turn}, {what} on {hexagon}");

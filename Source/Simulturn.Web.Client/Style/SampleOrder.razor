@@ -1,5 +1,5 @@
 @implements IDisposable
-@inject IJSRuntime Js
+@inject TableScripts Scripts
 
 @*
     An order as the pen draws it on a slip and the rubber takes it back, to see and to hear for every
@@ -7,13 +7,9 @@
 *@
 <div class="order-pen pen-own" @ref="_sample">
     <div class="signs">
-        @foreach (Unit unit in Enum.GetValues<Unit>())
+        @foreach (Orderable what in Orderable.All)
         {
-            <button type="button" class="button" aria-label="Order one @unit" @onclick="() => Order(unit.ToString(), SignStrokes.Of(unit), heavy: false)"><UnitSign Unit="unit" Pen="Pen.Own" /></button>
-        }
-        @foreach (Building building in Enum.GetValues<Building>())
-        {
-            <button type="button" class="button" aria-label="Order one @building" @onclick="() => Order(building.ToString(), SignStrokes.Of(building), heavy: true)"><BuildingSign Building="building" Pen="Pen.Own" /></button>
+            <button type="button" class="button" aria-label="Order one @what" @onclick="() => Order(what)"><OrderableSign What="what" Pen="Pen.Own" /></button>
         }
     </div>
     <div class="sheet plain-paper lines">
@@ -21,59 +17,43 @@
         {
             <h4 class="slip-heading">Ordered</h4>
         }
-        @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => _ordered.ContainsKey(unit.ToString())))
+        @foreach (Orderable what in Orderable.All.Where(_ordered.ContainsKey))
         {
-            @Line(unit.ToString(), @<UnitSign Unit="unit" Pen="Pen.Own" OnItsWay="true" />)
-        }
-        @foreach (Building building in Enum.GetValues<Building>().Where(building => _ordered.ContainsKey(building.ToString())))
-        {
-            @Line(building.ToString(), @<BuildingSign Building="building" Pen="Pen.Own" OnItsWay="true" />)
+            <OrderLine @key="what" What="what" Count="_ordered[what]" ReadyOn="9" Duration="2" OnTakeBack="TakeBack" />
         }
         <p>What lies below makes room.</p>
     </div>
 </div>
 
 @code {
-    private readonly Dictionary<string, int> _ordered = [];
+    private readonly Dictionary<Orderable, int> _ordered = [];
     private ElementReference _sample;
-    private TableScript? _script;
-    private Action? _follow;
+    private OrderPen? _pen;
 
-    public void Dispose() => _script?.Dispose();
+    public void Dispose() => _pen?.Dispose();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            _script = await TableScript.Load(Js, nameof(SampleOrder), "Style");
+            _pen = await OrderPen.Load(Scripts, _sample);
         }
 
-        _follow?.Invoke();
-        _follow = null;
+        _pen?.Follow();
     }
 
-    private RenderFragment Line(string name, RenderFragment sign) =>
-        @<button @key="name" type="button" class="slip-order" data-order="@name" aria-label="Take back one @name" @onclick="() => TakeBack(name)">
-            @sign
-            <span><span class="number">+@_ordered[name]</span> @name</span>
-            <span></span>
-            <span class="slip-order-rubber" aria-hidden="true">×</span>
-        </button>;
-
-    private void Order(string name, SignStrokes strokes, bool heavy)
+    private void Order(Orderable what)
     {
-        _script?.Call("keep", _sample, name);
-        _ordered[name] = _ordered.GetValueOrDefault(name) + 1;
-        _follow = () => _script?.Call("draw", _sample, name, strokes.Paths.ToArray(), strokes.Milliseconds, heavy);
+        _pen?.Changes(what, takenBack: false);
+        _ordered[what] = _ordered.GetValueOrDefault(what) + 1;
     }
 
-    private void TakeBack(string name)
+    private void TakeBack(Orderable what)
     {
-        _script?.Call("keep", _sample, name);
-        if (--_ordered[name] == 0)
+        _pen?.Changes(what, takenBack: true);
+        if (--_ordered[what] == 0)
         {
-            _ordered.Remove(name);
+            _ordered.Remove(what);
         }
-        _follow = () => _script?.Call("rub", _sample, name);
     }
 }

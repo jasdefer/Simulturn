@@ -12,6 +12,7 @@ Hierarchical outline following `parent` upward to roots.
 - [Was ein Kampf über ein Feld verrät, geht verloren](../workdown-items/fight-knowledge-is-lost.md) — status: todo · created: 2026-12-27 · updated: 2026-12-28
 - [Die Kampfregel kippt an einzelnen Einheiten](../workdown-items/fight-rule.md) — status: done · created: 2026-11-27 · updated: 2026-12-05 · completed: 2026-12-05
 - [Warteschlangen für Trainings und Konstruktionen ohne verschachtelte Dictionaries](../workdown-items/flat-pending-queues.md) — status: done · created: 2026-11-10 · completed: 2026-11-12
+- [Geht etwas schief, erfährt es niemand](../workdown-items/logging.md) — status: todo · created: 2026-12-29
 - [Karten erzeugen und Settings nicht sechsfach pflegen](../workdown-items/map-generator-and-default-settings.md) — status: done · created: 2026-10-14 · updated: 2026-11-11 · completed: 2026-11-10
 - [Bewegungsreichweite pro Einheitentyp](../workdown-items/movement-range.md) — status: done · created: 2026-10-14 · updated: 2026-11-13 · completed: 2026-11-13
 - [Belegungsregeln stehen mehrfach im Code](../workdown-items/occupancy-rules-in-one-place.md) — status: done · created: 2026-11-18 · completed: 2026-11-18

@@ -13,7 +13,7 @@ public enum Pen
     Fourth,
     Neutral,
 
-    /// <summary>The red pen: losses and cancelled orders, nothing else.</summary>
+    /// <summary>The red pen: what goes away. Losses, cancelled orders and what is taken back while Shift is held.</summary>
     Red
 }
 

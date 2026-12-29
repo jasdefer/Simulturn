@@ -15,7 +15,7 @@ namespace Simulturn.Web.Client.Map;
 /// </summary>
 public static class Overview
 {
-    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players, FieldOrders orders)
+    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         FieldNumber? center = null;
         FootNumber? foot = null;
@@ -35,14 +35,14 @@ public static class Overview
         }
 
         // Where nobody stands, the ring tells what is in training or ordered there.
-        FieldOwner? mixed = army ?? SharedChannels.Most(field, owner => orders.UnitsComingTo(field, owner).Total);
+        FieldOwner? mixed = army ?? SharedChannels.Most(field, owner => owner.UnitsComing.Total);
         return new FieldChannels(field.Hexagon)
         {
             Center = center,
             Foot = foot,
-            Ring = mixed is null ? null : SharedChannels.Ring(field, mixed, players[mixed.PlayerId].Pen, orders),
+            Ring = mixed is null ? null : SharedChannels.Ring(field, mixed, players[mixed.PlayerId].Pen),
             Area = area,
-            Border = SharedChannels.Border(field, players, orders),
+            Border = SharedChannels.Border(field, players),
             Age = SharedChannels.Age(field, center, army is null ? field.Seen : field.UnitsSeen)
         };
     }

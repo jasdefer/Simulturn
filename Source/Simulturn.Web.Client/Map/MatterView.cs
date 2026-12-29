@@ -9,7 +9,7 @@ namespace Simulturn.Web.Client.Map;
 /// </summary>
 public static class MatterView
 {
-    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players, FieldOrders orders)
+    public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         bool hadMatter = field.StartMatter > 0;
         FieldNumber? center = hadMatter ? new FieldNumber(FieldNumber.MatterText(field.Matter), Pen.Ink) : null;
@@ -17,7 +17,7 @@ public static class MatterView
         {
             Center = center,
             Bar = hadMatter ? new FieldBar(Marker.Matter, (double)field.Matter / field.StartMatter) : null,
-            Border = SharedChannels.Border(field, players, orders),
+            Border = SharedChannels.Border(field, players),
             Age = SharedChannels.Age(field, center, field.Seen)
         };
     }

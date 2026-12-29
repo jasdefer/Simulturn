@@ -41,8 +41,8 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
     }
 
     /// <summary>
-    /// The field as the player of the sheet knows it. Its own things it knows entirely, of the
-    /// others it knows what it last saw.
+    /// The field as the player of the sheet knows it. Its own things it knows entirely, what it
+    /// ordered in the turn too, of the others it knows what it last saw.
     /// </summary>
     public static KnownField Of(PlayerSheet sheet, Hexagon hexagon)
     {
@@ -57,7 +57,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             [
                 Guard(start.NeutralArmy, units.Value.GetValueOrDefault(Neutral.Id)),
                 .. view.PlayerIds.Select(playerId => playerId == view.PlayerId
-                    ? Everything(view.GameSettings, view.Turn, playerId, view.PlayerState, hexagon)
+                    ? Everything(view.GameSettings, view.Turn, playerId, view.PlayerState, hexagon) with { Orders = FieldOrders.Of(sheet, hexagon) }
                     : new FieldOwner(playerId)
                     {
                         UnitsOfUnknownType = units.Value.GetValueOrDefault(playerId),
@@ -73,6 +73,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
 
     /// <summary>
     /// The field of a full state, for a watcher: everything of everybody, and all of it in sight.
+    /// A state holds no orders of its turn, so nobody has any.
     /// </summary>
     public static KnownField Of(GameState state, Hexagon hexagon)
     {
@@ -159,14 +160,36 @@ public sealed record FieldOwner(string PlayerId)
 
     public PendingOrder<Upgrade>? Research { get; init; }
 
-    public bool IsEmpty => UnitCount == 0 && Buildings.IsEmpty && Trainings.IsEmpty && Constructions.IsEmpty && Research is null;
+    /// <summary>
+    /// What the owner ordered there in this turn. Only the player of a sheet has any: what an
+    /// opponent orders is never known.
+    /// </summary>
+    public FieldOrders Orders { get; init; } = FieldOrders.None;
+
+    public bool IsEmpty => UnitCount == 0 && Buildings.IsEmpty && Trainings.IsEmpty && Constructions.IsEmpty && Research is null && Orders.IsEmpty;
 
     /// <summary>All units that stand there, whether their types are known or not.</summary>
     public int UnitCount => Units.Total + UnitsOfUnknownType;
 
-    public Army UnitsInTraining => Trainings.Select(training => Army.FromUnit(training.Type, (short)training.Count)).Sum();
+    public Army UnitsInTraining => Total(Trainings);
 
-    public Compound BuildingsInConstruction => Constructions.Select(construction => Compound.FromBuilding(construction.Type, (short)construction.Count)).Sum();
+    public Compound BuildingsInConstruction => Total(Constructions);
+
+    /// <summary>The units the owner gets there: in training or ordered.</summary>
+    public Army UnitsComing => UnitsInTraining + Total(Orders.Trainings);
+
+    /// <summary>The buildings the owner gets there: under construction or ordered.</summary>
+    public Compound BuildingsComing => BuildingsInConstruction + Total(Orders.Constructions);
+
+    private static Army Total(ImmutableArray<PendingOrder<Unit>> trainings)
+    {
+        return trainings.Select(training => Army.FromUnit(training.Type, (short)training.Count)).Sum();
+    }
+
+    private static Compound Total(ImmutableArray<PendingOrder<Building>> constructions)
+    {
+        return constructions.Select(construction => Compound.FromBuilding(construction.Type, (short)construction.Count)).Sum();
+    }
 }
 
 /// <summary>

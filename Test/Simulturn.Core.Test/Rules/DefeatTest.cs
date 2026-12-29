@@ -71,6 +71,7 @@ public sealed class DefeatTest
         standing.DefeatedPlayerIds.ShouldBe(["Player01"]);
         standing.Outcome.Value.ShouldBe(new Victory("Player02"));
         standing.IsGameOver.ShouldBeTrue();
+        result.State.PlayerIds.ShouldAllBe(playerId => !standing.TakesOrders(playerId));
     }
 
     [Test]
@@ -104,6 +105,8 @@ public sealed class DefeatTest
         standing.DefeatedPlayerIds.ShouldBeEmpty();
         standing.Outcome.Value.ShouldBeOfType<GameRunning>();
         standing.IsGameOver.ShouldBeFalse();
+        standing.TakesOrders("Player01").ShouldBeTrue();
+        (standing with { DefeatedPlayerIds = ["Player01"] }).TakesOrders("Player01").ShouldBeFalse();
     }
 
     [Test]
