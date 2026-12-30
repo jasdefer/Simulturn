@@ -24,10 +24,16 @@
 }
 
 .research,
-.matter {
+.matter,
+.harvest {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0 var(--gap-small);
+}
+
+/* The old number waits for the pen in its own line, which an order above it moves down. */
+.harvest {
+    position: relative;
 }

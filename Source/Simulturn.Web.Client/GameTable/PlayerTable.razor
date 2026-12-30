@@ -61,17 +61,18 @@
                 @if (_chosen is { } hexagon)
                 {
                     KnownField field = KnownField.Of(Sheet, hexagon);
+                    FieldHarvest? harvest = FieldHarvest.Of(Sheet, hexagon);
                     EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
                     <Closeup Label="the field">
                         <Small>
                             <div class="field-slip">
                                 @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
-                                <FieldSlip @key="hexagon" Field="field" Players="_players" Strip="StripOf(hexagon, IsRubbing)" Moves="MovesOf(field, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
+                                <FieldSlip @key="hexagon" Field="field" Players="_players" Harvest="harvest" Strip="StripOf(hexagon, IsRubbing)" Moves="MovesOf(field, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
                             </div>
                         </Small>
                         <Large>
                             @* What is lifted hears no keys, so Shift does nothing there. *@
-                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" Moves="MovesOf(field, rubbing: false)" OnTakeBack="onTakeBack" />
+                            <FieldDetails Field="field" Players="_players" Harvest="harvest" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" Moves="MovesOf(field, rubbing: false)" OnTakeBack="onTakeBack" />
                         </Large>
                     </Closeup>
                 }

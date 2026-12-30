@@ -195,7 +195,7 @@ Vorher vorgesehen und damit überholt:
 
 - Ein Klick oder Tippen auf ein Feld öffnet alles dazu in einem Panel, auf dem Handy von unten. Es ist nach denselben Quellen gegliedert wie die Karte: Units, Trainings, Buildings, Constructions, Matter, Research. Leere fehlen. Der Abschnitt der aktiven Ansicht ist offen, mit seiner Familie; die anderen zeigen eine Zeile.
 - Kopfzeile: wessen Feld, Sichtbarkeit, Alter des Wissens. Auf dem Handy ist das die Zeile, die das halb offene Panel zeigt.
-- Was nur die Detailansicht zeigt: bei Matter Abbau, Reichweite in Zügen und Auslastung (`Harvest.Of`, `Harvest.Capacity`); bei Buildings freie Plätze (`Occupancy`); den letzten Kampf auf dem Feld aus dem `FightReport`.
+- Was nur die Detailansicht zeigt: bei Matter Abbau und Reichweite in Zügen (die Auslastung steht schon auf dem kleinen Zettel, [[ui-field-harvest]]); bei Buildings freie Plätze (`Occupancy`); den letzten Kampf auf dem Feld aus dem `FightReport`.
 - Auf einem Feld eines Gegners gibt es nichts zu bestellen, nur Wissen mit seinem Alter und die Wegdauer der eigenen Armee (`Movement.Turns`). Auf einer neutralen Wache steht das Ergebnis der Bewegung dieses Zugs (`Combat.Fight`).
 - Die Leiste zeigt die Wirkung der Befehle dieses Zugs, nicht nur den Stand: Matter jetzt, nach den Befehlen und das Einkommen, etwa `760 → 160 (+38)` (`Costs.Budget`, `Harvest.Forecast`); den Platz (`Costs.Budget`, für einen späteren Zug `Outlook.At`); die laufende Forschung; den Zug und das Abgeben.
 - „To do“ in der Leiste zählt die Felder, auf denen noch etwas offen ist (freier Ausbildungsplatz, unbewegte Armee, freier Dot). Eine Taste springt zum nächsten: die Leertaste ([[ui-orders]]).

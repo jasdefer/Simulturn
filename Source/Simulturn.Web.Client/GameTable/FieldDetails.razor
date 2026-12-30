@@ -5,7 +5,7 @@
 *@
 <div class="closeup-columns">
     <div class="closeup-column">
-        <FieldSlip Field="Field" Players="Players" Strip="Strip" Moves="Moves" OnTakeBack="OnTakeBack" />
+        <FieldSlip Field="Field" Players="Players" Harvest="Harvest" Strip="Strip" Moves="Moves" OnTakeBack="OnTakeBack" />
         <section>
             <h3>Fights here</h3>
             <FieldFights Fights="History.Fights" />
@@ -89,6 +89,10 @@
 
     [Parameter, EditorRequired]
     public FieldHistory History { get; set; } = null!;
+
+    /// <summary>Who harvests on the field, see <see cref="FieldSlip.Harvest"/>.</summary>
+    [Parameter, EditorRequired]
+    public FieldHarvest? Harvest { get; set; }
 
     /// <summary>What orders on the field, see <see cref="FieldSlip.Strip"/>.</summary>
     [Parameter]

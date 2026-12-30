@@ -1,9 +1,10 @@
 @using Simulturn.Web.Client.Sheets
 @*
     The slip of a field: how old the knowledge of it is, who has what on it, what is on its way, and
-    the matter left. What there is nothing of is left out. Your own part starts with the strip that
-    orders, if the turn is open, and directly below stands what comes, so an order appears where it
-    was given. Once some of your units leave, a table of who goes where takes the place of their list.
+    the matter left, with how many harvest it if the field is yours. What there is nothing of is left
+    out. Your own part starts with the strip that orders, if the turn is open, and directly below stands
+    what comes, so an order appears where it was given. Once some of your units leave, a table of who
+    goes where takes the place of their list.
 *@
 <div class="slip-content">
     <SeenLast What="Field" Seen="Field.Seen" />
@@ -110,6 +111,13 @@
             <span class="number @(Field.Matter > 0 ? "marked-matter" : "")">@Field.Matter</span>
         </div>
     }
+    @if (Harvest is not null)
+    {
+        <div class="harvest">
+            <span>Harvesting</span>
+            <span class="number" data-pen="value">@Harvest.Harvesters / @Harvest.Capacity</span>
+        </div>
+    }
 </div>
 
 @code {
@@ -118,6 +126,10 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
+
+    /// <summary>Who harvests on the field, if it is one of yours with matter left.</summary>
+    [Parameter, EditorRequired]
+    public FieldHarvest? Harvest { get; set; }
 
     /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
     [Parameter]

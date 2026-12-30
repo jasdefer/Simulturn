@@ -26,7 +26,6 @@ Cards grouped into columns by `status`.
 ## in_progress
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Neue UI](../workdown-items/ui.md)
-- [Man sieht nicht, wie viele Dots auf einem Feld ernten können](../workdown-items/ui-field-harvest.md)
 - [Man kann nicht abgeben und sieht nicht, wer es schon hat](../workdown-items/ui-table-chess-clock.md)
 
 ## done
@@ -54,6 +53,7 @@ Cards grouped into columns by `status`.
 - [Nachvollziehbarkeit der Zugauflösung](../workdown-items/turn-report.md)
 - [NextTurn liefert Zustand und Ereignisse getrennt](../workdown-items/turn-result.md)
 - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md)
+- [Man sieht nicht, wie viele Dots auf einem Feld ernten können](../workdown-items/ui-field-harvest.md)
 - [Die Karte zeigt keinen Spielzustand](../workdown-items/ui-map-overview.md)
 - [Die Karte hat nur eine Ansicht](../workdown-items/ui-map-views.md)
 - [Einheiten lassen sich nicht bewegen](../workdown-items/ui-movement.md)
