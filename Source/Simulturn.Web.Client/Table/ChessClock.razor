@@ -37,6 +37,8 @@
 </div>
 
 @code {
+    private static readonly TimeSpan _lookAgain = TimeSpan.FromSeconds(1);
+
     private readonly CancellationTokenSource _gone = new();
     private TimeSpan _time;
 
@@ -73,11 +75,18 @@
     // Goes on until the clock is taken off the table: the canceled wait ends it, which Blazor takes for no error.
     private async Task Tick()
     {
+        bool stands = false;
         while (true)
         {
-            await Task.Delay(ClockTime.UntilNextSecond(_time, Time()), _gone.Token);
-            _time = Time();
-            StateHasChanged();
+            // A time that stands still never reaches its next second: the clock only looks whether it runs again.
+            await Task.Delay(stands ? _lookAgain : ClockTime.UntilNextSecond(_time, Time()), _gone.Token);
+            TimeSpan now = Time();
+            stands = now == _time;
+            if (!stands)
+            {
+                _time = now;
+                StateHasChanged();
+            }
         }
     }
 }

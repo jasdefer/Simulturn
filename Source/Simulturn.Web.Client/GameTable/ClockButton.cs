@@ -31,7 +31,7 @@ public sealed record ClockButton(string Word, ClockPress Press)
 
     /// <param name="turn">The turn of the sheet on top.</param>
     /// <param name="last">What the player sees on the last sheet, the open turn while the game runs.</param>
-    /// <param name="handedIn">Whether the player has just handed in and the button is still down.</param>
+    /// <param name="handedIn">Whether the player has handed in: the next sheet is awaited, or it is there and the button still down.</param>
     public static ClockButton Of(int turn, PlayerGameState last, bool handedIn)
     {
         if (handedIn)

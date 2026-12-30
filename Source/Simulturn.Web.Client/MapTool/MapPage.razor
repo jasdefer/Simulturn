@@ -109,7 +109,7 @@
         StateHasChanged();
 
         MapGeneratorOptions map = MapGeneratorOptions.Of(_mapType) with { Seed = _seed };
-        _game = await SampleGame.PlayAfterDrawing(map, _botNames);
+        _game = await SampleGame.Play(map, _botNames, TimeProvider.System);
         _players = PlayerLabels.Watching(_game.Turns[0].State.GameSettings);
         _turn = Math.Min(_turn, LastTurn);
     }

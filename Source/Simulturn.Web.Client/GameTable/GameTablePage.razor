@@ -50,29 +50,20 @@
 
         if (address.TakeOverTurn is { } turn)
         {
-            await LetTheBrowserDraw();
-            _running = BotGame.Start(address.Map, address.BotNames, turn, TimeProvider.System);
+            _running = await BotGame.Start(address.Map, address.BotNames, turn, TimeProvider.System);
         }
         else
         {
-            _sheets = (await SampleGame.PlayAfterDrawing(address.Map, address.BotNames)).Sheets(seat);
+            _sheets = (await SampleGame.Play(address.Map, address.BotNames, TimeProvider.System)).Sheets(seat);
         }
     }
 
     private RunningGame ForTheTable(BotGame game)
     {
         return new RunningGame(
+            game.IsHandedIn,
             () => game.Time,
             EventCallback.Factory.Create<PlayerSheet>(this, game.Enter),
-            EventCallback.Factory.Create(this, () => HandIn(game)));
+            EventCallback.Factory.Create(this, game.HandIn));
     }
-
-    private static async Task HandIn(BotGame game)
-    {
-        await LetTheBrowserDraw();
-        game.HandIn();
-    }
-
-    // The bots block the only thread of the browser: what the page shows meanwhile has to be on the screen before.
-    private static Task LetTheBrowserDraw() => Task.Delay(50);
 }

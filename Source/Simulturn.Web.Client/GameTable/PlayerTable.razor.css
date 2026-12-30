@@ -1,6 +1,6 @@
 /*
-    The pad takes the height, and of the width what the two sides leave. Left of it lies what
-    you do, right of it what you look at.
+    The pad takes the height, and of the width what the two sides leave. Left of it lie the numbers
+    of the turn, right of it the slip on which is ordered and beneath it the clock.
 */
 .game-table {
     box-sizing: border-box;

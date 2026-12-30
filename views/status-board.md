@@ -8,6 +8,7 @@ Cards grouped into columns by `status`.
 - [Geht etwas schief, erfährt es niemand](../workdown-items/logging.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
+- [Die Seite steht still, während ein Bot rechnet](../workdown-items/ui-bot-worker.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
 - [Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern](../workdown-items/ui-hotkeys.md)
 - [Ein leeres Feld sieht erkundet und unerkundet gleich aus](../workdown-items/ui-map-unseen.md)

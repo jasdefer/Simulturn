@@ -11,7 +11,8 @@ namespace Simulturn.Web.Client.Test;
 
 public sealed class SampleGameTest
 {
-    private static readonly SampleGame _game = SampleGame.Play(MapGeneratorOptions.Guarded, ["rules", "random"]);
+    // Nothing waits with a manual time, so the game is there at once.
+    private static readonly SampleGame _game = SampleGame.Play(MapGeneratorOptions.Guarded, ["rules", "random"], new ManualTime()).GetAwaiter().GetResult();
 
     [Test]
     public void Play_KeepsEveryTurnFromTheStartToTheEnd()
@@ -56,8 +57,8 @@ public sealed class SampleGameTest
     }
 
     [Test]
-    public void Play_ABotForTheWrongNumberOfSeats_Throws()
+    public async Task Play_ABotForTheWrongNumberOfSeats_Throws()
     {
-        Should.Throw<ArgumentException>(() => SampleGame.Play(MapGeneratorOptions.Guarded, ["rules"]));
+        await Should.ThrowAsync<ArgumentException>(() => SampleGame.Play(MapGeneratorOptions.Guarded, ["rules"], new ManualTime()));
     }
 }

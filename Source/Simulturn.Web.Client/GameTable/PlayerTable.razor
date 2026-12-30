@@ -107,7 +107,7 @@
     private bool _shift;
     private OrderKeyPress? _refused;
     private string? _refusedMove;
-    private bool _handedIn;
+    private bool _buttonStaysDown;
     private MapDrawing? _map;
     private TableScript? _script;
     private OrderPen? _pen;
@@ -135,7 +135,7 @@
     // While Shift is held the slip takes back instead of ordering.
     private bool IsRubbing => _shift && IsOpen;
 
-    private ClockButton Button => ClockButton.Of(_turn, Sheets[^1].View, _handedIn);
+    private ClockButton Button => ClockButton.Of(_turn, Sheets[^1].View, Running is { IsHandedIn: true } || _buttonStaysDown);
 
     public void Dispose()
     {
@@ -247,11 +247,11 @@
                 LeafTo(LastTurn);
                 break;
             case ClockPress.HandIn:
-                _handedIn = true;
+                _buttonStaysDown = true;
                 Task down = Task.Delay(ClockButton.TimeDown);
                 await Running!.OnHandedIn.InvokeAsync();
                 await down;
-                _handedIn = false;
+                _buttonStaysDown = false;
                 break;
         }
     }
@@ -292,6 +292,12 @@
     // an order by its sign on the strip, a movement by the table of the movements.
     private Task Enter(Entered entered, Orderable? what)
     {
+        // What is handed in is final, and the next sheet is not there yet.
+        if (Running!.IsHandedIn)
+        {
+            return Task.CompletedTask;
+        }
+
         ForgetRefusal();
         if (entered.Refusal is { } refusal)
         {
@@ -304,7 +310,7 @@
         }
 
         _pen?.Changes(_chosen!.Value, Sheet.Commands, entered.Sheet.Commands);
-        return Running!.OnEntered.InvokeAsync(entered.Sheet);
+        return Running.OnEntered.InvokeAsync(entered.Sheet);
     }
 
     // A refusal is told until something else is entered or something else lies on the table.

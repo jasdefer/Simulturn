@@ -34,6 +34,7 @@ flowchart TD
     subgraph ui ["Neue UI"]
         game-persistence["Spielstände speichern und wiederherstellen"]
         games-coordinator["Ein Spieler kann seine Befehle nicht allein abgeben"]
+        ui-bot-worker["Die Seite steht still, während ein Bot rechnet"]
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-hotkeys["Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern"]
@@ -81,6 +82,7 @@ flowchart TD
     turn-report --> turn-result
     ui --> engine-rules-for-clients
     ui --> upgrade-concept
+    ui-bot-worker --> ui-table-chess-clock
     ui-first-game --> ui-movement
     ui-first-game --> ui-orders
     ui-first-game --> ui-seat-view

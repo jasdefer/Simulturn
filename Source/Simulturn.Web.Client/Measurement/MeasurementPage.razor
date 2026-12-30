@@ -1,6 +1,7 @@
 @page "/measurement"
 @using System.Globalization
 @using System.Text
+@using Simulturn.Web.Client.Computing
 
 <PageTitle>Measurement</PageTitle>
 
@@ -23,12 +24,9 @@
     {
         _running = true;
         _report = null;
-        // The game blocks the only thread, so the page is drawn before it starts.
-        await Task.Delay(50);
 
         // The first game pays for the start of the runtime, the second one is the measurement.
-        MeasurementResult cold = BrowserMeasurement.Run();
-        MeasurementResult warm = BrowserMeasurement.Run();
+        (MeasurementResult cold, MeasurementResult warm) = await LongComputation.Run(() => (BrowserMeasurement.Run(), BrowserMeasurement.Run()), TimeProvider.System);
 
         _report = Report(cold, warm);
         _running = false;

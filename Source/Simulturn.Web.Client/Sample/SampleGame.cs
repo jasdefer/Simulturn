@@ -7,6 +7,7 @@ using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Web.Client.Computing;
 using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Sample;
@@ -48,7 +49,12 @@ public sealed record SampleGame(
     /// is the seed of the settings, so it gives the bots their dice too.
     /// </summary>
     /// <exception cref="ArgumentException">A name is not in the catalog, or the map has another number of seats.</exception>
-    public static SampleGame Play(MapGeneratorOptions map, IReadOnlyList<string> botNames)
+    public static Task<SampleGame> Play(MapGeneratorOptions map, IReadOnlyList<string> botNames, TimeProvider clock)
+    {
+        return LongComputation.Run(() => PlayToTheEnd(map, botNames), clock);
+    }
+
+    private static SampleGame PlayToTheEnd(MapGeneratorOptions map, IReadOnlyList<string> botNames)
     {
         GameSettings settings = DefaultSettings.Create(map);
         var submissions = ImmutableDictionary.CreateBuilder<(ushort Turn, string PlayerId), ImmutableDictionary<Hexagon, Command>>();
@@ -60,15 +66,5 @@ public sealed record SampleGame(
         ImmutableArray<TurnResult>.Builder turns = ImmutableArray.CreateBuilder<TurnResult>();
         MatchResult result = Match.Play(settings, bots, new MatchLimits(), turns.Add);
         return new SampleGame(turns.ToImmutable(), submissions.ToImmutable(), result);
-    }
-
-    /// <summary>
-    /// Plays like <see cref="Play"/>, but lets the browser draw first: the game blocks its only
-    /// thread, so whatever the page shows meanwhile has to be on the screen before it starts.
-    /// </summary>
-    public static async Task<SampleGame> PlayAfterDrawing(MapGeneratorOptions map, IReadOnlyList<string> botNames)
-    {
-        await Task.Delay(50);
-        return Play(map, botNames);
     }
 }

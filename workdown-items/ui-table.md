@@ -3,7 +3,7 @@ id: ui-table
 title: Den Tisch als Oberfläche des Spiels entwerfen
 status: todo
 created: 2026-12-20
-updated: 2026-12-29
+updated: 2026-12-30
 parent: ui
 depends_on:
 - ui-style-base
@@ -78,7 +78,7 @@ Aus dem Gespräch, nichts davon ist entschieden.
 - Auf welcher Seite des Blocks was liegt. Die Zeichenfläche „Table“ zeigt den Vorschlag (2026-12-20): links, was man tut (oben die Spielerkarten, darunter das Post-it, unten die Schachuhr mit ihrem Zettel), rechts, was man ansieht (oben der Platz für den Zettel eines Feldes, unten das Logbuch), die Klebezettel am rechten Rand des Blocks, der Stapel der anderen Spiele in der Ecke oben links. Als Richtung passt das, es ist nur ein Mock-up und nicht am echten Bildschirm geprüft. Am Bild fiel auf:
   - Der Block ist nicht A3. Bei voller Höhe eines Bildschirms von 1376 × 774 wäre A3 990 breit und ließe 170 und 216 für die Seiten; der Zettel eines Feldes braucht für seine Zeilen mit − / + etwa 276. Gezeichnet ist der Block mit 800 × 700.
   - Die linke Spalte ist mit 190 Breite voll. Eine dritte Spielerkarte nähme die letzte Lücke.
-  - Bestellt wird rechts, abgegeben unten links: der längste Weg auf dem Tisch für das häufigste Paar von Schritten. Auf dem Desktop deckt Enter das ab, auf einem Tablet nicht. Die Schachuhr könnte mit dem Logbuch die Seite tauschen.
+  - Bestellt wird rechts, abgegeben unten links: der längste Weg auf dem Tisch für das häufigste Paar von Schritten. Auf dem Desktop deckt Enter das ab, auf einem Tablet nicht. Entschieden am 2026-12-29: Die Schachuhr tauscht mit dem Logbuch die Seite und liegt unten rechts, unter dem Zettel des Feldes ([[ui-table-chess-clock]]).
   - Die Klebezettel liegen direkt neben dem Zettel eines Feldes. Entschieden am 2026-12-28: Sie bleiben rechts, dort kosten sie die Karte bei dieser Größe nichts, oben und unten schon.
   - Ohne gewähltes Feld ist ein Drittel des Tischs leer. Seit dem 2026-12-23 liegt dort ein leerer Zettel ([[ui-table-field-slip]]).
   - Das Post-it ist im Bild grün, weil Gelb der Textmarker für Matter ist. Auf dem Holz steht kein Text.

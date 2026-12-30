@@ -38,7 +38,7 @@ public sealed class TableKeysTest
             ("move", MoveKeys.OfKey(code) is not null),
             ("view", MapViews.OfKey(key) is not null),
             ("leaf", Leafing.AfterKey(5, key, lastTurn: 9) != 5),
-            // These two PlayerTable knows itself.
+            // These PlayerTable knows itself.
             ("next field", code == "Space"),
             ("lay the slip back", key == "Escape"),
             ("hand in", key == "Enter")

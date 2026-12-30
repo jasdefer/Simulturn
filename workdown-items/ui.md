@@ -55,6 +55,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 14. [[ui-hotkeys]]: Tasten für alles, was noch keine hat, und eine Seite zum Ändern. Vorschlag vom 2026-12-29. Die sechs Richtungen gehören dem Bewegen (12.).
 15. [[ui-orders-drawn]]: eine Bestellung wird gezeichnet und wegradiert, zu sehen und zu hören. Erledigt am 2026-12-29.
 16. [[ui-waiting]]: der Hinweis beim Warten und das Zurücknehmen einer Abgabe. Angelegt am 2026-12-29, erst nötig mit einem Gegner, auf den man wartet.
+17. [[ui-bot-worker]]: Bots rechnen im Hintergrund, in einem Web Worker. Angelegt am 2026-12-30.
 
 Noch nicht angelegt, was danach kommt:
 

@@ -32,9 +32,10 @@ Hierarchical outline following `parent` upward to roots.
 - [Neue UI](../workdown-items/ui.md) — status: in_progress · created: 2026-10-14 · updated: 2026-12-29
   - [Spielstände speichern und wiederherstellen](../workdown-items/game-persistence.md) — status: todo · created: 2026-10-14 · updated: 2026-12-28
   - [Ein Spieler kann seine Befehle nicht allein abgeben](../workdown-items/games-coordinator.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
+  - [Die Seite steht still, während ein Bot rechnet](../workdown-items/ui-bot-worker.md) — status: todo · created: 2026-12-30
   - [UI-Konzept erarbeiten](../workdown-items/ui-concept.md) — status: done · created: 2026-10-14 · updated: 2026-12-29 · completed: 2026-12-15
   - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md) — status: todo · created: 2026-12-15 · updated: 2026-12-30
-  - [Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern](../workdown-items/ui-hotkeys.md) — status: todo · created: 2026-12-29
+  - [Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern](../workdown-items/ui-hotkeys.md) — status: todo · created: 2026-12-29 · updated: 2026-12-30
   - [Die Karte zeigt keinen Spielzustand](../workdown-items/ui-map-overview.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
   - [Ein leeres Feld sieht erkundet und unerkundet gleich aus](../workdown-items/ui-map-unseen.md) — status: todo · created: 2026-12-28
   - [Die Karte hat nur eine Ansicht](../workdown-items/ui-map-views.md) — status: done · created: 2026-12-22 · updated: 2026-12-28 · completed: 2026-12-28
@@ -45,12 +46,12 @@ Hierarchical outline following `parent` upward to roots.
   - [Gerüst der Web-App mit Aspire und WebAssembly](../workdown-items/ui-scaffold.md) — status: done · created: 2026-12-15 · updated: 2026-12-15 · completed: 2026-12-15
   - [Der Tisch zeigt immer den vollen Zustand](../workdown-items/ui-seat-view.md) — status: done · created: 2026-12-22 · updated: 2026-12-28 · completed: 2026-12-28
   - [Stil-Grundlage und Rahmen der App](../workdown-items/ui-style-base.md) — status: done · created: 2026-12-15 · updated: 2026-12-20 · completed: 2026-12-20
-  - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20 · updated: 2026-12-29
+  - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md) — status: todo · created: 2026-12-20 · updated: 2026-12-30
   - [Auf dem Tisch liegt kein Block für die Karte](../workdown-items/ui-table-block.md) — status: done · created: 2026-12-21 · updated: 2026-12-21 · completed: 2026-12-21
   - [Man kann nicht abgeben und sieht nicht, wer es schon hat](../workdown-items/ui-table-chess-clock.md) — status: in_progress · created: 2026-12-21 · updated: 2026-12-30
   - [Ein Ding auf dem Tisch lässt sich nicht genauer ansehen](../workdown-items/ui-table-closeup.md) — status: done · created: 2026-12-21 · updated: 2026-12-23 · completed: 2026-12-23
   - [Was auf einem Feld steht, zeigt sein Zettel](../workdown-items/ui-table-field-slip.md) — status: done · created: 2026-12-20 · updated: 2026-12-23 · completed: 2026-12-23
-  - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-28
+  - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md) — status: todo · created: 2026-12-20 · updated: 2026-12-30
   - [Tisch und Papier sehen wie Material aus](../workdown-items/ui-table-material.md) — status: done · created: 2026-12-20 · updated: 2026-12-21 · completed: 2026-12-21
   - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md) — status: todo · created: 2026-12-22 · updated: 2026-12-28
   - [Der Block zeigt nur den Start einer Karte](../workdown-items/ui-table-sample-game.md) — status: done · created: 2026-12-22 · updated: 2026-12-22 · completed: 2026-12-22

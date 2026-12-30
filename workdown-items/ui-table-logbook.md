@@ -3,7 +3,7 @@ id: ui-table-logbook
 title: Was in den Zügen geschah, steht im Logbuch
 status: todo
 created: 2026-12-20
-updated: 2026-12-28
+updated: 2026-12-30
 parent: ui
 depends_on:
 - ui-table-sample-game
@@ -16,7 +16,7 @@ Am Block blättert man nur einen Zug vor oder zurück, und was in einem Zug gesc
 
 ## Ziel
 
-Das Logbuch liegt auf dem Tisch und lässt sich mit der Nahansicht aus [[ui-table-closeup]] hochheben.
+Das Logbuch liegt links vom Block auf dem Tisch (entschieden am 2026-12-29, unten rechts liegt die Schachuhr, [[ui-table-chess-clock]]) und lässt sich mit der Nahansicht aus [[ui-table-closeup]] hochheben.
 
 ## Akzeptanzkriterien
 

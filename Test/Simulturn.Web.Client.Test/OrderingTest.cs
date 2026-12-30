@@ -89,12 +89,10 @@ public sealed class OrderingTest
     /// commands stay valid, and what cannot be ordered always says why.
     /// </summary>
     [Test]
-    [Arguments(MapType.HomeOnly)]
-    [Arguments(MapType.Expansions)]
-    [Arguments(MapType.Guarded)]
-    public void AnyClicks_KeepTheCommandsValidAndEveryRefusalHasItsReason(MapType map)
+    [MethodDataSource(typeof(MapCases), nameof(MapCases.MapTypes))]
+    public async Task AnyClicks_KeepTheCommandsValidAndEveryRefusalHasItsReason(MapType map)
     {
-        SampleGame game = SampleGame.Play(MapGeneratorOptions.Of(map), ["rules", "random"]);
+        SampleGame game = await SampleGame.Play(MapGeneratorOptions.Of(map), ["rules", "random"], new ManualTime());
         ImmutableArray<PlayerSheet> sheets = game.Sheets(Player);
         Random random = new(1);
 

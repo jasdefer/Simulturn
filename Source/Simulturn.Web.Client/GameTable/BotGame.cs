@@ -5,6 +5,7 @@ using Simulturn.Core.Play;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Setup;
+using Simulturn.Web.Client.Computing;
 using Simulturn.Web.Client.Sample;
 using Simulturn.Web.Client.Sheets;
 
@@ -12,8 +13,8 @@ namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>
 /// A running game of one player against bots, held by the browser. It holds the whole game and hands
-/// out the <see cref="Sheets"/> of the player and nothing else. The bots answer as soon as the player
-/// hands in, so the next turn is open at once.
+/// out the <see cref="Sheets"/> of the player and nothing else. The player hands in and awaits the next
+/// sheet, however long the bots take for their answer.
 /// </summary>
 public sealed class BotGame
 {
@@ -36,6 +37,12 @@ public sealed class BotGame
     public ImmutableArray<PlayerSheet> Sheets { get; private set; } = [];
 
     /// <summary>
+    /// Whether the player has handed in the open sheet and awaits the answer of the bots. Until the next
+    /// sheet is there nothing can be entered.
+    /// </summary>
+    public bool IsHandedIn { get; private set; }
+
+    /// <summary>
     /// How long the open turn has been lying there. It stands still while the bots answer, starts anew
     /// with the next turn, and does not start again once the game is over.
     /// </summary>
@@ -47,7 +54,12 @@ public sealed class BotGame
     /// if the match of the bots ends undecided (<see cref="MatchLimits"/>), the player takes over there.
     /// </summary>
     /// <exception cref="ArgumentException">A name is not in the catalog, or the map has another number of seats.</exception>
-    public static BotGame Start(MapGeneratorOptions map, IReadOnlyList<string> botNames, int takeOverTurn, TimeProvider clock)
+    public static Task<BotGame> Start(MapGeneratorOptions map, IReadOnlyList<string> botNames, int takeOverTurn, TimeProvider clock)
+    {
+        return LongComputation.Run(() => PlayUpTo(map, botNames, takeOverTurn, clock), clock);
+    }
+
+    private static BotGame PlayUpTo(MapGeneratorOptions map, IReadOnlyList<string> botNames, int takeOverTurn, TimeProvider clock)
     {
         GameSettings settings = DefaultSettings.Create(map);
         string playerId = settings.PlayerIds[0];
@@ -67,19 +79,28 @@ public sealed class BotGame
     /// <summary>
     /// Puts the open sheet back with the orders that are on it now.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The sheet is handed in.</exception>
     public void Enter(PlayerSheet sheet)
     {
+        if (IsHandedIn)
+        {
+            throw new InvalidOperationException($"Turn {sheet.View.Turn} is handed in, nothing can be entered on it.");
+        }
         Sheets = Sheets.SetItem(Sheets.Length - 1, sheet);
     }
 
     /// <summary>
-    /// Hands in the open sheet as it is. The bots answer, and the sheet of the next turn is there. A
-    /// defeated player has nothing to hand in: the bots that are left play the turn among themselves.
+    /// Hands in the open sheet as it is. Once the bots have answered the sheet of the next turn is there.
+    /// A defeated player has nothing to hand in: the bots that are left play the turn among themselves.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game is over, or the sheet holds commands that are not valid.</exception>
-    public void HandIn()
+    /// <exception cref="InvalidOperationException">The game is over, the sheet is handed in already, or it holds commands that are not valid.</exception>
+    public async Task HandIn()
     {
         PlayerSheet sheet = Sheets[^1];
+        if (IsHandedIn)
+        {
+            throw new InvalidOperationException($"Turn {sheet.View.Turn} is handed in already.");
+        }
         if (_game.Standing.IsGameOver)
         {
             throw new InvalidOperationException($"The game is over since turn {sheet.View.Turn}, nothing can be handed in.");
@@ -94,7 +115,9 @@ public sealed class BotGame
         }
 
         _stoppedAt = Time;
-        Match.SubmitBots(_game, _opponents);
+        IsHandedIn = true;
+        await LongComputation.Run(() => Match.SubmitBots(_game, _opponents), _clock);
+        IsHandedIn = false;
         AddSheet();
         StartClock();
     }
