@@ -3,7 +3,7 @@ id: ui-first-game
 title: Ein ganzes Spiel gegen den Regelbot
 status: todo
 created: 2026-12-15
-updated: 2026-12-29
+updated: 2026-12-30
 parent: ui
 depends_on:
 - ui-orders
@@ -23,7 +23,7 @@ Verkleinert am 2026-12-22. Vorher brachte dieses Item alles auf einmal: die Sich
 - Ein Einstieg auf dem Tisch startet ein Spiel gegen `rules` mit Vorgaben für Karte, Sitz und Seed. Ein einfacher ist seit dem 2026-12-29 da: „Play a game“ auf dem Schreibtisch, immer dieselbe Karte.
 - Das laufende `Game` und das Abgeben sind seit dem 2026-12-29 mit der Schachuhr da ([[ui-table-chess-clock]]).
 - Zurückblättern zeigt alte Blätter aus den aufgehobenen Sichten, ohne Eingabe.
-- Nach dem Spielende ist alles offen: Der Tisch zeigt den vollen Zustand.
+- Nach dem Spielende ist alles offen: Der Tisch zeigt den vollen Zustand. Dafür muss `BotGame` den `TurnResult` jedes Zugs aufheben; heute hält es nur die Blätter des Spielers. `SampleGame` hebt sie schon auf: Hier entscheiden, ob beide dieselbe Aufzeichnung nutzen (aus dem Review vom 2026-12-30).
 - Ein Fehler der Engine erscheint als Zettel, die eingegebenen Befehle bleiben.
 
 ## Wann

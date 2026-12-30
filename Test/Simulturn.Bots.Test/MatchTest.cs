@@ -1,4 +1,5 @@
 using Simulturn.Bots.Catalog;
+using Simulturn.Core.Play;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
@@ -118,6 +119,21 @@ public sealed class MatchTest
         turns[0].Report.ShouldBe(TurnReport.Empty);
         turns[1].Report.Defeats.ShouldBe(["Player02"]);
         turns[1].State.Turn.ShouldBe(result.Turns);
+    }
+
+    [Test]
+    public void AGameThatStandsAtATurn_IsPlayedOnFromThere()
+    {
+        GameSettings settings = CreateSettings(_fiveDots, _fiveDots, matter: 1000);
+        Game game = Game.Start(settings);
+        List<ushort> turns = [];
+
+        MatchResult first = Match.Play(game, Bots(new IdleBot(), new IdleBot()), new MatchLimits() { MaxTurns = 3 }, turn => turns.Add(turn.State.Turn));
+        MatchResult second = Match.Play(game, Bots(new IdleBot(), new IdleBot()), new MatchLimits() { MaxTurns = 5 }, turn => turns.Add(turn.State.Turn));
+
+        first.ShouldBe(MatchResult.Drawn(MatchEnd.TurnLimit, 3));
+        second.ShouldBe(MatchResult.Drawn(MatchEnd.TurnLimit, 5));
+        turns.ShouldBe([(ushort)0, (ushort)1, (ushort)2, (ushort)3, (ushort)3, (ushort)4, (ushort)5]);
     }
 
     [Test]

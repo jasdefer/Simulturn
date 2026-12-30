@@ -3,7 +3,7 @@ id: ui-table-chess-clock
 title: Man kann nicht abgeben und sieht nicht, wer es schon hat
 status: in_progress
 created: 2026-12-21
-updated: 2026-12-29
+updated: 2026-12-30
 parent: ui
 depends_on:
 - ui-table-block
@@ -25,6 +25,7 @@ Was sich beim Bauen ergab:
 
 - Der Knopf bleibt mindestens eine halbe Sekunde unten, und genau so lange zählt kein zweites Drücken. Der Bot antwortet sofort, das Drücken sähe man sonst kaum. Bestellen kann man auf dem neuen Blatt trotzdem schon.
 - Am Ende des Spiels steht „Game over“ auf dem Knopf, und die Zeit bleibt stehen. Alles andere am Spielende gehört zu [[ui-first-game]].
+- Wer besiegt ist, während andere weiterspielen, lässt sie mit demselben Knopf weiterspielen: „Next turn“ statt „End turn“ (2026-12-30). „Game over“ steht erst da, wenn das Spiel vorbei ist. Heute hat keine Karte des Spiels mehr als zwei Spieler, es ist also nur im Test zu sehen.
 - Shift und Enter zusammen tun nichts: Shift heißt zurücknehmen. Auf einem Knopf, den man mit Tab erreicht hat, gehört Enter diesem Knopf.
 - In einem schmalen Platz liegt der Knopf unter dem Zifferblatt, in einem breiten daneben. So wird sie auf dem Handy von selbst zum Streifen.
 - Vom Schreibtisch aus spielt man auf Expansions mit Seed 3 gegen `rules`. Mit Seed 0 wäre das Spiel der Bots schon nach 59 Zügen vorbei, mit Seed 3 nach 117.

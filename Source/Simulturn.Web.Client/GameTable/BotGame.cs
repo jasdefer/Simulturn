@@ -5,6 +5,7 @@ using Simulturn.Core.Play;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Setup;
+using Simulturn.Web.Client.Sample;
 using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.GameTable;
@@ -21,7 +22,7 @@ public sealed class BotGame
     private readonly ImmutableDictionary<string, IBot> _opponents;
     private readonly TimeProvider _clock;
     private long _openSince;
-    private TimeSpan? _stoppedAt;
+    private TimeSpan? _stoppedAt = TimeSpan.Zero;
 
     private BotGame(Game game, string playerId, ImmutableDictionary<string, IBot> opponents, TimeProvider clock)
     {
@@ -29,22 +30,21 @@ public sealed class BotGame
         _playerId = playerId;
         _opponents = opponents;
         _clock = clock;
-        Sheets = [NextSheet(null)];
-        StartClock();
     }
 
     /// <summary>The game as the player has it, one sheet per turn, the open one last.</summary>
-    public ImmutableArray<PlayerSheet> Sheets { get; private set; }
+    public ImmutableArray<PlayerSheet> Sheets { get; private set; } = [];
 
     /// <summary>
-    /// How long the open turn has been lying there. It starts anew with every turn, after the answer of
-    /// the bots, and stands still once the game is over.
+    /// How long the open turn has been lying there. It stands still while the bots answer, starts anew
+    /// with the next turn, and does not start again once the game is over.
     /// </summary>
     public TimeSpan Time => _stoppedAt ?? _clock.GetElapsedTime(_openSince);
 
     /// <summary>
     /// A game on the map with one bot of the catalog per seat, named in seat order. The bots play it up
-    /// to the open turn, then the player takes over the first seat. If the game ends before, it is over.
+    /// to the open turn, then the player takes over the first seat. If the game ends before, it is over;
+    /// if the match of the bots ends undecided (<see cref="MatchLimits"/>), the player takes over there.
     /// </summary>
     /// <exception cref="ArgumentException">A name is not in the catalog, or the map has another number of seats.</exception>
     public static BotGame Start(MapGeneratorOptions map, IReadOnlyList<string> botNames, int openTurn, TimeProvider clock)
@@ -52,17 +52,16 @@ public sealed class BotGame
         GameSettings settings = DefaultSettings.Create(map);
         string playerId = settings.PlayerIds[0];
         ImmutableDictionary<string, IBot> bots = Seating.Seat(settings, settings.PlayerIds, [.. botNames.Select(BotCatalog.Find)]);
-        BotGame game = new(Game.Start(settings), playerId, bots.Remove(playerId), clock);
+        Game game = Game.Start(settings);
+        BotGame running = new(game, playerId, bots.Remove(playerId), clock);
 
-        // Two bots can play on forever, and the turn comes from an address.
-        int from = Math.Min(openTurn, new MatchLimits().MaxTurns);
-        while (game.Sheets.Length <= from && !game._game.Standing.IsGameOver)
-        {
-            PlayerSheet sheet = game.Sheets[^1];
-            game.Enter(sheet with { Commands = bots[playerId].GetCommands(sheet.View).ToImmutableDictionary() });
-            game.HandIn();
-        }
-        return game;
+        // Until then a bot sits there and orders on the sheets as the player does later.
+        IBot substitute = new RecordingBot(bots[playerId], (_, commands) => running.Enter(running.Sheets[^1] with { Commands = commands }));
+        MatchLimits limits = new();
+        Match.Play(game, bots.SetItem(playerId, substitute), limits with { MaxTurns = (ushort)Math.Min(openTurn, limits.MaxTurns) }, _ => running.AddSheet());
+
+        running.StartClock();
+        return running;
     }
 
     /// <summary>
@@ -74,35 +73,44 @@ public sealed class BotGame
     }
 
     /// <summary>
-    /// Hands in the open sheet as it is. The bots answer, and the sheet of the next turn is there.
+    /// Hands in the open sheet as it is. The bots answer, and the sheet of the next turn is there. A
+    /// defeated player has nothing to hand in: the bots that are left play the turn among themselves.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The game does not take the sheet: the game is over, or a sheet holds commands that are not valid.</exception>
+    /// <exception cref="InvalidOperationException">The game is over, or the sheet holds commands that are not valid.</exception>
     public void HandIn()
     {
         PlayerSheet sheet = Sheets[^1];
-        SubmissionAnswer answer = _game.Submit(_playerId, sheet.View.Turn, sheet.Commands);
-        if (answer.Value is not Accepted)
-        {
-            throw new InvalidOperationException($"Turn {sheet.View.Turn} was not taken: {answer}.");
-        }
-
-        TimeSpan time = Time;
-        Match.SubmitBots(_game, _opponents);
-        Sheets = Sheets.Add(NextSheet(sheet));
         if (_game.Standing.IsGameOver)
         {
-            _stoppedAt = time;
+            throw new InvalidOperationException($"The game is over since turn {sheet.View.Turn}, nothing can be handed in.");
         }
-        else
+        if (_game.Standing.TakesOrders(_playerId))
         {
-            StartClock();
+            SubmissionAnswer answer = _game.Submit(_playerId, sheet.View.Turn, sheet.Commands);
+            if (answer.Value is not Accepted)
+            {
+                throw new InvalidOperationException($"Turn {sheet.View.Turn} was not taken: {answer}.");
+            }
         }
+
+        _stoppedAt = Time;
+        Match.SubmitBots(_game, _opponents);
+        AddSheet();
+        StartClock();
     }
 
-    private void StartClock() => _openSince = _clock.GetTimestamp();
-
-    private PlayerSheet NextSheet(PlayerSheet? previous)
+    // The sheet of the turn the game stands at now.
+    private void AddSheet()
     {
-        return PlayerSheet.After(previous, _game.View(_playerId), ImmutableDictionary<Hexagon, Command>.Empty);
+        Sheets = Sheets.Add(PlayerSheet.After(Sheets.LastOrDefault(), _game.View(_playerId), ImmutableDictionary<Hexagon, Command>.Empty));
+    }
+
+    private void StartClock()
+    {
+        if (!_game.Standing.IsGameOver)
+        {
+            _openSince = _clock.GetTimestamp();
+            _stoppedAt = null;
+        }
     }
 }

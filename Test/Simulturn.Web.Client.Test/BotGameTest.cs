@@ -57,6 +57,24 @@ public sealed class BotGameTest
         Should.Throw<InvalidOperationException>(game.HandIn);
     }
 
+    /// <summary>
+    /// Two bots that do nothing would play on forever: the match ends undecided at the same turn as the
+    /// sample game, and the player goes on from there.
+    /// </summary>
+    [Test]
+    public void Start_AfterAStall_OpensTheTurnTheBotsStoppedAt()
+    {
+        string[] idle = ["idle", "idle"];
+        SampleGame sample = SampleGame.Play(MapGeneratorOptions.Guarded, idle);
+
+        BotGame game = BotGame.Start(MapGeneratorOptions.Guarded, idle, sample.LastTurn + 100, new ManualTime());
+
+        game.Sheets.Length.ShouldBe(sample.Turns.Length);
+        TakesOrders(game).ShouldBeTrue();
+        game.HandIn();
+        game.Sheets.Length.ShouldBe(sample.Turns.Length + 1);
+    }
+
     [Test]
     public void HandIn_KeepsTheOrdersOnTheirSheetAndOpensTheNextTurn()
     {
@@ -98,6 +116,33 @@ public sealed class BotGameTest
         game.Sheets.Select(sheet => (int)sheet.View.Turn).ShouldBe(Enumerable.Range(0, game.Sheets.Length));
     }
 
+    /// <summary>
+    /// With more than two players the game goes on when the one at the table is defeated.
+    /// </summary>
+    [Test]
+    public void HandIn_OfADefeatedPlayer_LetsTheOthersPlayOn()
+    {
+        MapGeneratorOptions map = MapGeneratorOptions.HomeOnly with { PlayerIds = Maps.PlayerIds(3) };
+        ManualTime time = new();
+        BotGame game = BotGame.Start(map, ["idle", "rules", "rules"], 0, time);
+        while (TakesOrders(game))
+        {
+            game.HandIn();
+        }
+        int defeated = game.Sheets.Length - 1;
+        game.Sheets[^1].View.Standing.IsGameOver.ShouldBeFalse();
+
+        for (int turn = 0; turn < 5; turn++)
+        {
+            game.HandIn();
+        }
+
+        game.Sheets.Length.ShouldBe(defeated + 6);
+        game.Sheets[^1].View.Turn.ShouldBe((ushort)(defeated + 5));
+        time.Pass(TimeSpan.FromSeconds(3));
+        game.Time.ShouldBe(TimeSpan.FromSeconds(3));
+    }
+
     [Test]
     public void Time_StartsAnewWithEveryTurn()
     {
@@ -127,6 +172,18 @@ public sealed class BotGameTest
         time.Pass(TimeSpan.FromHours(1));
 
         game.Time.ShouldBe(TimeSpan.FromSeconds(7));
+    }
+
+    [Test]
+    public void Time_OfAGameTheBotsHaveEnded_IsZero()
+    {
+        ManualTime time = new();
+        BotGame game = BotGame.Start(MapGeneratorOptions.Expansions, ["idle", "rules"], 900, time);
+        TakesOrders(game).ShouldBeFalse();
+
+        time.Pass(TimeSpan.FromHours(1));
+
+        game.Time.ShouldBe(TimeSpan.Zero);
     }
 
     private static BotGame Start(int openTurn) => BotGame.Start(MapGeneratorOptions.Guarded, _bots, openTurn, new ManualTime());

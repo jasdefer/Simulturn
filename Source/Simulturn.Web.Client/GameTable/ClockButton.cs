@@ -1,8 +1,11 @@
+using Simulturn.Core.Rules.Model.State;
+
 namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>What a press on the button of the clock does.</summary>
 public enum ClockPress
 {
+    /// <summary>The player is done with the open turn. A defeated one has no orders to hand in and lets the others play on.</summary>
     HandIn,
 
     /// <summary>An old sheet lies on top: whoever looks at it wants back to the open turn and hands in nothing.</summary>
@@ -27,21 +30,22 @@ public sealed record ClockButton(string Word, ClockPress Press)
     public bool IsDown => Press is ClockPress.Nothing;
 
     /// <param name="turn">The turn of the sheet on top.</param>
-    /// <param name="lastTurn">The turn of the last sheet, the open one while the game runs.</param>
-    /// <param name="takesOrders">Whether the player can still order in the last turn.</param>
+    /// <param name="last">What the player sees on the last sheet, the open turn while the game runs.</param>
     /// <param name="handedIn">Whether the player has just handed in and the button is still down.</param>
-    public static ClockButton Of(int turn, int lastTurn, bool takesOrders, bool handedIn)
+    public static ClockButton Of(int turn, PlayerGameState last, bool handedIn)
     {
         if (handedIn)
         {
             return new ClockButton("Done", ClockPress.Nothing);
         }
-        if (!takesOrders)
+        if (last.Standing.IsGameOver)
         {
             return new ClockButton("Game over", ClockPress.Nothing);
         }
-        return turn == lastTurn
-            ? new ClockButton("End turn", ClockPress.HandIn)
-            : new ClockButton($"Go to turn {lastTurn}", ClockPress.GoToOpenTurn);
+        if (turn != last.Turn)
+        {
+            return new ClockButton($"Go to turn {last.Turn}", ClockPress.GoToOpenTurn);
+        }
+        return new ClockButton(last.Standing.TakesOrders(last.PlayerId) ? "End turn" : "Next turn", ClockPress.HandIn);
     }
 }

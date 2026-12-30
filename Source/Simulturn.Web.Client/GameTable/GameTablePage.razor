@@ -15,9 +15,7 @@
     bots have played it to its end, and you leaf through it. Until the bots have played there is only
     the sheet of the start.
 *@
-<PlayerTable @key="_asked" Sheets="_running?.Sheets ?? _sheets" Time="() => _running?.Time ?? TimeSpan.Zero"
-             OnEntered="@(_running is { } game ? EventCallback.Factory.Create<PlayerSheet>(this, game.Enter) : default)"
-             OnHandedIn="@(_running is { } open ? EventCallback.Factory.Create(this, () => HandIn(open)) : default)" />
+<PlayerTable @key="_asked" Sheets="_running?.Sheets ?? _sheets" Running="@(_running is { } game ? ForTheTable(game) : null)" />
 
 @code {
     private (string? Map, string? Seed, string? Bots, string? Turn)? _asked;
@@ -59,6 +57,14 @@
         {
             _sheets = (await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames)).Sheets(seat);
         }
+    }
+
+    private RunningGame ForTheTable(BotGame game)
+    {
+        return new RunningGame(
+            () => game.Time,
+            EventCallback.Factory.Create<PlayerSheet>(this, game.Enter),
+            EventCallback.Factory.Create(this, () => HandIn(game)));
     }
 
     private static async Task HandIn(BotGame game)

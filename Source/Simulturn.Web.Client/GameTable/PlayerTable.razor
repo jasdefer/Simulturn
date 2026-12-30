@@ -87,10 +87,10 @@
                 }
             </SlipPile>
         </div>
-        @if (OnHandedIn.HasDelegate)
+        @if (Running is not null)
         {
             <div class="clock-place">
-                <ChessClock Time="Time" Word="@Button.Word" IsDown="Button.IsDown" ShortcutKey="Enter" OnPress="PressClock" />
+                <ChessClock Time="Running.Time" Word="@Button.Word" IsDown="Button.IsDown" ShortcutKey="Enter" OnPress="PressClock" />
             </div>
         }
     </div>
@@ -116,23 +116,9 @@
     [Parameter, EditorRequired]
     public ImmutableArray<PlayerSheet> Sheets { get; set; } = [];
 
-    /// <summary>
-    /// An order was entered or taken back: the last sheet as it is now. Whoever holds the sheets puts
-    /// it in the place of the old one. Without it no turn is open, and all sheets are only read.
-    /// </summary>
+    /// <summary>The game the sheets belong to, if it still runs. Without it all sheets are only read, and no clock lies on the table.</summary>
     [Parameter]
-    public EventCallback<PlayerSheet> OnEntered { get; set; }
-
-    /// <summary>
-    /// The player hands in the last sheet as it is. Whoever holds the sheets adds the one of the next
-    /// turn once it is there. Without it no game runs, and no clock lies on the table.
-    /// </summary>
-    [Parameter]
-    public EventCallback OnHandedIn { get; set; }
-
-    /// <summary>The time on the clock, asked for again and again.</summary>
-    [Parameter]
-    public Func<TimeSpan> Time { get; set; } = () => TimeSpan.Zero;
+    public RunningGame? Running { get; set; }
 
     private int LastTurn => Sheets.Length - 1;
 
@@ -144,12 +130,12 @@
     private TurnNumbers Numbers => TurnNumbers.Of(Sheet.View, Sheet.Commands);
 
     // Whether orders can be entered on the sheet on top.
-    private bool IsOpen => OnEntered.HasDelegate && _turn == LastTurn && Sheet.View.Standing.TakesOrders(Sheet.View.PlayerId);
+    private bool IsOpen => Running is not null && _turn == LastTurn && Sheet.View.Standing.TakesOrders(Sheet.View.PlayerId);
 
     // While Shift is held the slip takes back instead of ordering.
     private bool IsRubbing => _shift && IsOpen;
 
-    private ClockButton Button => ClockButton.Of(_turn, LastTurn, Sheets[^1].View.Standing.TakesOrders(Sheets[^1].View.PlayerId), _handedIn);
+    private ClockButton Button => ClockButton.Of(_turn, Sheets[^1].View, _handedIn);
 
     public void Dispose()
     {
@@ -161,7 +147,7 @@
     {
         _players = PlayerLabels.SeenBy(Sheets[0].View.GameSettings, Sheets[0].View.PlayerId);
         // Whoever looks at the open turn goes on to the next one; whoever has leafed back stays there.
-        if (OnEntered.HasDelegate && _turn == _sheetCount - 1 && _turn != LastTurn)
+        if (Running is not null && _turn == _sheetCount - 1 && _turn != LastTurn)
         {
             TurnTo(LastTurn);
         }
@@ -238,7 +224,7 @@
             // Shift takes back, and a key that is held hands in once.
             if (key.Key == "Enter")
             {
-                if (!key.Repeat && !key.ShiftKey && OnHandedIn.HasDelegate)
+                if (!key.Repeat && !key.ShiftKey && Running is not null)
                 {
                     await PressClock();
                 }
@@ -263,7 +249,7 @@
             case ClockPress.HandIn:
                 _handedIn = true;
                 Task down = Task.Delay(ClockButton.TimeDown);
-                await OnHandedIn.InvokeAsync();
+                await Running!.OnHandedIn.InvokeAsync();
                 await down;
                 _handedIn = false;
                 break;
@@ -318,7 +304,7 @@
         }
 
         _pen?.Changes(_chosen!.Value, Sheet.Commands, entered.Sheet.Commands);
-        return OnEntered.InvokeAsync(entered.Sheet);
+        return Running!.OnEntered.InvokeAsync(entered.Sheet);
     }
 
     // A refusal is told until something else is entered or something else lies on the table.

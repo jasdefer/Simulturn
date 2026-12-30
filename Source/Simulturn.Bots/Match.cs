@@ -7,13 +7,14 @@ using Simulturn.Core.Play;
 namespace Simulturn.Bots;
 
 /// <summary>
-/// Plays one game between bots to its end. The engine and the maps do not roll dice, so a match
-/// follows from the settings and the bots alone: the same bots on the same map play the same match.
+/// Plays a game between bots, and lets the bots submit in a game a player without a bot takes part in
+/// (<see cref="SubmitBots"/>). The engine and the maps do not roll dice, so a match follows from the
+/// settings and the bots alone: the same bots on the same map play the same match.
 /// </summary>
 public static class Match
 {
     /// <summary>
-    /// Plays the game of the settings with one bot per player, keyed by player id.
+    /// Plays the game of the settings from its start, with one bot per player, keyed by player id.
     /// Every bot gets the view of its player and nothing else. Whoever wants to look at the game
     /// passes an observer: it gets the start of the game and then the result of every turn, with
     /// the full state and report. The bots never see it.
@@ -22,11 +23,23 @@ public static class Match
     /// <exception cref="InvalidBotCommandsException">A bot issued invalid commands.</exception>
     public static MatchResult Play(GameSettings settings, IReadOnlyDictionary<string, IBot> bots, MatchLimits limits, Action<TurnResult>? onTurn = null)
     {
-        Game game = Game.Start(settings);
-        if (!game.Last.State.PlayerIds.ToHashSet().SetEquals(bots.Keys))
+        return Play(Game.Start(settings), bots, limits, onTurn);
+    }
+
+    /// <summary>
+    /// Plays a game on from the turn it stands at, until it ends or reaches a limit. Whoever holds the
+    /// game can go on with it afterwards. The observer gets the turn the game stands at first. The turn
+    /// limit counts from the start of the game, the stalled turns from here.
+    /// </summary>
+    /// <exception cref="ArgumentException">The bots are not exactly the players of the game.</exception>
+    /// <exception cref="InvalidBotCommandsException">A bot issued invalid commands.</exception>
+    public static MatchResult Play(Game game, IReadOnlyDictionary<string, IBot> bots, MatchLimits limits, Action<TurnResult>? onTurn = null)
+    {
+        ImmutableArray<string> playerIds = game.Last.State.PlayerIds;
+        if (!playerIds.ToHashSet().SetEquals(bots.Keys))
         {
             throw new ArgumentException(
-                $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the settings ({string.Join(", ", settings.PlayerIds)}).",
+                $"The bots ({string.Join(", ", bots.Keys.Order(StringComparer.Ordinal))}) are not the players of the game ({string.Join(", ", playerIds)}).",
                 nameof(bots));
         }
         onTurn?.Invoke(game.Last);
