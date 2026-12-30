@@ -43,11 +43,11 @@ public sealed class BotGame
 
     /// <summary>
     /// A game on the map with one bot of the catalog per seat, named in seat order. The bots play it up
-    /// to the open turn, then the player takes over the first seat. If the game ends before, it is over;
+    /// to the turn to take over at, then the player has the first seat. If the game ends before, it is over;
     /// if the match of the bots ends undecided (<see cref="MatchLimits"/>), the player takes over there.
     /// </summary>
     /// <exception cref="ArgumentException">A name is not in the catalog, or the map has another number of seats.</exception>
-    public static BotGame Start(MapGeneratorOptions map, IReadOnlyList<string> botNames, int openTurn, TimeProvider clock)
+    public static BotGame Start(MapGeneratorOptions map, IReadOnlyList<string> botNames, int takeOverTurn, TimeProvider clock)
     {
         GameSettings settings = DefaultSettings.Create(map);
         string playerId = settings.PlayerIds[0];
@@ -58,7 +58,7 @@ public sealed class BotGame
         // Until then a bot sits there and orders on the sheets as the player does later.
         IBot substitute = new RecordingBot(bots[playerId], (_, commands) => running.Enter(running.Sheets[^1] with { Commands = commands }));
         MatchLimits limits = new();
-        Match.Play(game, bots.SetItem(playerId, substitute), limits with { MaxTurns = (ushort)Math.Min(openTurn, limits.MaxTurns) }, _ => running.AddSheet());
+        Match.Play(game, bots.SetItem(playerId, substitute), limits with { MaxTurns = (ushort)Math.Min(takeOverTurn, limits.MaxTurns) }, _ => running.AddSheet());
 
         running.StartClock();
         return running;

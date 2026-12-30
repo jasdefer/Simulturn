@@ -17,7 +17,7 @@ public sealed class BotGameTest
     [Test]
     public void Start_AtTheFirstTurn_IsOneSheetWithoutOrders()
     {
-        BotGame game = Start(openTurn: 0);
+        BotGame game = Start(takeOverTurn: 0);
 
         PlayerSheet sheet = game.Sheets.ShouldHaveSingleItem();
         sheet.View.Turn.ShouldBe((ushort)0);
@@ -26,7 +26,7 @@ public sealed class BotGameTest
     }
 
     /// <summary>
-    /// The bots play up to the open turn as they do in a game of their own, so the same address shows
+    /// The bots play up to the turn to take over at as they do in a game of their own, so the same address shows
     /// the same turns whether somebody plays on or only leafs through.
     /// </summary>
     [Test]
@@ -34,7 +34,7 @@ public sealed class BotGameTest
     {
         ImmutableArray<PlayerSheet> sample = SampleGame.Play(MapGeneratorOptions.Guarded, _bots).Sheets("Player01");
 
-        BotGame game = Start(openTurn: 20);
+        BotGame game = Start(takeOverTurn: 20);
 
         game.Sheets.Length.ShouldBe(21);
         game.Sheets[^1].Commands.ShouldBeEmpty();
@@ -50,7 +50,7 @@ public sealed class BotGameTest
     {
         SampleGame sample = SampleGame.Play(MapGeneratorOptions.Guarded, _bots);
 
-        BotGame game = Start(openTurn: sample.LastTurn + 10);
+        BotGame game = Start(takeOverTurn: sample.LastTurn + 10);
 
         game.Sheets.Length.ShouldBe(sample.Turns.Length);
         TakesOrders(game).ShouldBeFalse();
@@ -78,7 +78,7 @@ public sealed class BotGameTest
     [Test]
     public void HandIn_KeepsTheOrdersOnTheirSheetAndOpensTheNextTurn()
     {
-        BotGame game = Start(openTurn: 0);
+        BotGame game = Start(takeOverTurn: 0);
         PlayerSheet sheet = game.Sheets[^1];
         Hexagon home = sheet.View.PlayerState.Compounds.Keys.Single();
         game.Enter(Ordering.Order(sheet, home, Unit.Dot).Sheet);
@@ -186,7 +186,7 @@ public sealed class BotGameTest
         game.Time.ShouldBe(TimeSpan.Zero);
     }
 
-    private static BotGame Start(int openTurn) => BotGame.Start(MapGeneratorOptions.Guarded, _bots, openTurn, new ManualTime());
+    private static BotGame Start(int takeOverTurn) => BotGame.Start(MapGeneratorOptions.Guarded, _bots, takeOverTurn, new ManualTime());
 
     private static bool TakesOrders(BotGame game) => game.Sheets[^1].View.Standing.TakesOrders("Player01");
 

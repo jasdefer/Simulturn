@@ -10,10 +10,10 @@
 
 @*
     Holds the game and hands the table the sheets of its player, nothing else. The address says which
-    game it is (SampleGameChoice), and you sit on the first seat. With a turn in the address a game
-    runs against the bots: they play it up to that turn, and you go on from there. Without one the
-    bots have played it to its end, and you leaf through it. Until the bots have played there is only
-    the sheet of the start.
+    game it is (GameAddress), and you sit on the first seat. With a turn in the address a game runs
+    against the bots: they play it up to that turn, and you go on from there. Without one the bots
+    have played it to its end, and you leaf through it. Until the bots have played there is only the
+    sheet of the start.
 *@
 <PlayerTable @key="_asked" Sheets="_running?.Sheets ?? _sheets" Running="@(_running is { } game ? ForTheTable(game) : null)" />
 
@@ -32,30 +32,30 @@
     public string? BotNames { get; set; }
 
     [SupplyParameterFromQuery(Name = "turn")]
-    public string? OpenTurn { get; set; }
+    public string? TakeOverTurn { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_asked == (MapName, Seed, BotNames, OpenTurn))
+        if (_asked == (MapName, Seed, BotNames, TakeOverTurn))
         {
             return;
         }
 
-        _asked = (MapName, Seed, BotNames, OpenTurn);
+        _asked = (MapName, Seed, BotNames, TakeOverTurn);
         _running = null;
-        SampleGameChoice choice = SampleGameChoice.Of(MapName, Seed, BotNames, OpenTurn);
-        GameSettings settings = DefaultSettings.Create(choice.Map);
+        GameAddress address = GameAddress.Of(MapName, Seed, BotNames, TakeOverTurn);
+        GameSettings settings = DefaultSettings.Create(address.Map);
         string seat = settings.PlayerIds[0];
         _sheets = [PlayerSheet.After(null, Game.Start(settings).View(seat), ImmutableDictionary<Hexagon, Command>.Empty)];
 
-        if (choice.OpenTurn is { } turn)
+        if (address.TakeOverTurn is { } turn)
         {
             await LetTheBrowserDraw();
-            _running = BotGame.Start(choice.Map, choice.BotNames, turn, TimeProvider.System);
+            _running = BotGame.Start(address.Map, address.BotNames, turn, TimeProvider.System);
         }
         else
         {
-            _sheets = (await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames)).Sheets(seat);
+            _sheets = (await SampleGame.PlayAfterDrawing(address.Map, address.BotNames)).Sheets(seat);
         }
     }
 
