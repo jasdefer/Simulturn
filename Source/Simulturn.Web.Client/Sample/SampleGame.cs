@@ -7,13 +7,14 @@ using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
+using Simulturn.Web.Client.Computing;
 using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Sample;
 
 /// <summary>
-/// A game between bots, played to its end to have turns to look at, the placeholder for every
-/// later game. It holds the whole game; a table gets the <see cref="Sheets"/> of one player.
+/// A game between bots, played to its end to have turns to look at. It holds the whole game; a
+/// table gets the <see cref="Sheets"/> of one player.
 /// </summary>
 /// <param name="Turns">The full state and the report of every turn, the start first, so the place of a turn is its number.</param>
 /// <param name="Submissions">
@@ -44,21 +45,16 @@ public sealed record SampleGame(
     }
 
     /// <summary>
-    /// The game as the player has it while the turn is open: the sheets up to the turn, the last one
-    /// without the orders that were given on it. A turn after the end is the last one.
-    /// </summary>
-    public ImmutableArray<PlayerSheet> SheetsAt(string playerId, int openTurn)
-    {
-        ImmutableArray<PlayerSheet> sheets = Sheets(playerId)[..(Math.Min(openTurn, LastTurn) + 1)];
-        return sheets.SetItem(sheets.Length - 1, sheets[^1] with { Commands = ImmutableDictionary<Hexagon, Command>.Empty });
-    }
-
-    /// <summary>
     /// Plays the map with one bot of the catalog per seat, named in seat order. The seed of the map
     /// is the seed of the settings, so it gives the bots their dice too.
     /// </summary>
     /// <exception cref="ArgumentException">A name is not in the catalog, or the map has another number of seats.</exception>
-    public static SampleGame Play(MapGeneratorOptions map, IReadOnlyList<string> botNames)
+    public static Task<SampleGame> Play(MapGeneratorOptions map, IReadOnlyList<string> botNames, TimeProvider clock)
+    {
+        return LongComputation.Run(() => PlayToTheEnd(map, botNames), clock);
+    }
+
+    private static SampleGame PlayToTheEnd(MapGeneratorOptions map, IReadOnlyList<string> botNames)
     {
         GameSettings settings = DefaultSettings.Create(map);
         var submissions = ImmutableDictionary.CreateBuilder<(ushort Turn, string PlayerId), ImmutableDictionary<Hexagon, Command>>();
@@ -70,15 +66,5 @@ public sealed record SampleGame(
         ImmutableArray<TurnResult>.Builder turns = ImmutableArray.CreateBuilder<TurnResult>();
         MatchResult result = Match.Play(settings, bots, new MatchLimits(), turns.Add);
         return new SampleGame(turns.ToImmutable(), submissions.ToImmutable(), result);
-    }
-
-    /// <summary>
-    /// Plays like <see cref="Play"/>, but lets the browser draw first: the game blocks its only
-    /// thread, so whatever the page shows meanwhile has to be on the screen before it starts.
-    /// </summary>
-    public static async Task<SampleGame> PlayAfterDrawing(MapGeneratorOptions map, IReadOnlyList<string> botNames)
-    {
-        await Task.Delay(50);
-        return Play(map, botNames);
     }
 }

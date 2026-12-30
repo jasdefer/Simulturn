@@ -34,6 +34,7 @@ flowchart TD
     subgraph ui ["Neue UI"]
         game-persistence["Spielstände speichern und wiederherstellen"]
         games-coordinator["Ein Spieler kann seine Befehle nicht allein abgeben"]
+        ui-bot-worker["Die Seite steht still, während ein Bot rechnet"]
         ui-concept["UI-Konzept erarbeiten"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-hotkeys["Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern"]
@@ -49,7 +50,7 @@ flowchart TD
         ui-style-base["Stil-Grundlage und Rahmen der App"]
         ui-table["Den Tisch als Oberfläche des Spiels entwerfen"]
         ui-table-block["Auf dem Tisch liegt kein Block für die Karte"]
-        ui-table-chess-clock["Niemand sieht, wer schon abgegeben hat"]
+        ui-table-chess-clock["Man kann nicht abgeben und sieht nicht, wer es schon hat"]
         ui-table-closeup["Ein Ding auf dem Tisch lässt sich nicht genauer ansehen"]
         ui-table-field-slip["Was auf einem Feld steht, zeigt sein Zettel"]
         ui-table-logbook["Was in den Zügen geschah, steht im Logbuch"]
@@ -57,6 +58,7 @@ flowchart TD
         ui-table-player-cards["Von einem Spieler sieht man nur seine Stiftfarbe"]
         ui-table-sample-game["Der Block zeigt nur den Start einer Karte"]
         ui-table-turn-note["Zug und Matter stehen neben dem Block"]
+        ui-waiting["Beim Warten auf den Gegner ist nicht klar, dass man fertig ist"]
         ui-watch["Einem Spiel zwischen zwei Bots zuschauen"]
     end
     upgrade-concept["Upgrade-Konzept erarbeiten"]
@@ -80,6 +82,7 @@ flowchart TD
     turn-report --> turn-result
     ui --> engine-rules-for-clients
     ui --> upgrade-concept
+    ui-bot-worker --> ui-table-chess-clock
     ui-first-game --> ui-movement
     ui-first-game --> ui-orders
     ui-first-game --> ui-seat-view
@@ -106,6 +109,8 @@ flowchart TD
     ui-table-block --> ui-map-overview
     ui-table-block --> ui-table
     ui-table-block --> ui-table-material
+    ui-table-chess-clock --> ui-movement
+    ui-table-chess-clock --> ui-orders
     ui-table-chess-clock --> ui-table-block
     ui-table-chess-clock --> ui-table-sample-game
     ui-table-closeup --> ui-table-block
@@ -119,6 +124,7 @@ flowchart TD
     ui-table-sample-game --> ui-map-overview
     ui-table-sample-game --> ui-table-block
     ui-table-turn-note --> ui-table-sample-game
+    ui-waiting --> ui-table-chess-clock
     ui-watch --> games-coordinator
     ui-watch --> ui-map-overview
     ui-watch --> ui-style-base

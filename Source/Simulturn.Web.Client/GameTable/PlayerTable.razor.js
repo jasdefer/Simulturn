@@ -20,18 +20,22 @@ export function listen(table) {
     };
     window.addEventListener('blur', left);
 
-    // On a button or a link the space bar belongs to it, elsewhere to the table and not to the scrolling of the page.
+    // On a button or a link the space bar and Enter belong to it, elsewhere to the table and not to the scrolling of the page.
     // A held Shift is told once, not again and again.
     table.addEventListener('keydown', key => {
         if (key.key === 'Shift' && key.repeat) {
             key.stopPropagation();
         }
-        if (key.code !== 'Space') {
+        if (key.code !== 'Space' && key.key !== 'Enter') {
             return;
         }
-        if (key.target.closest('button, a, dialog')) {
-            key.stopPropagation();
-        } else {
+        if (!key.target.closest('button, a, dialog')) {
+            key.preventDefault();
+            return;
+        }
+        key.stopPropagation();
+        // The browser clicks a button again and again while Enter is held on it, but a key that is held counts once.
+        if (key.repeat && key.target.closest('button')) {
             key.preventDefault();
         }
     });

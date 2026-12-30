@@ -9,18 +9,18 @@
 <PageTitle>Game</PageTitle>
 
 @*
-    Holds the game and hands the table the sheets of its player, nothing else. No game runs yet: it
-    is a game between bots that was played to its end, and the address says which one
-    (SampleGameChoice). You sit on the first seat. With a turn in the address the game stands at that
-    turn, and you enter its orders; nobody resolves it. Until the game is played there is only the
-    sheet of its start.
+    Holds the game and hands the table the sheets of its player, nothing else. The address says which
+    game it is (GameAddress), and you sit on the first seat. With a turn in the address a game runs
+    against the bots: they play it up to that turn, and you go on from there. Without one the bots
+    have played it to its end, and you leaf through it. Until the bots have played there is only the
+    sheet of the start.
 *@
-<PlayerTable @key="_asked" Sheets="_sheets" OnEntered="@(_open ? EventCallback.Factory.Create<PlayerSheet>(this, Enter) : default)" />
+<PlayerTable @key="_asked" Sheets="_running?.Sheets ?? _sheets" Running="@(_running is { } game ? ForTheTable(game) : null)" />
 
 @code {
     private (string? Map, string? Seed, string? Bots, string? Turn)? _asked;
     private ImmutableArray<PlayerSheet> _sheets = [];
-    private bool _open;
+    private BotGame? _running;
 
     [SupplyParameterFromQuery(Name = "map")]
     public string? MapName { get; set; }
@@ -32,29 +32,38 @@
     public string? BotNames { get; set; }
 
     [SupplyParameterFromQuery(Name = "turn")]
-    public string? OpenTurn { get; set; }
+    public string? TakeOverTurn { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
-        if (_asked == (MapName, Seed, BotNames, OpenTurn))
+        if (_asked == (MapName, Seed, BotNames, TakeOverTurn))
         {
             return;
         }
 
-        _asked = (MapName, Seed, BotNames, OpenTurn);
-        _open = false;
-        SampleGameChoice choice = SampleGameChoice.Of(MapName, Seed, BotNames, OpenTurn);
-        GameSettings settings = DefaultSettings.Create(choice.Map);
+        _asked = (MapName, Seed, BotNames, TakeOverTurn);
+        _running = null;
+        GameAddress address = GameAddress.Of(MapName, Seed, BotNames, TakeOverTurn);
+        GameSettings settings = DefaultSettings.Create(address.Map);
         string seat = settings.PlayerIds[0];
         _sheets = [PlayerSheet.After(null, Game.Start(settings).View(seat), ImmutableDictionary<Hexagon, Command>.Empty)];
 
-        SampleGame game = await SampleGame.PlayAfterDrawing(choice.Map, choice.BotNames);
-        _sheets = choice.OpenTurn is { } turn ? game.SheetsAt(seat, turn) : game.Sheets(seat);
-        _open = choice.OpenTurn is not null;
+        if (address.TakeOverTurn is { } turn)
+        {
+            _running = await BotGame.Start(address.Map, address.BotNames, turn, TimeProvider.System);
+        }
+        else
+        {
+            _sheets = (await SampleGame.Play(address.Map, address.BotNames, TimeProvider.System)).Sheets(seat);
+        }
     }
 
-    private void Enter(PlayerSheet sheet)
+    private RunningGame ForTheTable(BotGame game)
     {
-        _sheets = _sheets.SetItem(_sheets.Length - 1, sheet);
+        return new RunningGame(
+            game.IsHandedIn,
+            () => game.Time,
+            EventCallback.Factory.Create<PlayerSheet>(this, game.Enter),
+            EventCallback.Factory.Create(this, game.HandIn));
     }
 }

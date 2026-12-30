@@ -45,7 +45,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 4. [[ui-table-player-cards]]: die Spielerkarten.
 5. [[ui-table-closeup]]: die Nahansicht.
 6. [[ui-table-logbook]]: das Logbuch.
-7. [[ui-table-chess-clock]]: die Schachuhr.
+7. [[ui-table-chess-clock]]: die Schachuhr und das Abgeben, mit einem laufenden Spiel gegen den Regelbot (erweitert am 2026-12-29). Beides ist seit dem 2026-12-29 da, mit der analogen Uhr; es fehlen die digitale, die hochgehobene Ansicht und das Geräusch.
 8. [[ui-map-views]]: der Ring und die Matter unter den Einheiten auf der Karte, dazu die Ansicht Matter an Klebezetteln. Erledigt am 2026-12-28, die Ansicht Units entfällt.
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
 10. [[ui-map-unseen]]: auch leere und nie gesehene Felder schraffieren. Angelegt am 2026-12-28.
@@ -54,6 +54,8 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 13. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
 14. [[ui-hotkeys]]: Tasten für alles, was noch keine hat, und eine Seite zum Ändern. Vorschlag vom 2026-12-29. Die sechs Richtungen gehören dem Bewegen (12.).
 15. [[ui-orders-drawn]]: eine Bestellung wird gezeichnet und wegradiert, zu sehen und zu hören. Erledigt am 2026-12-29.
+16. [[ui-waiting]]: der Hinweis beim Warten und das Zurücknehmen einer Abgabe. Angelegt am 2026-12-29, erst nötig mit einem Gegner, auf den man wartet.
+17. [[ui-bot-worker]]: Bots rechnen im Hintergrund, in einem Web Worker. Angelegt am 2026-12-30.
 
 Noch nicht angelegt, was danach kommt:
 

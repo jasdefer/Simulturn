@@ -136,7 +136,7 @@ public sealed class RandomBotTest
     }
 
     [Test]
-    [MethodDataSource(typeof(MatchCases), nameof(MatchCases.MapTypes))]
+    [MethodDataSource(typeof(MapCases), nameof(MapCases.MapTypes))]
     public void MirrorMatch_IssuesOnlyValidCommandsOnEveryMapType(MapType map)
     {
         MatchLimits limits = new() { MaxTurns = 300 };

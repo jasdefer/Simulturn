@@ -8,14 +8,15 @@ Cards grouped into columns by `status`.
 - [Geht etwas schief, erfährt es niemand](../workdown-items/logging.md)
 - [Die Zusammensetzung einer gegnerischen Armee erfährt man nur im Kampf](../workdown-items/reconnaissance.md)
 - [Niemand kann sagen, wer in einem Zustand vorne liegt](../workdown-items/state-evaluation.md)
+- [Die Seite steht still, während ein Bot rechnet](../workdown-items/ui-bot-worker.md)
 - [Ein ganzes Spiel gegen den Regelbot](../workdown-items/ui-first-game.md)
 - [Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern](../workdown-items/ui-hotkeys.md)
 - [Ein leeres Feld sieht erkundet und unerkundet gleich aus](../workdown-items/ui-map-unseen.md)
 - [Vor dem Abgeben sieht man nicht, was bestellt und was offen ist](../workdown-items/ui-orders-overview.md)
 - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md)
-- [Niemand sieht, wer schon abgegeben hat](../workdown-items/ui-table-chess-clock.md)
 - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md)
 - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md)
+- [Beim Warten auf den Gegner ist nicht klar, dass man fertig ist](../workdown-items/ui-waiting.md)
 - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
 - [Es gibt nur drei gleichartige Upgrades](../workdown-items/upgrade-variety.md)
@@ -24,6 +25,7 @@ Cards grouped into columns by `status`.
 ## in_progress
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Neue UI](../workdown-items/ui.md)
+- [Man kann nicht abgeben und sieht nicht, wer es schon hat](../workdown-items/ui-table-chess-clock.md)
 
 ## done
 - [AI-Gegner spielen zu schwach](../workdown-items/ai-opponents-too-weak.md)
