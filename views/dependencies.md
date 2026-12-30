@@ -36,6 +36,7 @@ flowchart TD
         games-coordinator["Ein Spieler kann seine Befehle nicht allein abgeben"]
         ui-bot-worker["Die Seite steht still, während ein Bot rechnet"]
         ui-concept["UI-Konzept erarbeiten"]
+        ui-field-harvest["Man sieht nicht, wie viele Dots auf einem Feld ernten können"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-hotkeys["Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern"]
         ui-map-overview["Die Karte zeigt keinen Spielzustand"]
@@ -56,6 +57,7 @@ flowchart TD
         ui-table-logbook["Was in den Zügen geschah, steht im Logbuch"]
         ui-table-material["Tisch und Papier sehen wie Material aus"]
         ui-table-player-cards["Von einem Spieler sieht man nur seine Stiftfarbe"]
+        ui-table-rule-sheet["Die Regeln eines Spiels stehen nirgends in der App"]
         ui-table-sample-game["Der Block zeigt nur den Start einer Karte"]
         ui-table-turn-note["Zug und Matter stehen neben dem Block"]
         ui-waiting["Beim Warten auf den Gegner ist nicht klar, dass man fertig ist"]
@@ -83,6 +85,8 @@ flowchart TD
     ui --> engine-rules-for-clients
     ui --> upgrade-concept
     ui-bot-worker --> ui-table-chess-clock
+    ui-field-harvest --> ui-orders
+    ui-field-harvest --> ui-table-field-slip
     ui-first-game --> ui-movement
     ui-first-game --> ui-orders
     ui-first-game --> ui-seat-view
@@ -121,6 +125,7 @@ flowchart TD
     ui-table-material --> ui-table
     ui-table-player-cards --> ui-seat-view
     ui-table-player-cards --> ui-table-sample-game
+    ui-table-rule-sheet --> ui-table-closeup
     ui-table-sample-game --> ui-map-overview
     ui-table-sample-game --> ui-table-block
     ui-table-turn-note --> ui-table-sample-game

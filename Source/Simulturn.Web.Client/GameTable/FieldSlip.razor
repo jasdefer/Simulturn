@@ -1,9 +1,10 @@
 @using Simulturn.Web.Client.Sheets
 @*
     The slip of a field: how old the knowledge of it is, who has what on it, what is on its way, and
-    the matter left. What there is nothing of is left out. Your own part starts with the strip that
-    orders, if the turn is open, and directly below stands what comes, so an order appears where it
-    was given. Once some of your units leave, a table of who goes where takes the place of their list.
+    the matter left, with how many harvest it if the field is yours. What there is nothing of is left
+    out. Your own part starts with the strip that orders, if the turn is open, and directly below stands
+    what comes, so an order appears where it was given. Once some of your units leave, a table of who
+    goes where takes the place of their list.
 *@
 <div class="slip-content">
     <SeenLast What="Field" Seen="Field.Seen" />
@@ -108,6 +109,13 @@
         <div class="matter">
             <span>Matter</span>
             <span class="number @(Field.Matter > 0 ? "marked-matter" : "")">@Field.Matter</span>
+        </div>
+    }
+    @foreach (FieldHarvest harvest in Field.Owners.Select(owner => owner.Harvest).OfType<FieldHarvest>())
+    {
+        <div class="harvest">
+            <span>Harvesting</span>
+            <span class="number" data-pen="value">@harvest.Harvesters / @harvest.Capacity</span>
         </div>
     }
 </div>
