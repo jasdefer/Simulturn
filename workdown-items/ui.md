@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: in_progress
 created: 2026-10-14
-updated: 2026-12-29
+updated: 2026-12-30
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -56,6 +56,10 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 15. [[ui-orders-drawn]]: eine Bestellung wird gezeichnet und wegradiert, zu sehen und zu hören. Erledigt am 2026-12-29.
 16. [[ui-waiting]]: der Hinweis beim Warten und das Zurücknehmen einer Abgabe. Angelegt am 2026-12-29, erst nötig mit einem Gegner, auf den man wartet.
 17. [[ui-bot-worker]]: Bots rechnen im Hintergrund, in einem Web Worker. Angelegt am 2026-12-30.
+18. [[ui-field-harvest]]: auf dem Zettel eines Feldes steht, wie viele Dots ernten und wie viele es höchstens können. Angelegt am 2026-12-30.
+19. [[ui-table-rule-sheet]]: ein Regelblatt mit den Settings des Spiels. Angelegt am 2026-12-30.
+
+Als Nächstes, nach dem ersten eigenen Spiel gegen `rules` (Stand 2026-12-30): [[ui-field-harvest]], [[ui-map-unseen]], [[ui-table-rule-sheet]], [[ui-table-logbook]], dann [[ui-first-game]].
 
 Noch nicht angelegt, was danach kommt:
 

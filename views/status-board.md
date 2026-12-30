@@ -16,6 +16,7 @@ Cards grouped into columns by `status`.
 - [Den Tisch als Oberfläche des Spiels entwerfen](../workdown-items/ui-table.md)
 - [Was in den Zügen geschah, steht im Logbuch](../workdown-items/ui-table-logbook.md)
 - [Von einem Spieler sieht man nur seine Stiftfarbe](../workdown-items/ui-table-player-cards.md)
+- [Die Regeln eines Spiels stehen nirgends in der App](../workdown-items/ui-table-rule-sheet.md)
 - [Beim Warten auf den Gegner ist nicht klar, dass man fertig ist](../workdown-items/ui-waiting.md)
 - [Einem Spiel zwischen zwei Bots zuschauen](../workdown-items/ui-watch.md)
 - [Spieler starten alle mit denselben Voraussetzungen](../workdown-items/upgrade-draft.md)
@@ -25,6 +26,7 @@ Cards grouped into columns by `status`.
 ## in_progress
 - [Jede Strategie eines Bots ist von Hand geschrieben](../workdown-items/search-bot.md)
 - [Neue UI](../workdown-items/ui.md)
+- [Man sieht nicht, wie viele Dots auf einem Feld ernten können](../workdown-items/ui-field-harvest.md)
 - [Man kann nicht abgeben und sieht nicht, wer es schon hat](../workdown-items/ui-table-chess-clock.md)
 
 ## done

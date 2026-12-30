@@ -3,6 +3,7 @@ id: ui-map-unseen
 title: Ein leeres Feld sieht erkundet und unerkundet gleich aus
 status: todo
 created: 2026-12-28
+updated: 2026-12-30
 parent: ui
 depends_on:
 - ui-seat-view
@@ -10,6 +11,8 @@ depends_on:
 ## Problem
 
 Die Karte schraffiert, was man nicht mehr sieht, aber nur, wo sie auch etwas zeigt ([[ui-seat-view]]). Ein leeres Feld bleibt leeres Papier, egal ob man es gerade sieht, vor 20 Zügen gesehen hat oder noch nie. Dort kann längst ein Gegner stehen. Nur der Zettel des Feldes sagt, wann es zuletzt gesehen wurde.
+
+Beim ersten eigenen Spiel gegen `rules` hat genau das gefehlt (2026-12-30): Man will drei Arten von Feldern unterscheiden, gerade in Sicht, früher gesehen und noch nie gesehen. Das Item ist deshalb vorgezogen.
 
 Das `t−30` auf dem Start eines Gegners führt auch in die Irre: Es klingt nach „vor 30 Zügen gesehen“, dabei hat man die Einheiten nie gesehen und kennt sie nur vom Start der Karte.
 
