@@ -61,18 +61,15 @@
                 @if (_chosen is { } hexagon)
                 {
                     KnownField field = KnownField.Of(Sheet, hexagon);
-                    FieldHarvest? harvest = FieldHarvest.Of(Sheet, hexagon);
-                    EventCallback<Orderable> onTakeBack = IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default;
                     <Closeup Label="the field">
                         <Small>
                             <div class="field-slip">
-                                @* Another field is another slip: nothing that still moves on the old one goes over to it. *@
-                                <FieldSlip @key="hexagon" Field="field" Players="_players" Harvest="harvest" Strip="StripOf(hexagon, IsRubbing)" Moves="MovesOf(field, IsRubbing)" OnTakeBack="onTakeBack" Rubbing="IsRubbing" />
+                                @SlipOf(field, IsRubbing)
                             </div>
                         </Small>
                         <Large>
                             @* What is lifted hears no keys, so Shift does nothing there. *@
-                            <FieldDetails Field="field" Players="_players" Harvest="harvest" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Strip="StripOf(hexagon, rubbing: false)" Moves="MovesOf(field, rubbing: false)" OnTakeBack="onTakeBack" />
+                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Slip="SlipOf(field, rubbing: false)" />
                         </Large>
                     </Closeup>
                 }
@@ -329,6 +326,14 @@
     }
 
     private IReadOnlyList<FieldArrow> Preview(FieldPull pull) => ArrowsOf(KnownField.All(Moving.Pull(Sheet, pull).Sheet));
+
+    // Another field is another slip (@key): nothing that still moves on the old one goes over to it.
+    private RenderFragment SlipOf(KnownField field, bool rubbing)
+    {
+        return @<FieldSlip @key="field.Hexagon" Field="field" Players="_players"
+                           Strip="StripOf(field.Hexagon, rubbing)" Moves="MovesOf(field, rubbing)" Rubbing="rubbing"
+                           OnTakeBack="@(IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default)" />;
+    }
 
     private RenderFragment? MovesOf(KnownField field, bool rubbing)
     {

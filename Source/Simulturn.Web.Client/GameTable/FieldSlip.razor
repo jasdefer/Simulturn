@@ -111,11 +111,11 @@
             <span class="number @(Field.Matter > 0 ? "marked-matter" : "")">@Field.Matter</span>
         </div>
     }
-    @if (Harvest is not null)
+    @foreach (FieldHarvest harvest in Field.Owners.Select(owner => owner.Harvest).OfType<FieldHarvest>())
     {
         <div class="harvest">
             <span>Harvesting</span>
-            <span class="number" data-pen="value">@Harvest.Harvesters / @Harvest.Capacity</span>
+            <span class="number" data-pen="value">@harvest.Harvesters / @harvest.Capacity</span>
         </div>
     }
 </div>
@@ -126,10 +126,6 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
-
-    /// <summary>Who harvests on the field, if it is one of yours with matter left.</summary>
-    [Parameter, EditorRequired]
-    public FieldHarvest? Harvest { get; set; }
 
     /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
     [Parameter]

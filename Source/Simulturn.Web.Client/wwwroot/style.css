@@ -790,7 +790,6 @@ button.slip-order:hover {
     your pen. While the turn is open (.move-table-open) a number is a button that brings one more there.
 */
 .move-table {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(22px, 1fr) repeat(calc(var(--arrows) + 1), minmax(0, 3rem));
     align-items: center;
@@ -1395,6 +1394,11 @@ button.move-cell:enabled:hover {
     width: var(--kept-width);
     pointer-events: none;
     white-space: nowrap;
+}
+
+/* The old number waits for the pen in its own line, which an order above it may move. */
+:has(> [data-pen="value"]) {
+    position: relative;
 }
 
 /* The slip makes room for a line, and closes the gap again. */

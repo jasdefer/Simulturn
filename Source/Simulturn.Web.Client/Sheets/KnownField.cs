@@ -57,7 +57,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             [
                 Guard(start.NeutralArmy, units.Value.GetValueOrDefault(Neutral.Id)),
                 .. view.PlayerIds.Select(playerId => playerId == view.PlayerId
-                    ? Everything(view.GameSettings, view.Turn, playerId, view.PlayerState, hexagon) with { Orders = FieldOrders.Of(sheet, hexagon) }
+                    ? Everything(view.GameSettings, view.Turn, playerId, view.PlayerState, hexagon, FieldOrders.Of(sheet, hexagon), matter.Value)
                     : new FieldOwner(playerId)
                     {
                         UnitsOfUnknownType = units.Value.GetValueOrDefault(playerId),
@@ -77,14 +77,15 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
     /// </summary>
     public static KnownField Of(GameState state, Hexagon hexagon)
     {
+        int matter = state.RemainingMatter.GetValueOrDefault(hexagon);
         return new KnownField(
             hexagon,
             Present(
             [
                 new FieldOwner(Neutral.Id) { Units = state.NeutralArmies.GetValueOrDefault(hexagon, Army.Empty) },
-                .. state.PlayerIds.Select(playerId => Everything(state.GameSettings, state.Turn, playerId, state.PlayerStates[playerId], hexagon))
+                .. state.PlayerIds.Select(playerId => Everything(state.GameSettings, state.Turn, playerId, state.PlayerStates[playerId], hexagon, FieldOrders.None, matter))
             ]),
-            state.RemainingMatter.GetValueOrDefault(hexagon),
+            matter,
             state.GameSettings.HexagonSettings[hexagon].Matter,
             new InSight(),
             new InSight(),
@@ -102,9 +103,9 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             : new FieldOwner(Neutral.Id) { UnitsOfUnknownType = units };
     }
 
-    private static FieldOwner Everything(GameSettings settings, ushort turn, string playerId, PlayerState player, Hexagon hexagon)
+    private static FieldOwner Everything(GameSettings settings, ushort turn, string playerId, PlayerState player, Hexagon hexagon, FieldOrders orders, int matter)
     {
-        return new FieldOwner(playerId)
+        FieldOwner owner = new(playerId)
         {
             Units = player.Armies.GetValueOrDefault(hexagon, Army.Empty),
             Buildings = player.Compounds.GetValueOrDefault(hexagon, Compound.Empty),
@@ -128,8 +129,10 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             ],
             Research = player.Researches.TryGetValue(hexagon, out Research research)
                 ? PendingOrder.Of(turn, research.Upgrade, 1, research.CompletionTurn, ResearchDuration(settings, player, research.Upgrade))
-                : null
+                : null,
+            Orders = orders
         };
+        return owner with { Harvest = FieldHarvest.Of(settings, hexagon, owner, matter) };
     }
 
     private static int ResearchDuration(GameSettings settings, PlayerState player, Upgrade upgrade)
@@ -166,6 +169,11 @@ public sealed record FieldOwner(string PlayerId)
     /// </summary>
     public FieldOrders Orders { get; init; } = FieldOrders.None;
 
+    /// <summary>
+    /// Who of the owner harvests there, or null where it cannot. Never known of an opponent: its units are only counted.
+    /// </summary>
+    public FieldHarvest? Harvest { get; init; }
+
     public bool IsEmpty => UnitCount == 0 && Buildings.IsEmpty && Trainings.IsEmpty && Constructions.IsEmpty && Research is null && Orders.IsEmpty;
 
     /// <summary>All units that stand there, whether their types are known or not.</summary>
@@ -181,8 +189,10 @@ public sealed record FieldOwner(string PlayerId)
     /// <summary>The units that leave with the orders of this turn. They stand there until it is over.</summary>
     public Army UnitsLeaving => Orders.Movements.Select(movement => movement.Army).Sum();
 
+    public Compound BuildingsOrdered => Total(Orders.Constructions);
+
     /// <summary>The buildings the owner gets there: under construction or ordered.</summary>
-    public Compound BuildingsComing => BuildingsInConstruction + Total(Orders.Constructions);
+    public Compound BuildingsComing => BuildingsInConstruction + BuildingsOrdered;
 
     private static Army Total(ImmutableArray<PendingOrder<Unit>> trainings)
     {

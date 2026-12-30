@@ -5,7 +5,6 @@ using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
-using Simulturn.Web.Client.GameTable;
 using Simulturn.Web.Client.Sheets;
 
 namespace Simulturn.Web.Client.Test;
@@ -22,19 +21,19 @@ public sealed class FieldHarvestTest
     [Test]
     public void Of_AFieldWithAPlane_CountsTheDotsAndTellsTheLimit()
     {
-        FieldHarvest.Of(Sheet(dots: 5), _home).ShouldBe(new FieldHarvest(5, 12));
+        HarvestOf(Sheet(dots: 5), _home).ShouldBe(new FieldHarvest(5, 12));
     }
 
     [Test]
     public void Of_MoreDotsThanTheLimit_StaysAtTheLimit()
     {
-        FieldHarvest.Of(Sheet(dots: 15), _home).ShouldBe(new FieldHarvest(12, 12));
+        HarvestOf(Sheet(dots: 15), _home).ShouldBe(new FieldHarvest(12, 12));
     }
 
     [Test]
     public void Of_AFieldWithoutADot_TellsTheLimit()
     {
-        FieldHarvest.Of(Sheet(dots: 0), _home).ShouldBe(new FieldHarvest(0, 12));
+        HarvestOf(Sheet(dots: 0), _home).ShouldBe(new FieldHarvest(0, 12));
     }
 
     [Test]
@@ -45,7 +44,7 @@ public sealed class FieldHarvestTest
     {
         PlayerSheet sheet = Ordered(Sheet(dots), new CommandsBuilder().Construct(_home, Compound.FromBuilding(Building.Axis, 1)));
 
-        FieldHarvest.Of(sheet, _home).ShouldBe(new FieldHarvest(harvesters, 12));
+        HarvestOf(sheet, _home).ShouldBe(new FieldHarvest(harvesters, 12));
     }
 
     [Test]
@@ -53,7 +52,7 @@ public sealed class FieldHarvestTest
     {
         PlayerSheet sheet = Ordered(Sheet(dots: 5), new CommandsBuilder().Train(_home, Army.FromUnit(Unit.Dot, 1)));
 
-        FieldHarvest.Of(sheet, _home).ShouldBe(new FieldHarvest(5, 12));
+        HarvestOf(sheet, _home).ShouldBe(new FieldHarvest(5, 12));
     }
 
     [Test]
@@ -61,7 +60,7 @@ public sealed class FieldHarvestTest
     {
         PlayerSheet sheet = Ordered(Sheet(dots: 5), new CommandsBuilder().Move(_home, _free, Army.FromUnit(Unit.Dot, 2)));
 
-        FieldHarvest.Of(sheet, _home).ShouldBe(new FieldHarvest(5, 12));
+        HarvestOf(sheet, _home).ShouldBe(new FieldHarvest(5, 12));
     }
 
     [Test]
@@ -70,9 +69,27 @@ public sealed class FieldHarvestTest
         PlayerSheet sheet = Last(State(dots: 5).WithPlayer(Player, player => player with { Armies = player.Armies.Add(_free, new Army() { Dot = 3 }) }));
 
         sheet.Knowledge.Matter(_free).Value.ShouldBeGreaterThan(0);
-        FieldHarvest.Of(sheet, _free).ShouldBeNull();
-        sheet.Knowledge.Buildings(_opponentHome).Value[Opponent].Plane.ShouldBe((short)1);
-        FieldHarvest.Of(sheet, _opponentHome).ShouldBeNull();
+        HarvestOf(sheet, _free).ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_TheFieldOfAnOpponent_IsNeverKnown()
+    {
+        PlayerSheet sheet = Sheet(dots: 5);
+
+        FieldOwner opponent = KnownField.Of(sheet, _opponentHome).Owners.ShouldHaveSingleItem();
+
+        opponent.Buildings.Plane.ShouldBe((short)1);
+        opponent.Harvest.ShouldBeNull();
+    }
+
+    [Test]
+    public void Of_AFullState_TellsTheHarvestOfEveryPlayer()
+    {
+        GameState state = State(dots: 7);
+
+        KnownField.Of(state, _home).Owners.ShouldHaveSingleItem().Harvest.ShouldBe(new FieldHarvest(7, 12));
+        KnownField.Of(state, _opponentHome).Owners.ShouldHaveSingleItem().Harvest.ShouldBe(new FieldHarvest(5, 12));
     }
 
     [Test]
@@ -80,7 +97,7 @@ public sealed class FieldHarvestTest
     {
         GameState state = State(dots: 5);
 
-        FieldHarvest.Of(Last(state with { RemainingMatter = state.RemainingMatter.SetItem(_home, 0) }), _home).ShouldBeNull();
+        HarvestOf(Last(state with { RemainingMatter = state.RemainingMatter.SetItem(_home, 0) }), _home).ShouldBeNull();
     }
 
     [Test]
@@ -89,7 +106,12 @@ public sealed class FieldHarvestTest
         PlayerSheet sheet = Sheet(dots: 5);
         PlayerSheet won = sheet with { View = sheet.View with { Standing = sheet.View.Standing with { Outcome = new Victory(Player) } } };
 
-        FieldHarvest.Of(won, _home).ShouldBe(new FieldHarvest(5, 12));
+        HarvestOf(won, _home).ShouldBe(new FieldHarvest(5, 12));
+    }
+
+    private static FieldHarvest? HarvestOf(PlayerSheet sheet, Hexagon hexagon)
+    {
+        return KnownField.Of(sheet, hexagon).Owners.Single(owner => owner.PlayerId == Player).Harvest;
     }
 
     private static PlayerSheet Ordered(PlayerSheet sheet, CommandsBuilder commands) => sheet with { Commands = commands.ToImmutable() };

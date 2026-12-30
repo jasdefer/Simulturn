@@ -31,7 +31,7 @@ Verworfen: `Room for 12 Dots` auf Feldern ohne deine Plane. Die Grenze ist auf a
 
 ## Umsetzung
 
-`FieldHarvest.Of(sheet, hexagon)` in `GameTable` stellt die Zeile zusammen, oder nichts. Wer erntet, kommt aus `Harvest.Forecast` mit der Sicht und den Befehlen des Blatts, die Grenze aus `Harvest.Capacity`. Der Core ist unverändert. `FieldSlip` bekommt das Ergebnis gereicht.
+Die Ernte ist eine Tatsache über das Feld wie die Einheiten und Gebäude und steht deshalb in `KnownField`: `FieldOwner.Harvest`, ein `FieldHarvest` oder nichts. Wer erntet, kommt aus `Harvest.Of` mit den Befehlen des Blatts, die Grenze aus `Harvest.Capacity`. Der Core ist unverändert. `FieldSlip` liest sie aus seinem Feld, eine Ansicht der Karte und ein Zuschauer könnten es genauso.
 
 Ändert ein Befehl die Zahl, wird sie neu geschrieben, sobald der Stift mit dem Zeichen fertig ist, wie die Matter auf dem Post-it.
 
