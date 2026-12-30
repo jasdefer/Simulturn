@@ -14,16 +14,25 @@ Auf einem Feld ernten höchstens 12 Dots, jeder weitere bringt nichts. Diese Gre
 
 [[ui-concept]] sah die Auslastung bei der Matter vor, aber nur in der Detailansicht. Gebaut wurde sie mit dem Zettel ([[ui-table-field-slip]]) nicht.
 
-## Vorschlag
+## Entschieden (2026-12-30)
 
-Auf dem kleinen Zettel des Feldes steht bei der Matter, wie viele Dots ernten und wie viele es höchstens können, etwa `Harvesting 8 / 12`. Man braucht es in jedem Zug, es darf also nicht nur in der Nahansicht stehen.
+Auf dem kleinen Zettel des Feldes steht direkt unter der Matter eine Zeile. Man braucht sie in jedem Zug, sie darf also nicht nur in der Nahansicht stehen.
 
-Beide Zahlen kommen aus der Engine: die Grenze aus `Harvest.Capacity`, wer erntet aus `Harvest.Forecast` mit den Befehlen des Zugs. So zählt ein Dot, der gerade baut, von selbst nicht mit.
+| Feld | Zeile |
+|---|---|
+| mit deiner Plane | `Harvesting 8 / 12` |
+| ohne deine Plane, mit Matter | `Room for 12 Dots`, damit man eine Expansion planen kann |
+| leer geerntet oder nie Matter | keine |
 
-## Offen
+- Bestellt man ein Gebäude und fehlt dadurch ein Dot beim Ernten, geht die erste Zahl sofort herunter.
+- Dots in Ausbildung zählen nicht mit, sie stehen auf demselben Zettel unter „In training“.
+- Nach dem Spielende bleibt nur die Grenze stehen: Es folgt kein Zug, in dem jemand erntet.
 
-- Was auf einem Feld ohne eigene Plane steht. Dort erntet niemand, aber beim Planen einer Expansion will man die Grenze kennen. Vorschlag: nur die Grenze, etwa `Room for 12 Dots`.
-- Ob die Dots in Ausbildung mitzählen. Vorschlag: nein, sie stehen auf demselben Zettel unter „In training“.
+## Umsetzung
+
+Noch nichts gebaut. Der Core bleibt unverändert: Die Grenze kommt aus `Harvest.Capacity`, wer erntet aus `Harvest.Forecast` mit der Sicht und den Befehlen des Blatts. Eine reine Funktion in `GameTable` stellt beides zusammen, mit Tests für die Fälle oben, und der Zettel (`FieldSlip`) bekommt das Ergebnis gereicht.
+
+`Harvest.Of` nennt auch auf einem leer geernteten Feld Dots, die ernten, nur ohne Ertrag. Dass die Zeile dort fehlt, muss die Funktion also selbst sagen.
 
 ## Nicht Teil
 
