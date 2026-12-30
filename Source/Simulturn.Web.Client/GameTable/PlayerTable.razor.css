@@ -177,5 +177,7 @@
         bottom: 0;
         z-index: 2;
         margin: auto 0 0;
+        --clock-corners: var(--clock-corners-docked);
+        --shadow-clock: var(--shadow-clock-docked);
     }
 }

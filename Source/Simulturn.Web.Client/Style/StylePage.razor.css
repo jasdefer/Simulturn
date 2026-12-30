@@ -171,6 +171,11 @@ section {
     max-width: 100%;
 }
 
+.clock-sample-docked {
+    --clock-corners: var(--clock-corners-docked);
+    --shadow-clock: var(--shadow-clock-docked);
+}
+
 .closeup-sample {
     width: 17rem;
 }

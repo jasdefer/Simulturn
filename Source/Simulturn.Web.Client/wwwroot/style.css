@@ -93,6 +93,7 @@
     --clock-light: light-dark(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.24));
     --clock-shade: rgba(0, 0, 0, 0.42);
     --clock-corners: 14px;
+    --clock-corners-docked: 14px 14px 0 0;
     --clock-well: rgba(0, 0, 0, 0.5);
     --clock-face: light-dark(#f7f3e6, #1d1b18);
     --clock-ring: light-dark(#b9b2a2, #8d8673);
@@ -108,7 +109,9 @@
     --clock-button-down-veil: rgba(25, 10, 0, 0.62);
     --clock-word: light-dark(#2a1608, #2a1608);
     --clock-word-down: light-dark(#f3e3c8, #f3e3c8);
-    --shadow-clock: 4px 8px 9px var(--shadow);
+    /* The light on its edges and the shadow it throws, and both where it is docked to the lower edge of the window */
+    --shadow-clock: inset 1.5px 1.5px 1px var(--clock-light), inset -2px -2px 3px var(--clock-shade), 4px 8px 9px var(--shadow);
+    --shadow-clock-docked: inset 0 1.5px 1px var(--clock-light), 0 -4px 9px var(--shadow);
     /* How long its button takes down and up, and a hand to the next line */
     --press-time: 0.07s;
     --tick-time: 0.12s;
@@ -457,8 +460,8 @@ a {
 /*
     The clock, seen from above: a case with a dial and a button in its well. A button that is down is
     sunk in, so the light no longer falls on it: its shadow lies inside and it is darker. The clock is
-    as its place (clock-room) is: in a narrow one the button lies under the dial, in a wide one, like
-    the lower edge of a phone, beside it.
+    as its place (clock-room) is: in a narrow one the button lies under the dial, in a wide one beside
+    it. A place at the lower edge of the window sets its corners and its shadow to the docked ones.
 */
 .clock-room {
     container: clock / inline-size;
@@ -476,7 +479,7 @@ a {
     background-size: auto, var(--clock-wood-size);
     background-position: 0 0, -40px -60px;
     border-radius: var(--clock-corners);
-    box-shadow: inset 1.5px 1.5px 1px var(--clock-light), inset -2px -2px 3px var(--clock-shade), var(--shadow-clock);
+    box-shadow: var(--shadow-clock);
 }
 
 .clock-dial {
@@ -584,8 +587,6 @@ a {
         flex-direction: row;
         gap: 12px;
         padding: 10px 14px;
-        border-radius: var(--clock-corners) var(--clock-corners) 0 0;
-        box-shadow: inset 0 1.5px 1px var(--clock-light), 0 -4px 9px var(--shadow);
     }
 
     .clock-dial {

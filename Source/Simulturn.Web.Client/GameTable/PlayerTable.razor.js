@@ -34,8 +34,8 @@ export function listen(table) {
             return;
         }
         key.stopPropagation();
-        // The browser clicks a button again and again while Enter is held on it, and each click of the clock is a turn.
-        if (key.repeat && key.target.closest('.clock-button')) {
+        // The browser clicks a button again and again while Enter is held on it, but a key that is held counts once.
+        if (key.repeat && key.target.closest('button')) {
             key.preventDefault();
         }
     });
