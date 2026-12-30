@@ -54,19 +54,7 @@ internal static class SharedChannels
             .. Parts(owner.Units, _ => LineKind.Solid).Select(part => part with { Leaving = leaving[part.Unit] > 0 }),
             .. Parts(owner.UnitsComing, unit => inTraining[unit] > 0 ? LineKind.Dashed : LineKind.Pencil)
         ];
-        return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen.Age > 0);
-    }
-
-    /// <summary>
-    /// How old what the field shows is, or null for what is seen now. What is your own is always
-    /// seen now, and a field that shows nothing has no age.
-    /// </summary>
-    /// <param name="center">The number the view shows in the middle, if it shows one.</param>
-    /// <param name="sight">How current the center is, or without one the border.</param>
-    public static int? Age(KnownField field, FieldNumber? center, Sight sight)
-    {
-        bool showsWhatIsNotYours = center is not null || Builder(field) is { } builder && !field.Viewer.Owns(builder);
-        return showsWhatIsNotYours && sight.Age > 0 ? sight.Age : null;
+        return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen is not InSight);
     }
 
     // Whoever has the most buildings, or where none is finished the most under construction.

@@ -5,7 +5,7 @@
     case SeenBefore before:
         <p class="muted">@What last seen on turn <span class="number">@before.Turn</span></p>
         break;
-    case NeverSeen { Age: > 0 }:
+    case NeverSeen:
         <p class="muted">@What never seen, as at the start</p>
         break;
 }

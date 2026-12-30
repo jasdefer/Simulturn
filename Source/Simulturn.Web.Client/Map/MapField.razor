@@ -1,12 +1,12 @@
-@* One field as FieldDrawing draws it: wash or hatching, border, ring, bar, highlighter and number, and the foot or the age, in this order from the bottom. What an order changes tells the pen what it is (data-pen, drawn-order.js), a part of the ring on its way also its type. *@
+@* One field as FieldDrawing draws it: wash, hatching, border, ring, bar, highlighter and number, and the foot, in this order from the bottom. What an order changes tells the pen what it is (data-pen, drawn-order.js), a part of the ring on its way also its type. *@
 <g>
     @if (Field.Area is { } area)
     {
         <path class="wash @area.Pen.CssClass" d="@area.Path" />
     }
-    @if (Field.Memory is { } hatched)
+    @if (Field.Hatching is { } hatching)
     {
-        <path class="hatching @hatched.Pen.CssClass" d="@hatched.Path" />
+        <path class="hatching @(hatching.IsLight ? "hatching-light" : "")" d="@hatching.Path" />
     }
     @if (Field.Border is { } border)
     {
@@ -44,11 +44,7 @@
         {
             <path class="@marker.Kind.CssClass" d="@marker.Path" />
         }
-        <g><text class="map-text @number.Pen.CssClass @Remembered(Field.Memory is not null) @Leaving(number.Leaving)" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
-    }
-    @if (Field.Memory is { } memory)
-    {
-        <g><text class="map-text map-text-muted" x="@Sketch.Number(memory.AgeCenter.X)" y="@Sketch.Number(memory.AgeCenter.Y)" font-size="@memory.AgeSize">@memory.Age</text></g>
+        <g><text class="map-text @number.Pen.CssClass @Leaving(number.Leaving)" x="@Sketch.Number(number.Center.X)" y="@Sketch.Number(number.Center.Y)" font-size="@number.Size">@number.Text</text></g>
     }
 </g>
 

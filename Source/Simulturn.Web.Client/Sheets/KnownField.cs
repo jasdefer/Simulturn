@@ -25,6 +25,17 @@ namespace Simulturn.Web.Client.Sheets;
 public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owners, int Matter, int StartMatter, Sight Seen, Sight UnitsSeen, Viewer Viewer)
 {
     /// <summary>
+    /// How much of the field is seen. The units are seen less far than the rest, so whoever sees them sees everything.
+    /// </summary>
+    public SightLevel SightLevel => (UnitsSeen, Seen) switch
+    {
+        (InSight, _) => SightLevel.Full,
+        (_, InSight) => SightLevel.Half,
+        (_, SeenBefore) => SightLevel.Before,
+        (_, NeverSeen) => SightLevel.Never
+    };
+
+    /// <summary>
     /// The whole map as the player of the sheet knows it, sorted by hexagon.
     /// </summary>
     public static ImmutableArray<KnownField> All(PlayerSheet sheet)

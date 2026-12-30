@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using System.Globalization;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Web.Client.Drawing;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Map;
@@ -35,11 +35,14 @@ public static class FieldDrawing
     private const double BarLineWidth = 1.2;
     private const double BarLeastFilling = 3;
 
-    // The hatching of a remembered field, in parts of the size.
-    private const double HatchingShare = 0.8;
+    // The hatching of a field that is not fully seen, in parts of the size: it fills the field to its edges. Half in sight
+    // it has half the lines.
+    private const double HatchingShare = 0.86;
     private const double HatchingSpacing = 0.17;
+    private const double HatchingSpacingInHalfSight = 2 * HatchingSpacing;
+    private const double HatchingWobble = 1.6;
 
-    // The foot, a second number or the age, in parts of the size: the number above it moves up. In a ring the two are closer.
+    // The foot, in parts of the size: the number above it moves up. In a ring the two are closer.
     private const double NumberRise = 0.07;
     private const double NumberRiseInRing = 0.1;
     private const double FootDrop = 0.36;
@@ -74,11 +77,12 @@ public static class FieldDrawing
     private const int FootMarkerLayer = 12;
     private const int BarLayer = 13;
     private const int DestinationLayer = 14;
+    private const int CrossHatchingLayer = 15;
 
     /// <summary>
     /// How many layers of the dice of a hexagon its field takes. What else is drawn with them starts there.
     /// </summary>
-    public const int Layers = 15;
+    public const int Layers = 16;
 
     /// <summary>
     /// The distance of the ring from the center of its field.
@@ -115,14 +119,12 @@ public static class FieldDrawing
     public static DrawnField Of(FieldChannels field, ScreenPoint center)
     {
         bool inRing = field.Ring is not null;
-        bool hasFoot = field.Foot is not null || field.Age is not null;
-        ScreenPoint middle = hasFoot ? new ScreenPoint(center.X, center.Y - Size * (inRing ? NumberRiseInRing : NumberRise)) : center;
+        ScreenPoint middle = field.Foot is not null ? new ScreenPoint(center.X, center.Y - Size * (inRing ? NumberRiseInRing : NumberRise)) : center;
         ScreenPoint foot = new(center.X, center.Y + Size * (inRing ? FootDropInRing : FootDrop));
 
-        // The hatching stands in for the wash: what is remembered is not filled.
         return new DrawnField(center)
         {
-            Area = field.Area is { } pen && field.Age is null
+            Area = field.Area is { } pen
                 ? new DrawnArea(Sketch.Area(HexLayout.CornerPoints(center, Size * AreaShare), SketchRandom.Of(field.Hexagon, AreaLayer)), pen)
                 : null,
             Border = field.Border is { } border
@@ -141,17 +143,10 @@ public static class FieldDrawing
             Number = field.Center is { } number
                 ? Center(number, middle, TextSize(number.Weight, inRing), SketchRandom.Of(field.Hexagon, MarkerLayer))
                 : null,
-            Foot = field.Foot is { } second && field.Age is null
+            Foot = field.Foot is { } second
                 ? Foot(second, foot, SketchRandom.Of(field.Hexagon, FootMarkerLayer))
                 : null,
-            Memory = field.Age is { } age
-                ? new DrawnMemory(
-                    Sketch.Hatching(center, Size * HatchingShare, Size * HatchingSpacing, SketchRandom.Of(field.Hexagon, HatchingLayer)),
-                    field.Area ?? Pen.Ink,
-                    string.Create(CultureInfo.InvariantCulture, $"t−{age}"),
-                    foot,
-                    FootTextSize)
-                : null
+            Hatching = Hatching(field.Sight, field.Hexagon, center)
         };
     }
 
@@ -241,6 +236,24 @@ public static class FieldDrawing
         }
     }
 
+    // The less is seen, the denser the pencil: a few lines, many, many both ways.
+    private static DrawnHatching? Hatching(SightLevel sight, Hexagon hexagon, ScreenPoint center)
+    {
+        return sight switch
+        {
+            SightLevel.Full => null,
+            SightLevel.Half => new DrawnHatching(Lines(HatchingSpacingInHalfSight, HatchingLayer), IsLight: true),
+            SightLevel.Before => new DrawnHatching(Lines(HatchingSpacing, HatchingLayer)),
+            SightLevel.Never => new DrawnHatching(Lines(HatchingSpacing, HatchingLayer) + Lines(HatchingSpacing, CrossHatchingLayer, falling: true)),
+            _ => throw new ArgumentOutOfRangeException(nameof(sight), sight, "Unknown level.")
+        };
+
+        string Lines(double spacing, int layer, bool falling = false)
+        {
+            return Sketch.Hatching(center, Size * HatchingShare, Size * spacing, SketchRandom.Of(hexagon, layer), HatchingWobble, falling);
+        }
+    }
+
     private static DrawnNumber Center(FieldNumber number, ScreenPoint center, int size, SketchRandom random)
     {
         return new DrawnNumber(
@@ -319,7 +332,7 @@ public sealed record DrawnField(ScreenPoint Center)
     public DrawnBar? Bar { get; init; }
     public DrawnNumber? Number { get; init; }
     public DrawnNumber? Foot { get; init; }
-    public DrawnMemory? Memory { get; init; }
+    public DrawnHatching? Hatching { get; init; }
 }
 
 /// <summary>
@@ -356,10 +369,10 @@ public readonly record struct DrawnBar(string Outline, double Width, DrawnMarker
 public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker, bool Leaving = false);
 
 /// <summary>
-/// What marks a field as remembered: the <c>d</c> of its hatching with the pen of whoever is
-/// remembered there, and its age as a number with its center and size.
+/// What says how much of a field is seen: the <c>d</c> of its hatching in pencil, and whether it is the
+/// light one of a field half in sight.
 /// </summary>
-public readonly record struct DrawnMemory(string Path, Pen Pen, string Age, ScreenPoint AgeCenter, int AgeSize);
+public readonly record struct DrawnHatching(string Path, bool IsLight = false);
 
 /// <summary>
 /// The sign of a type on the ring of the chosen field, as the circle that is grabbed to pull it.

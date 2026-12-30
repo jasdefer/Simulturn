@@ -12,22 +12,20 @@ public sealed class SightTest
         Sight sight = Sight.Of(new Known<int>(0, 7), 7);
 
         sight.Value.ShouldBe(new InSight());
-        sight.Age.ShouldBe(0);
     }
 
     [Test]
-    public void Of_WhatWasSeenEarlier_CountsTheTurnsSince()
+    public void Of_WhatWasSeenEarlier_TellsTheTurn()
     {
         Sight sight = Sight.Of(new Known<int>(0, 3), 7);
 
-        sight.Value.ShouldBe(new SeenBefore(3, Age: 4));
-        sight.Age.ShouldBe(4);
+        sight.Value.ShouldBe(new SeenBefore(3));
     }
 
     [Test]
-    public void Of_WhatWasNeverSeen_IsAsOldAsTheGame()
+    public void Of_WhatWasNeverSeen_IsNeverSeenFromTheStartOn()
     {
-        Sight.Of(new Known<int>(0, null), 7).Value.ShouldBe(new NeverSeen(7));
-        Sight.Of(new Known<int>(0, null), 0).Age.ShouldBe(0);
+        Sight.Of(new Known<int>(0, null), 7).Value.ShouldBe(new NeverSeen());
+        Sight.Of(new Known<int>(0, null), 0).Value.ShouldBe(new NeverSeen());
     }
 }

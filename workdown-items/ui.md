@@ -48,7 +48,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 7. [[ui-table-chess-clock]]: die Schachuhr und das Abgeben, mit einem laufenden Spiel gegen den Regelbot (erweitert am 2026-12-29). Beides ist seit dem 2026-12-29 da, mit der analogen Uhr; es fehlen die digitale, die hochgehobene Ansicht und das Geräusch.
 8. [[ui-map-views]]: der Ring und die Matter unter den Einheiten auf der Karte, dazu die Ansicht Matter an Klebezetteln. Erledigt am 2026-12-28, die Ansicht Units entfällt.
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
-10. [[ui-map-unseen]]: auch leere und nie gesehene Felder schraffieren. Angelegt am 2026-12-28.
+10. [[ui-map-unseen]]: die Schraffur zeigt auf jedem Feld, wie viel man von ihm sieht, auch auf leeren und nie gesehenen. Erledigt am 2026-12-30.
 11. [[ui-orders]]: bestellen auf dem Zettel, mit einer Leiste aus Zeichen und mit Tasten. Vorgezogen und erledigt am 2026-12-28; Forschen kommt mit den Spielerkarten (4.).
 12. [[ui-movement]]: bewegen, mit sechs Tasten, mit den Spitzen am Feld oder durch Ziehen. Erledigt am 2026-12-29.
 13. [[ui-orders-overview]]: die Ansicht Orders und der Zettel unter der Schachuhr.
@@ -59,7 +59,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 18. [[ui-field-harvest]]: auf dem Zettel eines Feldes steht, wie viele Dots ernten und wie viele es höchstens können. Erledigt am 2026-12-30.
 19. [[ui-table-rule-sheet]]: ein Regelblatt mit den Settings des Spiels. Angelegt am 2026-12-30.
 
-Als Nächstes, nach dem ersten eigenen Spiel gegen `rules` (Stand 2026-12-30): [[ui-map-unseen]], [[ui-table-rule-sheet]], [[ui-table-logbook]], dann [[ui-first-game]].
+Als Nächstes, nach dem ersten eigenen Spiel gegen `rules` (Stand 2026-12-30): [[ui-table-rule-sheet]], [[ui-table-logbook]], dann [[ui-first-game]].
 
 Noch nicht angelegt, was danach kommt:
 

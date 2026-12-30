@@ -18,7 +18,7 @@ public static class MatterView
             Center = center,
             Bar = hadMatter ? new FieldBar(Marker.Matter, (double)field.Matter / field.StartMatter) : null,
             Border = SharedChannels.Border(field, players),
-            Age = SharedChannels.Age(field, center, field.Seen)
+            Sight = field.SightLevel
         };
     }
 }

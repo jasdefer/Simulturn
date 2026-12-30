@@ -144,6 +144,17 @@ public sealed class SketchTest
     }
 
     [Test]
+    public void Hatching_Falling_IsTheSameSeenInAMirror()
+    {
+        // Without a shake the two differ in nothing but the side.
+        string rising = Sketch.Hatching(new ScreenPoint(0, 0), radius: 10, spacing: 20, new SketchRandom(1), wobble: 0);
+        string falling = Sketch.Hatching(new ScreenPoint(0, 0), radius: 10, spacing: 20, new SketchRandom(1), wobble: 0, falling: true);
+
+        rising.ShouldBe("M-9.4 -3.3Q-6.4 -6.4 -3.3 -9.4");
+        falling.ShouldBe("M9.4 -3.3Q6.4 -6.4 3.3 -9.4");
+    }
+
+    [Test]
     public void Arrow_IsALineAndTheTwoStrokesOfItsHead()
     {
         string arrow = Sketch.Arrow(new ScreenPoint(0, 0), new ScreenPoint(50, 0), head: 6, new SketchRandom(1));

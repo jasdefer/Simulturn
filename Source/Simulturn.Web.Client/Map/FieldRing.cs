@@ -9,8 +9,8 @@ namespace Simulturn.Web.Client.Map;
 /// The ring of a field: the mix of an army, clockwise and starting at the top, in the pen of its owner.
 /// </summary>
 /// <param name="Remembered">
-/// Whether the mix is what was seen last. The age of the field does not tell it: what you train is
-/// seen now, on a field whose matter is remembered too.
+/// Whether the mix is what was seen last. The hatching of the field does not tell it: what you train is
+/// seen now, on a field that is out of sight too.
 /// </param>
 public sealed record FieldRing(Pen Pen, ImmutableArray<RingPart> Parts, bool Remembered = false);
 

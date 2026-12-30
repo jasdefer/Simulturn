@@ -124,15 +124,15 @@ public sealed class OverviewTest
     }
 
     [Test]
-    public void Of_ASheetOfTheStart_ShowsTheWholeMapAsSeenNow()
+    public void Of_ASheetOfTheStart_ShowsWhatTheWholeMapStartsWith()
     {
         GameState state = StartState();
 
-        WithoutMix(MapView.Overview.Fields(KnownField.All(TestSheets.Last(First, state)), PlayerLabels.SeenBy(state.GameSettings, First)))
-            .ShouldBe(WithoutMix(MapView.Overview.Fields(KnownField.All(state), PlayerLabels.Watching(state.GameSettings))));
+        InCommon(MapView.Overview.Fields(KnownField.All(TestSheets.Last(First, state)), PlayerLabels.SeenBy(state.GameSettings, First)))
+            .ShouldBe(InCommon(MapView.Overview.Fields(KnownField.All(state), PlayerLabels.Watching(state.GameSettings))));
 
-        // The one thing a watcher has more: what the units of an opponent are, and what they stand on.
-        static IEnumerable<FieldChannels> WithoutMix(IEnumerable<FieldChannels> fields) => fields.Select(field => field with { Ring = null, Foot = null });
+        // What a watcher has more: it sees every field, what the units of an opponent are, and what they stand on.
+        static IEnumerable<FieldChannels> InCommon(IEnumerable<FieldChannels> fields) => fields.Select(field => field with { Ring = null, Foot = null, Sight = SightLevel.Full });
     }
 
     [Test]
@@ -172,7 +172,7 @@ public sealed class OverviewTest
     }
 
     [Test]
-    public void Of_ATrainingOnMatterOutOfSight_IsSeenNowWhileTheMatterIsRemembered()
+    public void Of_ATrainingOnAFieldOutOfSight_IsSeenNowWhileTheFieldIsNot()
     {
         GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with
         {
@@ -182,7 +182,7 @@ public sealed class OverviewTest
 
         FieldChannels field = SheetFieldOf(First, _rich, state);
 
-        field.Age.ShouldBe(6);
+        field.Sight.ShouldBe(SightLevel.Never);
         field.Ring.ShouldNotBeNull().Remembered.ShouldBeFalse();
     }
 
@@ -250,11 +250,11 @@ public sealed class OverviewTest
 
         field.Center.ShouldBe(new FieldNumber("5", Pen.Own));
         field.Border.ShouldBe(new FieldBorder(Pen.Own, LineKind.Solid));
-        field.Age.ShouldBeNull();
+        field.Sight.ShouldBe(SightLevel.Full);
     }
 
     [Test]
-    public void Of_ASheetWithAnOpponentOutOfSight_ShowsItsStartAndHowOldThatIs()
+    public void Of_ASheetWithAnOpponentNeverSeen_ShowsItsStart()
     {
         GameState later = StartState() with { Turn = 6 };
         later = later.WithPlayer(Second, player => player with { Armies = player.Armies.SetItem(_secondStart, new Army() { Square = 40 }) });
@@ -263,7 +263,8 @@ public sealed class OverviewTest
 
         field.Center.ShouldBe(new FieldNumber("5", Pen.Second));
         field.Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
-        field.Age.ShouldBe(6);
+        field.Area.ShouldBe(Pen.Second);
+        field.Sight.ShouldBe(SightLevel.Never);
     }
 
     [Test]
@@ -279,15 +280,15 @@ public sealed class OverviewTest
         FieldChannels field = SheetFieldOf(First, _secondStart, scouting, gone);
 
         field.Center.ShouldBe(new FieldNumber("8", Pen.Second));
-        field.Age.ShouldBe(3);
+        field.Sight.ShouldBe(SightLevel.Before);
     }
 
     [Test]
-    public void Of_ASheetWithABareFieldOutOfSight_LeavesItEmpty()
+    public void Of_ASheetWithABareFieldOutOfSight_TellsOnlyThat()
     {
         GameState state = (StartState() with { Turn = 6 }).WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
 
-        SheetFieldOf(First, _bare, state).ShouldBe(new FieldChannels(_bare));
+        SheetFieldOf(First, _bare, state).ShouldBe(new FieldChannels(_bare) { Sight = SightLevel.Never });
     }
 
     [Test]

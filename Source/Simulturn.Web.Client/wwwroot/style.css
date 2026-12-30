@@ -1028,12 +1028,18 @@ button.move-cell:enabled:hover {
     stroke: none;
 }
 
+/* How much is seen of a field, in pencil whoever it belongs to. */
 .hatching {
     fill: none;
-    stroke: var(--pen, var(--ink));
-    stroke-width: 1.1;
+    stroke: var(--pencil);
+    stroke-width: 1;
     stroke-linecap: round;
-    opacity: 0.5;
+    opacity: 0.42;
+}
+
+.hatching-light {
+    stroke-width: 0.9;
+    opacity: 0.32;
 }
 
 .marker-matter {
@@ -1066,10 +1072,7 @@ button.move-cell:enabled:hover {
     dominant-baseline: central;
 }
 
-.map-text-muted {
-    fill: var(--muted);
-}
-
+/* The mix of an army that was seen last. */
 .remembered {
     opacity: 0.6;
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Web.Client.Drawing;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Map;
@@ -18,7 +19,7 @@ public sealed record FieldChannels(Hexagon Hexagon)
     /// <summary>How much is left of what there was, behind the number in the center. It is wider than a ring.</summary>
     public FieldBar? Bar { get; init; }
 
-    /// <summary>A second number, small below the center. The age of a field takes its place.</summary>
+    /// <summary>A second number, small below the center.</summary>
     public FootNumber? Foot { get; init; }
 
     /// <summary>The mix of what the field is about, around its numbers.</summary>
@@ -31,10 +32,10 @@ public sealed record FieldChannels(Hexagon Hexagon)
     public FieldBorder? Border { get; init; }
 
     /// <summary>
-    /// How many turns ago the player saw what the field shows; null for what is seen now. It is
-    /// told by the hatching, one look for every memory, and by the number at the foot.
+    /// How much of the field is seen, told by the hatching: the less, the denser. It means the same in
+    /// every view and lies over the wash, so the owner of a field is seen beneath it.
     /// </summary>
-    public int? Age { get; init; }
+    public SightLevel Sight { get; init; }
 }
 
 /// <summary>

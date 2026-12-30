@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-29
+updated: 2026-12-30
 completed: 2026-12-15
 parent: ui
 ---
@@ -33,6 +33,7 @@ Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu baue
 - „Moving: an arrow per army“ (2026-12-29): Bewegen mit Tasten und mit der Maus, das Teilen auf dem Zettel, ein ganzer Zug, im Dark Mode und auf dem Handy. Gewählt sind die Spitzen am Feld und dazu das Ziehen (A und B), auf dem Zettel eine Spalte pro Pfeil (A) ([[ui-movement]]).
 - „Moving: what the arrow looks like“ (2026-12-29): der erste gebaute Pfeil neben drei Alternativen. Gewählt ist B, der breite Pfeil mit der Zahl darin; so gebaut ([[ui-movement]]).
 - „Clock“ (2026-12-29): die Schachuhr, analog und digital, auf dem Tisch, gedrückt, hochgehoben, beim Warten, im Dark Mode und auf dem Handy. Gewählt ist der Knopf aus hellem Holz (A) ([[ui-table-chess-clock]]).
+- „Sight: how much you see of a field“ (2026-12-30): vier Stufen der Sicht und drei Arten, nie Gesehenes zu zeigen, an einem echten Spiel in Zug 0, 19 und 30, in der Ansicht Matter, im Dark Mode und auf dem Handy. Gewählt ist A, die Schraffur in beide Richtungen; so gebaut ([[ui-map-unseen]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 
@@ -92,7 +93,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 | Form | Typ | Eine Einheit ist flach und gefüllt (hohl, solange sie in Ausbildung ist), ein Gebäude ein Körper im Umriss |
 | Farbe | Besitzer | Ein Stift pro Spieler, bis zu vier, Neutral Graphit-Violett |
 | Strich | Stand | Durchgezogen = da, gestrichelt = unterwegs (Ausbildung, Bau), Bleistift = Befehl des Zugs, den man ansieht |
-| Schraffur | Erinnert | Ein einziges Aussehen, das Alter steht als Zahl daneben (`t−4`) |
+| Schraffur | Sicht | Je weniger man von einem Feld sieht, desto dichter der Bleistift: klar = ganz in Sicht, wenige Striche = nur Matter und Gebäude, dichte Striche = früher gesehen, in beide Richtungen = nie gesehen (geändert am 2026-12-30, [[ui-map-unseen]]) |
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
 | Zwischen zwei Feldern | Befehl oder Ereignis | breiter Pfeil mit der Zahl darin: ein Befehl dieses Zugs; dünne Linie: was letzten Zug ging; nie ein Zustand |
 | Tinte ohne Spielerfarbe | Bedienung | Auswahl, mögliche Ziele, Gegriffenes |
@@ -104,7 +105,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 - Ein Feld zeigt höchstens eine Zahl, eine Fußnote, einen Ring, eine Fläche, einen Rand und eine Marke pro Ecke. Was nicht passt, steht in der Detailansicht.
 - Rot ist der Rotstift für alles, was wegkommt: Verluste, Abgebrochenes und was man mit Shift zurücknimmt (erweitert am 2026-12-29 mit [[ui-orders]]). Sonst kommt es nicht vor.
 - Nichts hängt allein an der Farbe.
-- Nie Gesehenes bleibt leeres Papier. Was die Karte von Anfang an zeigt, gilt als gewusst seit Zug 0.
+- Nie Gesehenes ist kreuzweise schraffiert, von Zug 0 an; was die Karte dort zeigt, ist ihr Start (geändert am 2026-12-30, [[ui-map-unseen]]). Wann ein Feld zuletzt gesehen wurde, sagt nur sein Zettel.
 
 ### Karte: Kanäle, Quellen, Ansichten
 
@@ -122,7 +123,7 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Constructions | `+n` im Bau | Mix, gestrichelt | – | gestrichelt | – |
 | Matter | Restvorrat, mit Textmarker; in der Ansicht Matter im Balken, gefüllt mit dem Anteil vom Start | – | – | – | – |
 | Research | – | – | – | – | Form mit ↑ |
-| Vision (später) | full, partial, `t−6`, undiscovered, mit Textmarker | – | – | – | – |
+| Vision (später) | offen, ob es sie noch braucht: Die Schraffur zeigt die Sicht seit dem 2026-12-30 in jeder Ansicht ([[ui-map-unseen]]) | – | – | – | – |
 
 **Ansichten.** Die erste UI hat Overview, Matter und Orders; Buildings und Vision kommen später. Die Ansicht Units ist am 2026-12-28 gestrichen: Ihr Ring liegt auf der Overview ([[ui-map-views]]). Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
 
@@ -137,7 +138,7 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 
 - Die Overview ist die Ansicht Matter, über der die Einheiten liegen: Was die Einheiten nicht verdecken, ist die Matter wie dort, nur ohne den Balken, die Gebäude liegen als Rand obenauf. Der Textmarker gehört zur Zahl der Mitte: ein Strich hinter ihr, wie ein angestrichenes Wort, der nur sagt, was sie zählt, oder die Füllung ihres Balkens. Er ist nie eine Fläche, denn eine gefüllte Fläche gehört einem Spieler. Die Matter steht leiser als die Einheiten. In der Overview hat der Marker vorerst nur eine Stärke und sagt nur, dass ein Feld noch Matter hat (2026-12-21, [[ui-map-overview]]).
 - Der Ring erklärt die Zahl in der Mitte und folgt deshalb ihrer Quelle. Was noch kommt, hängt als gestrichelter Abschnitt am Ring seiner Familie, das Zeichen einer Einheit ist dort hohl, wie auf dem Zettel. Die Zeichen sitzen auf dem Ring, innerhalb des Rands. Steht niemand auf einem Feld, das ausbildet, liegt der Ring um die Matter.
-- Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung mit ihrem Alter.
+- Bei Gegnern zeigt die Sicht nur die Gesamtzahl. Einen Ring gibt es, wo ein Kampf die Zusammensetzung gezeigt hat, als Erinnerung.
 - Research ist eine Marke, keine eigene Ansicht. Upgrades und der Vorrat an Matter gehören einem Spieler, nicht einem Feld: Sie stehen in der Leiste.
 - Die eigenen Bewegungen dieses Zugs liegen als Pfeile über jeder Ansicht.
 - Die Felder bleiben in jeder Ansicht an ihrem Platz, das ausgewählte Feld bleibt markiert. Bewegen geht in jeder Ansicht, mit den Spitzen am gewählten Feld und durch Ziehen ([[ui-movement]]); den Einheiten-Ring braucht es dafür nicht mehr.
