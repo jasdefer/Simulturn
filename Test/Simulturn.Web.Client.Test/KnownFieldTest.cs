@@ -199,6 +199,18 @@ public sealed class KnownFieldTest
 
         field.UnitsSeen.Value.ShouldBe(new NeverSeen());
         field.SightLevel.ShouldBe(SightLevel.Before);
+        field.Owners.ShouldHaveSingleItem().UnitsAreFromTheStart.ShouldBeTrue("only its buildings were seen");
+    }
+
+    [Test]
+    public void UnitsAreFromTheStart_OnTheFirstSheetOrOnceSeen_IsNotSo()
+    {
+        GameState beside = (StartState() with { Turn = 1 })
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) });
+
+        FieldOf(StartState(), _secondStart).Owners.ShouldHaveSingleItem().UnitsAreFromTheStart.ShouldBeFalse("it is the start");
+        FieldOf(TestSheets.Last(First, beside, StartState() with { Turn = 4 }), _secondStart).Owners.ShouldHaveSingleItem()
+            .UnitsAreFromTheStart.ShouldBeFalse("it is a memory");
     }
 
     [Test]

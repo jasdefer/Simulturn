@@ -29,6 +29,8 @@ Jedes Feld zeigt, wie viel man von ihm sieht, und sonst sagt die Schraffur nicht
 - **Die Farbe des Besitzers bleibt.** Vorher ersetzte die Schraffur die Fläche und hatte ihre Farbe. Jetzt liegt sie in Bleistift darüber.
 - **Erinnertes ist nicht mehr blass.** Auf der dichten Schraffur waren die Zahlen so kaum zu lesen. Seit dem 2026-12-31 gilt das auch für den Ring einer Wache: Die Schraffur sagt es schon, und blass heißt am Ring „zieht ab“.
 
+- **Die Startarmee eines Gegners steht nur in Zug 0 auf der Karte** (2026-12-31). Danach zeigt sein Start den Rand der Gebäude und die Matter, bis man seine Einheiten einmal gesehen hat. Vorher stand dort noch in Zug 30 eine 5, die nie jemand gesehen hatte und die wie eine Erinnerung aussah. Der Zettel nennt sie weiter, mit dem Hinweis, dass sie vom Start stammt. Eine Wache bleibt immer zu sehen: Sie zieht nie weg und wächst nie.
+
 Gewählt aus drei Arten für „nie gesehen“, gezeichnet an einem echten Spiel („Sight: how much you see of a field“, [[ui-concept]]). Verworfen sind eine graue Fläche, weil eine gefüllte Fläche einem Spieler gehört, und ein `?`, weil man es suchen muss.
 
 ## Nicht Teil

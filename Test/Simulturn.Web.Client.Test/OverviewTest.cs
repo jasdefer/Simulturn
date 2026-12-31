@@ -249,16 +249,26 @@ public sealed class OverviewTest
     }
 
     [Test]
-    public void Of_ASheetWithAnOpponentNeverSeen_ShowsItsStart()
+    public void Of_ASheetOfTheStart_ShowsTheUnitsOfAnOpponentOutOfSight()
     {
-        GameState later = StartState() with { Turn = 6 };
-        later = later.WithPlayer(Second, player => player with { Armies = player.Armies.SetItem(_secondStart, new Army() { Square = 40 }) });
-
-        FieldChannels field = SheetFieldOf(First, _secondStart, later);
+        FieldChannels field = SheetFieldOf(First, _secondStart, StartState());
 
         field.Center.ShouldBe(new FieldNumber("5", Pen.Second));
-        field.Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
         field.Area.ShouldBe(Pen.Second);
+        field.Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
+    }
+
+    [Test]
+    public void Of_ALaterSheetWithAnOpponentNeverSeen_ShowsItsStartWithoutItsUnits()
+    {
+        GameState start = StartState();
+        int matter = start.GameSettings.HexagonSettings[_secondStart].Matter;
+
+        FieldChannels field = SheetFieldOf(First, _secondStart, start, start with { Turn = 1 });
+
+        field.Center.ShouldBe(new FieldNumber(FieldNumber.MatterText(matter), Pen.Ink, NumberWeight.Quiet, Marker.Matter));
+        field.Area.ShouldBeNull();
+        field.Border.ShouldBe(new FieldBorder(Pen.Second, LineKind.Solid));
     }
 
     [Test]

@@ -369,19 +369,19 @@
             <div class="meaning">
                 <h3>Hatching</h3>
                 <p>How much you see of a field.</p>
-                <p class="muted">The less, the denser the pencil, the same in every view and on every field, empty or not. When a field was last seen stands on its slip.</p>
+                <p class="muted">The less, the denser the pencil, the same in every view and on every field, empty or not. When a field was last seen stands on its slip. After the first turn the units of an opponent are shown only once you have seen them; a guard never moves, so it is always shown.</p>
             </div>
             <div class="row">
-                <SampleField Caption="in sight: everything" Pen="Pen.Second">
+                <SampleField Caption="in sight: everything" Pen="Pen.Neutral">
                     <MapField Field="@SeenField(30, SightLevel.Full)" />
                 </SampleField>
-                <SampleField Caption="half in sight: matter and buildings, but no units" Pen="Pen.Second" BoxWidth="170">
+                <SampleField Caption="half in sight: matter and buildings, but no units" Pen="Pen.Neutral" BoxWidth="170">
                     <MapField Field="@SeenField(31, SightLevel.Half)" />
                 </SampleField>
-                <SampleField Caption="seen before: a memory" Pen="Pen.Second" BoxWidth="150">
+                <SampleField Caption="seen before: a memory" Pen="Pen.Neutral" BoxWidth="150">
                     <MapField Field="@SeenField(32, SightLevel.Before)" />
                 </SampleField>
-                <SampleField Caption="never seen: what the map started with" Pen="Pen.Second" BoxWidth="170">
+                <SampleField Caption="never seen: what the map started with" Pen="Pen.Neutral" BoxWidth="170">
                     <MapField Field="@SeenField(33, SightLevel.Never)" />
                 </SampleField>
             </div>
@@ -639,10 +639,10 @@
     private int _slip = 1;
     private MapView _view = MapView.Overview;
 
-    // A field of an opponent, seen as far as the level says.
+    // The field of a guard, seen as far as the level says.
     private static DrawnField SeenField(int sample, SightLevel level)
     {
-        return Field(sample, _center, new FieldNumber("9", Pen.Second), Pen.Second, level: level);
+        return Field(sample, _center, new FieldNumber("9", Pen.Neutral), Pen.Neutral, level: level);
     }
 
     // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.

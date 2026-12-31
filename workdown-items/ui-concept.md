@@ -105,7 +105,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 - Ein Feld zeigt höchstens eine Zahl, eine Fußnote, einen Ring, eine Fläche, einen Rand und eine Marke pro Ecke. Was nicht passt, steht in der Detailansicht.
 - Rot ist der Rotstift für alles, was wegkommt: Verluste, Abgebrochenes und was man mit Shift zurücknimmt (erweitert am 2026-12-29 mit [[ui-orders]]). Sonst kommt es nicht vor.
 - Nichts hängt allein an der Farbe.
-- Nie Gesehenes ist kreuzweise schraffiert, von Zug 0 an; was die Karte dort zeigt, ist ihr Start (geändert am 2026-12-30, [[ui-map-unseen]]). Wann ein Feld zuletzt gesehen wurde, sagt nur sein Zettel.
+- Nie Gesehenes ist kreuzweise schraffiert, von Zug 0 an; was die Karte dort zeigt, ist ihr Start (geändert am 2026-12-30, [[ui-map-unseen]]). Nur die Einheiten eines Gegners zeigt sie nach Zug 0 erst, wenn man sie einmal gesehen hat (2026-12-31). Wann ein Feld zuletzt gesehen wurde, sagt nur sein Zettel.
 
 ### Karte: Kanäle, Quellen, Ansichten
 

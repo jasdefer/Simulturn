@@ -72,6 +72,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
                     : new FieldOwner(playerId)
                     {
                         UnitsOfUnknownType = units.Value.GetValueOrDefault(playerId),
+                        UnitsAreFromTheStart = units.SeenIn is null && view.Turn > 0,
                         Buildings = buildings.GetValueOrDefault(playerId, Compound.Empty)
                     })
             ]),
@@ -163,6 +164,12 @@ public sealed record FieldOwner(string PlayerId)
 
     /// <summary>The units that were only counted: the sight tells no types.</summary>
     public int UnitsOfUnknownType { get; init; }
+
+    /// <summary>
+    /// Whether the number of units is only what an opponent started with, turns ago, and nobody has ever
+    /// seen them: it is no memory, they can have moved or grown since. A guard does neither.
+    /// </summary>
+    public bool UnitsAreFromTheStart { get; init; }
 
     public Compound Buildings { get; init; } = Compound.Empty;
 

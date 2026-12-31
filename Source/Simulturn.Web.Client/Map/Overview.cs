@@ -12,7 +12,8 @@ namespace Simulturn.Web.Client.Map;
 /// there, dashed while nothing is finished and in pencil while the first building is an order. Units
 /// ordered to leave are still counted, they stand there until the turn is over, but pale. Where
 /// several players stand or build on one field, the field shows the one with the most; the others are
-/// left to the detail of a field.
+/// left to the detail of a field. The units an opponent started with are shown on the first sheet alone,
+/// until they are seen: later the number would pass for a memory. Its slip still tells it.
 /// </summary>
 public static class Overview
 {
@@ -21,7 +22,7 @@ public static class Overview
         FieldNumber? center = null;
         FootNumber? foot = null;
         Pen? area = null;
-        FieldOwner? army = SharedChannels.Most(field, owner => owner.UnitCount);
+        FieldOwner? army = SharedChannels.Most(field, owner => owner.UnitsAreFromTheStart ? 0 : owner.UnitCount);
         if (army is not null)
         {
             area = players[army.PlayerId].Pen;
