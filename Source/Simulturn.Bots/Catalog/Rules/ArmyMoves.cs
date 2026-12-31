@@ -296,7 +296,7 @@ internal static class ArmyMoves
     private static Hexagon? Unexplored(Situation situation, Knowledge knowledge, Hexagon origin)
     {
         return situation.Settings.Hexagons
-            .Where(x => !(situation.View.Observations.GetValueOrDefault(x)?.Visibility >= FogOfWar.UnitObservationThreshold))
+            .Where(x => !FogOfWar.SeesUnits(situation.View, x))
             .OrderBy(x => knowledge.LastSeen(x) is ushort turn ? turn : -1)
             .ThenBy(origin.DistanceTo)
             .Select(x => (Hexagon?)x)

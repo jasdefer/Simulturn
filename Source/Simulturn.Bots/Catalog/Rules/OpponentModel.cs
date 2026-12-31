@@ -87,7 +87,7 @@ internal sealed class OpponentModel
                 reaching[opponent] = reaching.GetValueOrDefault(opponent) + Harvesting(seen, opponent, units);
             }
         }
-        if (_view.Observations.GetValueOrDefault(hexagon)?.Visibility >= FogOfWar.UnitObservationThreshold)
+        if (FogOfWar.SeesUnits(_view, hexagon))
         {
             return reaching.ToImmutableDictionary();
         }

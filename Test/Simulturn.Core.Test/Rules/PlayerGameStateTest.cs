@@ -89,6 +89,29 @@ public sealed class PlayerGameStateTest
     }
 
     [Test]
+    [Arguments(Visibility.Mapped, false, false)]
+    [Arguments(Visibility.PartiallyVisible, true, false)]
+    [Arguments(Visibility.Visible, true, true)]
+    [Arguments(Visibility.Occupied, true, true)]
+    public void Sees_TheUnitsNeedMoreVisibilityThanTheBuildings(Visibility visibility, bool buildings, bool units)
+    {
+        FogOfWar.SeesBuildings(visibility).ShouldBe(buildings);
+        FogOfWar.SeesUnits(visibility).ShouldBe(units);
+    }
+
+    [Test]
+    public void Sees_OfAView_FollowsFromTheVisibilityOfTheHexagon()
+    {
+        var view = FogOfWar.GetPlayerGameState(new GameState(_gameSettings), "Player01");
+
+        // Next to the start, and one hexagon further.
+        FogOfWar.SeesUnits(view, new Hexagon(-2, 0)).ShouldBeTrue();
+        FogOfWar.SeesUnits(view, new Hexagon(-1, 0)).ShouldBeFalse();
+        FogOfWar.SeesBuildings(view, new Hexagon(-1, 0)).ShouldBeTrue();
+        FogOfWar.SeesBuildings(view, _player2Start).ShouldBeFalse();
+    }
+
+    [Test]
     public void PartialVisibility_RevealsBuildingsAndMatterButNoUnits()
     {
         var gameSettings = WithPlayer2At(new Hexagon(-1, 0));
