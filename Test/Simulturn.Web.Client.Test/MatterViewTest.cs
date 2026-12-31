@@ -64,21 +64,12 @@ public sealed class MatterViewTest
     }
 
     [Test]
-    public void Of_MatterOutOfSight_TellsHowOldItIs()
+    public void Of_MatterOutOfSight_IsShownAsItWasSeenLast()
     {
-        FieldChannels field = ViewOf(Field(matter: 6000) with { Seen = new SeenBefore(1, Age: 3) });
+        FieldChannels field = ViewOf(Field(matter: 6000) with { Seen = new SeenBefore(1), UnitsSeen = new SeenBefore(1) });
 
-        field.Center.ShouldNotBeNull().Text.ShouldBe("6k");
-        field.Age.ShouldBe(3);
-    }
-
-    [Test]
-    public void Of_AFieldWithoutMatterAndYourBuildingsAlone_HasNoAge()
-    {
-        KnownField yours = Field(matter: 0, new FieldOwner(You) { Buildings = new Compound() { Plane = 1 } }) with { StartMatter = 0, Seen = new SeenBefore(1, Age: 3) };
-
-        ViewOf(yours).Age.ShouldBeNull();
-        ViewOf(yours with { Viewer = new SeatedPlayer(Opponent) }).Age.ShouldBe(3);
+        field.Center.ShouldBe(new FieldNumber("6k", Pen.Ink));
+        field.Bar.ShouldBe(new FieldBar(Marker.Matter, 0.75));
     }
 
     private static KnownField Field(int matter, params FieldOwner[] owners)

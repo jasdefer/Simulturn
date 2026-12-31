@@ -1,40 +1,37 @@
 ---
 id: ui-map-unseen
 title: Ein leeres Feld sieht erkundet und unerkundet gleich aus
-status: todo
+status: done
+completed: 2026-12-30
 created: 2026-12-28
-updated: 2026-12-30
+updated: 2026-12-31
 parent: ui
 depends_on:
 - ui-seat-view
 ---
 ## Problem
 
-Die Karte schraffiert, was man nicht mehr sieht, aber nur, wo sie auch etwas zeigt ([[ui-seat-view]]). Ein leeres Feld bleibt leeres Papier, egal ob man es gerade sieht, vor 20 Zügen gesehen hat oder noch nie. Dort kann längst ein Gegner stehen. Nur der Zettel des Feldes sagt, wann es zuletzt gesehen wurde.
+Die Karte schraffierte, was man nicht mehr sieht, aber nur, wo sie auch etwas zeigt ([[ui-seat-view]]). Ein leeres Feld blieb leeres Papier, egal ob man es gerade sah, vor 20 Zügen gesehen hatte oder noch nie. Dort kann längst ein Gegner stehen. Beim ersten eigenen Spiel gegen `rules` hat genau das gefehlt (2026-12-30).
 
-Beim ersten eigenen Spiel gegen `rules` hat genau das gefehlt (2026-12-30): Man will drei Arten von Feldern unterscheiden, gerade in Sicht, früher gesehen und noch nie gesehen. Das Item ist deshalb vorgezogen.
+## Entschieden und gebaut (2026-12-30)
 
-Das `t−30` auf dem Start eines Gegners führt auch in die Irre: Es klingt nach „vor 30 Zügen gesehen“, dabei hat man die Einheiten nie gesehen und kennt sie nur vom Start der Karte.
+Jedes Feld zeigt, wie viel man von ihm sieht, und sonst sagt die Schraffur nichts mehr: je weniger, desto dichter der Bleistift.
 
-## Idee
+| Stufe | Was man sieht | Aussehen |
+|---|---|---|
+| ganz in Sicht | alles | klares Papier |
+| halb in Sicht | Matter und Gebäude, keine Einheiten | wenige Striche |
+| früher gesehen | nichts mehr, das Feld zeigt eine Erinnerung | dichte Striche |
+| nie gesehen | nichts, das Feld zeigt den Start der Karte | dichte Striche in beide Richtungen |
 
-| Feld | Aussehen |
-|---|---|
-| gerade in Sicht | klares Papier, wie heute |
-| früher gesehen | schraffiert mit `t−4`, auch wenn es leer war |
-| nie gesehen | schraffiert mit `?` statt des Alters |
+- **Wann man ein Feld zuletzt gesehen hat, steht nicht mehr auf der Karte.** Das `t−4` ist weg, der Zettel des Feldes sagt es weiter. Damit ist auch erledigt, dass es auf dem Handy zu klein war.
+- **Die Stufe gilt für jedes Feld, ab Zug 0 und in jeder Ansicht gleich.** Auch ein Feld mit eigenen Gebäuden ist schraffiert, wenn keine Einheit in der Nähe ist: Dort kann ein Gegner stehen.
+- **Die Farbe des Besitzers bleibt.** Vorher ersetzte die Schraffur die Fläche und hatte ihre Farbe. Jetzt liegt sie in Bleistift darüber.
+- **Erinnertes ist nicht mehr blass.** Auf der dichten Schraffur waren die Zahlen so kaum zu lesen. Seit dem 2026-12-31 gilt das auch für den Ring einer Wache: Die Schraffur sagt es schon, und blass heißt am Ring „zieht ab“.
 
-Was die Karte vom Start her zeigt und man nie gesehen hat, behält seine Zahl und bekommt das `?`. Das ändert [[ui-concept]], wo nie Gesehenes leeres Papier bleibt.
+- **Die Startarmee eines Gegners steht nur in Zug 0 auf der Karte** (2026-12-31). Danach zeigt sein Start den Rand der Gebäude und die Matter, bis man seine Einheiten einmal gesehen hat. Vorher stand dort noch in Zug 30 eine 5, die nie jemand gesehen hatte und die wie eine Erinnerung aussah. Der Zettel nennt sie weiter, mit dem Hinweis, dass sie vom Start stammt. Eine Wache bleibt immer zu sehen: Sie zieht nie weg und wächst nie.
 
-## Was heute ist
-
-`SharedChannels.Age` setzt das Alter eines Feldes (`FieldChannels.Age`) für alle Ansichten, und nur, wenn das Feld etwas zeigt, das nicht einem selbst gehört. `KnownField` sagt für Gebäude und Matter und eigens für die Einheiten, ob sie in Sicht sind, früher gesehen wurden oder nie (`Sight`). Die Ansichten nehmen davon nur das Alter, und das zählt bei „nie gesehen“ seit Zug 0.
-
-## Offen
-
-- Am Anfang wäre fast die ganze Karte schraffiert. Ob das unruhig wirkt und leere Felder eine leichtere Schraffur brauchen, zeigen Bilder von Zug 0, 10 und 30.
-- Am Rand der Sicht sieht man Gebäude und Matter, aber keine Einheiten. Vorschlag: Das Feld gilt als nicht ganz gesehen und bleibt schraffiert.
-- Das Alter ist auf dem Handy zu klein zum Lesen.
+Gewählt aus drei Arten für „nie gesehen“, gezeichnet an einem echten Spiel („Sight: how much you see of a field“, [[ui-concept]]). Verworfen sind eine graue Fläche, weil eine gefüllte Fläche einem Spieler gehört, und ein `?`, weil man es suchen muss.
 
 ## Nicht Teil
 

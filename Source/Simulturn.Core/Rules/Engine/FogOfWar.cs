@@ -10,14 +10,24 @@ namespace Simulturn.Core.Rules.Engine;
 public static class FogOfWar
 {
     /// <summary>
-    /// The minimum visibility required to observe static information (remaining matter, buildings) on a hexagon.
+    /// Whether the remaining matter and the buildings of a hexagon are seen with this visibility.
     /// </summary>
-    public const Visibility StaticObservationThreshold = Visibility.PartiallyVisible;
+    public static bool SeesBuildings(Visibility visibility) => visibility >= Visibility.PartiallyVisible;
 
     /// <summary>
-    /// The minimum visibility required to observe opponent units on a hexagon.
+    /// Whether the units on a hexagon are seen with this visibility: they are seen less far than the buildings.
     /// </summary>
-    public const Visibility UnitObservationThreshold = Visibility.Visible;
+    public static bool SeesUnits(Visibility visibility) => visibility >= Visibility.Visible;
+
+    /// <summary>
+    /// Whether the player of the view sees the remaining matter and the buildings of the hexagon in this turn.
+    /// </summary>
+    public static bool SeesBuildings(PlayerGameState view, Hexagon hexagon) => SeesBuildings(view.Observations[hexagon].Visibility);
+
+    /// <summary>
+    /// Whether the player of the view sees the units on the hexagon in this turn.
+    /// </summary>
+    public static bool SeesUnits(PlayerGameState view, Hexagon hexagon) => SeesUnits(view.Observations[hexagon].Visibility);
 
     /// <summary>
     /// The best any army at the positions sees of the hexagon. A hexagon out of range is
@@ -117,7 +127,7 @@ public static class FogOfWar
     {
         foreach ((Hexagon hexagon, HexagonObservation observation) in view.Observations)
         {
-            if (observation.Visibility < StaticObservationThreshold)
+            if (!SeesBuildings(observation.Visibility))
             {
                 // Nothing of the hexagon is in sight; the units need at least as much visibility.
                 continue;
@@ -129,7 +139,7 @@ public static class FogOfWar
                     ?? throw new InvalidOperationException($"The view of turn {view.Turn} shows {hexagon} as {observation.Visibility} but holds no remaining matter."),
                 OpponentCompounds = observation.OpponentCompounds
             };
-            UnitSighting? unitSighting = observation.Visibility >= UnitObservationThreshold
+            UnitSighting? unitSighting = SeesUnits(observation.Visibility)
                 ? new UnitSighting() { Turn = view.Turn, OpponentUnitCounts = observation.OpponentUnitCounts }
                 : memories.GetValueOrDefault(hexagon)?.Units;
             memories[hexagon] = new HexagonMemory() { Static = staticSighting, Units = unitSighting };
@@ -190,7 +200,7 @@ public static class FogOfWar
             Visibility visibility = GetVisibility(gameState.GameSettings, positions, hexagon);
             int? remainingMatter = null;
             var opponentCompounds = ImmutableDictionary<string, Compound>.Empty;
-            if (visibility >= StaticObservationThreshold)
+            if (SeesBuildings(visibility))
             {
                 remainingMatter = gameState.RemainingMatter.GetValueOrDefault(hexagon);
                 foreach ((string opponentId, PlayerState opponent) in opponents)
@@ -202,7 +212,7 @@ public static class FogOfWar
                 }
             }
             var opponentUnitCounts = ImmutableDictionary<string, int>.Empty;
-            if (visibility >= UnitObservationThreshold)
+            if (SeesUnits(visibility))
             {
                 foreach ((string opponentId, PlayerState opponent) in opponents)
                 {

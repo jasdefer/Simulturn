@@ -106,7 +106,7 @@ public static class StateInvariants
                 violations.Add($"{playerId}: the view reports {observation.Visibility} for {hexagon}, the armies imply {visibility}.");
             }
 
-            if (visibility >= FogOfWar.UnitObservationThreshold)
+            if (FogOfWar.SeesUnits(visibility))
             {
                 var expectedCounts = opponents
                     .Where(x => x.Value.Armies.TryGetValue(hexagon, out var army) && !army.IsEmpty)
@@ -125,7 +125,7 @@ public static class StateInvariants
                 violations.Add($"{playerId}: the view reveals opponent units on {hexagon} with visibility {visibility}.");
             }
 
-            if (visibility >= FogOfWar.StaticObservationThreshold)
+            if (FogOfWar.SeesBuildings(visibility))
             {
                 if (observation.RemainingMatter != state.RemainingMatter[hexagon])
                 {

@@ -146,6 +146,7 @@ public sealed class KnownFieldTest
 
         field.Seen.Value.ShouldBe(new InSight());
         field.UnitsSeen.ShouldBe(field.Seen);
+        field.SightLevel.ShouldBe(SightLevel.Full);
     }
 
     [Test]
@@ -158,19 +159,21 @@ public sealed class KnownFieldTest
         KnownField field = FieldOf(start with { Turn = 5 }, new Hexagon((short)distance, 0));
 
         field.Seen.Value.ShouldBe(new InSight());
-        field.UnitsSeen.Value.ShouldBe(new NeverSeen(5));
+        field.UnitsSeen.Value.ShouldBe(new NeverSeen());
+        field.SightLevel.ShouldBe(SightLevel.Half);
     }
 
     [Test]
-    public void Seen_OfAFieldNeverSeen_IsAsOldAsTheGame()
+    public void Seen_OfAFieldNeverSeen_IsNeverSeen()
     {
         GameState state = StartState() with { Turn = 5 };
         state = state.WithPlayer(First, player => player with { Armies = player.Armies.Clear() });
 
         KnownField field = FieldOf(state, _secondStart);
 
-        field.Seen.Value.ShouldBe(new NeverSeen(5));
+        field.Seen.Value.ShouldBe(new NeverSeen());
         field.UnitsSeen.ShouldBe(field.Seen);
+        field.SightLevel.ShouldBe(SightLevel.Never);
     }
 
     [Test]
@@ -180,8 +183,34 @@ public sealed class KnownFieldTest
 
         KnownField field = FieldOf(TestSheets.Last(First, StartState() with { Turn = 2 }, gone), _firstStart);
 
-        field.Seen.Value.ShouldBe(new SeenBefore(2, Age: 3));
+        field.Seen.Value.ShouldBe(new SeenBefore(2));
         field.UnitsSeen.ShouldBe(field.Seen);
+        field.SightLevel.ShouldBe(SightLevel.Before, "buildings of your own see nothing");
+    }
+
+    [Test]
+    public void SightLevel_OfAFieldWhoseUnitsWereNeverSeen_FollowsFromTheRest()
+    {
+        // On turn 1 a dot stands two fields from the opponent, on turn 4 it is gone.
+        GameState passing = (StartState() with { Turn = 1 })
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(new Hexagon((short)(_secondStart.X - 2), 0), new Army() { Dot = 1 }) });
+
+        KnownField field = FieldOf(TestSheets.Last(First, passing, StartState() with { Turn = 4 }), _secondStart);
+
+        field.UnitsSeen.Value.ShouldBe(new NeverSeen());
+        field.SightLevel.ShouldBe(SightLevel.Before);
+        field.Owners.ShouldHaveSingleItem().UnitsAreFromTheStart.ShouldBeTrue("only its buildings were seen");
+    }
+
+    [Test]
+    public void UnitsAreFromTheStart_OnTheFirstSheetOrOnceSeen_IsNotSo()
+    {
+        GameState beside = (StartState() with { Turn = 1 })
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(_guarded, new Army() { Dot = 1 }) });
+
+        FieldOf(StartState(), _secondStart).Owners.ShouldHaveSingleItem().UnitsAreFromTheStart.ShouldBeFalse("it is the start");
+        FieldOf(TestSheets.Last(First, beside, StartState() with { Turn = 4 }), _secondStart).Owners.ShouldHaveSingleItem()
+            .UnitsAreFromTheStart.ShouldBeFalse("it is a memory");
     }
 
     [Test]

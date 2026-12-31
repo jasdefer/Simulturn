@@ -38,10 +38,9 @@ internal static class SharedChannels
     /// <summary>
     /// The mix of the units of an owner with what it gets there, or null where the units were only counted.
     /// A type in training and ordered is one part, dashed: a part each would not fit on the ring, and so
-    /// short the two lines look alike. A type of which some are ordered to leave is pale. What is your own is
-    /// always seen now.
+    /// short the two lines look alike. A type of which some are ordered to leave is pale.
     /// </summary>
-    public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen)
+    public static FieldRing? Ring(FieldOwner owner, Pen pen)
     {
         if (owner.UnitsOfUnknownType > 0)
         {
@@ -54,19 +53,7 @@ internal static class SharedChannels
             .. Parts(owner.Units, _ => LineKind.Solid).Select(part => part with { Leaving = leaving[part.Unit] > 0 }),
             .. Parts(owner.UnitsComing, unit => inTraining[unit] > 0 ? LineKind.Dashed : LineKind.Pencil)
         ];
-        return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen.Age > 0);
-    }
-
-    /// <summary>
-    /// How old what the field shows is, or null for what is seen now. What is your own is always
-    /// seen now, and a field that shows nothing has no age.
-    /// </summary>
-    /// <param name="center">The number the view shows in the middle, if it shows one.</param>
-    /// <param name="sight">How current the center is, or without one the border.</param>
-    public static int? Age(KnownField field, FieldNumber? center, Sight sight)
-    {
-        bool showsWhatIsNotYours = center is not null || Builder(field) is { } builder && !field.Viewer.Owns(builder);
-        return showsWhatIsNotYours && sight.Age > 0 ? sight.Age : null;
+        return parts.IsEmpty ? null : new FieldRing(pen, parts);
     }
 
     // Whoever has the most buildings, or where none is finished the most under construction.

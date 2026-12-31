@@ -91,19 +91,20 @@ public static class Sketch
     }
 
     /// <summary>
-    /// Slanted lines that fill a circle, from lower left to upper right.
+    /// Slanted lines that fill a circle, from lower left to upper right, or falling, from upper left to lower right.
     /// </summary>
-    public static string Hatching(ScreenPoint center, double radius, double spacing, SketchRandom random, double wobble = Wobble)
+    public static string Hatching(ScreenPoint center, double radius, double spacing, SketchRandom random, double wobble = Wobble, bool falling = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(spacing);
         double slant = Math.Sqrt(0.5);
+        double across = falling ? -slant : slant;
         StringBuilder path = new();
         for (double offset = -radius * 0.9; offset <= radius * 0.9; offset += spacing)
         {
             double half = Math.Sqrt(radius * radius - offset * offset);
-            ScreenPoint middle = new(center.X + slant * offset, center.Y + slant * offset);
-            ScreenPoint from = new(middle.X - slant * half, middle.Y + slant * half);
-            ScreenPoint to = new(middle.X + slant * half, middle.Y - slant * half);
+            ScreenPoint middle = new(center.X + across * offset, center.Y + slant * offset);
+            ScreenPoint from = new(middle.X - across * half, middle.Y + slant * half);
+            ScreenPoint to = new(middle.X + across * half, middle.Y - slant * half);
             path.Append(Line(from, to, random, wobble));
         }
         return path.ToString();

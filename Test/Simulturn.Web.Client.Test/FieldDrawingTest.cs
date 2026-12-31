@@ -4,6 +4,7 @@ using Shouldly;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Web.Client.Drawing;
 using Simulturn.Web.Client.Map;
+using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
 
 namespace Simulturn.Web.Client.Test;
@@ -69,14 +70,12 @@ public sealed partial class FieldDrawingTest
     }
 
     [Test]
-    [Arguments(Marker.Matter, "marker-matter")]
-    [Arguments(Marker.Vision, "marker-vision")]
-    public void Of_AMarkedNumber_HasTheHighlighterOfItsMarker(Marker marker, string expected)
+    public void Of_AMarkedNumber_HasTheHighlighterOfItsMarker()
     {
-        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink, Marker: marker) });
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink, Marker: Marker.Matter) });
 
-        field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Kind.ShouldBe(marker);
-        marker.CssClass.ShouldBe(expected);
+        field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Kind.ShouldBe(Marker.Matter);
+        Marker.Matter.CssClass.ShouldBe("marker-matter");
     }
 
     [Test]
@@ -102,18 +101,39 @@ public sealed partial class FieldDrawingTest
     }
 
     [Test]
-    public void Of_ARememberedField_IsHatchedInsteadOfFilledAndTellsItsAge()
+    public void Of_TheLessIsSeen_TheDenserIsTheHatching()
     {
-        FieldChannels seen = new(_hexagon) { Center = new FieldNumber("9", Pen.Second), Area = Pen.Second };
+        string half = HatchingOf(SightLevel.Half).ShouldNotBeNull();
+        string before = HatchingOf(SightLevel.Before).ShouldNotBeNull();
+        string never = HatchingOf(SightLevel.Never).ShouldNotBeNull();
 
-        DrawnField field = FieldDrawing.Of(seen with { Age = 4 });
+        HatchingOf(SightLevel.Full).ShouldBeNull();
+        Lines(before).ShouldBeGreaterThan(Lines(half));
+        Lines(never).ShouldBe(2 * Lines(before), "it has the lines of a memory both ways");
+        never.ShouldStartWith(before);
 
-        field.Area.ShouldBeNull();
-        DrawnMemory memory = field.Memory.ShouldNotBeNull();
-        memory.Pen.ShouldBe(Pen.Second);
-        memory.Age.ShouldBe("t−4");
-        field.Number.ShouldNotBeNull().Center.Y.ShouldBeLessThan(memory.AgeCenter.Y);
-        FieldDrawing.Of(seen).Memory.ShouldBeNull();
+        static string? HatchingOf(SightLevel level) => FieldDrawing.Of(new FieldChannels(_hexagon) { SightLevel = level }).Hatching;
+        static int Lines(string hatching) => hatching.Count(character => character == 'M');
+    }
+
+    [Test]
+    [Arguments(SightLevel.Half)]
+    [Arguments(SightLevel.Before)]
+    [Arguments(SightLevel.Never)]
+    public void Of_AFieldThatIsNotFullySeen_ShowsEverythingElseAsIfItWere(SightLevel level)
+    {
+        FieldChannels seen = new(_hexagon) { Center = new FieldNumber("9", Pen.Second), Foot = new FootNumber("3.4k", Pen.Ink), Area = Pen.Second };
+
+        (FieldDrawing.Of(seen with { SightLevel = level }) with { Hatching = null }).ShouldBe(FieldDrawing.Of(seen));
+    }
+
+    [Test]
+    public void Of_AHatching_StaysInsideItsField()
+    {
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { SightLevel = SightLevel.Never }, new ScreenPoint(0, 0));
+
+        // A side of the field is this far from the center. The lines shake a little.
+        Points(field.Hatching.ShouldNotBeNull()).Max(point => point.DistanceTo(field.Center)).ShouldBeLessThan(FieldDrawing.Size * Math.Sqrt(3) / 2 + 2);
     }
 
     [Test]
@@ -147,7 +167,7 @@ public sealed partial class FieldDrawingTest
     [Test]
     public void Of_ABar_StaysInsideTheBorder()
     {
-        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, 1), Age = 4 }, new ScreenPoint(0, 0));
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Bar = new FieldBar(Marker.Matter, 1) }, new ScreenPoint(0, 0));
 
         // The sides of the border on the left and the right are this far from the center, and as high as half of its size each.
         double border = FieldDrawing.Size * 0.8;
@@ -200,15 +220,6 @@ public sealed partial class FieldDrawingTest
         foot.Size.ShouldBeLessThan(number.Size);
         foot.Center.Y.ShouldBeGreaterThan(number.Center.Y);
         foot.Marker.ShouldNotBeNull().Kind.ShouldBe(Marker.Matter);
-    }
-
-    [Test]
-    public void Of_ARememberedFieldWithAFoot_TellsItsAgeInstead()
-    {
-        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("12", Pen.Second), Foot = new FootNumber("3.4k", Pen.Ink), Age = 2 });
-
-        field.Foot.ShouldBeNull();
-        field.Memory.ShouldNotBeNull().Age.ShouldBe("t−2");
     }
 
     [Test]

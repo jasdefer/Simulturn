@@ -48,11 +48,11 @@ internal static class Lookout
             foreach (Hexagon enemy in bases)
             {
                 int distance = hexagon.DistanceTo(enemy);
-                if (FogOfWar.VisibilityAt(settings, distance) < FogOfWar.StaticObservationThreshold)
+                if (!FogOfWar.SeesBuildings(FogOfWar.VisibilityAt(settings, distance)))
                 {
                     continue;
                 }
-                exposed |= FogOfWar.VisibilityAt(settings, distance) >= FogOfWar.UnitObservationThreshold;
+                exposed |= FogOfWar.SeesUnits(FogOfWar.VisibilityAt(settings, distance));
                 int age = view.Turn - (knowledge.LastSeen(enemy) ?? 0);
                 bool here = player.Armies.GetValueOrDefault(hexagon).Dot > 0;
                 score += 10 + (here ? 3 : Math.Min(age, 20));

@@ -127,7 +127,7 @@ internal static class Belief
             }
             int units = knowledge.Units(hexagon).Value.GetValueOrDefault(Neutral.Id);
             Army left = units >= start.Total ? start : start.ScaleToTotal((double)units / start.Total, units);
-            if (view.Observations.GetValueOrDefault(hexagon)?.Visibility < FogOfWar.UnitObservationThreshold || !view.Observations.ContainsKey(hexagon))
+            if (!FogOfWar.SeesUnits(view, hexagon))
             {
                 left = Army.Min(left, imagined.NeutralArmies.GetValueOrDefault(hexagon));
             }
@@ -207,11 +207,11 @@ internal static class Belief
             };
         }
 
-        private HexagonObservation? Seen(Hexagon hexagon) => _view.Observations.GetValueOrDefault(hexagon);
+        private bool SeesUnits(Hexagon hexagon) => FogOfWar.SeesUnits(_view, hexagon);
 
-        private bool SeesUnits(Hexagon hexagon) => Seen(hexagon)?.Visibility >= FogOfWar.UnitObservationThreshold;
+        private bool SeesBuildings(Hexagon hexagon) => FogOfWar.SeesBuildings(_view, hexagon);
 
-        private bool SeesBuildings(Hexagon hexagon) => Seen(hexagon)?.Visibility >= FogOfWar.StaticObservationThreshold;
+        private int UnitsSeen(Hexagon hexagon, string owner) => _view.Observations[hexagon].OpponentUnitCounts.GetValueOrDefault(owner);
 
         /// <summary>
         /// Matter missing on a hexagon of the opponent was harvested by it, matter still there was not.
@@ -242,7 +242,7 @@ internal static class Belief
             }
             foreach ((Hexagon hexagon, HexagonObservation observation) in _view.Observations)
             {
-                if (observation.Visibility < FogOfWar.StaticObservationThreshold)
+                if (!SeesBuildings(hexagon))
                 {
                     continue;
                 }
@@ -339,7 +339,7 @@ internal static class Belief
             foreach ((Hexagon hexagon, Army guard) in _imagined.NeutralArmies.OrderBy(x => x.Key))
             {
                 if (!SeesUnits(hexagon) || _view.Report.Fights.ContainsKey(hexagon) ||
-                    Seen(hexagon)!.OpponentUnitCounts.GetValueOrDefault(Neutral.Id) > 0)
+                    UnitsSeen(hexagon, Neutral.Id) > 0)
                 {
                     continue;
                 }
@@ -362,7 +362,7 @@ internal static class Belief
                 {
                     continue;
                 }
-                int seen = Seen(hexagon)!.OpponentUnitCounts.GetValueOrDefault(_opponent);
+                int seen = UnitsSeen(hexagon, _opponent);
                 Army imagined = _armies.GetValueOrDefault(hexagon);
                 if (seen >= imagined.Total)
                 {
@@ -384,7 +384,7 @@ internal static class Belief
                 {
                     continue;
                 }
-                int seen = Seen(hexagon)!.OpponentUnitCounts.GetValueOrDefault(_opponent);
+                int seen = UnitsSeen(hexagon, _opponent);
                 Army imagined = _armies.GetValueOrDefault(hexagon);
                 int more = seen - imagined.Total;
                 if (more <= 0)
