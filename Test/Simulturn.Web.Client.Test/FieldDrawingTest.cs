@@ -70,14 +70,12 @@ public sealed partial class FieldDrawingTest
     }
 
     [Test]
-    [Arguments(Marker.Matter, "marker-matter")]
-    [Arguments(Marker.Vision, "marker-vision")]
-    public void Of_AMarkedNumber_HasTheHighlighterOfItsMarker(Marker marker, string expected)
+    public void Of_AMarkedNumber_HasTheHighlighterOfItsMarker()
     {
-        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink, Marker: marker) });
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Center = new FieldNumber("140", Pen.Ink, Marker: Marker.Matter) });
 
-        field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Kind.ShouldBe(marker);
-        marker.CssClass.ShouldBe(expected);
+        field.Number.ShouldNotBeNull().Marker.ShouldNotBeNull().Kind.ShouldBe(Marker.Matter);
+        Marker.Matter.CssClass.ShouldBe("marker-matter");
     }
 
     [Test]
@@ -105,40 +103,37 @@ public sealed partial class FieldDrawingTest
     [Test]
     public void Of_TheLessIsSeen_TheDenserIsTheHatching()
     {
-        DrawnHatching half = HatchingOf(SightLevel.Half).ShouldNotBeNull();
-        DrawnHatching before = HatchingOf(SightLevel.Before).ShouldNotBeNull();
-        DrawnHatching never = HatchingOf(SightLevel.Never).ShouldNotBeNull();
+        string half = HatchingOf(SightLevel.Half).ShouldNotBeNull();
+        string before = HatchingOf(SightLevel.Before).ShouldNotBeNull();
+        string never = HatchingOf(SightLevel.Never).ShouldNotBeNull();
 
         HatchingOf(SightLevel.Full).ShouldBeNull();
         Lines(before).ShouldBeGreaterThan(Lines(half));
         Lines(never).ShouldBe(2 * Lines(before), "it has the lines of a memory both ways");
-        never.Path.ShouldStartWith(before.Path);
-        half.IsLight.ShouldBeTrue();
-        before.IsLight.ShouldBeFalse();
-        never.IsLight.ShouldBeFalse();
+        never.ShouldStartWith(before);
 
-        static DrawnHatching? HatchingOf(SightLevel sight) => FieldDrawing.Of(new FieldChannels(_hexagon) { Sight = sight }).Hatching;
-        static int Lines(DrawnHatching hatching) => hatching.Path.Count(character => character == 'M');
+        static string? HatchingOf(SightLevel level) => FieldDrawing.Of(new FieldChannels(_hexagon) { SightLevel = level }).Hatching;
+        static int Lines(string hatching) => hatching.Count(character => character == 'M');
     }
 
     [Test]
     [Arguments(SightLevel.Half)]
     [Arguments(SightLevel.Before)]
     [Arguments(SightLevel.Never)]
-    public void Of_AFieldThatIsNotFullySeen_ShowsEverythingElseAsIfItWere(SightLevel sight)
+    public void Of_AFieldThatIsNotFullySeen_ShowsEverythingElseAsIfItWere(SightLevel level)
     {
         FieldChannels seen = new(_hexagon) { Center = new FieldNumber("9", Pen.Second), Foot = new FootNumber("3.4k", Pen.Ink), Area = Pen.Second };
 
-        (FieldDrawing.Of(seen with { Sight = sight }) with { Hatching = null }).ShouldBe(FieldDrawing.Of(seen));
+        (FieldDrawing.Of(seen with { SightLevel = level }) with { Hatching = null }).ShouldBe(FieldDrawing.Of(seen));
     }
 
     [Test]
     public void Of_AHatching_StaysInsideItsField()
     {
-        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { Sight = SightLevel.Never }, new ScreenPoint(0, 0));
+        DrawnField field = FieldDrawing.Of(new FieldChannels(_hexagon) { SightLevel = SightLevel.Never }, new ScreenPoint(0, 0));
 
         // A side of the field is this far from the center. The lines shake a little.
-        Points(field.Hatching.ShouldNotBeNull().Path).Max(point => point.DistanceTo(field.Center)).ShouldBeLessThan(FieldDrawing.Size * Math.Sqrt(3) / 2 + 2);
+        Points(field.Hatching.ShouldNotBeNull()).Max(point => point.DistanceTo(field.Center)).ShouldBeLessThan(FieldDrawing.Size * Math.Sqrt(3) / 2 + 2);
     }
 
     [Test]

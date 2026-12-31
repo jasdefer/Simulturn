@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-30
+updated: 2026-12-31
 completed: 2026-12-15
 parent: ui
 ---
@@ -97,10 +97,10 @@ Zeichenfläche „App: the whole screen, cover, states“.
 | Platz im Feld | Kanal | Mitte, Fußnote, Ring, Fläche, Rand, Ecken |
 | Zwischen zwei Feldern | Befehl oder Ereignis | breiter Pfeil mit der Zahl darin: ein Befehl dieses Zugs; dünne Linie: was letzten Zug ging; nie ein Zustand |
 | Tinte ohne Spielerfarbe | Bedienung | Auswahl, mögliche Ziele, Gegriffenes |
-| Textmarker | Skala einer Ansicht | Gelb für Matter, später Grün für Vision; in der Bedienung nur am Klebezettel der eigenen Ansicht |
+| Textmarker | Skala einer Ansicht | Gelb für Matter; in der Bedienung nur am Klebezettel der eigenen Ansicht |
 
 - Die Einheiten sind Triangle, Circle, Square und Dot, die Gebäude Pyramid, Dome, Cube, Plane (ein Parallelogramm mit Gitterlinien) und Axis (ein Koordinatenkreuz). Jedes Gebäude ist schon am Umriss erkennbar, die Linien im Inneren sind Zugabe: Im Ring ist ein Zeichen etwa 10 px groß.
-- Helligkeit trägt keine Bedeutung. Erinnerungen verblassen nicht in Stufen; der Bleistift ist nur heller, weil er Bleistift ist (in der Farbe des Spielers, mit doppeltem, versetztem Strich).
+- Blass ist nur, wer in diesem Zug abzieht ([[ui-movement]]), sonst trägt Helligkeit keine Bedeutung. Erinnertes verblasst nicht, das sagt die Schraffur; der Bleistift ist nur heller, weil er Bleistift ist (in der Farbe des Spielers, mit doppeltem, versetztem Strich).
 - Jede Art von Marke hat ihre Ecke und wandert nie: Forschung oben rechts, Kampf oben links, Abgebrochenes unten links, Fertiges unten rechts.
 - Ein Feld zeigt höchstens eine Zahl, eine Fußnote, einen Ring, eine Fläche, einen Rand und eine Marke pro Ecke. Was nicht passt, steht in der Detailansicht.
 - Rot ist der Rotstift für alles, was wegkommt: Verluste, Abgebrochenes und was man mit Shift zurücknimmt (erweitert am 2026-12-29 mit [[ui-orders]]). Sonst kommt es nicht vor.
@@ -111,7 +111,7 @@ Zeichenfläche „App: the whole screen, cover, states“.
 
 Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder ein Zeichen. Deshalb legt eine Ansicht pro Kanal fest, welche Quelle ihn füllt. So gibt es keine Konflikte und keine Mischfarben.
 
-**Kanäle eines Feldes:** Mitte (eine Zahl oder ein Wort, angestrichen mit einem Textmarker, wo eine Ansicht eine Skala zeigt), Balken (ein Kasten um die Zahl der Mitte, so lang wie der volle Vorrat, mit dem Textmarker gefüllt, soweit noch etwas da ist), Fußnote (eine zweite, kleine Zahl darunter), Ring (eine Aufteilung), Fläche (die Füllung in Besitzerfarbe), Rand (der eingerückte Umriss), Marke (ein Zeichen in einer Ecke). Dazu Pfeile zwischen den Feldern. Das Raster ist eine dünne gemeinsame Linie, jedes Feld zeichnet seinen Rand nach innen versetzt.
+**Kanäle eines Feldes:** Mitte (eine Zahl oder ein Wort, angestrichen mit einem Textmarker, wo eine Ansicht eine Skala zeigt), Balken (ein Kasten um die Zahl der Mitte, so lang wie der volle Vorrat, mit dem Textmarker gefüllt, soweit noch etwas da ist), Fußnote (eine zweite, kleine Zahl darunter), Ring (eine Aufteilung), Fläche (die Füllung in Besitzerfarbe), Rand (der eingerückte Umriss), Marke (ein Zeichen in einer Ecke). Dazu Pfeile zwischen den Feldern. Über der Fläche und unter allem anderen liegt die Schraffur. Sie ist kein Kanal, den eine Ansicht füllt: Sie zeigt in jeder dasselbe, wie viel man von dem Feld sieht ([[ui-map-unseen]]). Das Raster ist eine dünne gemeinsame Linie, jedes Feld zeichnet seinen Rand nach innen versetzt.
 
 **Quellen** sind die Sachen des Spiels:
 
@@ -123,9 +123,8 @@ Pro Hexagon gibt es viel anzuzeigen, aber ein Hexagon fasst nur eine Zahl oder e
 | Constructions | `+n` im Bau | Mix, gestrichelt | – | gestrichelt | – |
 | Matter | Restvorrat, mit Textmarker; in der Ansicht Matter im Balken, gefüllt mit dem Anteil vom Start | – | – | – | – |
 | Research | – | – | – | – | Form mit ↑ |
-| Vision (später) | offen, ob es sie noch braucht: Die Schraffur zeigt die Sicht seit dem 2026-12-30 in jeder Ansicht ([[ui-map-unseen]]) | – | – | – | – |
 
-**Ansichten.** Die erste UI hat Overview, Matter und Orders; Buildings und Vision kommen später. Die Ansicht Units ist am 2026-12-28 gestrichen: Ihr Ring liegt auf der Overview ([[ui-map-views]]). Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
+**Ansichten.** Die erste UI hat Overview, Matter und Orders; Buildings kommt später. Die Ansicht Vision ist am 2026-12-31 gestrichen: Die Schraffur zeigt die Sicht in jeder Ansicht ([[ui-map-unseen]]). Die Ansicht Units ist am 2026-12-28 gestrichen: Ihr Ring liegt auf der Overview ([[ui-map-views]]). Eigene Kombinationen bauen nur wir beim Entwerfen, nicht die Spieler.
 
 | Kanal | Overview | Matter | Buildings | Orders |
 |---|---|---|---|---|

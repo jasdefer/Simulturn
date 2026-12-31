@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: in_progress
 created: 2026-10-14
-updated: 2026-12-30
+updated: 2026-12-31
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -68,4 +68,4 @@ Noch nicht angelegt, was danach kommt:
 - Der Stapel der anderen Spiele in der Ecke, das Hauptmenü, Spiel anlegen.
 - Der Tisch auf dem Handy. Er braucht vor dem Bau seinen Entwurf ([[ui-table]]).
 - Die Animationen und der Ortswechsel, zuletzt.
-- Später: der Speicher mit Reload und der Liste der Spiele ([[game-persistence]]), Forschen, der Replay-Viewer mit Wahl der Perspektive, die Ansichten Buildings und Vision.
+- Später: der Speicher mit Reload und der Liste der Spiele ([[game-persistence]]), Forschen, der Replay-Viewer mit Wahl der Perspektive, die Ansicht Buildings.

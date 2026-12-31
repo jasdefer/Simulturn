@@ -4,7 +4,7 @@ title: Ein leeres Feld sieht erkundet und unerkundet gleich aus
 status: done
 completed: 2026-12-30
 created: 2026-12-28
-updated: 2026-12-30
+updated: 2026-12-31
 parent: ui
 depends_on:
 - ui-seat-view
@@ -27,7 +27,7 @@ Jedes Feld zeigt, wie viel man von ihm sieht, und sonst sagt die Schraffur nicht
 - **Wann man ein Feld zuletzt gesehen hat, steht nicht mehr auf der Karte.** Das `t−4` ist weg, der Zettel des Feldes sagt es weiter. Damit ist auch erledigt, dass es auf dem Handy zu klein war.
 - **Die Stufe gilt für jedes Feld, ab Zug 0 und in jeder Ansicht gleich.** Auch ein Feld mit eigenen Gebäuden ist schraffiert, wenn keine Einheit in der Nähe ist: Dort kann ein Gegner stehen.
 - **Die Farbe des Besitzers bleibt.** Vorher ersetzte die Schraffur die Fläche und hatte ihre Farbe. Jetzt liegt sie in Bleistift darüber.
-- **Erinnerte Zahlen sind nicht mehr blass.** Auf der dichten Schraffur waren sie so kaum zu lesen. Der Ring einer erinnerten Wache bleibt blass.
+- **Erinnertes ist nicht mehr blass.** Auf der dichten Schraffur waren die Zahlen so kaum zu lesen. Seit dem 2026-12-31 gilt das auch für den Ring einer Wache: Die Schraffur sagt es schon, und blass heißt am Ring „zieht ab“.
 
 Gewählt aus drei Arten für „nie gesehen“, gezeichnet an einem echten Spiel („Sight: how much you see of a field“, [[ui-concept]]). Verworfen sind eine graue Fläche, weil eine gefüllte Fläche einem Spieler gehört, und ein `?`, weil man es suchen muss.
 

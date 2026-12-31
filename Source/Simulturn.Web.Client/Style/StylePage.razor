@@ -394,11 +394,11 @@
                 <p class="muted">Every kind of sign has its place and never moves: research top right, a fight top left, cancelled bottom left, done bottom right. The foot holds a second, small number: the matter under your own units. The ring is the mix of an army. Every type is at least as long as its sign, however few there are.</p>
             </div>
             <div class="row">
-                <SampleField Caption="One field with every channel in use. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Field="false" BoxWidth="700">
+                <SampleField Caption="One field with every channel but the bar, which lies where the ring is. No view shows all of them at once." Pen="Pen.Own" Width="700" Height="330" Field="false" BoxWidth="700">
                     @* The field as the map draws it, enlarged: its lines grow with it. *@
                     <g transform="@_anatomyTransform">
                         <path class="field-line" d="@FieldDrawing.Outline(_anatomyField, SketchRandom.Of("anatomy:field"))" />
-                        <MapField Field="@Field(60, _anatomyField, new FieldNumber("40", Pen.Own), Pen.Own, new FieldBorder(Pen.Own, LineKind.Solid), _ring, new FootNumber("3.4k", Pen.Ink, Marker.Matter))" />
+                        <MapField Field="@Field(60, _anatomyField, new FieldNumber("40", Pen.Own), Pen.Own, new FieldBorder(Pen.Own, LineKind.Solid), _ring, new FootNumber("3.4k", Pen.Ink, Marker.Matter), SightLevel.Half)" />
                     </g>
                     @foreach (CornerMark mark in Enum.GetValues<CornerMark>())
                     {
@@ -487,7 +487,7 @@
                     </g>
                 </SampleField>
                 <SampleField Caption="a possible destination of what you pull with the mouse">
-                    <path class="line line-dotted" d="@FieldDrawing.Destination(_field, _center)" stroke-width="1.8" />
+                    <path class="line line-dotted" d="@FieldDrawing.Destination(_field, _center)" />
                 </SampleField>
                 <SampleField Caption="the circles are held" Pen="Pen.Own">
                     <path class="line held" d="@_held" stroke-width="12" />
@@ -500,7 +500,7 @@
             <div class="meaning">
                 <h3>Highlighter</h3>
                 <p>The scale of a view.</p>
-                <p class="muted">Yellow for matter, later green for vision. A stroke across the number says what it counts, a bar around it how much is left. Never a whole field: a filled field belongs to a player. In the interface it only marks the tab of its own view. There is no threat view: it would be a guess.</p>
+                <p class="muted">Yellow for matter. A stroke across the number says what it counts, a bar around it how much is left. Never a whole field: a filled field belongs to a player. In the interface it only marks the tab of its own view. There is no threat view: it would be a guess.</p>
             </div>
             <div class="row">
                 <SampleField Caption="Matter">
@@ -508,9 +508,6 @@
                 </SampleField>
                 <SampleField Caption="The view Matter: the bar is the start, yellow what is left of it, here a third" BoxWidth="190">
                     <MapField Field="@FieldDrawing.Of(new FieldChannels(new Hexagon(52, 0)) { Center = new FieldNumber("1.7k", Pen.Ink), Bar = new FieldBar(Marker.Matter, 1 / 3.0) }, _center)" />
-                </SampleField>
-                <SampleField Caption="Vision">
-                    <MapField Field="@Field(51, new FieldNumber("140", Pen.Ink, NumberWeight.Quiet, Marker.Vision))" />
                 </SampleField>
             </div>
         </div>
@@ -533,7 +530,7 @@
         <h2>Limits</h2>
         <p>A field shows at most one number, one footnote, one ring, one area, one border and one sign per corner. What does not fit stands in the detail panel.</p>
         <p>The map shows facts and memories, no guesses. A forecast exists only where every army is known.</p>
-        <p>Lightness is not used for a meaning. Pencil is lighter only because it is pencil.</p>
+        <p>Pale is only who leaves in this turn. Otherwise lightness has no meaning: what is remembered is told by the hatching, and pencil is lighter only because it is pencil.</p>
         <p>Red is the red pen for what goes away: losses, cancelled orders and what you take back while you hold Shift. Nothing else is red.</p>
         <p>Nothing depends on colour alone: the owner also shows in the label, the state in the line, the type in the shape.</p>
     </section>
@@ -584,7 +581,7 @@
         ("Pad: glue", "--pad-glue"), ("Pad: a sheet beneath", "--pad-sheet"), ("Pad: the next one", "--pad-sheet-again"), ("Pad: between sheets", "--pad-sheet-edge"),
         ("Ink", "--ink"), ("Pencil", "--pencil"), ("Muted", "--muted"),
         ("Your pen", "--pen-own"), ("Second pen", "--pen-second"), ("Third pen", "--pen-third"), ("Fourth pen", "--pen-fourth"), ("Neutral", "--pen-neutral"),
-        ("Red pen", "--red-pen"), ("Marker: matter", "--marker-matter"), ("Marker: vision", "--marker-vision")
+        ("Red pen", "--red-pen"), ("Marker: matter", "--marker-matter")
     ];
 
     // A sign of the strip for every way it can look. In a game the strip fills them from the engine.
@@ -626,7 +623,8 @@
     [
         new("Corner: a fight", SignPaths.Place(CornerMark.Fight, _anatomy, AnatomyRadius), 110, 40),
         new("Area: the owner", _anatomy.Polar(180, AnatomyRadius * 0.3), 105, 125),
-        new("Border: buildings", _anatomy.Polar(165, AnatomyRadius * 0.8), 110, 205),
+        new("Border: buildings", _anatomy.Polar(165, AnatomyRadius * 0.8), 110, 185),
+        new("Hatching: the sight", _anatomy.Polar(140, AnatomyRadius * 0.7), 110, 238),
         new("Corner: cancelled", SignPaths.Place(CornerMark.Cancelled, _anatomy, AnatomyRadius), 110, 290),
         new("Corner: research", SignPaths.Place(CornerMark.Research, _anatomy, AnatomyRadius), 590, 40),
         new("Middle: one number", _anatomy.Polar(0, AnatomyRadius * 0.18), 600, 125),
@@ -642,9 +640,9 @@
     private MapView _view = MapView.Overview;
 
     // A field of an opponent, seen as far as the level says.
-    private static DrawnField SeenField(short sample, SightLevel sight)
+    private static DrawnField SeenField(int sample, SightLevel level)
     {
-        return FieldDrawing.Of(new FieldChannels(new Hexagon(sample, 0)) { Center = new FieldNumber("9", Pen.Second), Area = Pen.Second, Sight = sight }, _center);
+        return Field(sample, _center, new FieldNumber("9", Pen.Second), Pen.Second, level: level);
     }
 
     // A field drawn as the map draws it. Every sample has a hexagon of its own, so no two of them shake alike.
@@ -653,9 +651,9 @@
         return Field(sample, _center, center, area, border, ring);
     }
 
-    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null, FootNumber? foot = null)
+    private static DrawnField Field(int sample, ScreenPoint place, FieldNumber? center = null, Pen? area = null, FieldBorder? border = null, FieldRing? ring = null, FootNumber? foot = null, SightLevel level = SightLevel.Full)
     {
-        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Foot = foot, Ring = ring, Area = area, Border = border }, place);
+        return FieldDrawing.Of(new FieldChannels(new Hexagon((short)sample, 0)) { Center = center, Foot = foot, Ring = ring, Area = area, Border = border, SightLevel = level }, place);
     }
 
     private static string PairOutline(ScreenPoint center, string name) => FieldDrawing.Outline(center, SketchRandom.Of("pair:" + name));

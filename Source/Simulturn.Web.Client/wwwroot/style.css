@@ -159,9 +159,8 @@
     /* The red pen: what goes away. Losses, cancelled orders and what is taken back while Shift is held */
     --red-pen: light-dark(#c22f2f, #ff8c8c);
 
-    /* The highlighters: the scale of a view. What lies beneath shines through. */
+    /* The highlighter: the scale of a view. What lies beneath shines through. */
     --marker-matter: light-dark(rgba(240, 204, 42, 0.55), rgba(243, 226, 122, 0.42));
-    --marker-vision: light-dark(rgba(95, 200, 101, 0.55), rgba(143, 227, 154, 0.42));
 
     /* Lines of the paper */
     --rule: light-dark(rgba(60, 60, 60, 0.25), rgba(255, 255, 255, 0.22));
@@ -1010,6 +1009,7 @@ button.move-cell:enabled:hover {
 }
 
 .line-dotted {
+    stroke-width: 1.8;
     stroke-dasharray: 2 7;
     opacity: 0.6;
 }
@@ -1037,10 +1037,6 @@ button.move-cell:enabled:hover {
     opacity: 0.42;
 }
 
-.hatching-light {
-    stroke-width: 0.9;
-    opacity: 0.32;
-}
 
 .marker-matter {
     fill: var(--marker-matter);
@@ -1053,10 +1049,6 @@ button.move-cell:enabled:hover {
     background-color: var(--marker-matter);
 }
 
-.marker-vision {
-    fill: var(--marker-vision);
-    stroke: none;
-}
 
 .mark-ground {
     fill: var(--slip);
@@ -1072,10 +1064,6 @@ button.move-cell:enabled:hover {
     dominant-baseline: central;
 }
 
-/* The mix of an army that was seen last. */
-.remembered {
-    opacity: 0.6;
-}
 
 /* Who is ordered to leave is still there, but pale. */
 .ring g,

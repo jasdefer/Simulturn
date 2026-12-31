@@ -189,6 +189,19 @@ public sealed class KnownFieldTest
     }
 
     [Test]
+    public void SightLevel_OfAFieldWhoseUnitsWereNeverSeen_FollowsFromTheRest()
+    {
+        // On turn 1 a dot stands two fields from the opponent, on turn 4 it is gone.
+        GameState passing = (StartState() with { Turn = 1 })
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(new Hexagon((short)(_secondStart.X - 2), 0), new Army() { Dot = 1 }) });
+
+        KnownField field = FieldOf(TestSheets.Last(First, passing, StartState() with { Turn = 4 }), _secondStart);
+
+        field.UnitsSeen.Value.ShouldBe(new NeverSeen());
+        field.SightLevel.ShouldBe(SightLevel.Before);
+    }
+
+    [Test]
     public void Of_PendingOrders_TellHowFarTheyAre()
     {
         // On the sheet of turn 5: done at the end of turn 6, so the sheet of turn 7 is the first to show it.

@@ -38,10 +38,9 @@ internal static class SharedChannels
     /// <summary>
     /// The mix of the units of an owner with what it gets there, or null where the units were only counted.
     /// A type in training and ordered is one part, dashed: a part each would not fit on the ring, and so
-    /// short the two lines look alike. A type of which some are ordered to leave is pale. What is your own is
-    /// always seen now.
+    /// short the two lines look alike. A type of which some are ordered to leave is pale.
     /// </summary>
-    public static FieldRing? Ring(KnownField field, FieldOwner owner, Pen pen)
+    public static FieldRing? Ring(FieldOwner owner, Pen pen)
     {
         if (owner.UnitsOfUnknownType > 0)
         {
@@ -54,7 +53,7 @@ internal static class SharedChannels
             .. Parts(owner.Units, _ => LineKind.Solid).Select(part => part with { Leaving = leaving[part.Unit] > 0 }),
             .. Parts(owner.UnitsComing, unit => inTraining[unit] > 0 ? LineKind.Dashed : LineKind.Pencil)
         ];
-        return parts.IsEmpty ? null : new FieldRing(pen, parts, Remembered: !field.Viewer.Owns(owner) && field.UnitsSeen is not InSight);
+        return parts.IsEmpty ? null : new FieldRing(pen, parts);
     }
 
     // Whoever has the most buildings, or where none is finished the most under construction.

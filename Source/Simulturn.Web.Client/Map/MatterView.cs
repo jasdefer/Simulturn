@@ -12,13 +12,11 @@ public static class MatterView
     public static FieldChannels Of(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
         bool hadMatter = field.StartMatter > 0;
-        FieldNumber? center = hadMatter ? new FieldNumber(FieldNumber.MatterText(field.Matter), Pen.Ink) : null;
         return new FieldChannels(field.Hexagon)
         {
-            Center = center,
+            Center = hadMatter ? new FieldNumber(FieldNumber.MatterText(field.Matter), Pen.Ink) : null,
             Bar = hadMatter ? new FieldBar(Marker.Matter, (double)field.Matter / field.StartMatter) : null,
-            Border = SharedChannels.Border(field, players),
-            Sight = field.SightLevel
+            Border = SharedChannels.Border(field, players)
         };
     }
 }

@@ -60,11 +60,12 @@ public static class MapViews
         };
 
         /// <summary>
-        /// What the view shows of the fields, in their order.
+        /// What the view shows of the fields, in their order. How much is seen of a field is no matter of
+        /// the view: it is told here, the same for all of them.
         /// </summary>
         public ImmutableArray<FieldChannels> Fields(IEnumerable<KnownField> fields, IReadOnlyDictionary<string, PlayerLabel> players)
         {
-            return [.. fields.Select(field => view.Field(field, players))];
+            return [.. fields.Select(field => view.Field(field, players) with { SightLevel = field.SightLevel })];
         }
 
         private FieldChannels Field(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players) => view switch

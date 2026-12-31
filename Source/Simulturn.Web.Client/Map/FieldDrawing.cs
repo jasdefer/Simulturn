@@ -146,7 +146,7 @@ public static class FieldDrawing
             Foot = field.Foot is { } second
                 ? Foot(second, foot, SketchRandom.Of(field.Hexagon, FootMarkerLayer))
                 : null,
-            Hatching = Hatching(field.Sight, field.Hexagon, center)
+            Hatching = Hatching(field.SightLevel, field.Hexagon, center)
         };
     }
 
@@ -237,15 +237,15 @@ public static class FieldDrawing
     }
 
     // The less is seen, the denser the pencil: a few lines, many, many both ways.
-    private static DrawnHatching? Hatching(SightLevel sight, Hexagon hexagon, ScreenPoint center)
+    private static string? Hatching(SightLevel level, Hexagon hexagon, ScreenPoint center)
     {
-        return sight switch
+        return level switch
         {
             SightLevel.Full => null,
-            SightLevel.Half => new DrawnHatching(Lines(HatchingSpacingInHalfSight, HatchingLayer), IsLight: true),
-            SightLevel.Before => new DrawnHatching(Lines(HatchingSpacing, HatchingLayer)),
-            SightLevel.Never => new DrawnHatching(Lines(HatchingSpacing, HatchingLayer) + Lines(HatchingSpacing, CrossHatchingLayer, falling: true)),
-            _ => throw new ArgumentOutOfRangeException(nameof(sight), sight, "Unknown level.")
+            SightLevel.Half => Lines(HatchingSpacingInHalfSight, HatchingLayer),
+            SightLevel.Before => Lines(HatchingSpacing, HatchingLayer),
+            SightLevel.Never => Lines(HatchingSpacing, HatchingLayer) + Lines(HatchingSpacing, CrossHatchingLayer, falling: true),
+            _ => throw new ArgumentOutOfRangeException(nameof(level), level, "Unknown level.")
         };
 
         string Lines(double spacing, int layer, bool falling = false)
@@ -303,7 +303,7 @@ public static class FieldDrawing
 
     private static DrawnRing Ring(FieldRing ring, ScreenPoint center, SketchRandom random)
     {
-        return new DrawnRing(ring.Pen, Size * RingWidth, [.. RingLayout.Of(ring.Parts).Select(span => RingPart(span, center, random))], ring.Remembered);
+        return new DrawnRing(ring.Pen, Size * RingWidth, [.. RingLayout.Of(ring.Parts).Select(span => RingPart(span, center, random))]);
     }
 
     private static DrawnRingPart RingPart(RingSpan span, ScreenPoint center, SketchRandom random)
@@ -332,7 +332,9 @@ public sealed record DrawnField(ScreenPoint Center)
     public DrawnBar? Bar { get; init; }
     public DrawnNumber? Number { get; init; }
     public DrawnNumber? Foot { get; init; }
-    public DrawnHatching? Hatching { get; init; }
+
+    /// <summary>The <c>d</c> of the hatching, which tells by its lines alone how much of the field is seen.</summary>
+    public string? Hatching { get; init; }
 }
 
 /// <summary>
@@ -346,9 +348,9 @@ public readonly record struct DrawnArea(string Path, Pen Pen);
 public readonly record struct DrawnBorder(string Path, Pen Pen, LineKind Kind, double Width);
 
 /// <summary>
-/// The ring of a field: its pen, the width of its line, its parts and whether it is remembered.
+/// The ring of a field: its pen, the width of its line and its parts.
 /// </summary>
-public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPart> Parts, bool Remembered);
+public sealed record DrawnRing(Pen Pen, double Width, ImmutableArray<DrawnRingPart> Parts);
 
 /// <summary>
 /// One part of a ring: its type, the <c>d</c> of its line, empty where only its sign has room, the
@@ -368,11 +370,6 @@ public readonly record struct DrawnBar(string Outline, double Width, DrawnMarker
 /// </summary>
 public readonly record struct DrawnNumber(string Text, Pen Pen, ScreenPoint Center, int Size, DrawnMarker? Marker, bool Leaving = false);
 
-/// <summary>
-/// What says how much of a field is seen: the <c>d</c> of its hatching in pencil, and whether it is the
-/// light one of a field half in sight.
-/// </summary>
-public readonly record struct DrawnHatching(string Path, bool IsLight = false);
 
 /// <summary>
 /// The sign of a type on the ring of the chosen field, as the circle that is grabbed to pull it.

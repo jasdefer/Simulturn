@@ -32,10 +32,10 @@ public sealed record FieldChannels(Hexagon Hexagon)
     public FieldBorder? Border { get; init; }
 
     /// <summary>
-    /// How much of the field is seen, told by the hatching: the less, the denser. It means the same in
-    /// every view and lies over the wash, so the owner of a field is seen beneath it.
+    /// How much of the field is seen, told by the hatching: the less, the denser. It lies over the wash, so
+    /// the owner of a field is seen beneath it. No view fills it: it is the same in all of them (<see cref="MapViews"/>).
     /// </summary>
-    public SightLevel Sight { get; init; }
+    public SightLevel SightLevel { get; init; }
 }
 
 /// <summary>
@@ -95,10 +95,7 @@ public enum NumberWeight
 public enum Marker
 {
     /// <summary>Yellow: the field still has matter to harvest.</summary>
-    Matter,
-
-    /// <summary>Green: what the player sees there.</summary>
-    Vision
+    Matter
 }
 
 public static class MarkerExtensions
@@ -111,7 +108,6 @@ public static class MarkerExtensions
         public string CssClass => marker switch
         {
             Marker.Matter => "marker-matter",
-            Marker.Vision => "marker-vision",
             _ => throw new ArgumentOutOfRangeException(nameof(marker), marker, "Unknown marker.")
         };
     }

@@ -68,17 +68,8 @@ public sealed class MatterViewTest
     {
         FieldChannels field = ViewOf(Field(matter: 6000) with { Seen = new SeenBefore(1), UnitsSeen = new SeenBefore(1) });
 
-        field.Center.ShouldNotBeNull().Text.ShouldBe("6k");
-        field.Sight.ShouldBe(SightLevel.Before);
-    }
-
-    [Test]
-    public void Of_AFieldWithoutMatter_TellsHowMuchOfItIsSeenToo()
-    {
-        KnownField empty = Field(matter: 0) with { StartMatter = 0, UnitsSeen = new NeverSeen() };
-
-        ViewOf(empty).ShouldBe(new FieldChannels(_hexagon) { Sight = SightLevel.Half });
-        ViewOf(empty with { Seen = new NeverSeen() }).ShouldBe(new FieldChannels(_hexagon) { Sight = SightLevel.Never });
+        field.Center.ShouldBe(new FieldNumber("6k", Pen.Ink));
+        field.Bar.ShouldBe(new FieldBar(Marker.Matter, 0.75));
     }
 
     private static KnownField Field(int matter, params FieldOwner[] owners)
