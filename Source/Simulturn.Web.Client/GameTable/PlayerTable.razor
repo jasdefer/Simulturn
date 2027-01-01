@@ -26,20 +26,22 @@
         <nav class="way-back sheet plain-paper" aria-label="Leave">
             <a href="">‹ Desk</a>
         </nav>
-        <Closeup Label="the note of the turn" Paper="note-paper">
-            <Small>
-                <div class="note">
-                    <TurnNote Numbers="Numbers" />
-                </div>
-            </Small>
-            <Large>
-                <TurnNoteDetails Numbers="Numbers" History="PlayerHistory.Of(SheetsSoFar)" />
-            </Large>
-        </Closeup>
+        <div class="note-place">
+            <Closeup Label="the note of the turn" Paper="note-paper">
+                <Small>
+                    <div class="note">
+                        <TurnNote Numbers="Numbers" />
+                    </div>
+                </Small>
+                <Large>
+                    <TurnNoteDetails Numbers="Numbers" History="PlayerHistory.Of(SheetsSoFar)" />
+                </Large>
+            </Closeup>
+        </div>
         <div class="log-place">
             <Closeup @ref="_logSheet" Label="the log">
                 <Small>
-                    <LogLines Log="_log" Marked="_turn" You="You" OnChoose="GoTo" />
+                    <LogLines Log="_log" Players="_players" Marked="_turn" OnChoose="GoTo" />
                 </Small>
                 <Large>
                     <LogDetails Sheets="Sheets" Players="_players" Log="_log" Turn="_turn" OnGoTo="GoTo" />
@@ -74,16 +76,15 @@
                 @if (_chosen is { } hexagon)
                 {
                     KnownField field = KnownField.Of(Sheet, hexagon);
-                    FieldEvent? happened = FieldEvent.Of(Sheet, _players, hexagon);
                     <Closeup Label="the field">
                         <Small>
                             <div class="field-slip">
-                                @SlipOf(field, IsRubbing, happened)
+                                @SlipOf(field, IsRubbing)
                             </div>
                         </Small>
                         <Large>
-                            @* What is lifted hears no keys, so Shift does nothing there. The fight stands beside it. *@
-                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Slip="SlipOf(field, rubbing: false, happened?.WithoutFight)" />
+                            @* What is lifted hears no keys, so Shift does nothing there. *@
+                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, hexagon)" Slip="SlipOf(field, rubbing: false)" />
                         </Large>
                     </Closeup>
                 }
@@ -142,8 +143,6 @@
     // Nothing on the table gets a sheet after the one on top, but for the log: it is the way back to them.
     private ImmutableArray<PlayerSheet> SheetsSoFar => Sheets[..(_turn + 1)];
 
-    private PlayerLabel You => _players[Sheets[0].View.PlayerId];
-
     private TurnNumbers Numbers => TurnNumbers.Of(Sheet.View, Sheet.Commands);
 
     // Whether orders can be entered on the sheet on top.
@@ -167,7 +166,7 @@
         if (!ReferenceEquals(_logged, Sheets[^1].View))
         {
             _logged = Sheets[^1].View;
-            _log = GameLog.Of(Sheets, _players);
+            _log = GameLog.Of(Sheets);
         }
         // Whoever looks at the open turn goes on to the next one; whoever has leafed back stays there.
         if (Running is not null && _turn == _sheetCount - 1 && _turn != LastTurn)
@@ -353,9 +352,9 @@
     private IReadOnlyList<FieldArrow> Preview(FieldPull pull) => ArrowsOf(KnownField.All(Moving.Pull(Sheet, pull).Sheet));
 
     // Another field is another slip (@key): nothing that still moves on the old one goes over to it.
-    private RenderFragment SlipOf(KnownField field, bool rubbing, FieldEvent? happened)
+    private RenderFragment SlipOf(KnownField field, bool rubbing)
     {
-        return @<FieldSlip @key="field.Hexagon" Field="field" Players="_players" Happened="happened"
+        return @<FieldSlip @key="field.Hexagon" Field="field" Players="_players"
                            Strip="StripOf(field.Hexagon, rubbing)" Moves="MovesOf(field, rubbing)" Rubbing="rubbing"
                            OnTakeBack="@(IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default)" />;
     }

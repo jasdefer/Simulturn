@@ -672,7 +672,7 @@ a {
     cursor: auto;
 }
 
-/* A line of the log. It can be clicked if something happened in its turn. */
+/* A line of the log. A click on it leads to its turn. */
 .log-line {
     box-sizing: border-box;
     width: 100%;
@@ -685,13 +685,10 @@ a {
     font: inherit;
     line-height: 1.2;
     text-align: left;
-}
-
-button.log-line {
     cursor: pointer;
 }
 
-button.log-line:hover {
+.log-line:hover {
     background-color: var(--paper-grain);
 }
 
@@ -1343,7 +1340,10 @@ button.move-cell:enabled:hover {
     place (--closeup-from, set by the script) and goes back there.
 */
 
+/* What is on it takes the height it is given. */
 .closeup-small {
+    display: flex;
+    flex-direction: column;
     cursor: zoom-in;
 }
 
@@ -1447,6 +1447,16 @@ button.move-cell:enabled:hover {
         transform: var(--closeup-from);
         box-shadow: var(--shadow-lying);
     }
+}
+
+/*
+    Slips on a pile. One longer than its place is pushed up to read its end: a thing on the table has no scrollbar.
+    The space around it is room for its shadow, which the scrolling would cut.
+*/
+.slip-pile {
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 0 4px var(--pile-below, 6px) 0;
 }
 
 /*

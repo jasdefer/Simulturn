@@ -12,9 +12,9 @@
     {
         <SeenLast What="Units" Seen="Field.UnitsSeen" />
     }
-    @if (Happened is not null)
+    @if (Field.Happened is not null)
     {
-        <EventView Happened="Happened" />
+        <EventView Happened="Field.Happened" Players="Players" />
     }
     @if (Field.Owners.IsEmpty && Field.StartMatter == 0)
     {
@@ -77,7 +77,7 @@
             else if (!owner.Units.IsEmpty)
             {
                 <h4 class="slip-heading">Units</h4>
-                @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
+                @foreach (Unit unit in owner.Units.UnitTypes)
                 {
                     <div class="line-of-slip">
                         <UnitSign Unit="unit" Pen="player.Pen" />
@@ -97,7 +97,7 @@
             @if (!owner.Buildings.IsEmpty)
             {
                 <h4 class="slip-heading">Buildings</h4>
-                @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] > 0))
+                @foreach (Building building in owner.Buildings.BuildingTypes)
                 {
                     <div class="line-of-slip">
                         <BuildingSign Building="building" Pen="player.Pen" />
@@ -130,10 +130,6 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
-
-    /// <summary>What happened on the field in the turn, if something did.</summary>
-    [Parameter]
-    public FieldEvent? Happened { get; set; }
 
     /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
     [Parameter]

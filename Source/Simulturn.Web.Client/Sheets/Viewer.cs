@@ -10,7 +10,7 @@ public union Viewer(SeatedPlayer, Watcher)
     /// </summary>
     public bool Owns(FieldOwner owner) => this switch
     {
-        SeatedPlayer you => owner.PlayerId == you.PlayerId,
+        SeatedPlayer you => you.Owns(owner.PlayerId),
         Watcher => false
     };
 
@@ -20,7 +20,10 @@ public union Viewer(SeatedPlayer, Watcher)
 /// <summary>
 /// A player of the game: it sees what its own view tells.
 /// </summary>
-public sealed record SeatedPlayer(string PlayerId);
+public sealed record SeatedPlayer(string PlayerId)
+{
+    public bool Owns(string playerId) => playerId == PlayerId;
+}
 
 /// <summary>
 /// On no seat: it sees the full state.

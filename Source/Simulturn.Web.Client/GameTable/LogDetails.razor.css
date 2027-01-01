@@ -1,10 +1,12 @@
-/* The list and what is told scroll each for itself, so a long list never takes the other away. */
+/* The list and what is told scroll each for itself, so a long list never takes the other away. How the log lies on the table does not count here. */
 .log-details {
     display: grid;
     grid-template: minmax(0, 1fr) / 33rem minmax(0, 1fr);
     min-height: 0;
     --log-line: 2rem;
     --log-height: none;
+    --log-overflow: initial;
+    --log-lines: initial;
 }
 
 .list {

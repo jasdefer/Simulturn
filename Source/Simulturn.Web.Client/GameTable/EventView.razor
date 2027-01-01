@@ -1,35 +1,47 @@
+@using Simulturn.Core.Rules.Model.Report
+@using Simulturn.Web.Client.Sheets
 @* What happened on a field in a turn, drawn in full: the fight, the destroyed buildings, the cancelled orders. *@
-@if (Happened.Fight is { } fight)
+@if (Happened.Fight is { } report)
 {
+    FightSummary fight = FightSummary.Of(report, Players);
     <section>
-        <h4 class="slip-heading heading">Fight in this turn <StackKey Fight="fight" /></h4>
+        <h4 class="slip-heading heading">
+            Fight in this turn
+            @if (fight.StackSize is int size)
+            {
+                <span class="stack-key muted"><UnitSign Unit="Unit.Triangle" Size="16" Stacked="true" /> = <span class="number">@size</span></span>
+            }
+        </h4>
         <FightView Fight="fight" />
     </section>
 }
-@if (!Happened.Destroyed.IsEmpty)
+@if (!Happened.Destructions.IsEmpty)
 {
     <section>
         <h4 class="slip-heading heading">Destroyed in this turn</h4>
-        @foreach (DestroyedBuildings destroyed in Happened.Destroyed)
+        @foreach (DestructionReport destruction in Happened.Destructions.OrderBy(destruction => Players[destruction.OwnerId].Pen))
         {
+            PlayerLabel owner = Players[destruction.OwnerId];
+            PlayerLabel attacker = Players[destruction.AttackerId];
             <p class="lost">
-                <span class="@destroyed.Owner.Pen.CssClass pen-text">@destroyed.Owner.Name</span>
-                <CountedSigns Pen="destroyed.Owner.Pen" Buildings="destroyed.Buildings" Lost="true" />
-                <span class="muted">by <span class="@destroyed.Attacker.Pen.CssClass pen-text">@destroyed.Attacker.Name</span></span>
+                <span class="@owner.Pen.CssClass pen-text">@owner.Name</span>
+                <CountedSigns Pen="owner.Pen" Buildings="destruction.Buildings" Lost="true" />
+                <span class="muted">by <span class="@attacker.Pen.CssClass pen-text">@attacker.Name</span></span>
             </p>
         }
     </section>
 }
-@if (Happened.Canceled is { } canceled)
+@if (Happened.Canceled is { IsEmpty: false } canceled)
 {
+    PlayerLabel you = Players[Happened.Viewer.PlayerId];
     <section>
         <h4 class="slip-heading heading">Cancelled in this turn</h4>
         <p class="lost">
-            <span class="@canceled.Owner.Pen.CssClass pen-text">@canceled.Owner.Name</span>
-            <CountedSigns Pen="canceled.Owner.Pen" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />
+            <span class="@you.Pen.CssClass pen-text">@you.Name</span>
+            <CountedSigns Pen="you.Pen" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />
             @if (canceled.Research is { } research)
             {
-                <s class="struck @canceled.Owner.Pen.CssClass pen-text">@UpgradeName.Of(research)</s>
+                <s class="struck @you.Pen.CssClass pen-text">@UpgradeName.Of(research)</s>
             }
         </p>
     </section>
@@ -38,4 +50,7 @@
 @code {
     [Parameter, EditorRequired]
     public FieldEvent Happened { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
 }

@@ -32,13 +32,13 @@ Züge hintereinander, in denen nichts geschah, teilen sich eine Zeile („nothin
 
 **Auf dem Tisch** liegt es offen unter dem Post-it. Dort ist wenig Platz: Was neu ist, steht in einer Spalte, und die Materie fehlt, sie steht auf dem Post-it.
 
-- Ein Klick auf eine Zeile blättert den Block zu ihrem Zug und wählt das Feld, auf dem etwas verloren ging, bei mehreren eines mit einem Kampf. Der Zettel des Feldes sagt dann ganz oben, was in diesem Zug dort geschah. Vorher stand das nur auf dem hochgehobenen.
+- Ein Klick auf eine Zeile blättert den Block zu ihrem Zug und wählt das Feld, auf dem etwas verloren ging, bei mehreren eines mit einem Kampf. Der Zettel des Feldes sagt dann ganz oben, was in diesem Zug dort geschah. Vorher stand das nur auf dem hochgehobenen. Hochgehoben steht darunter, was auf dem Feld vorher geschah: wie im Logbuch auch Zerstörungen und Abbrüche, nicht nur die Kämpfe.
 - Der Zug, der oben auf dem Block liegt, ist eingekreist und immer in Sicht.
 - Das Logbuch zeigt immer das ganze Spiel, auch zurückgeblättert. Sonst zeigt kein Ding auf dem Tisch etwas aus einem späteren Zug als dem, der oben liegt. Das Logbuch ist aber gerade der Weg zurück zu den späteren.
 
-**Hochgehoben** ist es links eine Tabelle mit allen Spalten: Turn, Harvested, Matter, Units, Buildings, You, Others. Rechts steht ein Zug ausführlich: was fertig wurde in Worten und jeder Kampf gezeichnet, mit einer kleinen Karte, wo das war und wem welches Feld gehörte. Ein Klick auf eine Zeile tauscht nur, was rechts steht. Ein Knopf legt das Logbuch zurück und blättert zu dem Zug.
+**Hochgehoben** ist es links eine Tabelle mit allen Spalten: Turn, Income, Matter, Units, Buildings, You, Others. Rechts steht ein Zug ausführlich: was fertig wurde in Worten und jeder Kampf gezeichnet, mit einer kleinen Karte, wo das war und wem welches Feld gehörte. Ein Klick auf eine Zeile tauscht nur, was rechts steht. Ein Knopf legt das Logbuch zurück und blättert zu dem Zug.
 
-„Harvested“ und nicht „Income“: Die Zeile sagt, was auf dem Weg zu dem Zug hereinkam, das Post-it, was der Zug noch bringt. Es sind verschiedene Zahlen.
+„Income“ ist überall, was schon hereinkam: in der Zeile auf dem Weg zu dem Zug, im Verlauf auf dem Post-it. Was der Zug noch bringt, heißt auf dem Post-it „Next income“. Es ist dieselbe Größe, einmal nachher und einmal vorher.
 
 **In einem gezeichneten Kampf stehst du immer links**, überall. Vorher stand der Sieger links, neben der Liste verwirrte das.
 

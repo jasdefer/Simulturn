@@ -1,8 +1,9 @@
 @using System.Collections.Immutable
+@using Simulturn.Web.Client.Sheets
 @implements IDisposable
 @inject TableScripts Scripts
 @*
-    The lines of the log, one per turn with the last one on top: what was harvested and what there was
+    The lines of the log, one per turn with the last one on top: what came in and what there was
     then, what was finished, and a row per field on which something was lost, yours left and everything
     else right: the units of every army before and after the fight, then what was destroyed or
     cancelled, struck out. Turns in which nothing happened share a line. In a narrow place the matter is
@@ -14,7 +15,7 @@
     <h3>Log</h3>
     <div class="log-head columns slip-heading">
         <span class="turn">Turn</span>
-        <span class="matter">Harvested</span>
+        <span class="matter">Income</span>
         <span class="matter">Matter</span>
         <span class="new">
             <span class="narrow">New</span>
@@ -38,28 +39,31 @@
                 <span class="turn number">@if (marked) { <Circled>@shown</Circled> } else { @shown }</span>
                 @switch (entry)
                 {
+                    case GameStart:
+                        <span class="quiet muted">start</span>
+                        break;
                     case LoggedTurn turn:
-                        <span class="matter number">@if (turn.Harvested > 0) { @($"+{turn.Harvested}") }</span>
+                        <span class="matter number">@if (turn.Income > 0) { @($"+{turn.Income}") }</span>
                         <span class="matter number">@turn.Matter</span>
                         <span class="new">
                             <span class="finished">
-                                <CountedSigns Pen="You.Pen" Units="turn.Trained" />
+                                <CountedSigns Pen="Pen.Own" Units="turn.Trained" />
                             </span>
                             <span class="finished">
-                                <CountedSigns Pen="You.Pen" Buildings="turn.Built" />
+                                <CountedSigns Pen="Pen.Own" Buildings="turn.Built" />
                                 @if (!turn.Researched.IsEmpty)
                                 {
-                                    <span class="@You.Pen.CssClass pen-text">research</span>
+                                    <span class="pen-own pen-text">research</span>
                                 }
                             </span>
                         </span>
                         <span class="fields">
                             @foreach (FieldEvent happened in turn.Fields)
                             {
-                                <LogSide Happened="happened" You="You" Yours="true" />
-                                <LogSide Happened="happened" You="You" Yours="false" />
+                                <LogSide Happened="happened" Players="Players" Yours="true" />
+                                <LogSide Happened="happened" Players="Players" Yours="false" />
                             }
-                            @foreach (PlayerLabel player in turn.Defeated)
+                            @foreach (PlayerLabel player in turn.Defeated.Select(playerId => Players[playerId]))
                             {
                                 <span class="whole @player.Pen.CssClass pen-text">@player.Name is defeated</span>
                             }
@@ -89,9 +93,8 @@
     [Parameter, EditorRequired]
     public int Marked { get; set; }
 
-    /// <summary>The player who reads the log.</summary>
     [Parameter, EditorRequired]
-    public PlayerLabel You { get; set; } = null!;
+    public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
 
     /// <summary>A line was clicked: the turn that stands on it.</summary>
     [Parameter]
@@ -124,10 +127,5 @@
         }
     }
 
-    private static string Quiet(QuietTurns quiet) => quiet switch
-    {
-        { Last: 0 } => "start",
-        _ when quiet.First == quiet.Last => "nothing",
-        _ => $"nothing, {quiet.First}–{quiet.Last}"
-    };
+    private static string Quiet(QuietTurns quiet) => quiet.First == quiet.Last ? "nothing" : $"nothing, {quiet.First}–{quiet.Last}";
 }

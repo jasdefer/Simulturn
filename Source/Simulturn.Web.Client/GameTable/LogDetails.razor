@@ -7,7 +7,7 @@
 *@
 <div class="log-details">
     <div class="list">
-        <LogLines Log="Log" Marked="Told" You="You" OnChoose="turn => _chosen = turn" />
+        <LogLines Log="Log" Players="Players" Marked="Told" OnChoose="turn => _chosen = turn" />
     </div>
     <div class="told goes-on">
         @{
@@ -20,37 +20,37 @@
         @if (entry is LoggedTurn turn)
         {
             <dl class="finished">
-                @if (turn.Harvested > 0)
+                @if (turn.Income > 0)
                 {
-                    <dt>Harvested</dt>
-                    <dd class="number">+@turn.Harvested</dd>
+                    <dt>Income</dt>
+                    <dd class="number">+@turn.Income</dd>
                 }
                 <dt>Matter</dt>
                 <dd class="number">@turn.Matter</dd>
                 @if (!turn.Trained.IsEmpty)
                 {
                     <dt>Trained</dt>
-                    <dd class="@You.Pen.CssClass pen-text">
-                        @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => turn.Trained[unit] > 0))
+                    <dd class="pen-own pen-text">
+                        @foreach (Unit unit in turn.Trained.UnitTypes)
                         {
-                            <span class="thing"><span class="number">@turn.Trained[unit]</span> <UnitSign Unit="unit" Pen="You.Pen" Size="18" /> @unit</span>
+                            <span class="thing"><span class="number">@turn.Trained[unit]</span> <UnitSign Unit="unit" Pen="Pen.Own" Size="18" /> @unit</span>
                         }
                     </dd>
                 }
                 @if (!turn.Built.IsEmpty)
                 {
                     <dt>Built</dt>
-                    <dd class="@You.Pen.CssClass pen-text">
-                        @foreach (Building building in Enum.GetValues<Building>().Where(building => turn.Built[building] > 0))
+                    <dd class="pen-own pen-text">
+                        @foreach (Building building in turn.Built.BuildingTypes)
                         {
-                            <span class="thing"><span class="number">@turn.Built[building]</span> <BuildingSign Building="building" Pen="You.Pen" Size="20" /> @building</span>
+                            <span class="thing"><span class="number">@turn.Built[building]</span> <BuildingSign Building="building" Pen="Pen.Own" Size="20" /> @building</span>
                         }
                     </dd>
                 }
                 @if (!turn.Researched.IsEmpty)
                 {
                     <dt>Researched</dt>
-                    <dd class="@You.Pen.CssClass pen-text">
+                    <dd class="pen-own pen-text">
                         @foreach (Upgrade upgrade in turn.Researched)
                         {
                             <span class="thing">@UpgradeName.Of(upgrade)</span>
@@ -65,18 +65,18 @@
                         <MapDrawing Fields="WhereItWas.Fields(Sheets[turn.Turn], Players)" Chosen="happened.Hexagon" />
                     </div>
                     <div class="what">
-                        <EventView Happened="happened" />
+                        <EventView Happened="happened" Players="Players" />
                     </div>
                 </div>
             }
-            @foreach (PlayerLabel player in turn.Defeated)
+            @foreach (PlayerLabel player in turn.Defeated.Select(playerId => Players[playerId]))
             {
                 <p class="@player.Pen.CssClass pen-text">@player.Name is defeated</p>
             }
         }
         else
         {
-            <p class="muted">@(Told == 0 ? "The start of the game" : "Nothing happened")</p>
+            <p class="muted">@(entry is GameStart ? "The start of the game" : "Nothing happened")</p>
         }
     </div>
 </div>
@@ -101,8 +101,6 @@
     /// <summary>The way from a line to its turn on the pad.</summary>
     [Parameter]
     public EventCallback<int> OnGoTo { get; set; }
-
-    private PlayerLabel You => Players[Sheets[0].View.PlayerId];
 
     private int Told => _chosen ?? Turn;
 }

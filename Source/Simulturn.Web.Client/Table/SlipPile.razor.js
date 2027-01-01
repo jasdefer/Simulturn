@@ -10,7 +10,7 @@ export function wipe(pile) {
     const slip = pile.firstElementChild;
     const place = slip?.getBoundingClientRect();
     // The slip beneath it lies there from its top on, however far this one was pushed up.
-    pile.parentElement.scrollTop = 0;
+    pile.scrollTop = 0;
     if (!paperMoves() || slip === null) {
         return;
     }
@@ -21,7 +21,7 @@ export function wipe(pile) {
     for (const side of ['left', 'top', 'width', 'height']) {
         copy.style[side] = `${place[side]}px`;
     }
-    // Outside of its place, which would cut it off where it scrolls. The table hands down the
+    // Outside of the pile, which would cut it off. The table hands down the
     // colours and which way a slip is wiped.
     pile.closest('.wood').append(copy);
 

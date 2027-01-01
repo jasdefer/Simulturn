@@ -13,6 +13,6 @@ public static class WhereItWas
 {
     public static ImmutableArray<FieldChannels> Fields(PlayerSheet sheet, IReadOnlyDictionary<string, PlayerLabel> players)
     {
-        return [.. MapView.Overview.Fields(KnownField.All(sheet), players).Select(field => new FieldChannels(field.Hexagon) { Area = field.Area ?? field.Border?.Pen })];
+        return [.. KnownField.All(sheet).Select(field => new FieldChannels(field.Hexagon) { Area = field.Holder is { } holder ? players[holder.PlayerId].Pen : null })];
     }
 }

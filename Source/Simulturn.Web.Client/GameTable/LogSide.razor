@@ -1,3 +1,5 @@
+@using Simulturn.Core.Rules.Model.Report
+@using Simulturn.Web.Client.Sheets
 @*
     One side of what happened on a field, in a line of the log: what was yours, or what was everybody
     else's. What was yours takes the room of both where nothing else is to tell.
@@ -5,20 +7,26 @@
 @if (Yours || !IsOnlyYours)
 {
     <span class="side @(IsOnlyYours ? "both" : "")">
-        @foreach (FightSide side in Happened.Fight?.Sides.Where(side => IsHere(side.Player)) ?? [])
+        @if (Happened.Fight is { } fight)
         {
-            <span class="number @side.Player.Pen.CssClass pen-text" aria-label="@side.Player.Name: @side.Left.Total of @side.Before.Total left">@side.Before.Total→<wbr>@side.Left.Total</span>
+            @foreach (string playerId in fight.Armies.Keys.Where(IsHere).OrderBy(playerId => Players[playerId].Pen))
+            {
+                PlayerLabel player = Players[playerId];
+                int before = fight.Armies[playerId].Total;
+                int left = fight.Survivors(playerId).Total;
+                <span class="number @player.Pen.CssClass pen-text" aria-label="@player.Name: @left of @before left">@before→<wbr>@left</span>
+            }
         }
-        @foreach (DestroyedBuildings destroyed in Happened.Destroyed.Where(destroyed => IsHere(destroyed.Owner)))
+        @foreach (DestructionReport destruction in Happened.Destructions.Where(destruction => IsHere(destruction.OwnerId)).OrderBy(destruction => Players[destruction.OwnerId].Pen))
         {
-            <CountedSigns Pen="destroyed.Owner.Pen" Buildings="destroyed.Buildings" Lost="true" />
+            <CountedSigns Pen="Players[destruction.OwnerId].Pen" Buildings="destruction.Buildings" Lost="true" />
         }
-        @if (Happened.Canceled is { } canceled && IsHere(canceled.Owner))
+        @if (Yours && Happened.Canceled is { IsEmpty: false } canceled)
         {
-            <CountedSigns Pen="canceled.Owner.Pen" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />
+            <CountedSigns Pen="Pen.Own" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />
             @if (canceled.Research is not null)
             {
-                <s class="struck @canceled.Owner.Pen.CssClass pen-text">research</s>
+                <s class="struck pen-own pen-text">research</s>
             }
         }
     </span>
@@ -28,14 +36,13 @@
     [Parameter, EditorRequired]
     public FieldEvent Happened { get; set; } = null!;
 
-    /// <summary>The player who reads the log.</summary>
     [Parameter, EditorRequired]
-    public PlayerLabel You { get; set; } = null!;
+    public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
 
     [Parameter, EditorRequired]
     public bool Yours { get; set; }
 
-    private bool IsOnlyYours => Happened.Fight is null && Happened.Destroyed.All(destroyed => destroyed.Owner == You);
+    private bool IsOnlyYours => Happened.Fight is null && Happened.Destructions.All(destruction => Happened.Viewer.Owns(destruction.OwnerId));
 
-    private bool IsHere(PlayerLabel player) => (player == You) == Yours;
+    private bool IsHere(string playerId) => Happened.Viewer.Owns(playerId) == Yours;
 }

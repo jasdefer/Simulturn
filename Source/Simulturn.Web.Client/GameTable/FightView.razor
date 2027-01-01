@@ -10,7 +10,7 @@
                     <span class="slip-remark">won</span>
                 }
             </h4>
-            @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => side.Before[unit] > 0))
+            @foreach (Unit unit in side.Before.UnitTypes)
             {
                 <div class="signs @(Fight.StackSize is null ? "in-fives" : "")" role="img" aria-label="@side.Before[unit] @unit, @side.Lost[unit] lost">
                     @foreach (FightSign sign in Fight.Signs(side, unit))

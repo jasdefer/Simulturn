@@ -2,41 +2,33 @@ using System.Collections.Immutable;
 using Shouldly;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.State;
-using Simulturn.Core.Setup;
 using Simulturn.Web.Client.GameTable;
 using Simulturn.Web.Client.Map;
 using Simulturn.Web.Client.Sheets;
 using Simulturn.Web.Client.Signs;
+using static Simulturn.Web.Client.Test.TestGames;
 
 namespace Simulturn.Web.Client.Test;
 
 public sealed class WhereItWasTest
 {
-    private const string You = "Player01";
-
-    private static readonly Hexagon _home = new(0, 0);
-
-    private static readonly GameState _start = new(DefaultSettings.Create(Maps.Line(0, 10, matter: 1000)
-        .SetItem(_home, Maps.Start(You))
-        .SetItem(new Hexagon(10, 0), Maps.Start("Player02"))));
-
     [Test]
     public void Fields_ShowWhoHeldThemAndNothingElse()
     {
-        ImmutableArray<FieldChannels> fields = Fields(_start);
+        ImmutableArray<FieldChannels> fields = Fields(FarApart);
 
-        fields.Length.ShouldBe(_start.Hexagons.Length);
-        fields.ShouldContain(new FieldChannels(_home) { Area = Pen.Own });
+        fields.Length.ShouldBe(FarApart.Hexagons.Length);
+        fields.ShouldContain(new FieldChannels(Home) { Area = Pen.Own });
         fields.ShouldContain(new FieldChannels(new Hexagon(5, 0)));
     }
 
     [Test]
     public void Fields_WithBuildingsAlone_AreHeldToo()
     {
-        PlayerState you = _start.PlayerStates[You];
+        PlayerState you = FarApart.PlayerStates[You];
 
-        Fields(_start with { PlayerStates = _start.PlayerStates.SetItem(You, you with { Armies = you.Armies.Clear() }) })
-            .ShouldContain(new FieldChannels(_home) { Area = Pen.Own });
+        Fields(FarApart with { PlayerStates = FarApart.PlayerStates.SetItem(You, you with { Armies = you.Armies.Clear() }) })
+            .ShouldContain(new FieldChannels(Home) { Area = Pen.Own });
     }
 
     private static ImmutableArray<FieldChannels> Fields(GameState state)

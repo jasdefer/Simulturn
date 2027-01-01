@@ -13,20 +13,12 @@ namespace Simulturn.Web.Client.Map;
 internal static class SharedChannels
 {
     /// <summary>
-    /// The owner with the most of something, or null if nobody has any.
-    /// </summary>
-    public static FieldOwner? Most(KnownField field, Func<FieldOwner, int> count)
-    {
-        return field.Owners.Where(owner => count(owner) > 0).MaxBy(count);
-    }
-
-    /// <summary>
     /// The border of whoever built on the field, dashed while nothing is finished. Where nobody has,
     /// a building you order gives you one in pencil.
     /// </summary>
     public static FieldBorder? Border(KnownField field, IReadOnlyDictionary<string, PlayerLabel> players)
     {
-        if (Builder(field) is { } builder)
+        if (field.Builder is { } builder)
         {
             return new FieldBorder(players[builder.PlayerId].Pen, builder.Buildings.IsEmpty ? LineKind.Dashed : LineKind.Solid);
         }
@@ -56,14 +48,8 @@ internal static class SharedChannels
         return parts.IsEmpty ? null : new FieldRing(pen, parts);
     }
 
-    // Whoever has the most buildings, or where none is finished the most under construction.
-    private static FieldOwner? Builder(KnownField field)
-    {
-        return Most(field, owner => owner.Buildings.Sum()) ?? Most(field, owner => owner.BuildingsInConstruction.Sum());
-    }
-
     private static IEnumerable<RingPart> Parts(Army army, Func<Unit, LineKind> kind)
     {
-        return Enum.GetValues<Unit>().Where(unit => army[unit] > 0).Select(unit => new RingPart(unit, army[unit], kind(unit)));
+        return army.UnitTypes.Select(unit => new RingPart(unit, army[unit], kind(unit)));
     }
 }

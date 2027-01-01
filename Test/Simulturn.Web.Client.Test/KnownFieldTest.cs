@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Shouldly;
 using Simulturn.Core.Rules.Model;
+using Simulturn.Core.Rules.Model.Report;
 using Simulturn.Core.Rules.Model.State;
 using Simulturn.Core.Setup;
 using Simulturn.Test.Common;
@@ -115,6 +116,25 @@ public sealed class KnownFieldTest
     }
 
     [Test]
+    public void Happened_IsToldOnItsFieldByTheSheetThatShowsTheResult()
+    {
+        GameState start = StartState();
+        DestructionReport destruction = new(_secondStart, AttackerId: First, OwnerId: Second, new Compound() { Cube = 1 });
+        ImmutableArray<PlayerSheet> sheets = TestSheets.Of(
+            First,
+            new TurnResult(start, TurnReport.Empty),
+            new TurnResult(start with { Turn = 1 }, TurnReport.Empty with { Destructions = [destruction] }),
+            new TurnResult(start with { Turn = 2 }, TurnReport.Empty));
+
+        FieldEvent happened = FieldOf(sheets[1], _secondStart).Happened.ShouldNotBeNull();
+
+        happened.Turn.ShouldBe(1);
+        happened.Destructions.ShouldBe([destruction]);
+        FieldOf(sheets[1], _firstStart).Happened.ShouldBeNull();
+        FieldOf(sheets[2], _secondStart).Happened.ShouldBeNull();
+    }
+
+    [Test]
     public void All_OfASheetAndOfAState_HoldsTheMapSortedByHexagonForItsViewer()
     {
         GameState state = StartState();
@@ -211,6 +231,49 @@ public sealed class KnownFieldTest
         FieldOf(StartState(), _secondStart).Owners.ShouldHaveSingleItem().UnitsAreFromTheStart.ShouldBeFalse("it is the start");
         FieldOf(TestSheets.Last(First, beside, StartState() with { Turn = 4 }), _secondStart).Owners.ShouldHaveSingleItem()
             .UnitsAreFromTheStart.ShouldBeFalse("it is a memory");
+    }
+
+    [Test]
+    public void Holder_IsWhoeverStandsThereAndElseWhoeverBuiltThere()
+    {
+        // The second player stands among the buildings of the first, and nobody in its own.
+        GameState state = StartState()
+            .WithPlayer(First, player => player with { Armies = player.Armies.Clear() })
+            .WithPlayer(Second, player => player with { Armies = ImmutableDictionary<Hexagon, Army>.Empty.Add(_firstStart, new Army() { Square = 1 }) });
+
+        KnownField taken = KnownField.Of(state, _firstStart);
+        KnownField left = KnownField.Of(state, _secondStart);
+
+        taken.Occupant.ShouldNotBeNull().PlayerId.ShouldBe(Second);
+        taken.Builder.ShouldNotBeNull().PlayerId.ShouldBe(First);
+        taken.Holder.ShouldBe(taken.Occupant);
+        left.Occupant.ShouldBeNull();
+        left.Holder.ShouldNotBeNull().PlayerId.ShouldBe(Second);
+        KnownField.Of(state, _bare).Holder.ShouldBeNull();
+    }
+
+    [Test]
+    public void Holder_WithNothingButAConstruction_IsWhoeverBuilds()
+    {
+        GameState state = StartState().WithPlayer(First, player => player with
+        {
+            Constructions = player.Constructions.Add(new TurnHexagon(6, _bare), new Compound() { Cube = 1 })
+        });
+
+        FieldOf(state, _bare).Holder.ShouldNotBeNull().PlayerId.ShouldBe(First);
+    }
+
+    [Test]
+    public void Occupant_WithUnitsThatAreOnlyFromTheStart_IsNobody()
+    {
+        // On turn 1 a dot sees the buildings of the opponent but not its units.
+        GameState passing = (StartState() with { Turn = 1 })
+            .WithPlayer(First, player => player with { Armies = player.Armies.Add(new Hexagon((short)(_secondStart.X - 2), 0), new Army() { Dot = 1 }) });
+
+        KnownField field = FieldOf(TestSheets.Last(First, passing, StartState() with { Turn = 4 }), _secondStart);
+
+        field.Occupant.ShouldBeNull();
+        field.Holder.ShouldNotBeNull().PlayerId.ShouldBe(Second);
     }
 
     [Test]

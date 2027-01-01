@@ -2,7 +2,7 @@
 @if (!Units.IsEmpty || !Buildings.IsEmpty)
 {
     <span class="counted-signs @Pen.CssClass">
-        @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => Units[unit] > 0))
+        @foreach (Unit unit in Units.UnitTypes)
         {
             <span class="counted">
                 @if (Units[unit] > 1)
@@ -12,7 +12,7 @@
                 <UnitSign Unit="unit" Pen="Pen" Size="18" OnItsWay="OnItsWay" Lost="Lost" />
             </span>
         }
-        @foreach (Building building in Enum.GetValues<Building>().Where(building => Buildings[building] > 0))
+        @foreach (Building building in Buildings.BuildingTypes)
         {
             <span class="counted">
                 @if (Buildings[building] > 1)

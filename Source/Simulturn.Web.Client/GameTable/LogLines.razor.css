@@ -1,11 +1,14 @@
-/* The lines take the height that is left. Whoever lays the log down can give them less (--log-height). */
+/*
+    The lines take the height that is left. Whoever lays the log down can give them less (--log-height), keep
+    them from being scrolled (--log-overflow: hidden) or close the log, so that only its title is there (--log-lines: none).
+*/
 .log {
     container: log / inline-size;
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: var(--gap-small) 0 1.25rem;
+    padding: var(--gap-small) 0;
 }
 
 .log h3 {
@@ -20,15 +23,20 @@
 }
 
 .log-head {
+    display: var(--log-lines, grid);
     align-items: start;
     padding-bottom: 0.25rem;
     line-height: 1.2;
 }
 
 .lines {
+    display: var(--log-lines, block);
     position: relative;
     min-height: 0;
     max-height: var(--log-height, none);
+    /* The corner to lift the log lies below them. */
+    margin-bottom: 0.75rem;
+    overflow: var(--log-overflow, auto);
 }
 
 .turn {

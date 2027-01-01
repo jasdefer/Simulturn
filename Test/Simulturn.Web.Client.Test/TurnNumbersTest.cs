@@ -32,7 +32,7 @@ public sealed class TurnNumbersTest
         numbers.UsedSpace.ShouldBe(_player.UsedSpace);
         numbers.OrderedSpace.ShouldBe(0);
         numbers.AvailableSpace.ShouldBe(_player.AvailableSpace);
-        numbers.Income.ShouldNotBeNull().ShouldBeGreaterThan(0);
+        numbers.NextIncome.ShouldNotBeNull().ShouldBeGreaterThan(0);
     }
 
     [Test]
@@ -51,22 +51,22 @@ public sealed class TurnNumbersTest
     }
 
     [Test]
-    public void Income_FallsWithADotThatBuilds()
+    public void NextIncome_FallsWithADotThatBuilds()
     {
         TurnNumbers idle = Numbers(new CommandsBuilder());
         TurnNumbers building = Numbers(new CommandsBuilder().Construct(_home, Compound.FromBuilding(Building.Axis, 1)));
 
-        building.Income.ShouldNotBeNull().ShouldBeLessThan(idle.Income.ShouldNotBeNull());
+        building.NextIncome.ShouldNotBeNull().ShouldBeLessThan(idle.NextIncome.ShouldNotBeNull());
         building.OrderedSpace.ShouldBe(0);
     }
 
     [Test]
-    public void Income_OnceTheGameIsOver_IsMissing()
+    public void NextIncome_OnceTheGameIsOver_IsMissing()
     {
         PlayerGameState view = FogOfWar.GetPlayerGameState(_state, Player);
         PlayerGameState won = view with { Standing = view.Standing with { Outcome = new Victory(Player) } };
 
-        TurnNumbers.Of(won, new CommandsBuilder().ToImmutable()).Income.ShouldBeNull();
+        TurnNumbers.Of(won, new CommandsBuilder().ToImmutable()).NextIncome.ShouldBeNull();
     }
 
     private static TurnNumbers Numbers(CommandsBuilder commands)

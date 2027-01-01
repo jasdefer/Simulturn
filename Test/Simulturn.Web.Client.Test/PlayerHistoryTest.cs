@@ -36,7 +36,7 @@ public sealed class PlayerHistoryTest
     }
 
     [Test]
-    public void Income_IsWhatWasHarvestedOnTheWayToTheSheet()
+    public void Income_IsWhatCameInOnTheWayToTheSheet()
     {
         PlayerHistory.Of(_sheets[..1]).Income.ShouldBe([0]);
         PlayerHistory.Of(_sheets).Income.ShouldBe([0, 50, 70]);

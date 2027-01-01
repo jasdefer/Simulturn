@@ -26,16 +26,11 @@
     min-height: 0;
 }
 
-/* The log takes what the note leaves. */
-.log-place,
-.log-place > ::deep .closeup-small {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-}
-
-/* Lifted it is a table with a turn beside it. */
+/* The log takes what the note leaves. Lifted it is a table with a turn beside it. */
 .log-place {
+    display: grid;
+    grid-template: minmax(0, auto) / minmax(0, 1fr);
+    min-height: 0;
     --closeup-width: 66rem;
 }
 
@@ -78,17 +73,16 @@
 
 /*
     A slip longer than its place goes on beneath the clock, or over the edge of the table where none lies,
-    and is pushed up to read its end. A thing on the table has no scrollbar.
+    and can be pushed up as far as that, so its end comes out from there.
 */
 .slip-place {
     flex: 0 1 auto;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
     min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: none;
     margin-bottom: calc(-1 * var(--gap-large));
-    /* Room for the shadow, which the scrolling would cut, and for what lies beneath the clock. */
-    padding: 0 4px var(--gap-large) 0;
+    --pile-below: var(--gap-large);
 }
 
 /* As wide as the slip. */
@@ -152,8 +146,7 @@
         align-items: flex-start;
     }
 
-    .left-side > ::deep .closeup-small {
-        box-sizing: border-box;
+    .note-place {
         flex: 1 0 100%;
     }
 
@@ -164,14 +157,7 @@
 
     .log-place {
         flex: 1 1 0;
-    }
-
-    .log-place ::deep .closeup-small :is(.log-head, .lines) {
-        display: none;
-    }
-
-    .log-place ::deep .closeup-small .log {
-        padding-bottom: var(--gap-small);
+        --log-lines: none;
     }
 }
 
@@ -218,7 +204,7 @@
     .slip-place {
         flex: none;
         margin: 0 var(--gap);
-        padding-bottom: 6px;
+        --pile-below: initial;
     }
 
     .slip-place:last-child {
@@ -233,10 +219,7 @@
     .log-place {
         --log-line: var(--touch);
         --log-height: calc(3 * var(--log-line));
-    }
-
-    .log-place ::deep .closeup-small .lines {
-        overflow: hidden;
+        --log-overflow: hidden;
     }
 
     /* The clock stays under the thumb while the rest scrolls beneath it. */
