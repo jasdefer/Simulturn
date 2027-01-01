@@ -165,8 +165,13 @@
     /* Lines of the paper */
     --rule: light-dark(rgba(60, 60, 60, 0.25), rgba(255, 255, 255, 0.22));
     --grid: light-dark(rgba(60, 110, 190, 0.13), rgba(255, 255, 255, 0.05));
+    --ruled: light-dark(rgba(60, 110, 190, 0.22), rgba(255, 255, 255, 0.12));
     --margin: light-dark(rgba(214, 80, 80, 0.35), rgba(255, 140, 140, 0.25));
     --grid-step: 22px;
+
+    /* The log: the margin its turns stand in, and how high a line of it is */
+    --log-margin: 2.625rem;
+    --log-line: 1.75rem;
 
     /* Typefaces */
     --hand: 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive;
@@ -289,6 +294,11 @@ a {
 
 .note-paper {
     background-color: var(--note);
+}
+
+/* A line down the margin of the paper, as on the log. The lines across it belong to what is written there (log-line). */
+.with-margin {
+    background-image: linear-gradient(90deg, transparent var(--log-margin), var(--margin) var(--log-margin) calc(var(--log-margin) + var(--stroke)), transparent calc(var(--log-margin) + var(--stroke)));
 }
 
 /* The tab of the view of matter: yellow like its highlighter. */
@@ -660,6 +670,89 @@ a {
 .slip-line[aria-expanded="true"] {
     background: none;
     cursor: auto;
+}
+
+/* A line of the log. A click on it leads to its turn. */
+.log-line {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--log-line);
+    padding: 0;
+    border: none;
+    border-bottom: 1px solid var(--ruled);
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: 1.2;
+    text-align: left;
+    cursor: pointer;
+}
+
+.log-line:hover {
+    background-color: var(--paper-grain);
+}
+
+/*
+    Paper has no scrollbar. What is longer than its place on a sheet scrolls there without one, and pales
+    at the end where it goes on. A browser that cannot do this cuts it off.
+*/
+.goes-on {
+    overflow-y: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(transparent, black var(--pale-above), black calc(100% - var(--pale-below)), transparent);
+    animation: goes-on-above linear both, goes-on-below linear both;
+    animation-timeline: scroll(self), scroll(self);
+    animation-range: 0 1rem, calc(100% - 1rem) 100%;
+}
+
+@property --pale-above {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --pale-below {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes goes-on-above {
+    to {
+        --pale-above: 1rem;
+    }
+}
+
+@keyframes goes-on-below {
+    from {
+        --pale-below: 1rem;
+    }
+}
+
+/* A word struck out by the red pen. */
+.struck {
+    text-decoration: line-through var(--red-pen) var(--stroke);
+}
+
+/* A circle drawn by hand around a word or a number, wider around a long one. It is ink, whatever pen is around it. */
+.circled {
+    position: relative;
+    color: var(--ink);
+}
+
+.circled > svg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(2.125rem, 100% + 0.625rem);
+    height: 1.625rem;
+    overflow: visible;
+    transform: translate(-50%, -50%);
+}
+
+.circled path {
+    stroke: var(--ink);
+    vector-effect: non-scaling-stroke;
 }
 
 /* What heads a part of a slip. */
@@ -1247,7 +1340,10 @@ button.move-cell:enabled:hover {
     place (--closeup-from, set by the script) and goes back there.
 */
 
+/* What is on it takes the height it is given. */
 .closeup-small {
+    display: flex;
+    flex-direction: column;
     cursor: zoom-in;
 }
 
@@ -1276,8 +1372,10 @@ button.move-cell:enabled:hover {
     cursor: zoom-out;
 }
 
+/* The sheet is never higher than the window: a row that fits its content would let it. */
 .closeup-table[open] {
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
 }
 
@@ -1289,16 +1387,17 @@ button.move-cell:enabled:hover {
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    width: min(54rem, 100%);
+    width: min(var(--closeup-width, 54rem), 100%);
     max-height: 100%;
     cursor: auto;
     transform-origin: 0 0;
 }
 
-/* What is higher than the window scrolls on the sheet; the paper itself stays. */
+/* What is higher than the window scrolls on the sheet (goes-on); the paper itself stays. */
 .closeup-scroll {
+    display: flex;
+    flex-direction: column;
     min-height: 0;
-    overflow: auto;
 }
 
 /* What is on the large sheet: the thing as it lies on the table, and beside it what takes more room. */
@@ -1348,6 +1447,16 @@ button.move-cell:enabled:hover {
         transform: var(--closeup-from);
         box-shadow: var(--shadow-lying);
     }
+}
+
+/*
+    Slips on a pile. One longer than its place is pushed up to read its end: a thing on the table has no scrollbar.
+    The space around it is room for its shadow, which the scrolling would cut.
+*/
+.slip-pile {
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding: 0 4px var(--pile-below, 6px) 0;
 }
 
 /*

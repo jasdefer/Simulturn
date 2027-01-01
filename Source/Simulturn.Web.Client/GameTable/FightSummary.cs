@@ -6,7 +6,8 @@ using Simulturn.Web.Client.Signs;
 namespace Simulturn.Web.Client.GameTable;
 
 /// <summary>
-/// A fight as it is told on a slip: a sign per unit, the lost ones struck out, the side that is left first.
+/// A fight as it is told on a slip: a sign per unit, the lost ones struck out. The sides stand in the
+/// order of their pens: whoever looks finds its own side first, however the fight ended.
 /// </summary>
 public sealed record FightSummary(ImmutableArray<FightSide> Sides)
 {
@@ -30,8 +31,7 @@ public sealed record FightSummary(ImmutableArray<FightSide> Sides)
         [
             .. fight.Armies
                 .Select(army => new FightSide(players[army.Key], army.Value, fight.Losses[army.Key], fight.Survivors(army.Key)))
-                .OrderBy(side => side.Left.IsEmpty)
-                .ThenBy(side => side.Player.Pen)
+                .OrderBy(side => side.Player.Pen)
         ]);
     }
 

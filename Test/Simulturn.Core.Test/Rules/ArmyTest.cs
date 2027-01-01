@@ -1,3 +1,4 @@
+using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 
 namespace Simulturn.Core.Test.Rules;
@@ -26,5 +27,19 @@ public sealed class ArmyTest
     {
         _army.ScaleAndRound(0.5).ShouldBe(new Army() { Triangle = 2, Circle = 2, Square = 2, Dot = 0 });
         _army.ScaleAndRound(1.7).ShouldBe(new Army() { Triangle = 5, Circle = 8, Square = 7, Dot = 2 });
+    }
+
+    [Test]
+    public void UnitTypes_AreTheOnesWithUnitsInTheOrderOfTheEnum()
+    {
+        new Army() { Triangle = 2, Dot = 1 }.UnitTypes.ShouldBe([Unit.Dot, Unit.Triangle]);
+        Army.Empty.UnitTypes.ShouldBeEmpty();
+    }
+
+    [Test]
+    public void BuildingTypes_AreTheOnesWithBuildingsInTheOrderOfTheEnum()
+    {
+        new Compound() { Plane = 1, Cube = 2 }.BuildingTypes.ShouldBe(new[] { Building.Plane, Building.Cube }.Order());
+        Compound.Empty.BuildingTypes.ShouldBeEmpty();
     }
 }

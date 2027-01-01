@@ -1,0 +1,113 @@
+/*
+    The lines take the height that is left. Whoever lays the log down can give them less (--log-height), keep
+    them from being scrolled (--log-overflow: hidden) or close the log, so that only its title is there (--log-lines: none).
+*/
+.log {
+    container: log / inline-size;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: var(--gap-small) 0;
+}
+
+.log h3 {
+    padding-left: calc(var(--log-margin) + var(--gap-small));
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: var(--log-margin) minmax(0, 7fr) minmax(0, 18fr);
+    align-items: center;
+    column-gap: 0.25rem;
+}
+
+.log-head {
+    display: var(--log-lines, grid);
+    align-items: start;
+    padding-bottom: 0.25rem;
+    line-height: 1.2;
+}
+
+.lines {
+    display: var(--log-lines, block);
+    position: relative;
+    min-height: 0;
+    max-height: var(--log-height, none);
+    /* The corner to lift the log lies below them. */
+    margin-bottom: 0.75rem;
+    overflow: var(--log-overflow, auto);
+}
+
+.turn {
+    justify-self: end;
+    margin-right: 0.25rem;
+}
+
+.new,
+.quiet {
+    padding-left: 0.125rem;
+}
+
+.new {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.finished {
+    display: contents;
+}
+
+/* A row per field, yours left and everything else right. */
+.fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.25rem;
+}
+
+.whole {
+    grid-column: 1 / 3;
+}
+
+.quiet {
+    grid-column: 2 / -1;
+}
+
+.matter,
+.wide {
+    display: none;
+}
+
+/* Lifted there is room for the matter, and for units and buildings apart. */
+@container log (min-width: 28rem) {
+    .columns {
+        grid-template-columns: var(--log-margin) 4rem 3rem minmax(0, 5fr) minmax(0, 5fr) minmax(0, 9fr);
+        column-gap: 0.75rem;
+    }
+
+    .matter {
+        display: block;
+        text-align: right;
+    }
+
+    .new {
+        display: contents;
+    }
+
+    .finished {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 0.25rem;
+    }
+
+    .wide {
+        display: block;
+    }
+
+    .narrow {
+        display: none;
+    }
+}

@@ -5,9 +5,12 @@
     A place on the table where one slip lies on top of the others. When another slip comes to lie
     there, the old one is wiped off the table and the new one was beneath it. The slip on top is
     the first element of its content. It knows nothing of what is on the slips.
+    A slip longer than the place is pushed up on the pile to read its end, and the next one lies there
+    from its top on. Whoever lays the pile down gives it the height, and says how far a slip can be
+    pushed beyond its end (--pile-below).
     It has to lie on the table (the class wood): the wiped slip leaves across the whole of it.
 *@
-<div @ref="_pile">
+<div class="slip-pile" @ref="_pile">
     @ChildContent
 </div>
 

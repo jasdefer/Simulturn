@@ -1,0 +1,12 @@
+.counted-signs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.125rem;
+}
+
+.counted {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+}

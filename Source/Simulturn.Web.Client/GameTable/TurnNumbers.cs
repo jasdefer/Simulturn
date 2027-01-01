@@ -9,10 +9,10 @@ namespace Simulturn.Web.Client.GameTable;
 /// What a player has in a turn and what the orders given in it do to that: the content of the note
 /// beside the pad. Every number comes from the engine.
 /// </summary>
-/// <param name="Income">The matter the turn brings with these orders: a construction takes a dot off the harvest. Null once the game is over: no turn follows.</param>
+/// <param name="NextIncome">The matter the turn brings with these orders: a construction takes a dot off the harvest. Null once the game is over: no turn follows.</param>
 /// <param name="UsedSpace">The space taken at the start of the turn, by the units that stand and the ones in training.</param>
 /// <param name="OrderedSpace">The space the units ordered in this turn take on top.</param>
-public sealed record TurnNumbers(int Turn, int Matter, int MatterAfterOrders, int? Income, int UsedSpace, int OrderedSpace, int AvailableSpace)
+public sealed record TurnNumbers(int Turn, int Matter, int MatterAfterOrders, int? NextIncome, int UsedSpace, int OrderedSpace, int AvailableSpace)
 {
     public static TurnNumbers Of(PlayerGameState view, IReadOnlyDictionary<Hexagon, Command> commands)
     {

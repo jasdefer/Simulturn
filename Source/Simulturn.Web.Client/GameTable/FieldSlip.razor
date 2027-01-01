@@ -1,16 +1,20 @@
 @using Simulturn.Web.Client.Sheets
 @*
-    The slip of a field: how old the knowledge of it is, who has what on it, what is on its way, and
-    the matter left, with how many harvest it if the field is yours. What there is nothing of is left
-    out. Your own part starts with the strip that orders, if the turn is open, and directly below stands
-    what comes, so an order appears where it was given. Once some of your units leave, a table of who
-    goes where takes the place of their list.
+    The slip of a field: how old the knowledge of it is, what happened on it in the turn, who has what
+    on it, what is on its way, and the matter left, with how many harvest it if the field is yours.
+    What there is nothing of is left out. Your own part starts with the strip that orders, if the turn
+    is open, and directly below stands what comes, so an order appears where it was given. Once some of
+    your units leave, a table of who goes where takes the place of their list.
 *@
 <div class="slip-content">
     <SeenLast What="Field" Seen="Field.Seen" />
     @if (!Field.UnitsSeen.Equals(Field.Seen))
     {
         <SeenLast What="Units" Seen="Field.UnitsSeen" />
+    }
+    @if (Field.Happened is not null)
+    {
+        <EventView Happened="Field.Happened" Players="Players" />
     }
     @if (Field.Owners.IsEmpty && Field.StartMatter == 0)
     {
@@ -73,7 +77,7 @@
             else if (!owner.Units.IsEmpty)
             {
                 <h4 class="slip-heading">Units</h4>
-                @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => owner.Units[unit] > 0))
+                @foreach (Unit unit in owner.Units.UnitTypes)
                 {
                     <div class="line-of-slip">
                         <UnitSign Unit="unit" Pen="player.Pen" />
@@ -93,7 +97,7 @@
             @if (!owner.Buildings.IsEmpty)
             {
                 <h4 class="slip-heading">Buildings</h4>
-                @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] > 0))
+                @foreach (Building building in owner.Buildings.BuildingTypes)
                 {
                     <div class="line-of-slip">
                         <BuildingSign Building="building" Pen="player.Pen" />

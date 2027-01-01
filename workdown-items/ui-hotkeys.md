@@ -3,7 +3,7 @@ id: ui-hotkeys
 title: Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern
 status: todo
 created: 2026-12-29
-updated: 2026-12-30
+updated: 2026-12-31
 parent: ui
 depends_on:
 - ui-orders
@@ -41,7 +41,7 @@ Die sechs Richtungen U I / H K / N M gehören seit dem 2026-12-29 dem Bewegen ([
 | Bewegen und zurücknehmen ([[ui-movement]]) | U I / H K / N M, mit Shift zurück | so lassen |
 | Forschen, Spielerkarten ([[ui-table-player-cards]]) | gibt es noch nicht | offen |
 | Ansicht Orders ([[ui-orders-overview]]) | gibt es noch nicht | 3, in [[ui-map-views]] freigehalten |
-| Logbuch ([[ui-table-logbook]]) | gibt es noch nicht | offen |
+| das Logbuch anheben ([[ui-table-logbook]]) | Tab und Enter | offen |
 | Abgeben ([[ui-table-chess-clock]]) | Enter | so lassen (entschieden am 2026-12-29) |
 | alle Tasten zeigen | gibt es noch nicht | ? |
 

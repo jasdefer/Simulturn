@@ -22,7 +22,7 @@ public static class Overview
         FieldNumber? center = null;
         FootNumber? foot = null;
         Pen? area = null;
-        FieldOwner? army = SharedChannels.Most(field, owner => owner.UnitsAreFromTheStart ? 0 : owner.UnitCount);
+        FieldOwner? army = field.Occupant;
         if (army is not null)
         {
             area = players[army.PlayerId].Pen;
@@ -37,7 +37,7 @@ public static class Overview
         }
 
         // Where nobody stands, the ring tells what is in training or ordered there.
-        FieldOwner? mixed = army ?? SharedChannels.Most(field, owner => owner.UnitsComing.Total);
+        FieldOwner? mixed = army ?? field.Most(owner => owner.UnitsComing.Total);
         return new FieldChannels(field.Hexagon)
         {
             Center = center,

@@ -18,14 +18,22 @@ public sealed class FightSummaryTest
         .SetItem(new Hexagon(1, 0), Maps.Start(Second)));
 
     [Test]
-    public void Of_AVictory_NamesTheWinnerFirstAndWhatIsLeft()
+    public void Of_AVictory_TellsTheWinnerAndWhatIsLeft()
     {
         FightSummary summary = Fight((First, new Army() { Dot = 1 }), (Second, new Army() { Triangle = 9 }));
 
-        summary.Sides.Select(side => side.Player.Name).ShouldBe(["Player 2", "Player 1"]);
-        summary.Winner.ShouldBe(summary.Sides[0]);
-        summary.Sides[0].Left.ShouldBe(summary.Sides[0].Before - summary.Sides[0].Lost);
-        summary.Sides[1].Left.ShouldBe(Army.Empty);
+        summary.Sides[0].Left.ShouldBe(Army.Empty);
+        summary.Winner.ShouldBe(summary.Sides[1]);
+        summary.Sides[1].Left.ShouldBe(summary.Sides[1].Before - summary.Sides[1].Lost);
+    }
+
+    [Test]
+    public void Of_YourOwnSide_IsTheFirstHoweverTheFightEnded()
+    {
+        ImmutableDictionary<string, PlayerLabel> players = PlayerLabels.SeenBy(_settings, Second).ToImmutableDictionary();
+
+        Fight(players, (First, new Army() { Dot = 1 }), (Second, new Army() { Triangle = 9 })).Sides.Select(side => side.Player.Name).ShouldBe(["Player 2", "Player 1"]);
+        Fight(players, (First, new Army() { Triangle = 9 }), (Second, new Army() { Dot = 1 })).Sides.Select(side => side.Player.Name).ShouldBe(["Player 2", "Player 1"]);
     }
 
     [Test]
@@ -37,9 +45,9 @@ public sealed class FightSummaryTest
     }
 
     [Test]
-    public void Of_AFightOfThree_NamesEverySide()
+    public void Of_AFightOfThree_NamesTheGuardLast()
     {
-        FightSummary summary = Fight((First, new Army() { Square = 30 }), (Second, new Army() { Dot = 1 }), (Neutral.Id, new Army() { Dot = 1 }));
+        FightSummary summary = Fight((Neutral.Id, new Army() { Square = 30 }), (First, new Army() { Dot = 1 }), (Second, new Army() { Dot = 1 }));
 
         summary.Sides.Select(side => side.Player.Name).ShouldBe(["Player 1", "Player 2", "Guard"]);
     }
@@ -85,9 +93,11 @@ public sealed class FightSummaryTest
 
     private static FightSummary Told(Army before, Army lost) => new([new FightSide(new PlayerLabel("Player 1", Pen.Own), before, lost, before - lost)]);
 
-    private static FightSummary Fight(params (string Id, Army Army)[] sides)
+    private static FightSummary Fight(params (string Id, Army Army)[] sides) => Fight(PlayerLabels.Watching(_settings), sides);
+
+    private static FightSummary Fight(IReadOnlyDictionary<string, PlayerLabel> players, params (string Id, Army Army)[] sides)
     {
         ImmutableDictionary<string, Combatant> combatants = sides.ToImmutableDictionary(side => side.Id, side => new Combatant() { Army = side.Army });
-        return FightSummary.Of(Combat.Fight(_settings, combatants), PlayerLabels.Watching(_settings));
+        return FightSummary.Of(Combat.Fight(_settings, combatants), players);
     }
 }

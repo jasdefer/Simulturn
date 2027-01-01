@@ -7,8 +7,8 @@
     <div class="closeup-column">
         @Slip
         <section>
-            <h3>Fights here</h3>
-            <FieldFights Fights="History.Fights" />
+            <h3>What happened here before</h3>
+            <FieldEvents Events="History.Before" Players="Players" />
         </section>
     </div>
     <div class="closeup-column">
@@ -51,7 +51,7 @@
                 {
                     Pen pen = Players[owner.PlayerId].Pen;
                     Compound onTheirWay = owner.BuildingsComing;
-                    @foreach (Building building in Enum.GetValues<Building>().Where(building => owner.Buildings[building] + onTheirWay[building] > 0))
+                    @foreach (Building building in (owner.Buildings + onTheirWay).BuildingTypes)
                     {
                         <div class="signs">
                             @for (int there = 0; there < owner.Buildings[building]; there++)

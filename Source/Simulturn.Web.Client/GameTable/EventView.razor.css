@@ -1,0 +1,25 @@
+section + section {
+    margin-top: var(--gap-small);
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.lost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--gap-small);
+    min-height: 1.875rem;
+}
+
+/* How many units a stack stands for, where the fight is drawn with stacks. */
+.stack-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+}

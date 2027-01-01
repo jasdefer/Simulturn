@@ -4,7 +4,8 @@
 @*
     A thing on the table that can be looked at closely. On the table lies the sheet with Small; a
     click lifts it, and it is seen alone and large with Large. A click beside it or Esc lays it back.
-    It knows nothing of a game, and every thing that can be lifted uses it.
+    It knows nothing of a game, and every thing that can be lifted uses it. Whoever has a way from
+    the large sheet to something on the table lays it back first (LayBack).
 
     A click anywhere on the small sheet lifts it, its corner is the button for the keyboard. What
     is clicked for itself on the small sheet stops its click (@onclick:stopPropagation).
@@ -19,7 +20,7 @@
     @if (_lifted)
     {
         <div class="closeup-large sheet lifted @Paper">
-            <div class="closeup-scroll">
+            <div class="closeup-scroll goes-on">
                 @Large
             </div>
         </div>
@@ -49,6 +50,15 @@
     /// <summary>What it shows while it is lifted. It is drawn only then.</summary>
     [Parameter, EditorRequired]
     public RenderFragment Large { get; set; } = null!;
+
+    /// <summary>Lays the thing back, as a click beside it does. What is not lifted stays where it is.</summary>
+    public void LayBack()
+    {
+        if (_lifted)
+        {
+            _script!.Call("layBack", _table);
+        }
+    }
 
     /// <summary>The script has laid the thing back on the table.</summary>
     [JSInvokable]

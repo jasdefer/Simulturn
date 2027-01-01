@@ -1,0 +1,80 @@
+@using System.Collections.Immutable
+@using Simulturn.Core.Rules.Model.Report
+@using Simulturn.Web.Client.Sheets
+@*
+    What happened on a field over the turns, the last of it first. One turn is drawn, the others are a
+    line each; a click on a line draws that turn and makes the one before a line again.
+*@
+@if (Events.IsEmpty)
+{
+    <p class="muted">Nothing so far</p>
+}
+@foreach (FieldEvent happened in Events.Take(_all ? Events.Length : ShownAtFirst))
+{
+    bool open = happened.Turn == (_open ?? Events[0].Turn);
+    <div class="event" @key="happened.Turn">
+        <button type="button" class="slip-line in-short" aria-expanded="@(open ? "true" : "false")" @onclick="() => _open = happened.Turn">
+            @if (open)
+            {
+                <strong>Turn <span class="number">@happened.Turn</span></strong>
+            }
+            else
+            {
+                <span class="muted">Turn <span class="number">@happened.Turn</span></span>
+                @if (happened.Fight is { } fight)
+                {
+                    @if (FightSummary.Of(fight, Players).Winner is { } winner)
+                    {
+                        <span class="@winner.Player.Pen.CssClass pen-text">@winner.Player.Name won</span>
+                        <span class="muted"><span class="number">@winner.Left.Total</span> of <span class="number">@winner.Before.Total</span> left</span>
+                    }
+                    else
+                    {
+                        <span>Nobody left</span>
+                    }
+                }
+                @foreach (DestructionReport destruction in happened.Destructions)
+                {
+                    @Lost(Players[destruction.OwnerId], @<CountedSigns Pen="Players[destruction.OwnerId].Pen" Buildings="destruction.Buildings" Lost="true" />)
+                }
+                @if (happened.Canceled is { IsEmpty: false } canceled)
+                {
+                    @Lost(Players[happened.Viewer.PlayerId], @<CountedSigns Pen="Pen.Own" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />)
+                    @if (canceled.Research is not null)
+                    {
+                        <s class="struck pen-own pen-text">research</s>
+                    }
+                }
+            }
+        </button>
+        @if (open)
+        {
+            <EventView Happened="happened" Players="Players" />
+        }
+    </div>
+}
+@if (!_all && Events.Length > ShownAtFirst)
+{
+    <button type="button" class="slip-line event muted" @onclick="() => _all = true"><span><span class="number">@(Events.Length - ShownAtFirst)</span> more</span></button>
+}
+
+@code {
+    private const int ShownAtFirst = 4;
+
+    /// <summary>The turn that is drawn; without a choice it is the last one.</summary>
+    private int? _open;
+
+    private bool _all;
+
+    /// <summary>What happened, the last turn first.</summary>
+    [Parameter, EditorRequired]
+    public ImmutableArray<FieldEvent> Events { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
+
+    private static RenderFragment Lost(PlayerLabel player, RenderFragment signs)
+    {
+        return @<span class="lost"><span class="@player.Pen.CssClass pen-text">@player.Name lost</span> @signs</span>;
+    }
+}

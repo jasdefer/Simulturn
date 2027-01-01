@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Simulturn.Core.Rules.Engine;
+using Simulturn.Core.Rules.Extensions;
 using Simulturn.Core.Rules.Model;
 using Simulturn.Core.Rules.Model.Commands;
 using Simulturn.Core.Rules.Model.State;
@@ -32,13 +33,11 @@ public sealed record FieldOrders(
         ushort turn = view.Turn;
         return new FieldOrders(
             [
-                .. from unit in Enum.GetValues<Unit>()
-                   where command.Training[unit] > 0
+                .. from unit in command.Training.UnitTypes
                    select PendingOrder.Of(turn, unit, command.Training[unit], Schedule.TrainingCompletion(settings, turn, unit), settings.TrainingDuration[unit])
             ],
             [
-                .. from building in Enum.GetValues<Building>()
-                   where command.Construction[building] > 0
+                .. from building in command.Construction.BuildingTypes
                    select PendingOrder.Of(turn, building, command.Construction[building], Schedule.ConstructionCompletion(settings, turn, building), settings.ConstructionDuration[building])
             ],
             command.Research is Upgrade upgrade && settings.NextUpgradeLevel(upgrade, view.PlayerState.UpgradeLevels.GetValueOrDefault(upgrade)) is { } level

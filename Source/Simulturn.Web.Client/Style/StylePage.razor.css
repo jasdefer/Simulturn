@@ -47,6 +47,19 @@ section {
     font-size: var(--heading-large);
 }
 
+.log-sample {
+    width: 100%;
+}
+
+.log-sample.goes-on {
+    height: calc(3.5 * var(--log-line));
+}
+
+.log-sample > .log-line {
+    display: block;
+    padding-left: var(--gap-small);
+}
+
 .specimen-number {
     font-size: var(--heading-medium);
     line-height: 1.1;

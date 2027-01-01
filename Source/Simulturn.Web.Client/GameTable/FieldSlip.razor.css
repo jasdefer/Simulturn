@@ -5,7 +5,7 @@
 }
 
 /* A thin line between two owners and above the matter. */
-.owner + .owner,
+section + .owner,
 .owner + .matter {
     padding-top: var(--gap-small);
     border-top: 1px solid var(--rule);

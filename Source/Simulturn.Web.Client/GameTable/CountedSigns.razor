@@ -1,0 +1,44 @@
+@* Units and buildings in a line of text: a sign per type, with its number if there are several. *@
+@if (!Units.IsEmpty || !Buildings.IsEmpty)
+{
+    <span class="counted-signs @Pen.CssClass">
+        @foreach (Unit unit in Units.UnitTypes)
+        {
+            <span class="counted">
+                @if (Units[unit] > 1)
+                {
+                    <span class="number pen-text">@Units[unit]</span>
+                }
+                <UnitSign Unit="unit" Pen="Pen" Size="18" OnItsWay="OnItsWay" Lost="Lost" />
+            </span>
+        }
+        @foreach (Building building in Buildings.BuildingTypes)
+        {
+            <span class="counted">
+                @if (Buildings[building] > 1)
+                {
+                    <span class="number pen-text">@Buildings[building]</span>
+                }
+                <BuildingSign Building="building" Pen="Pen" Size="20" OnItsWay="OnItsWay" Lost="Lost" />
+            </span>
+        }
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Pen Pen { get; set; }
+
+    [Parameter]
+    public Army Units { get; set; }
+
+    [Parameter]
+    public Compound Buildings { get; set; }
+
+    /// <summary>Struck out in red: destroyed, or cancelled if it was still on its way.</summary>
+    [Parameter]
+    public bool Lost { get; set; }
+
+    [Parameter]
+    public bool OnItsWay { get; set; }
+}

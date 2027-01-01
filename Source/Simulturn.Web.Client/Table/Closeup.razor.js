@@ -14,10 +14,16 @@ function lying(small, large) {
     return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
 }
 
-// The end of the movement. An animation that never runs, in a tab in the background, holds nothing up.
+// The end of the movement. What moves on the sheet itself is not waited for, it may never end. An
+// animation that never runs, in a tab in the background, holds nothing up.
 function finished(table) {
-    const movements = table.getAnimations({ subtree: true }).map(movement => movement.finished.catch(() => { }));
+    const movements = [table, table.firstElementChild].flatMap(moving => moving.getAnimations()).map(movement => movement.finished.catch(() => { }));
     return Promise.race([Promise.all(movements), new Promise(done => setTimeout(done, 600))]);
+}
+
+// Laid back by the page and not by its reader: the same way as with Esc.
+export function layBack(table) {
+    table.dispatchEvent(new Event('cancel', { cancelable: true }));
 }
 
 export function lift(small, table, thing) {

@@ -39,6 +39,7 @@ flowchart TD
         ui-field-harvest["Man sieht nicht, wie viele Dots auf einem Feld ernten können"]
         ui-first-game["Ein ganzes Spiel gegen den Regelbot"]
         ui-hotkeys["Vieles auf dem Tisch hat keine Taste, und keine lässt sich ändern"]
+        ui-map-fight-mark["Der Karte sieht man nicht an, wo gerade gekämpft wurde"]
         ui-map-overview["Die Karte zeigt keinen Spielzustand"]
         ui-map-unseen["Ein leeres Feld sieht erkundet und unerkundet gleich aus"]
         ui-map-views["Die Karte hat nur eine Ansicht"]
@@ -93,6 +94,7 @@ flowchart TD
     ui-first-game --> ui-table-chess-clock
     ui-first-game --> ui-table-turn-note
     ui-hotkeys --> ui-orders
+    ui-map-fight-mark --> ui-table-logbook
     ui-map-overview --> ui-style-base
     ui-map-unseen --> ui-seat-view
     ui-map-views --> ui-table-sample-game

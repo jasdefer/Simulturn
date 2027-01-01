@@ -21,7 +21,7 @@
             <span @key="movement.Destination" class="move-cell move-goes"><ArrowSign From="Hexagon" To="movement.Destination" /></span>
         }
     }
-    @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => Units[unit] > 0))
+    @foreach (Unit unit in Units.UnitTypes)
     {
         <span class="move-unit">
             <UnitSign Unit="unit" Pen="@Pen.Own" />

@@ -3,7 +3,7 @@ id: ui-table
 title: Den Tisch als Oberfläche des Spiels entwerfen
 status: todo
 created: 2026-12-20
-updated: 2026-12-30
+updated: 2027-01-01
 parent: ui
 depends_on:
 - ui-style-base
@@ -45,11 +45,11 @@ Zum Tisch im laufenden Spiel (2026-12-20):
 - Zug, Matter (jetzt, nach den Befehlen, Einkommen) und Platz stehen auf einem Post-it neben dem Block, nicht in einer Kopfzeile: Die Höhe ist knapp, die Seiten sind frei. Das Post-it gehört zum Blatt, bei einem alten Zug zeigt es dessen Zahlen. Es muss nicht gelb sein.
 - Abgegeben wird an einer Schachuhr: ein Knopf pro Spieler in dessen Stiftfarbe, gedrückt heißt abgegeben. Sie zeigt so auch das Warten. Der Stempel bleibt das Spielende. Geändert am 2026-12-29: Auf dem Tisch zeigt sie nur den eigenen Knopf und die eigene Zeit, die anderen Spieler erst hochgehoben ([[ui-table-chess-clock]]).
 - Die Ansichten sind Klebezettel am rechten Rand des Blocks, wie die Register in einem Gesetzbuch (rechts entschieden am 2026-12-28, [[ui-map-views]]).
-- Der Report und die alten Züge sind ein Gegenstand: ein Logbuch mit einem Eintrag pro Zug. Geschlossen zeigt es die eine Zeile zum letzten Zug.
+- Der Report und die alten Züge sind ein Gegenstand: ein Logbuch. Geändert am 2027-01-01: Es liegt offen da, mit einer Zeile pro Zug, vorher war geschlossen nur die Zeile zum letzten zu sehen ([[ui-table-logbook]]).
 - Ein Ding auf dem Tisch sieht man genauer an, indem man es hochhebt: Ein Klick öffnet eine Nahansicht, in der nur dieses Ding zu sehen ist, groß und mit mehr Einzelheiten als auf dem Tisch. Ein Klick daneben oder Esc legt es zurück. Was der Routinezug braucht, steht nie nur in der Nahansicht.
 - Ein Feld ist die Ausnahme: Ein Klick auf ein Hexagon legt seinen Zettel neben den Block, die Karte bleibt ganz sichtbar. Den Zettel selbst hebt man hoch wie jedes andere Ding (2026-12-23). Dort wird bestellt, und für Befehle gilt „kein Modus, kein Dialog“.
 - Was vor dem Abgeben noch offen ist („To do“, ungenutzte Matter), steht auf einem schmalen Zettel, der unter der Schachuhr klemmt. Er liegt nur da, wenn etwas offen ist, und nennt auf dem Tisch nur die Zahl. Welche Felder es sind, zeigt die Nahansicht; ein Tipper auf ein Feld dort legt den Zettel zurück und wählt das Feld.
-- Zu einem alten Zug führen zwei Wege: Am Block blättert man an den Ecken einen Zug vor oder zurück, im Logbuch springt ein Tipper auf einen Eintrag zu dessen Zug und legt das Logbuch zurück.
+- Zu einem alten Zug führen zwei Wege: Am Block blättert man an den Ecken einen Zug vor oder zurück, im Logbuch springt ein Tipper auf eine Zeile zu deren Zug.
 - Jeder Spieler hat eine kleine Karte in seiner Stiftfarbe. Die eigene zeigt die Upgrades und die laufende Forschung, die eines Gegners, was man von ihm weiß.
 - Ein Spiel verlässt man über den Stapel der anderen Spiele, der an einer Ecke über den Rand des Bildschirms hereinragt. Ein Tipper räumt den Tisch ab. Eine Rückfrage gibt es nicht, das Spiel bleibt mit seinen eingegebenen Befehlen, wie es ist.
 - Mehr Dinge kommen im Spiel nicht auf den Tisch: Block mit Klebezetteln, Post-it, Schachuhr mit Zettel, Logbuch, Spielerkarten, Zettel eines Feldes, Stapel in der Ecke.

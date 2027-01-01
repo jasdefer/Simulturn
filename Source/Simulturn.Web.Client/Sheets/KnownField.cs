@@ -8,10 +8,10 @@ using Simulturn.Core.Rules.Model.State;
 namespace Simulturn.Web.Client.Sheets;
 
 /// <summary>
-/// What is known of one field in one turn: who has what on it, its matter, and how current that
-/// is. The views of the map and the slip of a field all read it, so they never tell two different
-/// things. It holds facts only; how one looks (a name, a pen, which number a field shows) is up to
-/// whoever draws it.
+/// What is known of one field in one turn: who has what on it, its matter, how current that is, and
+/// what happened there. The views of the map and the slip of a field all read it, so they never tell
+/// two different things. It holds facts only; how one looks (a name, a pen, which number a field
+/// shows) is up to whoever draws it.
 /// </summary>
 /// <param name="Owners">
 /// Everybody with something on the field: the guard, then the players in seat order. A field has
@@ -34,6 +34,27 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
         (_, SeenBefore) => SightLevel.Before,
         (_, NeverSeen) => SightLevel.Never
     };
+
+    /// <summary>
+    /// What happened there in the turn before, or null if nothing did. A full state does not tell it: it holds no report.
+    /// </summary>
+    public FieldEvent? Happened { get; init; }
+
+    /// <summary>
+    /// Whoever stands there, of several the one with the most units, or null where nobody is known to. What an
+    /// opponent started with counts on the first sheet alone, until it is seen: later it would pass for a memory.
+    /// </summary>
+    public FieldOwner? Occupant => Most(owner => owner.UnitsAreFromTheStart ? 0 : owner.UnitCount);
+
+    /// <summary>
+    /// Whoever built there: the one with the most buildings, or where none is finished the most under construction.
+    /// </summary>
+    public FieldOwner? Builder => Most(owner => owner.Buildings.Sum()) ?? Most(owner => owner.BuildingsInConstruction.Sum());
+
+    /// <summary>
+    /// Whoever holds the field, with units or else with buildings.
+    /// </summary>
+    public FieldOwner? Holder => Occupant ?? Builder;
 
     /// <summary>
     /// The whole map as the player of the sheet knows it, sorted by hexagon.
@@ -80,7 +101,10 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             start.Matter,
             Sight.Of(matter, view.Turn),
             Sight.Of(units, view.Turn),
-            new SeatedPlayer(view.PlayerId));
+            new SeatedPlayer(view.PlayerId))
+        {
+            Happened = FieldEvent.Of(sheet, hexagon)
+        };
     }
 
     /// <summary>
@@ -104,6 +128,14 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             new Watcher());
     }
 
+    /// <summary>
+    /// The owner with the most of something, or null if nobody has any.
+    /// </summary>
+    public FieldOwner? Most(Func<FieldOwner, int> count)
+    {
+        return Owners.Where(owner => count(owner) > 0).MaxBy(count);
+    }
+
     private static ImmutableArray<FieldOwner> Present(IEnumerable<FieldOwner> owners) => [.. owners.Where(owner => !owner.IsEmpty)];
 
     // The settings tell every player what a guard starts with, and it only ever loses units: as
@@ -125,8 +157,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             [
                 .. from entry in player.Trainings
                    where entry.Key.Hexagon == hexagon
-                   from unit in Enum.GetValues<Unit>()
-                   where entry.Value[unit] > 0
+                   from unit in entry.Value.UnitTypes
                    orderby entry.Key.Turn, unit
                    select PendingOrder.Of(turn, unit, entry.Value[unit], entry.Key.Turn, settings.TrainingDuration[unit])
             ],
@@ -134,8 +165,7 @@ public sealed record KnownField(Hexagon Hexagon, ImmutableArray<FieldOwner> Owne
             [
                 .. from entry in player.Constructions
                    where entry.Key.Hexagon == hexagon
-                   from building in Enum.GetValues<Building>()
-                   where entry.Value[building] > 0
+                   from building in entry.Value.BuildingTypes
                    orderby entry.Key.Turn, building
                    select PendingOrder.Of(turn, building, entry.Value[building], entry.Key.Turn, settings.ConstructionDuration[building])
             ],

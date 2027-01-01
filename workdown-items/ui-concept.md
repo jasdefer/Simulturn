@@ -3,7 +3,7 @@ id: ui-concept
 title: UI-Konzept erarbeiten
 status: done
 created: 2026-10-14
-updated: 2026-12-31
+updated: 2027-01-01
 completed: 2026-12-15
 parent: ui
 ---
@@ -34,6 +34,7 @@ Seit dem 2026-12-29 ist es in drei Seiten geordnet: „Open“ (was noch zu baue
 - „Moving: what the arrow looks like“ (2026-12-29): der erste gebaute Pfeil neben drei Alternativen. Gewählt ist B, der breite Pfeil mit der Zahl darin; so gebaut ([[ui-movement]]).
 - „Clock“ (2026-12-29): die Schachuhr, analog und digital, auf dem Tisch, gedrückt, hochgehoben, beim Warten, im Dark Mode und auf dem Handy. Gewählt ist der Knopf aus hellem Holz (A) ([[ui-table-chess-clock]]).
 - „Sight: how much you see of a field“ (2026-12-30): vier Stufen der Sicht und drei Arten, nie Gesehenes zu zeigen, an einem echten Spiel in Zug 0, 19 und 30, in der Ansicht Matter, im Dark Mode und auf dem Handy. Gewählt ist A, die Schraffur in beide Richtungen; so gebaut ([[ui-map-unseen]]).
+- „Log: what happened, turn by turn“ (2026-12-31): das Logbuch auf dem Tisch, nach einem Klick auf eine Zeile, fünf Zustände, hochgehoben, im Dark Mode und auf dem Handy, an einem echten Spiel. Aussehen und Plätze sind so gebaut, der Inhalt nicht: Das Logbuch hat jetzt eine Zeile pro Zug und nicht pro Ereignis ([[ui-table-logbook]]).
 
 Die Zeichenflächen vom 2026-12-15 sind geschrieben, aber noch an keinem Bildschirm geprüft.
 

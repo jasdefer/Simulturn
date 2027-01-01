@@ -16,7 +16,7 @@ Auf dem Tisch lag nur der Block mit der Karte eines Zugs ([[ui-table-sample-game
 ## Entschieden und gebaut (2026-12-28)
 
 - Das Post-it zeigt einen einzigen Spieler, den, der am Tisch sitzt. Im Beispielspiel ist das der erste Sitz, der schon mit dem eigenen Stift gezeichnet ist. Ein Abschnitt pro Spieler für das Zuschauen ist verworfen: `/game` ist der Tisch eines Spielers und kein Replay.
-- Drei Zeilen unter dem Zug: Matter (`310 → 35`), Income (`+310`), Space (`66 +4 / 80`). Was die Befehle des Zugs ändern, steht getrennt daneben, im eigenen Stift: die Matter nach den Befehlen und der Platz, den die bestellten Einheiten dazu nehmen. Ohne Befehle fehlt beides. Was schon in Ausbildung ist, steckt in der ersten Zahl des Platzes.
+- Drei Zeilen unter dem Zug: Matter (`310 → 35`), Next income (`+310`), Space (`66 +4 / 80`). Was die Befehle des Zugs ändern, steht getrennt daneben, im eigenen Stift: die Matter nach den Befehlen und der Platz, den die bestellten Einheiten dazu nehmen. Ohne Befehle fehlt beides. Was schon in Ausbildung ist, steckt in der ersten Zahl des Platzes.
 - Das Einkommen ist das, was der kommende Zug mit diesen Befehlen bringt.
 - Alle Zahlen kommen aus der Engine (`Costs`, `Harvest.Forecast`), gefragt mit der Sicht des Sitzes und seinen Befehlen. Mit eigenen Befehlen geht es in [[ui-orders]] genauso. Im Beispielspiel sind es die des Bots, beim Spielen mitgeschrieben. Alles auf dem Post-it kommt aus den Blättern des Spielers ([[ui-seat-view]]).
 - Es ist blassgrün (`--note`), im Dark Mode dunkelgrün, das einzige farbige Papier auf dem Tisch.
