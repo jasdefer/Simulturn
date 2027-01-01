@@ -1,16 +1,20 @@
 @using Simulturn.Web.Client.Sheets
 @*
-    The slip of a field: how old the knowledge of it is, who has what on it, what is on its way, and
-    the matter left, with how many harvest it if the field is yours. What there is nothing of is left
-    out. Your own part starts with the strip that orders, if the turn is open, and directly below stands
-    what comes, so an order appears where it was given. Once some of your units leave, a table of who
-    goes where takes the place of their list.
+    The slip of a field: how old the knowledge of it is, what happened on it in the turn, who has what
+    on it, what is on its way, and the matter left, with how many harvest it if the field is yours.
+    What there is nothing of is left out. Your own part starts with the strip that orders, if the turn
+    is open, and directly below stands what comes, so an order appears where it was given. Once some of
+    your units leave, a table of who goes where takes the place of their list.
 *@
 <div class="slip-content">
     <SeenLast What="Field" Seen="Field.Seen" />
     @if (!Field.UnitsSeen.Equals(Field.Seen))
     {
         <SeenLast What="Units" Seen="Field.UnitsSeen" />
+    }
+    @if (Happened is not null)
+    {
+        <EventView Happened="Happened" />
     }
     @if (Field.Owners.IsEmpty && Field.StartMatter == 0)
     {
@@ -126,6 +130,10 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
+
+    /// <summary>What happened on the field in the turn, if something did.</summary>
+    [Parameter]
+    public FieldEvent? Happened { get; set; }
 
     /// <summary>What orders on the field (<see cref="OrderStripView"/>). Without it the slip is only read.</summary>
     [Parameter]

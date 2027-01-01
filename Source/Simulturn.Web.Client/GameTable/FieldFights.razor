@@ -29,9 +29,9 @@
                 <span class="@fight.Winner.Player.Pen.CssClass pen-text">@fight.Winner.Player.Name won</span>
                 <span class="end muted"><span class="number">@fight.Winner.Left.Total</span> of <span class="number">@fight.Winner.Before.Total</span> left</span>
             }
-            @if (open && fight.StackSize is int size)
+            @if (open)
             {
-                <span class="end muted"><UnitSign Unit="Unit.Triangle" Size="16" Stacked="true" /> = <span class="number">@size</span></span>
+                <StackKey Fight="fight" />
             }
         </button>
         @if (open)

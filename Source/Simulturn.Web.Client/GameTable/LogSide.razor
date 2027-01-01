@@ -1,0 +1,41 @@
+@*
+    One side of what happened on a field, in a line of the log: what was yours, or what was everybody
+    else's. What was yours takes the room of both where nothing else is to tell.
+*@
+@if (Yours || !IsOnlyYours)
+{
+    <span class="side @(IsOnlyYours ? "both" : "")">
+        @foreach (FightSide side in Happened.Fight?.Sides.Where(side => IsHere(side.Player)) ?? [])
+        {
+            <span class="number @side.Player.Pen.CssClass pen-text" aria-label="@side.Player.Name: @side.Left.Total of @side.Before.Total left">@side.Before.Total→<wbr>@side.Left.Total</span>
+        }
+        @foreach (DestroyedBuildings destroyed in Happened.Destroyed.Where(destroyed => IsHere(destroyed.Owner)))
+        {
+            <CountedSigns Pen="destroyed.Owner.Pen" Buildings="destroyed.Buildings" Lost="true" />
+        }
+        @if (Happened.Canceled is { } canceled && IsHere(canceled.Owner))
+        {
+            <CountedSigns Pen="canceled.Owner.Pen" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />
+            @if (canceled.Research is not null)
+            {
+                <s class="struck @canceled.Owner.Pen.CssClass pen-text">research</s>
+            }
+        }
+    </span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FieldEvent Happened { get; set; } = null!;
+
+    /// <summary>The player who reads the log.</summary>
+    [Parameter, EditorRequired]
+    public PlayerLabel You { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public bool Yours { get; set; }
+
+    private bool IsOnlyYours => Happened.Fight is null && Happened.Destroyed.All(destroyed => destroyed.Owner == You);
+
+    private bool IsHere(PlayerLabel player) => (player == You) == Yours;
+}

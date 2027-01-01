@@ -1,4 +1,5 @@
 @using System.Collections.Immutable
+@using Simulturn.Core.Rules.Model.State
 @using Simulturn.Web.Client.Sheets
 @implements IDisposable
 @inject TableScripts Scripts
@@ -7,8 +8,10 @@
     The table of one player in a game (work item ui-table). It gets the sheets of the player and
     never the state of the game, so nothing on it can show what the player does not know.
     On the pad lies one sheet per turn, the tabs on its edge change the view of the map. Left of it
-    lies the note of the turn on top, right of it the slip of the chosen field, a blank one without a
-    choice; it stays while the pad is leafed and shows the field of the turn on top. While a turn is
+    lies the note of the turn on top and below it the log of the game, right of it the slip of the
+    chosen field, a blank one without a choice; it stays while the pad is leafed and shows the field of
+    the turn on top. A click on a line of the log leafs to its turn and chooses the
+    field on which something was lost in it. While a turn is
     open its sheet is the last one, and on it orders are entered: with the strip on the slip or with
     a key, and taken back while Shift is held. Units are sent from the chosen field with six keys that
     lie as its neighbors do or with the tips on its edge, and from any field by pulling them over with
@@ -33,6 +36,16 @@
                 <TurnNoteDetails Numbers="Numbers" History="PlayerHistory.Of(SheetsSoFar)" />
             </Large>
         </Closeup>
+        <div class="log-place">
+            <Closeup @ref="_logSheet" Label="the log">
+                <Small>
+                    <LogLines Log="_log" Marked="_turn" You="You" OnChoose="GoTo" />
+                </Small>
+                <Large>
+                    <LogDetails Sheets="Sheets" Players="_players" Log="_log" Turn="_turn" OnGoTo="GoTo" />
+                </Large>
+            </Closeup>
+        </div>
     </div>
 
     <div class="pad-place">
@@ -61,15 +74,16 @@
                 @if (_chosen is { } hexagon)
                 {
                     KnownField field = KnownField.Of(Sheet, hexagon);
+                    FieldEvent? happened = FieldEvent.Of(Sheet, _players, hexagon);
                     <Closeup Label="the field">
                         <Small>
                             <div class="field-slip">
-                                @SlipOf(field, IsRubbing)
+                                @SlipOf(field, IsRubbing, happened)
                             </div>
                         </Small>
                         <Large>
-                            @* What is lifted hears no keys, so Shift does nothing there. *@
-                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Slip="SlipOf(field, rubbing: false)" />
+                            @* What is lifted hears no keys, so Shift does nothing there. The fight stands beside it. *@
+                            <FieldDetails Field="field" Players="_players" History="FieldHistory.Of(SheetsSoFar, _players, hexagon)" Slip="SlipOf(field, rubbing: false, happened?.WithoutFight)" />
                         </Large>
                     </Closeup>
                 }
@@ -97,6 +111,8 @@
 @code {
     private ElementReference _table;
     private IReadOnlyDictionary<string, PlayerLabel> _players = new Dictionary<string, PlayerLabel>();
+    private ImmutableArray<LogEntry> _log = [];
+    private PlayerGameState? _logged;
     private int _turn;
     private MapView _view = MapView.Overview;
     private Hexagon? _chosen;
@@ -107,6 +123,7 @@
     private string? _refusedMove;
     private bool _buttonStaysDown;
     private MapDrawing? _map;
+    private Closeup? _logSheet;
     private TableScript? _script;
     private OrderPen? _pen;
 
@@ -122,8 +139,10 @@
 
     private PlayerSheet Sheet => Sheets[_turn];
 
-    // Nothing on the table gets a sheet after the one on top.
+    // Nothing on the table gets a sheet after the one on top, but for the log: it is the way back to them.
     private ImmutableArray<PlayerSheet> SheetsSoFar => Sheets[..(_turn + 1)];
+
+    private PlayerLabel You => _players[Sheets[0].View.PlayerId];
 
     private TurnNumbers Numbers => TurnNumbers.Of(Sheet.View, Sheet.Commands);
 
@@ -144,6 +163,12 @@
     protected override void OnParametersSet()
     {
         _players = PlayerLabels.SeenBy(Sheets[0].View.GameSettings, Sheets[0].View.PlayerId);
+        // An order changes what is on the last sheet and nothing that has happened.
+        if (!ReferenceEquals(_logged, Sheets[^1].View))
+        {
+            _logged = Sheets[^1].View;
+            _log = GameLog.Of(Sheets, _players);
+        }
         // Whoever looks at the open turn goes on to the next one; whoever has leafed back stays there.
         if (Running is not null && _turn == _sheetCount - 1 && _turn != LastTurn)
         {
@@ -328,9 +353,9 @@
     private IReadOnlyList<FieldArrow> Preview(FieldPull pull) => ArrowsOf(KnownField.All(Moving.Pull(Sheet, pull).Sheet));
 
     // Another field is another slip (@key): nothing that still moves on the old one goes over to it.
-    private RenderFragment SlipOf(KnownField field, bool rubbing)
+    private RenderFragment SlipOf(KnownField field, bool rubbing, FieldEvent? happened)
     {
-        return @<FieldSlip @key="field.Hexagon" Field="field" Players="_players"
+        return @<FieldSlip @key="field.Hexagon" Field="field" Players="_players" Happened="happened"
                            Strip="StripOf(field.Hexagon, rubbing)" Moves="MovesOf(field, rubbing)" Rubbing="rubbing"
                            OnTakeBack="@(IsOpen ? EventCallback.Factory.Create<Orderable>(this, TakeBack) : default)" />;
     }
@@ -365,6 +390,17 @@
         if (IsOpen && ToDo.Next(Sheet, _chosen) is { } next && next != _chosen)
         {
             Choose(next);
+        }
+    }
+
+    // From a line of the log to its turn on the pad, and to a field on which something was lost in it.
+    private void GoTo(int turn)
+    {
+        _logSheet?.LayBack();
+        LeafTo(turn);
+        if (GameLog.At(_log, turn) is LoggedTurn { Field: { } field } logged && logged.Fields.All(happened => happened.Hexagon != _chosen))
+        {
+            Choose(field);
         }
     }
 

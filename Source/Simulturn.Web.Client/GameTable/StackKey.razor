@@ -1,0 +1,10 @@
+@* How many units a stack stands for, where a fight is drawn with stacks. *@
+@if (Fight.StackSize is int size)
+{
+    <span class="stack-key muted"><UnitSign Unit="Unit.Triangle" Size="16" Stacked="true" /> = <span class="number">@size</span></span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FightSummary Fight { get; set; } = null!;
+}

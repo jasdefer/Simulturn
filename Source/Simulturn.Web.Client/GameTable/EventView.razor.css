@@ -1,0 +1,17 @@
+section + section {
+    margin-top: var(--gap-small);
+}
+
+.heading {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.lost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--gap-small);
+    min-height: 1.875rem;
+}

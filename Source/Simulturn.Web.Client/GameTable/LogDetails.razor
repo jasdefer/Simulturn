@@ -1,0 +1,108 @@
+@using System.Collections.Immutable
+@using Simulturn.Web.Client.Sheets
+@*
+    The log seen closely: every line of it, and beside them one turn told in full: what came in and what
+    was finished in words, and every field on which something was lost, drawn, with a small map of where
+    it was. A click on a line tells that turn; to the turn itself leads the button.
+*@
+<div class="log-details">
+    <div class="list">
+        <LogLines Log="Log" Marked="Told" You="You" OnChoose="turn => _chosen = turn" />
+    </div>
+    <div class="told goes-on">
+        @{
+            LogEntry entry = GameLog.At(Log, Told);
+        }
+        <div class="title">
+            <h3>Turn <span class="number">@Told</span></h3>
+            <button type="button" class="button" @onclick="() => OnGoTo.InvokeAsync(Told)"><span>Go to turn <span class="number">@Told</span></span></button>
+        </div>
+        @if (entry is LoggedTurn turn)
+        {
+            <dl class="finished">
+                @if (turn.Harvested > 0)
+                {
+                    <dt>Harvested</dt>
+                    <dd class="number">+@turn.Harvested</dd>
+                }
+                <dt>Matter</dt>
+                <dd class="number">@turn.Matter</dd>
+                @if (!turn.Trained.IsEmpty)
+                {
+                    <dt>Trained</dt>
+                    <dd class="@You.Pen.CssClass pen-text">
+                        @foreach (Unit unit in Enum.GetValues<Unit>().Where(unit => turn.Trained[unit] > 0))
+                        {
+                            <span class="thing"><span class="number">@turn.Trained[unit]</span> <UnitSign Unit="unit" Pen="You.Pen" Size="18" /> @unit</span>
+                        }
+                    </dd>
+                }
+                @if (!turn.Built.IsEmpty)
+                {
+                    <dt>Built</dt>
+                    <dd class="@You.Pen.CssClass pen-text">
+                        @foreach (Building building in Enum.GetValues<Building>().Where(building => turn.Built[building] > 0))
+                        {
+                            <span class="thing"><span class="number">@turn.Built[building]</span> <BuildingSign Building="building" Pen="You.Pen" Size="20" /> @building</span>
+                        }
+                    </dd>
+                }
+                @if (!turn.Researched.IsEmpty)
+                {
+                    <dt>Researched</dt>
+                    <dd class="@You.Pen.CssClass pen-text">
+                        @foreach (Upgrade upgrade in turn.Researched)
+                        {
+                            <span class="thing">@UpgradeName.Of(upgrade)</span>
+                        }
+                    </dd>
+                }
+            </dl>
+            @foreach (FieldEvent happened in turn.Fields)
+            {
+                <div class="event">
+                    <div class="where">
+                        <MapDrawing Fields="WhereItWas.Fields(Sheets[turn.Turn], Players)" Chosen="happened.Hexagon" />
+                    </div>
+                    <div class="what">
+                        <EventView Happened="happened" />
+                    </div>
+                </div>
+            }
+            @foreach (PlayerLabel player in turn.Defeated)
+            {
+                <p class="@player.Pen.CssClass pen-text">@player.Name is defeated</p>
+            }
+        }
+        else
+        {
+            <p class="muted">@(Told == 0 ? "The start of the game" : "Nothing happened")</p>
+        }
+    </div>
+</div>
+
+@code {
+    private int? _chosen;
+
+    /// <summary>The sheets of the whole game, up to the newest one.</summary>
+    [Parameter, EditorRequired]
+    public ImmutableArray<PlayerSheet> Sheets { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyDictionary<string, PlayerLabel> Players { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public ImmutableArray<LogEntry> Log { get; set; } = [];
+
+    /// <summary>The turn on top of the pad: without a choice it is the one that is told.</summary>
+    [Parameter, EditorRequired]
+    public int Turn { get; set; }
+
+    /// <summary>The way from a line to its turn on the pad.</summary>
+    [Parameter]
+    public EventCallback<int> OnGoTo { get; set; }
+
+    private PlayerLabel You => Players[Sheets[0].View.PlayerId];
+
+    private int Told => _chosen ?? Turn;
+}

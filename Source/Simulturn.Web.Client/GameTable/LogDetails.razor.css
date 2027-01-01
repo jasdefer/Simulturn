@@ -1,0 +1,107 @@
+/* The list and what is told scroll each for itself, so a long list never takes the other away. */
+.log-details {
+    display: grid;
+    grid-template: minmax(0, 1fr) / 33rem minmax(0, 1fr);
+    min-height: 0;
+    --log-line: 2rem;
+    --log-height: none;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--rule);
+}
+
+.told {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-height: 0;
+    padding: var(--gap) var(--gap-large) var(--gap-large);
+}
+
+.title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--gap-small) var(--gap);
+}
+
+.finished {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.25rem var(--gap);
+    margin: 0;
+}
+
+.finished dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--gap);
+    margin: 0;
+}
+
+.thing {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* The map keeps to the right of what it belongs to. */
+.event {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    gap: var(--gap);
+    padding-top: var(--gap);
+    border-top: 1px solid var(--rule);
+}
+
+.what {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.where {
+    flex: none;
+    width: 8.5rem;
+    height: 8rem;
+}
+
+/* Without room for both the turn is told below the list, and the list shows a few lines of itself. */
+@media (max-width: 1000px) {
+    .log-details {
+        grid-template: none / minmax(0, 1fr);
+        min-height: auto;
+    }
+
+    .list {
+        max-height: 45dvh;
+        border-right: none;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .told {
+        overflow: visible;
+        padding: var(--gap);
+    }
+}
+
+@media (max-width: 720px) {
+    .log-details {
+        --log-line: var(--touch);
+    }
+
+    .event {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .what {
+        flex: none;
+        width: 100%;
+    }
+}

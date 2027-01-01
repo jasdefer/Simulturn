@@ -1,11 +1,11 @@
 /*
     The pad takes the height, and of the width what the two sides leave. Left of it lie the numbers
-    of the turn, right of it the slip on which is ordered and beneath it the clock.
+    of the turn and the log of the game, right of it the slip on which is ordered and beneath it the clock.
 */
 .game-table {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr) 17rem;
+    grid-template-columns: 13rem minmax(0, 1fr) 17rem;
     align-items: start;
     gap: var(--gap);
     height: 100dvh;
@@ -18,10 +18,25 @@
 }
 
 .left-side {
+    align-self: stretch;
     display: flex;
     flex-direction: column;
     gap: var(--gap);
     min-width: 0;
+    min-height: 0;
+}
+
+/* The log takes what the note leaves. */
+.log-place,
+.log-place > ::deep .closeup-small {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* Lifted it is a table with a turn beside it. */
+.log-place {
+    --closeup-width: 66rem;
 }
 
 /* The tabs stick out on the right, where the map has width to spare: above or below the pad they would cost it height. */
@@ -61,18 +76,25 @@
     min-height: 0;
 }
 
-/* A slip longer than its place scrolls on it. */
+/*
+    A slip longer than its place goes on beneath the clock, or over the edge of the table where none lies,
+    and is pushed up to read its end. A thing on the table has no scrollbar.
+*/
 .slip-place {
     flex: 0 1 auto;
     min-width: 0;
     min-height: 0;
     overflow-y: auto;
-    /* Room for the shadow, which the scrolling would cut. */
-    padding: 0 4px 6px 0;
+    scrollbar-width: none;
+    margin-bottom: calc(-1 * var(--gap-large));
+    /* Room for the shadow, which the scrolling would cut, and for what lies beneath the clock. */
+    padding: 0 4px var(--gap-large) 0;
 }
 
 /* As wide as the slip. */
 .clock-place {
+    position: relative;
+    z-index: 1;
     flex: none;
     margin: auto 4px 0 0;
 }
@@ -115,6 +137,41 @@
     .right-side {
         grid-column: 1;
         grid-row: 2;
+    }
+
+    /* The slip and the clock lie below it here, and the higher the window, the more lines it has beside them. */
+    .log-place {
+        --log-height: round(down, (100dvh - 40rem) / 3, var(--log-line));
+    }
+}
+
+/* Too low for all of them: the log lies closed beside the way back, and the height belongs to the slip. */
+@media (min-width: 721px) and (max-width: 1100px) and (max-height: 1000px) {
+    .left-side {
+        flex-flow: row wrap;
+        align-items: flex-start;
+    }
+
+    .left-side > ::deep .closeup-small {
+        box-sizing: border-box;
+        flex: 1 0 100%;
+    }
+
+    .way-back,
+    .log-place {
+        order: -1;
+    }
+
+    .log-place {
+        flex: 1 1 0;
+    }
+
+    .log-place ::deep .closeup-small :is(.log-head, .lines) {
+        display: none;
+    }
+
+    .log-place ::deep .closeup-small .log {
+        padding-bottom: var(--gap-small);
     }
 }
 
@@ -161,6 +218,7 @@
     .slip-place {
         flex: none;
         margin: 0 var(--gap);
+        padding-bottom: 6px;
     }
 
     .slip-place:last-child {
@@ -169,6 +227,16 @@
 
     .left-side {
         margin: 0 var(--gap);
+    }
+
+    /* Three lines, the marked one among them. A finger scrolls the page and not the lines. */
+    .log-place {
+        --log-line: var(--touch);
+        --log-height: calc(3 * var(--log-line));
+    }
+
+    .log-place ::deep .closeup-small .lines {
+        overflow: hidden;
     }
 
     /* The clock stays under the thumb while the rest scrolls beneath it. */

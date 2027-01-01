@@ -8,11 +8,13 @@ const play = paperSound('lift.wav', 0.07);
 export function wipe(pile) {
     play(1.15);
     const slip = pile.firstElementChild;
+    const place = slip?.getBoundingClientRect();
+    // The slip beneath it lies there from its top on, however far this one was pushed up.
+    pile.parentElement.scrollTop = 0;
     if (!paperMoves() || slip === null) {
         return;
     }
 
-    const place = slip.getBoundingClientRect();
     const copy = slip.cloneNode(true);
     copy.inert = true;
     copy.classList.add('slip-wiped');

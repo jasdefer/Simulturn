@@ -1,0 +1,133 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject TableScripts Scripts
+@*
+    The lines of the log, one per turn with the last one on top: what was harvested and what there was
+    then, what was finished, and a row per field on which something was lost, yours left and everything
+    else right: the units of every army before and after the fight, then what was destroyed or
+    cancelled, struck out. Turns in which nothing happened share a line. In a narrow place the matter is
+    left out, and what is new stands in one column.
+    The turn that is marked is circled and kept in sight (LogLines.razor.js). The headings stay where
+    they are, the lines scroll beneath them.
+*@
+<div class="log with-margin">
+    <h3>Log</h3>
+    <div class="log-head columns slip-heading">
+        <span class="turn">Turn</span>
+        <span class="matter">Harvested</span>
+        <span class="matter">Matter</span>
+        <span class="new">
+            <span class="narrow">New</span>
+            <span class="wide">Units</span>
+            <span class="wide">Buildings</span>
+        </span>
+        <span class="fields">
+            <span class="pen-own pen-text">You</span>
+            <span>Others</span>
+            <span class="whole narrow">before → after</span>
+            <span class="whole wide">units before → after</span>
+        </span>
+    </div>
+    <div class="lines goes-on" @ref="_lines">
+        @for (int place = Log.Length - 1; place >= 0; place--)
+        {
+            LogEntry entry = Log[place];
+            bool marked = entry.Holds(Marked);
+            int shown = marked ? Marked : entry.Last;
+            <button type="button" class="log-line columns" @key="entry.First" aria-current="@(marked ? "true" : null)" @onclick="() => OnChoose.InvokeAsync(shown)" @onclick:stopPropagation>
+                <span class="turn number">@if (marked) { <Circled>@shown</Circled> } else { @shown }</span>
+                @switch (entry)
+                {
+                    case LoggedTurn turn:
+                        <span class="matter number">@if (turn.Harvested > 0) { @($"+{turn.Harvested}") }</span>
+                        <span class="matter number">@turn.Matter</span>
+                        <span class="new">
+                            <span class="finished">
+                                <CountedSigns Pen="You.Pen" Units="turn.Trained" />
+                            </span>
+                            <span class="finished">
+                                <CountedSigns Pen="You.Pen" Buildings="turn.Built" />
+                                @if (!turn.Researched.IsEmpty)
+                                {
+                                    <span class="@You.Pen.CssClass pen-text">research</span>
+                                }
+                            </span>
+                        </span>
+                        <span class="fields">
+                            @foreach (FieldEvent happened in turn.Fields)
+                            {
+                                <LogSide Happened="happened" You="You" Yours="true" />
+                                <LogSide Happened="happened" You="You" Yours="false" />
+                            }
+                            @foreach (PlayerLabel player in turn.Defeated)
+                            {
+                                <span class="whole @player.Pen.CssClass pen-text">@player.Name is defeated</span>
+                            }
+                        </span>
+                        break;
+                    case QuietTurns quiet:
+                        <span class="quiet muted">@Quiet(quiet)</span>
+                        break;
+                }
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    private ElementReference _lines;
+    private TableScript? _script;
+    private (ImmutableArray<LogEntry> Log, int Marked)? _drawn;
+    private bool _toDraw;
+    private (int First, int Count)? _shown;
+
+    /// <summary>The entries in the order of their turns, one for every turn of the game.</summary>
+    [Parameter, EditorRequired]
+    public ImmutableArray<LogEntry> Log { get; set; } = [];
+
+    /// <summary>The turn that is marked.</summary>
+    [Parameter, EditorRequired]
+    public int Marked { get; set; }
+
+    /// <summary>The player who reads the log.</summary>
+    [Parameter, EditorRequired]
+    public PlayerLabel You { get; set; } = null!;
+
+    /// <summary>A line was clicked: the turn that stands on it.</summary>
+    [Parameter]
+    public EventCallback<int> OnChoose { get; set; }
+
+    public void Dispose() => _script?.Dispose();
+
+    protected override void OnParametersSet()
+    {
+        _toDraw = _drawn != (Log, Marked);
+        _drawn = (Log, Marked);
+    }
+
+    // The log of a long game has hundreds of lines, and the table is drawn anew with every order.
+    protected override bool ShouldRender() => _toDraw;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _script = await Scripts.Load(nameof(LogLines), "GameTable");
+        }
+
+        // Only another line that is marked or a new one moves the lines: until then they stay where they were scrolled to.
+        (int, int) shown = (GameLog.At(Log, Marked).First, Log.Length);
+        if (_script is not null && _shown != shown)
+        {
+            _shown = shown;
+            _script.Call("show", _lines);
+        }
+    }
+
+    private static string Quiet(QuietTurns quiet) => quiet switch
+    {
+        { Last: 0 } => "start",
+        _ when quiet.First == quiet.Last => "nothing",
+        _ => $"nothing, {quiet.First}–{quiet.Last}"
+    };
+}

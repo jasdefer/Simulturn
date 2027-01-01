@@ -190,6 +190,30 @@
                 <OrderLine What="Unit.Square" Count="1" ReadyOn="9" Duration="2" />
                 <span class="muted">An order of an earlier turn.</span>
             </div>
+            <div class="described">
+                <s class="struck">research</s>
+                <span class="muted">A word struck out by the red pen, where a thing has no sign.</span>
+            </div>
+            <div class="described">
+                <span class="number"><Circled>34</Circled></span>
+                <span class="muted">Circled in ink: what you look at.</span>
+            </div>
+            <div class="described">
+                <div class="log-sample with-margin">
+                    <button type="button" class="log-line number"><Circled>34</Circled></button>
+                    <button type="button" class="log-line number">25</button>
+                </div>
+                <span class="muted">Lines of the log beside a margin: --log-margin, --log-line, --margin, --ruled.</span>
+            </div>
+            <div class="described">
+                <div class="log-sample goes-on">
+                    @for (int turn = 40; turn > 30; turn--)
+                    {
+                        <button type="button" class="log-line number">@turn</button>
+                    }
+                </div>
+                <span class="muted">Longer than its place: it scrolls without a bar and pales where it goes on.</span>
+            </div>
         </div>
     </section>
 
@@ -321,6 +345,14 @@
                 <figure class="sign">
                     <BuildingSign Building="Building.Cube" Size="32" OnItsWay="true" />
                     <figcaption class="muted">being built</figcaption>
+                </figure>
+                <figure class="sign">
+                    <BuildingSign Building="Building.Cube" Size="32" Lost="true" />
+                    <figcaption class="muted">destroyed</figcaption>
+                </figure>
+                <figure class="sign">
+                    <BuildingSign Building="Building.Cube" Size="32" OnItsWay="true" Lost="true" />
+                    <figcaption class="muted">cancelled</figcaption>
                 </figure>
             </div>
         </div>

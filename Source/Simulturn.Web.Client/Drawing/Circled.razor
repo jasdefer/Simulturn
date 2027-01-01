@@ -1,0 +1,10 @@
+@* Something circled by hand, in ink: the interface points at it. The circle takes no room. *@
+<span class="circled">
+    @ChildContent
+    <svg viewBox="0 0 36 28" preserveAspectRatio="none" aria-hidden="true"><path class="line" stroke-width="1.6" d="M27 4.5C19 1.2 6 3 3.2 11.5C.8 20 9 26 19 25.2C29 24.4 35 18 33 11C31 5 22 2.6 12 4.6" /></svg>
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment ChildContent { get; set; } = null!;
+}

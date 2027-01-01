@@ -1,0 +1,41 @@
+@* What happened on a field in a turn, drawn in full: the fight, the destroyed buildings, the cancelled orders. *@
+@if (Happened.Fight is { } fight)
+{
+    <section>
+        <h4 class="slip-heading heading">Fight in this turn <StackKey Fight="fight" /></h4>
+        <FightView Fight="fight" />
+    </section>
+}
+@if (!Happened.Destroyed.IsEmpty)
+{
+    <section>
+        <h4 class="slip-heading heading">Destroyed in this turn</h4>
+        @foreach (DestroyedBuildings destroyed in Happened.Destroyed)
+        {
+            <p class="lost">
+                <span class="@destroyed.Owner.Pen.CssClass pen-text">@destroyed.Owner.Name</span>
+                <CountedSigns Pen="destroyed.Owner.Pen" Buildings="destroyed.Buildings" Lost="true" />
+                <span class="muted">by <span class="@destroyed.Attacker.Pen.CssClass pen-text">@destroyed.Attacker.Name</span></span>
+            </p>
+        }
+    </section>
+}
+@if (Happened.Canceled is { } canceled)
+{
+    <section>
+        <h4 class="slip-heading heading">Cancelled in this turn</h4>
+        <p class="lost">
+            <span class="@canceled.Owner.Pen.CssClass pen-text">@canceled.Owner.Name</span>
+            <CountedSigns Pen="canceled.Owner.Pen" Units="canceled.Trainings" Buildings="canceled.Constructions" OnItsWay="true" Lost="true" />
+            @if (canceled.Research is { } research)
+            {
+                <s class="struck @canceled.Owner.Pen.CssClass pen-text">@UpgradeName.Of(research)</s>
+            }
+        </p>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public FieldEvent Happened { get; set; } = null!;
+}

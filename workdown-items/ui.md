@@ -3,7 +3,7 @@ id: ui
 title: Neue UI
 status: in_progress
 created: 2026-10-14
-updated: 2026-12-31
+updated: 2027-01-01
 depends_on:
 - upgrade-concept
 - engine-rules-for-clients
@@ -44,7 +44,7 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 3. [[ui-table-turn-note]]: das Post-it mit Zug, Matter, Einkommen und Platz. Erledigt am 2026-12-28.
 4. [[ui-table-player-cards]]: die Spielerkarten.
 5. [[ui-table-closeup]]: die Nahansicht.
-6. [[ui-table-logbook]]: das Logbuch.
+6. [[ui-table-logbook]]: das Logbuch, eine Zeile pro Zug. Erledigt am 2027-01-01.
 7. [[ui-table-chess-clock]]: die Schachuhr und das Abgeben, mit einem laufenden Spiel gegen den Regelbot (erweitert am 2026-12-29). Beides ist seit dem 2026-12-29 da, mit der analogen Uhr; es fehlen die digitale, die hochgehobene Ansicht und das Geräusch.
 8. [[ui-map-views]]: der Ring und die Matter unter den Einheiten auf der Karte, dazu die Ansicht Matter an Klebezetteln. Erledigt am 2026-12-28, die Ansicht Units entfällt.
 9. [[ui-seat-view]]: die Sicht eines Sitzes, Fog of War und Erinnerungen. Vorgezogen und erledigt am 2026-12-28, zusammen mit dem Post-it (3.), damit Spielerkarten und Logbuch gleich darauf entstehen.
@@ -58,8 +58,9 @@ Die Kette. Der erste Schritt trägt alle anderen, danach ist die Reihenfolge fre
 17. [[ui-bot-worker]]: Bots rechnen im Hintergrund, in einem Web Worker. Angelegt am 2026-12-30.
 18. [[ui-field-harvest]]: auf dem Zettel eines Feldes steht, wie viele Dots ernten und wie viele es höchstens können. Erledigt am 2026-12-30.
 19. [[ui-table-rule-sheet]]: ein Regelblatt mit den Settings des Spiels. Angelegt am 2026-12-30.
+20. [[ui-map-fight-mark]]: ein Zeichen auf der Karte, wo gerade gekämpft wurde. Angelegt am 2026-12-31.
 
-Als Nächstes, nach dem ersten eigenen Spiel gegen `rules` (Stand 2026-12-30): [[ui-table-rule-sheet]], [[ui-table-logbook]], dann [[ui-first-game]].
+Als Nächstes (Stand 2026-12-31): [[ui-map-fight-mark]], [[ui-table-rule-sheet]], dann [[ui-first-game]].
 
 Noch nicht angelegt, was danach kommt:
 
